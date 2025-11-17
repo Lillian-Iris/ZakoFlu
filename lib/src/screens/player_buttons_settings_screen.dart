@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/player_buttons_provider.dart';
+import '../widgets/scrollable_appbar.dart';
 
 /// 播放器按钮设置页面
 class PlayerButtonsSettingsScreen extends ConsumerStatefulWidget {
@@ -123,8 +124,8 @@ class _PlayerButtonsSettingsScreenState
     final maxVisible = _isDesktop ? 5 : 4;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('播放器按钮设置'),
+      appBar: ScrollableAppBar(
+        title: const Text('播放器按钮设置', style: TextStyle(fontSize: 18)),
         actions: [
           TextButton.icon(
             onPressed: _resetToDefault,
