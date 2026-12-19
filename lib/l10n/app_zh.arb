@@ -1246,6 +1246,9 @@
 
   "clearTranslationCache": "清除翻译缓存",
   "translationCacheCleared": "翻译缓存已清除",
+  "clearWorkTranslation": "清除翻译",
+  "workTranslationCleared": "已清除当前作品的翻译",
+  "clearWorkTranslationFailed": "清除翻译失败: {error}",
 
   "platformHintAndroid": "Android: 将使用系统文件选择器，可能需要存储权限",
   "platformHintIOS": "iOS: 受系统限制，使用默认路径，可使用系统默认文件浏览器查看",

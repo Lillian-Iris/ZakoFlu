@@ -1203,6 +1203,9 @@
 
   "clearTranslationCache": "翻訳キャッシュをクリア",
   "translationCacheCleared": "翻訳キャッシュをクリアしました",
+  "clearWorkTranslation": "翻訳をクリア",
+  "workTranslationCleared": "この作品の翻訳をクリアしました",
+  "clearWorkTranslationFailed": "翻訳のクリアに失敗しました: {error}",
 
   "platformHintAndroid": "Android: システムのファイルピッカーを使用します。ストレージ権限が必要な場合があります",
   "platformHintIOS": "iOS: システム制限によりデフォルトパスを使用します。システムのファイルマネージャーで確認できます",

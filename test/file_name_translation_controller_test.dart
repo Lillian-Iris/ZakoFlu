@@ -107,5 +107,27 @@ void main() {
       expect(controller.translations, isEmpty);
       expect(controller.isBulkTranslating, isFalse);
     });
+
+    test('clear removes translations and invalidates in-flight work', () {
+      final controller = FileNameTranslationController();
+      controller.translations['track01.mp3'] = 'translated track';
+      controller.showTranslation = true;
+      final generation = controller.beginBulkTranslation('Translating');
+
+      controller.clear();
+
+      expect(controller.translations, isEmpty);
+      expect(controller.showTranslation, isFalse);
+      expect(controller.isBulkTranslating, isFalse);
+      expect(controller.progress, isEmpty);
+      expect(controller.updateBulkProgress(generation, 'Stale'), isFalse);
+      expect(
+        controller.completeBulkTranslation(
+          generation,
+          const {'track01.mp3': 'stale'},
+        ),
+        isFalse,
+      );
+    });
   });
 }

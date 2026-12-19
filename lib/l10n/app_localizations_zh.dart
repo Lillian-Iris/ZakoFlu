@@ -3576,6 +3576,17 @@ class SZh extends S {
   String get translationCacheCleared => '翻译缓存已清除';
 
   @override
+  String get clearWorkTranslation => '清除翻译';
+
+  @override
+  String get workTranslationCleared => '已清除当前作品的翻译';
+
+  @override
+  String clearWorkTranslationFailed(String error) {
+    return '清除翻译失败: $error';
+  }
+
+  @override
   String get platformHintAndroid => 'Android: 将使用系统文件选择器，可能需要存储权限';
 
   @override
@@ -7436,6 +7447,17 @@ class SZhHant extends SZh {
 
   @override
   String get translationCacheCleared => '翻譯快取已清除';
+
+  @override
+  String get clearWorkTranslation => '清除翻譯';
+
+  @override
+  String get workTranslationCleared => '已清除目前作品的翻譯';
+
+  @override
+  String clearWorkTranslationFailed(String error) {
+    return '清除翻譯失敗: $error';
+  }
 
   @override
   String get platformHintAndroid => 'Android: 將使用系統檔案選擇器，可能需要儲存權限';

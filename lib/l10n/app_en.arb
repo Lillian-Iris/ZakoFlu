@@ -1508,6 +1508,10 @@
 
   "clearTranslationCache": "Clear Translation Cache",
   "translationCacheCleared": "Translation cache cleared",
+  "clearWorkTranslation": "Clear translation",
+  "workTranslationCleared": "Cleared translations for this work",
+  "clearWorkTranslationFailed": "Failed to clear translations: {error}",
+  "@clearWorkTranslationFailed": { "placeholders": { "error": { "type": "String" } } },
 
   "platformHintAndroid": "Android: System file picker will be used, storage permission may be required",
   "platformHintIOS": "iOS: Due to system restrictions, the default path is used. Files can be accessed via the system file manager",

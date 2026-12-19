@@ -1203,6 +1203,9 @@
 
   "clearTranslationCache": "清除翻譯快取",
   "translationCacheCleared": "翻譯快取已清除",
+  "clearWorkTranslation": "清除翻譯",
+  "workTranslationCleared": "已清除目前作品的翻譯",
+  "clearWorkTranslationFailed": "清除翻譯失敗: {error}",
 
   "platformHintAndroid": "Android: 將使用系統檔案選擇器，可能需要儲存權限",
   "platformHintIOS": "iOS: 受系統限制，使用預設路徑，可使用系統預設檔案瀏覽器查看",

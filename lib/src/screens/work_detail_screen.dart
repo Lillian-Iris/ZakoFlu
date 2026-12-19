@@ -67,6 +67,8 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
   String? _translatedTitle; // 翻译后的标题
   bool _showTranslation = false; // 是否显示翻译
   bool _isTranslating = false; // 是否正在翻译
+  bool _isClearingWorkTranslations = false;
+  int _translationGeneration = 0;
 
   Future<void> _restoreMiniPlayerAfterModalExit(VoidCallback clearFlag) async {
     // A pushed route's Future completes when pop starts, before its reverse
@@ -123,7 +125,7 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
 
   // 翻译标题
   Future<void> _translateTitle() async {
-    if (_isTranslating) return;
+    if (_isTranslating || _isClearingWorkTranslations) return;
 
     final work = _detailedWork ?? widget.work;
 
@@ -135,6 +137,7 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
       return;
     }
 
+    final generation = _translationGeneration;
     setState(() {
       _isTranslating = true;
     });
@@ -144,7 +147,7 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
       final translated =
           await translationService.translate(work.title, sourceLang: 'ja');
 
-      if (mounted) {
+      if (mounted && generation == _translationGeneration) {
         setState(() {
           _translatedTitle = translated;
           _showTranslation = true;
@@ -152,7 +155,7 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
         });
       }
     } catch (e) {
-      if (mounted) {
+      if (mounted && generation == _translationGeneration) {
         setState(() {
           _isTranslating = false;
         });
@@ -162,6 +165,47 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
           S.of(context).translationFailed(e.toString()),
           duration: const Duration(seconds: 2),
         );
+      }
+    }
+  }
+
+  // 清除当前作品的标题、文件/目录名译文及对应缓存
+  Future<void> _clearWorkTranslations() async {
+    if (_isClearingWorkTranslations) return;
+    final work = _detailedWork ?? widget.work;
+    _translationGeneration++;
+    setState(() {
+      _isClearingWorkTranslations = true;
+      _isTranslating = false;
+      _translatedTitle = null;
+      _showTranslation = false;
+    });
+
+    try {
+      await _fileExplorerController.clearTranslations();
+      await TranslationService().clearCachedTranslationsForTexts(
+        [work.title],
+        sourceLang: 'ja',
+      );
+      if (!mounted) return;
+      SnackBarUtil.showSuccess(
+        context,
+        S.of(context).workTranslationCleared,
+        duration: const Duration(seconds: 2),
+      );
+    } catch (e) {
+      if (mounted) {
+        SnackBarUtil.showError(
+          context,
+          S.of(context).clearWorkTranslationFailed(e.toString()),
+          duration: const Duration(seconds: 2),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isClearingWorkTranslations = false;
+        });
       }
     }
   }
@@ -484,6 +528,19 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
           backgroundColor: Colors.transparent,
           elevation: 0,
           actions: [
+            // 清除当前作品的翻译（标题与文件/目录名）
+            IconButton(
+              icon: _isClearingWorkTranslations
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.translate),
+              onPressed:
+                  _isClearingWorkTranslations ? null : _clearWorkTranslations,
+              tooltip: S.of(context).clearWorkTranslation,
+            ),
             // 下载按钮
             IconButton(
               icon: const Icon(Icons.download),

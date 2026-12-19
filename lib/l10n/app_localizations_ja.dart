@@ -3597,6 +3597,17 @@ class SJa extends S {
   String get translationCacheCleared => '翻訳キャッシュをクリアしました';
 
   @override
+  String get clearWorkTranslation => '翻訳をクリア';
+
+  @override
+  String get workTranslationCleared => 'この作品の翻訳をクリアしました';
+
+  @override
+  String clearWorkTranslationFailed(String error) {
+    return '翻訳のクリアに失敗しました: $error';
+  }
+
+  @override
   String get platformHintAndroid =>
       'Android: システムのファイルピッカーを使用します。ストレージ権限が必要な場合があります';
 

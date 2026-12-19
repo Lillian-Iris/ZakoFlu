@@ -51,6 +51,12 @@ class FileExplorerController {
     );
   }
 
+  Future<void> clearTranslations() async {
+    final state = _state;
+    if (state == null) return;
+    await state._clearTranslations();
+  }
+
   void _attach(_FileExplorerWidgetState state) {
     _state = state;
   }
@@ -767,6 +773,24 @@ class _FileExplorerWidgetState extends ConsumerState<FileExplorerWidget> {
   // 获取显示的名称（根据翻译状态）
   String _getDisplayName(String originalName) {
     return _translationController.displayName(originalName);
+  }
+
+  Future<void> _clearTranslations() async {
+    final names = FileTreeUtils.collectNames(_rootFiles);
+    final chunks = FileNameTranslationService.splitNamesIntoChunks(
+      names,
+      maxChunkSize: 500,
+    );
+    _translationController.clear();
+    if (mounted) {
+      setState(() {});
+    }
+    if (chunks.isNotEmpty) {
+      await TranslationService().clearCachedTranslationsForTexts(
+        chunks,
+        sourceLang: 'ja',
+      );
+    }
   }
 
   // 处理文件点击

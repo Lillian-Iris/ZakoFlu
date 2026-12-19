@@ -18,6 +18,15 @@ class FileNameTranslationController {
     progress = '';
   }
 
+  void clear() {
+    _generation++;
+    translations.clear();
+    pendingNames.clear();
+    showTranslation = false;
+    isBulkTranslating = false;
+    progress = '';
+  }
+
   void toggleShowTranslation() {
     showTranslation = !showTranslation;
   }

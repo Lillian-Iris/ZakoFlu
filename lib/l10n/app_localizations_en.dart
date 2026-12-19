@@ -3698,6 +3698,17 @@ class SEn extends S {
   String get translationCacheCleared => 'Translation cache cleared';
 
   @override
+  String get clearWorkTranslation => 'Clear translation';
+
+  @override
+  String get workTranslationCleared => 'Cleared translations for this work';
+
+  @override
+  String clearWorkTranslationFailed(String error) {
+    return 'Failed to clear translations: $error';
+  }
+
+  @override
   String get platformHintAndroid =>
       'Android: System file picker will be used, storage permission may be required';
 

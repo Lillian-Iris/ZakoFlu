@@ -6576,6 +6576,24 @@ abstract class S {
   /// **'Translation cache cleared'**
   String get translationCacheCleared;
 
+  /// No description provided for @clearWorkTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear translation'**
+  String get clearWorkTranslation;
+
+  /// No description provided for @workTranslationCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleared translations for this work'**
+  String get workTranslationCleared;
+
+  /// No description provided for @clearWorkTranslationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to clear translations: {error}'**
+  String clearWorkTranslationFailed(String error);
+
   /// No description provided for @platformHintAndroid.
   ///
   /// In en, this message translates to:

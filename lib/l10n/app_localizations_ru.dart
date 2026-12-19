@@ -3721,6 +3721,17 @@ class SRu extends S {
   String get translationCacheCleared => 'Кэш переводов очищен';
 
   @override
+  String get clearWorkTranslation => 'Очистить перевод';
+
+  @override
+  String get workTranslationCleared => 'Перевод этого произведения очищен';
+
+  @override
+  String clearWorkTranslationFailed(String error) {
+    return 'Не удалось очистить перевод: $error';
+  }
+
+  @override
   String get platformHintAndroid =>
       'Android: Будет использован системный выбор файлов, может потребоваться разрешение на хранилище';
 

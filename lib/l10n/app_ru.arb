@@ -1203,6 +1203,9 @@
 
   "clearTranslationCache": "Очистить кэш переводов",
   "translationCacheCleared": "Кэш переводов очищен",
+  "clearWorkTranslation": "Очистить перевод",
+  "workTranslationCleared": "Перевод этого произведения очищен",
+  "clearWorkTranslationFailed": "Не удалось очистить перевод: {error}",
 
   "platformHintAndroid": "Android: Будет использован системный выбор файлов, может потребоваться разрешение на хранилище",
   "platformHintIOS": "iOS: Из-за системных ограничений используется путь по умолчанию. Файлы можно просмотреть через системный файловый менеджер",

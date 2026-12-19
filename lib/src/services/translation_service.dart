@@ -160,6 +160,7 @@ class TranslationService {
   }
 
   final _pending = <String, Future<String>>{};
+  int _cacheEpoch = 0;
 
   /// 跨批翻译期间切换服务或语言时，停止后续请求，避免合并不同设置的译文。
   Future<bool Function()> captureSettings() async {
@@ -213,6 +214,7 @@ class TranslationService {
       key,
       () => _request(text, sourceLang, source, config),
     );
+    final epoch = _cacheEpoch;
     try {
       final result = await pending;
       if (result.trim().isEmpty ||
@@ -221,8 +223,10 @@ class TranslationService {
         throw const FormatException('翻译服务返回的内容无效');
       }
       // 专名、数字等可能本就不需要翻译，保留显示但不缓存为成功译文。
-      if (text.trim() != result.trim() && (shouldCache?.call() ?? true)) {
-        await _cacheTranslation(key, result);
+      if (epoch == _cacheEpoch &&
+          text.trim() != result.trim() &&
+          (shouldCache?.call() ?? true)) {
+        await _cacheTranslation(key, text, result);
       }
       return result;
     } finally {
@@ -416,12 +420,8 @@ class TranslationService {
       final cached = prefs.getString(key);
       if (cached != null) {
         final data = json.decode(cached);
-        // 缓存7天有效
-        final timestamp = data['timestamp'] as int;
-        if (DateTime.now().millisecondsSinceEpoch - timestamp <
-            7 * 24 * 60 * 60 * 1000) {
-          return data['translation'] as String;
-        }
+        // 翻译缓存永久保留，直到用户手动清除。
+        return data['translation'] as String;
       }
     } catch (e) {
       _log.captureOutput('Cache read error: $e');
@@ -430,10 +430,15 @@ class TranslationService {
   }
 
   /// 缓存翻译结果
-  Future<void> _cacheTranslation(String key, String translation) async {
+  Future<void> _cacheTranslation(
+    String key,
+    String text,
+    String translation,
+  ) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final data = json.encode({
+        'text': text,
         'translation': translation,
         'timestamp': DateTime.now().millisecondsSinceEpoch,
       });
@@ -445,6 +450,7 @@ class TranslationService {
 
   /// 清除所有翻译缓存
   Future<void> clearCache() async {
+    _cacheEpoch++;
     try {
       final prefs = await SharedPreferences.getInstance();
       final keys = prefs.getKeys();
@@ -455,6 +461,57 @@ class TranslationService {
       }
     } catch (e) {
       _log.captureOutput('Cache clear error: $e');
+    }
+  }
+
+  /// 清除指定原文的翻译缓存，不影响其他作品的译文。
+  ///
+  /// 新写入的缓存会记录原文，可直接按原文匹配；旧缓存没有原文元数据，
+  /// 再按当前翻译设置重算缓存键兜底。
+  Future<void> clearCachedTranslationsForTexts(
+    Iterable<String> texts, {
+    String? sourceLang,
+  }) async {
+    final targets = texts.where((text) => text.trim().isNotEmpty).toSet();
+    if (targets.isEmpty) return;
+    _cacheEpoch++;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final source = prefs.getString('translation_source') ?? 'google';
+      final config = _getLanguageConfig(prefs, source);
+      final settingsIdentity = _settingsIdentity(prefs);
+      final keysToRemove = <String>{};
+
+      for (final key in prefs.getKeys()) {
+        if (!key.startsWith(_cachePrefix)) continue;
+        final raw = prefs.getString(key);
+        if (raw == null) continue;
+        try {
+          final data = json.decode(raw);
+          if (data is Map &&
+              data['text'] is String &&
+              targets.contains(data['text'])) {
+            keysToRemove.add(key);
+          }
+        } catch (_) {}
+      }
+
+      for (final text in targets) {
+        final identity = jsonEncode([
+          settingsIdentity,
+          config.cacheSourceLang(sourceLang),
+          text,
+        ]);
+        keysToRemove.add(
+          '${_cachePrefix}v2_${sha256.convert(utf8.encode(identity))}',
+        );
+      }
+
+      for (final key in keysToRemove) {
+        await prefs.remove(key);
+      }
+    } catch (e) {
+      _log.captureOutput('Cache remove error: $e');
     }
   }
 
