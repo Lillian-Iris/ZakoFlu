@@ -3998,5 +3998,5 @@ class SEn extends S {
 
   @override
   String get usbDacNotesBody =>
-      'Takes over automatically when a supported USB DAC is connected and falls back to system output on failure. Exclusive mode bypasses the system mixer, so hardware volume may not follow the system volume slider. Changes apply on the next track or playback start.';
+      'Takes over automatically when a supported USB DAC is connected and falls back to system output on failure. Exclusive mode bypasses the system mixer, so hardware volume may not follow the system volume slider. Changes apply on the next track or playback start. Only this app\'s playback is routed through USB; other apps still use Android system audio.';
 }
