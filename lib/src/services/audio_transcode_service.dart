@@ -279,7 +279,7 @@ class AudioTranscodeService {
 
       // Replace the original in place: keep the exact same file path / suffix.
       final backup = File(
-        p.join(source.parent.path, '.zakoflu_orig_${stamp}.bak'),
+        p.join(source.parent.path, '.zakoflu_orig_$stamp.bak'),
       );
       try {
         await source.rename(backup.path);

@@ -6834,30 +6834,82 @@ abstract class S {
   /// **'List'**
   String get playlistDisplayFormatList;
 
+  /// No description provided for @transcodeAfterDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcode after download'**
   String get transcodeAfterDownload;
 
+  /// No description provided for @transcodeAfterDownloadSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Convert downloaded WAV files in place; file names stay unchanged'**
   String get transcodeAfterDownloadSubtitle;
 
+  /// No description provided for @transcodeKeepWav.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep WAV (no transcoding)'**
   String get transcodeKeepWav;
 
+  /// No description provided for @transcodeSelectFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Select target format'**
   String get transcodeSelectFormat;
 
+  /// No description provided for @transcodeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcode'**
   String get transcodeAction;
 
+  /// No description provided for @transcodeWorkWav.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcode WAV files in this work'**
   String get transcodeWorkWav;
 
+  /// No description provided for @transcodeInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcoding…'**
   String get transcodeInProgress;
 
+  /// No description provided for @transcodeCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcoding completed'**
   String get transcodeCompleted;
 
+  /// No description provided for @transcodeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcoding failed'**
   String get transcodeFailed;
 
+  /// No description provided for @transcodeUnsupportedPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcoding is not supported on this platform'**
   String get transcodeUnsupportedPlatform;
 
+  /// No description provided for @transcodedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcoded'**
   String get transcodedBadge;
 
+  /// No description provided for @transcodeNoWavFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'No WAV files to transcode'**
   String get transcodeNoWavFiles;
 
+  /// No description provided for @transcodeTargetFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Target format'**
   String get transcodeTargetFormat;
 }
 

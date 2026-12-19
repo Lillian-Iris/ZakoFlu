@@ -3868,7 +3868,8 @@ class SRu extends S {
   String get transcodeAfterDownload => 'Автоконвертация после загрузки';
 
   @override
-  String get transcodeAfterDownloadSubtitle => 'Преобразование WAV на месте, имя файла не меняется';
+  String get transcodeAfterDownloadSubtitle =>
+      'Преобразование WAV на месте, имя файла не меняется';
 
   @override
   String get transcodeKeepWav => 'Оставить WAV (без преобразования)';
@@ -3892,7 +3893,8 @@ class SRu extends S {
   String get transcodeFailed => 'Ошибка преобразования';
 
   @override
-  String get transcodeUnsupportedPlatform => 'Преобразование не поддерживается на этой платформе';
+  String get transcodeUnsupportedPlatform =>
+      'Преобразование не поддерживается на этой платформе';
 
   @override
   String get transcodedBadge => 'Преобразовано';

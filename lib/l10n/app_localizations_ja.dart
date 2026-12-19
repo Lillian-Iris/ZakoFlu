@@ -3737,7 +3737,8 @@ class SJa extends S {
   String get transcodeAfterDownload => 'ダウンロード後に自動変換';
 
   @override
-  String get transcodeAfterDownloadSubtitle => 'ダウンロードした WAV をその場で変換し、ファイル名は変更しません';
+  String get transcodeAfterDownloadSubtitle =>
+      'ダウンロードした WAV をその場で変換し、ファイル名は変更しません';
 
   @override
   String get transcodeKeepWav => 'WAV のまま（変換しない）';

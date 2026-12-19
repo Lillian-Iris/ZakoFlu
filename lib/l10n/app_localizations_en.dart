@@ -3845,7 +3845,8 @@ class SEn extends S {
   String get transcodeAfterDownload => 'Transcode after download';
 
   @override
-  String get transcodeAfterDownloadSubtitle => 'Convert downloaded WAV files in place; file names stay unchanged';
+  String get transcodeAfterDownloadSubtitle =>
+      'Convert downloaded WAV files in place; file names stay unchanged';
 
   @override
   String get transcodeKeepWav => 'Keep WAV (no transcoding)';
@@ -3869,7 +3870,8 @@ class SEn extends S {
   String get transcodeFailed => 'Transcoding failed';
 
   @override
-  String get transcodeUnsupportedPlatform => 'Transcoding is not supported on this platform';
+  String get transcodeUnsupportedPlatform =>
+      'Transcoding is not supported on this platform';
 
   @override
   String get transcodedBadge => 'Transcoded';

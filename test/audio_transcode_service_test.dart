@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kikoeru_flutter/src/models/transcode_format.dart';
 import 'package:kikoeru_flutter/src/services/audio_transcode_service.dart';
+import 'package:kikoeru_flutter/src/services/transcode_marker_service.dart';
 import 'package:path/path.dart' as p;
 
 void main() {
@@ -110,5 +111,66 @@ void main() {
     expect(missing.success, isFalse);
     expect(missing.error, TranscodeError.fileNotFound);
     expect(await track.exists(), isTrue);
+  });
+
+  test('transcodeFileInPlace keeps file name and writes validated marker',
+      () async {
+    final service = AudioTranscodeService.instance;
+    if (!service.isPlatformSupported) return;
+    if (!await service.isAvailable()) return;
+
+    final workDir = await Directory.systemTemp.createTemp('zakoflu_e2e_');
+    addTearDown(() async {
+      if (await workDir.exists()) await workDir.delete(recursive: true);
+    });
+    final track = File(p.join(workDir.path, '01.wav'));
+    final generated = await Process.run('ffmpeg', [
+      '-hide_banner',
+      '-loglevel',
+      'error',
+      '-f',
+      'lavfi',
+      '-i',
+      'sine=frequency=440:duration=1',
+      '-ar',
+      '44100',
+      '-ac',
+      '2',
+      track.path,
+    ]);
+    expect(generated.exitCode, 0, reason: generated.stderr.toString());
+    final originalSize = await track.length();
+
+    final result = await service.transcodeFileInPlace(
+      workDir: workDir,
+      relativePath: '01.wav',
+      filePath: track.path,
+      format: TranscodeFormat.flac,
+    );
+    expect(result.success, isTrue, reason: result.detail);
+    expect(p.basename(track.path), '01.wav');
+    expect(await track.exists(), isTrue);
+    final convertedSize = await track.length();
+    expect(convertedSize, lessThan(originalSize));
+
+    final entry = await TranscodeMarkerService.instance.entryFor(
+      workDir,
+      '01.wav',
+    );
+    expect(entry, isNotNull);
+    expect(entry!.format, TranscodeFormat.flac);
+    expect(entry.size, convertedSize);
+    expect(entry.originalSize, originalSize);
+
+    final leftovers = await workDir
+        .list()
+        .map((entity) => p.basename(entity.path))
+        .toList();
+    expect(
+      leftovers.where((name) =>
+          name.startsWith('.zakoflu_tmp_') ||
+          name.startsWith('.zakoflu_orig_')),
+      isEmpty,
+    );
   });
 }
