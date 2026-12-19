@@ -24,6 +24,7 @@ import '../widgets/work_detail/tag_vote_dialog.dart';
 import '../widgets/work_detail/add_tag_dialog.dart';
 import '../widgets/work_detail/recommendation_section.dart';
 import '../widgets/work_detail/work_title_header.dart';
+import '../widgets/translation_toggle_button.dart';
 import '../widgets/work_detail/work_metadata_sections.dart';
 import '../widgets/work_detail/work_stats_section.dart';
 import '../widgets/work_detail/work_extra_sections.dart';
@@ -536,7 +537,7 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
                       height: 20,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Icon(Icons.translate),
+                  : const ClearTranslationIcon(),
               onPressed:
                   _isClearingWorkTranslations ? null : _clearWorkTranslations,
               tooltip: S.of(context).clearWorkTranslation,

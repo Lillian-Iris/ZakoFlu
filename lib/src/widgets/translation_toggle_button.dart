@@ -1,5 +1,52 @@
 import 'package:flutter/material.dart';
 
+/// Translate icon with a diagonal slash, used for "clear translation" actions.
+class ClearTranslationIcon extends StatelessWidget {
+  const ClearTranslationIcon({super.key, this.size = 24});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = IconTheme.of(context).color ??
+        Theme.of(context).iconTheme.color ??
+        Colors.black;
+    return SizedBox(
+      width: size,
+      height: size,
+      child: CustomPaint(
+        foregroundPainter: _ClearTranslationSlashPainter(color: color),
+        child: Icon(Icons.translate, size: size, color: color),
+      ),
+    );
+  }
+}
+
+class _ClearTranslationSlashPainter extends CustomPainter {
+  const _ClearTranslationSlashPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = size.width * 0.1
+      ..strokeCap = StrokeCap.round;
+    final inset = size.width * 0.06;
+    canvas.drawLine(
+      Offset(size.width - inset, inset),
+      Offset(inset, size.height - inset),
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _ClearTranslationSlashPainter oldDelegate) {
+    return oldDelegate.color != color;
+  }
+}
+
 class TranslationToggleButton extends StatelessWidget {
   const TranslationToggleButton({
     super.key,

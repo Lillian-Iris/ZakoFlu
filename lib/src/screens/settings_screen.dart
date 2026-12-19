@@ -33,6 +33,7 @@ import '../widgets/liquid_glass_layout.dart';
 import '../widgets/radio_option_group.dart';
 import '../widgets/settings_option_dialog.dart';
 import '../widgets/confirmation_dialog.dart';
+import '../widgets/translation_toggle_button.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -1180,7 +1181,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
               TextButton.icon(
                 onPressed: () => _clearTranslationCache(context),
-                icon: const Icon(Icons.translate),
+                icon: const ClearTranslationIcon(),
                 label: Text(S.of(context).clearTranslationCache),
               ),
             ],
