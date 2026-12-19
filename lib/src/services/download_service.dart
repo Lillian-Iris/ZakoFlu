@@ -15,6 +15,7 @@ import 'kikoeru_api_service.dart';
 import 'download_path_service.dart';
 import 'download_file_path_service.dart';
 import 'local_work_metadata_service.dart';
+import 'resumable_downloader.dart';
 import 'log_service.dart';
 import 'transcode_marker_service.dart';
 
@@ -739,6 +740,88 @@ class DownloadService {
     }
   }
 
+  /// Best-effort: keep the task's saved byte progress in sync with the part
+  /// file so a failed task shows how much is already resumable.
+  Future<void> _refreshFailedTaskProgress(String taskId, String filePath) async {
+    try {
+      final part = File(ResumableDownloader.partFilePath(filePath));
+      if (!await part.exists()) return;
+      final size = await part.length();
+      final currentTask = _tasks.cast<DownloadTask?>().firstWhere(
+            (candidate) => candidate?.id == taskId,
+            orElse: () => null,
+          );
+      if (currentTask != null &&
+          currentTask.status == DownloadStatus.downloading &&
+          currentTask.downloadedBytes != size) {
+        _updateTask(currentTask.copyWith(downloadedBytes: size));
+      }
+    } catch (_) {}
+  }
+
+  /// Re-fetches /api/tracks/{workId} after a 403/404/410 on the stored
+  /// download URL and returns the refreshed media URL when it changed.
+  Future<String?> _refreshDownloadUrl(DownloadTask task) async {
+    final api = KikoeruApiService();
+    try {
+      final tracks = await api.getWorkTracks(task.workId, forceRefresh: true);
+      final wantedHash = task.hash?.trim();
+      Map<dynamic, dynamic>? matched;
+      if (wantedHash != null && wantedHash.isNotEmpty) {
+        for (final raw in tracks) {
+          if (raw is Map && raw['hash']?.toString() == wantedHash) {
+            matched = raw;
+            break;
+          }
+        }
+      }
+      matched ??= _findTrackByTitle(tracks, task.fileName);
+      if (matched == null) {
+        _log.warning('刷新下载链接失败: 未在文件列表中找到 ${task.fileName}', tag: 'Download');
+        return null;
+      }
+      var url = matched['mediaDownloadUrl']?.toString() ?? '';
+      if (url.isEmpty) {
+        final hash = matched['hash']?.toString() ?? '';
+        final title = matched['title']?.toString() ?? p.basename(task.fileName);
+        final hostRaw = StorageService.getString('server_host') ?? '';
+        if (hostRaw.isNotEmpty && hash.isNotEmpty) {
+          var host = hostRaw;
+          if (!host.startsWith('http://') && !host.startsWith('https://')) {
+            final local = host.startsWith('localhost') ||
+                host.startsWith('127.0.0.1') ||
+                host.startsWith('192.168.');
+            host = local ? 'http://$host' : 'https://$host';
+          }
+          host = host.replaceAll(RegExp(r'/+$'), '');
+          url = '$host/api/media/download/$hash/${Uri.encodeComponent(title)}';
+          final token = StorageService.getString('auth_token') ?? '';
+          if (token.isNotEmpty && !url.contains('token=')) {
+            url = '$url?token=$token';
+          }
+        }
+      }
+      if (url.isEmpty) return null;
+      _log.info('已刷新下载链接: ${task.fileName}', tag: 'Download');
+      return url;
+    } catch (e) {
+      _log.warning('刷新下载链接失败: ${task.fileName} ($e)', tag: 'Download');
+      return null;
+    } finally {
+      api.dispose();
+    }
+  }
+
+  Map<dynamic, dynamic>? _findTrackByTitle(List<dynamic> tracks, String fileName) {
+    final base = p.basename(fileName);
+    for (final raw in tracks) {
+      if (raw is! Map) continue;
+      final title = raw['title']?.toString();
+      if (title == base || title == fileName) return raw;
+    }
+    return null;
+  }
+
   bool _shouldAutoTranscode(String filePath) {
     if (!filePath.toLowerCase().endsWith('.wav')) return false;
     if (!AudioTranscodeService.instance.isPlatformSupported) return false;
@@ -842,12 +925,11 @@ class DownloadService {
       rootPath: workDir,
       relativePath: task.fileName,
     );
-    final tempFilePath = '$filePath.downloading'; // 临时文件路径
+    final tempFilePath = ResumableDownloader.partFilePath(filePath);
     final file = File(filePath);
-    final tempFile = File(tempFilePath);
 
     _log.debug(
-      '下载路径: filePath=$filePath, tempFile=$tempFilePath',
+      '下载路径: filePath=$filePath, tempFilePath=$tempFilePath',
       tag: 'Download',
     );
 
@@ -880,6 +962,8 @@ class DownloadService {
           _log.info('从缓存复制文件: $cachedPath -> $filePath', tag: 'Download');
           final cachedFile = File(cachedPath);
           if (await cachedFile.exists()) {
+            // 清掉可能残留的未完成 part/sidecar，避免覆盖后仍被扫描器隐藏
+            await ResumableDownloader.cleanup(filePath);
             await cachedFile.copy(filePath);
             final copiedLength = await file.length();
 
@@ -900,70 +984,117 @@ class DownloadService {
         }
       }
 
-      // 缓存不存在,从网络下载
+      // 缓存不存在，从网络下载（支持 Range 断点续传与失败重试）
       // 节流：限制进度更新频率
       int lastUpdateTime = 0;
       const updateInterval = 500; // 500ms 更新一次
-      int? firstReportedTotal; // 记录首次收到的total，用于诊断进度跳变
+      int? firstReportedTotal; // 记录首次收到的 total，用于诊断进度跳变
 
+      void reportProgress(int downloaded, int? total) {
+        final now = DateTime.now().millisecondsSinceEpoch;
+        if (total == null || total <= 0) {
+          if (now - lastUpdateTime <= updateInterval) return;
+          lastUpdateTime = now;
+          final currentTask = _tasks.cast<DownloadTask?>().firstWhere(
+                (candidate) => candidate?.id == task.id,
+                orElse: () => null,
+              );
+          if (currentTask?.status == DownloadStatus.downloading) {
+            _updateTask(
+              currentTask!.copyWith(downloadedBytes: downloaded),
+            );
+          }
+          return;
+        }
+
+        // 诊断：检测服务器报告的总大小是否变化（可能导致进度条跳变）
+        if (firstReportedTotal == null) {
+          firstReportedTotal = total;
+          if (task.totalBytes != null &&
+              task.totalBytes! > 0 &&
+              task.totalBytes != total) {
+            _log.warning(
+              '服务器报告的文件大小($total)与任务记录的大小(${task.totalBytes})不一致: ${task.fileName}',
+              tag: 'Download',
+            );
+          }
+        } else if (firstReportedTotal != total) {
+          _log.warning(
+            '下载过程中文件总大小发生变化: $firstReportedTotal -> $total (${task.fileName})',
+            tag: 'Download',
+          );
+          firstReportedTotal = total;
+        }
+
+        if (now - lastUpdateTime > updateInterval || downloaded >= total) {
+          lastUpdateTime = now;
+          final currentTask = _tasks.cast<DownloadTask?>().firstWhere(
+                (candidate) => candidate?.id == task.id,
+                orElse: () => null,
+              );
+          if (currentTask?.status == DownloadStatus.downloading) {
+            _updateTask(
+              currentTask!.copyWith(
+                downloadedBytes: downloaded,
+                totalBytes: total,
+              ),
+            );
+          }
+        }
+      }
 
       _log.info(
         '开始网络下载: ${task.fileName}, url=${task.downloadUrl}',
         tag: 'Download',
       );
 
-      // 下载到临时文件，完成后再重命名
-      await _dio.download(
-        task.downloadUrl,
-        tempFilePath,
-        options: options,
+      final result = await ResumableDownloader(dio: _dio).download(
+        url: task.downloadUrl,
+        filePath: filePath,
         cancelToken: cancelToken,
-        onReceiveProgress: (received, total) {
-          if (total != -1) {
-            // 诊断：检测服务器报告的总大小是否变化（可能导致进度条跳变）
-            if (firstReportedTotal == null) {
-              firstReportedTotal = total;
-              if (task.totalBytes != null &&
-                  task.totalBytes! > 0 &&
-                  task.totalBytes != total) {
-                _log.warning(
-                  '服务器报告的文件大小($total)与任务记录的大小(${task.totalBytes})不一致: ${task.fileName}',
-                  tag: 'Download',
-                );
-              }
-            } else if (firstReportedTotal != total) {
-              _log.warning(
-                '下载过程中文件总大小发生变化: $firstReportedTotal -> $total (${task.fileName})',
-                tag: 'Download',
-              );
-              firstReportedTotal = total;
-            }
-
-            final now = DateTime.now().millisecondsSinceEpoch;
-            // 只在间隔足够时才更新，避免过于频繁的更新
-            if (now - lastUpdateTime > updateInterval || received == total) {
-              lastUpdateTime = now;
-              final currentTask = _tasks.cast<DownloadTask?>().firstWhere(
+        headers: Map<String, dynamic>.from(options.headers ?? const {}),
+        expectedTotalBytes: task.totalBytes,
+        onProgress: reportProgress,
+        urlRefresher: () => _refreshDownloadUrl(task),
+        onUrlChanged: (newUrl) {
+          final current = _tasks.cast<DownloadTask?>().firstWhere(
                 (candidate) => candidate?.id == task.id,
                 orElse: () => null,
               );
-              if (currentTask?.status == DownloadStatus.downloading) {
-                _updateTask(
-                  currentTask!.copyWith(
-                    downloadedBytes: received,
-                    totalBytes: total,
-                  ),
-                ); // 不立即保存，使用延迟保存
-              }
-            }
+          if (current != null && current.downloadUrl != newUrl) {
+            _log.info(
+              '下载链接已更新: ${task.fileName}',
+              tag: 'Download',
+            );
+            _updateTask(current.copyWith(downloadUrl: newUrl), immediate: true);
           }
         },
       );
 
-      // 下载完成，重命名临时文件为最终文件
-      await tempFile.rename(filePath);
+      _log.info(
+        '下载完成: ${task.fileName} (${result.bytes} 字节, 续传自 ${result.resumedFrom} 字节)',
+        tag: 'Download',
+      );
 
-      _log.info('下载完成: ${task.fileName}', tag: 'Download');
+      // 从 _tasks 获取当前版本以保留进度数据，并在需要时原地转码（文件名不变）
+      final latestTask = _tasks.cast<DownloadTask?>().firstWhere(
+            (candidate) => candidate?.id == task.id,
+            orElse: () => null,
+          );
+      if (latestTask != null &&
+          latestTask.status == DownloadStatus.downloading) {
+        _updateTask(
+          latestTask.copyWith(
+            downloadedBytes: result.bytes,
+            totalBytes: result.bytes,
+          ),
+        );
+      }
+      await _completeDownloadedFile(
+        baseTask: latestTask ?? task,
+        workDir: workDir,
+        filePath: filePath,
+      );
 
       // 从 _tasks 获取当前版本以保留进度数据，并在需要时原地转码（文件名不变）
       await _completeDownloadedFile(
@@ -975,20 +1106,38 @@ class DownloadService {
         _cancelTokens.remove(task.id);
       }
     } catch (e) {
-      if (e is DioException && e.type == DioExceptionType.cancel) {
+      if (e is DownloadCancelledException ||
+          (e is DioException && e.type == DioExceptionType.cancel)) {
         _log.info('下载已取消: ${task.fileName}', tag: 'Download');
         final currentTask = _tasks.cast<DownloadTask?>().firstWhere(
           (candidate) => candidate?.id == task.id,
           orElse: () => null,
         );
-        // A pause/resume or delete may have changed the state while Dio was
-        // unwinding. Do not overwrite that newer state with a stale snapshot.
+        // A pause/resume or delete may have changed the state while the
+        // download was unwinding. Do not overwrite that newer state.
         if (currentTask?.status == DownloadStatus.downloading) {
+          var downloaded = currentTask!.downloadedBytes;
+          try {
+            final part = File(ResumableDownloader.partFilePath(filePath));
+            if (await part.exists()) {
+              downloaded = await part.length();
+            }
+          } catch (_) {}
           _updateTask(
-            currentTask!.copyWith(status: DownloadStatus.paused),
+            currentTask.copyWith(
+              status: DownloadStatus.paused,
+              downloadedBytes: downloaded,
+            ),
             immediate: true,
           );
         }
+      } else if (e is DownloadFailedException) {
+        _log.error(
+          '下载失败: ${task.fileName}, error=$e',
+          tag: 'Download',
+        );
+        await _refreshFailedTaskProgress(task.id, filePath);
+        _markTaskFailedIfCurrent(task.id, e);
       } else if (e is PathNotFoundException) {
         _log.error(
           '路径不存在: ${task.fileName}, filePath=$filePath, error=$e',
@@ -1155,6 +1304,15 @@ class DownloadService {
     }
 
     _tasks.removeWhere((t) => t.id == taskId);
+    // 清理未完成下载留下的 part 文件与 sidecar 元数据
+    try {
+      final workDir = await _getWorkDownloadDirectory(workId);
+      final filePath = DownloadFilePathService.localPathForRelativePath(
+        rootPath: workDir,
+        relativePath: task.fileName,
+      );
+      await ResumableDownloader.cleanup(filePath);
+    } catch (_) {}
     await _saveTasks();
     _tasksController.add(List.from(_tasks));
   }
@@ -1185,8 +1343,9 @@ class DownloadService {
         throw FileSystemException('文件不在作品目录内', file.path);
       }
 
-      // 删除文件
+      // 删除文件（以及可能残留的未完成 part/sidecar）
       await file.delete();
+      await ResumableDownloader.cleanup(file.path);
       _log.info('已删除文件: $relativePath', tag: 'Download');
 
       // 清理该文件的转码标记，避免标记残留
