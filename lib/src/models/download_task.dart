@@ -74,6 +74,7 @@ class DownloadTask extends Equatable {
     DateTime? createdAt,
     DateTime? completedAt,
     Map<String, dynamic>? workMetadata,
+    bool clearError = false,
   }) {
     return DownloadTask(
       id: id ?? this.id,
@@ -86,7 +87,7 @@ class DownloadTask extends Equatable {
       totalBytes: totalBytes ?? this.totalBytes,
       downloadedBytes: downloadedBytes ?? this.downloadedBytes,
       status: status ?? this.status,
-      error: error ?? this.error,
+      error: clearError ? null : (error ?? this.error),
       createdAt: createdAt ?? this.createdAt,
       completedAt: completedAt ?? this.completedAt,
       workMetadata: workMetadata ?? this.workMetadata,

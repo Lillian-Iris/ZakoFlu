@@ -15,6 +15,8 @@ import java.util.concurrent.Executors
  * "com.meteor.kikoeruflutter/flac_encoder":
  *  - encodeFlac(input, output, compressionLevel, threads) -> result code
  *    (0 = success, 1 = unsupported input/fallback to ffmpeg, other = error)
+ *  - verifyFlac(path) -> result code
+ *    (0 = valid, 1 = not a native FLAC stream, 2 = decode/MD5 failure)
  */
 object FlacEncoder {
     private const val TAG = "ZakoFlac"
@@ -38,6 +40,8 @@ object FlacEncoder {
         compressionLevel: Int,
         threads: Int,
     ): Int
+
+    private external fun nativeVerifyFlac(path: String): Int
 
     fun initialize(messenger: BinaryMessenger) {
         val channel = MethodChannel(messenger, CHANNEL)
@@ -68,6 +72,32 @@ object FlacEncoder {
                                 result.success(code)
                             } catch (_: Throwable) {
                                 // Activity may have gone away while encoding.
+                            }
+                        }
+                    }
+                }
+                "verifyFlac" -> {
+                    val path = call.argument<String>("path")
+                    if (path.isNullOrEmpty()) {
+                        result.error("invalid_args", "path is required", null)
+                        return@setMethodCallHandler
+                    }
+                    workers.execute {
+                        val code = if (!nativeLoaded) {
+                            -98
+                        } else {
+                            try {
+                                nativeVerifyFlac(path)
+                            } catch (t: Throwable) {
+                                Log.e(TAG, "nativeVerifyFlac failed", t)
+                                -99
+                            }
+                        }
+                        mainHandler.post {
+                            try {
+                                result.success(code)
+                            } catch (_: Throwable) {
+                                // Activity may have gone away while verifying.
                             }
                         }
                     }

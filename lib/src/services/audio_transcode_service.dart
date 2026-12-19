@@ -3,13 +3,13 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:ffmpeg_kit_flutter_new_min/ffmpeg_kit.dart';
-import 'package:ffmpeg_kit_flutter_new_min/ffprobe_kit.dart';
 import 'package:ffmpeg_kit_flutter_new_min/return_code.dart';
 import 'package:ffmpeg_kit_flutter_new_min/session.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 
 import '../models/transcode_format.dart';
+import 'audio_integrity_service.dart';
 import 'log_service.dart';
 import 'transcode_marker_service.dart';
 
@@ -20,6 +20,8 @@ enum TranscodeError {
   notWavFile,
   ffmpegMissing,
   encodeFailed,
+  sourceVerificationFailed,
+  outputVerificationFailed,
   replaceFailed,
   markerFailed,
 }
@@ -102,6 +104,7 @@ class AudioTranscodeService {
   static final AudioTranscodeService instance = AudioTranscodeService._();
 
   final LogService _log = LogService.instance;
+  final AudioIntegrityService _integrity = AudioIntegrityService.instance;
   static const int flacCompressionLevel = 5;
   static const MethodChannel _flacChannel =
       MethodChannel('com.meteor.kikoeruflutter/flac_encoder');
@@ -247,8 +250,21 @@ class AudioTranscodeService {
     // Some files have a .wav suffix but actually contain AAC/ALAC/FLAC/MP4
     // data. Detect the real content so we neither feed non-PCM input to
     // libFLAC nor re-encode a file that is already in the target codec.
-    final sourceCodec = await _detectAudioCodec(filePath);
+    final sourceCodec = await _integrity.detectAudioCodec(filePath);
     if (_matchesTargetCodec(sourceCodec, format)) {
+      final verify = await _integrity.verifyFile(filePath);
+      if (!verify.success) {
+        _log.error(
+          '[Transcode] 源文件校验失败: $relativePath: ${verify.detail}',
+          tag: 'Transcode',
+        );
+        return TranscodeResult.failure(
+          TranscodeError.sourceVerificationFailed,
+          detail: verify.detail,
+          originalSize: originalSize,
+          format: format,
+        );
+      }
       _log.info(
         '[Transcode] 跳过已是目标编码的文件: $relativePath '
         '检测编码=${sourceCodec ?? 'unknown'} 目标=${format.displayName}',
@@ -279,6 +295,20 @@ class AudioTranscodeService {
       return TranscodeResult.ok(
         convertedSize: originalSize,
         originalSize: existingMarker?.originalSize ?? originalSize,
+        format: format,
+      );
+    }
+
+    final sourceVerify = await _integrity.verifyFile(filePath);
+    if (!sourceVerify.success) {
+      _log.error(
+        '[Transcode] 源文件校验失败: $relativePath: ${sourceVerify.detail}',
+        tag: 'Transcode',
+      );
+      return TranscodeResult.failure(
+        TranscodeError.sourceVerificationFailed,
+        detail: sourceVerify.detail,
+        originalSize: originalSize,
         format: format,
       );
     }
@@ -327,6 +357,22 @@ class AudioTranscodeService {
           TranscodeError.encodeFailed,
           detail: 'encoder produced no output',
           originalSize: originalSize,
+        );
+      }
+
+      final outputVerify = await _integrity.verifyFile(tempPath);
+      if (!outputVerify.success) {
+        await _deleteQuietly(tempFile);
+        _log.error(
+          '[Transcode] 输出文件校验失败: $relativePath '
+          '(${format.displayName}): ${outputVerify.detail}',
+          tag: 'Transcode',
+        );
+        return TranscodeResult.failure(
+          TranscodeError.outputVerificationFailed,
+          detail: outputVerify.detail,
+          originalSize: originalSize,
+          format: format,
         );
       }
 
@@ -584,122 +630,6 @@ class AudioTranscodeService {
       TranscodeFormat.aac => codec == 'aac',
       TranscodeFormat.none => false,
     };
-  }
-
-  Future<String?> _detectAudioCodec(String path) async {
-    final sniffed = await _sniffHeaderCodec(path);
-    if (sniffed != null && sniffed != 'wav_other') return sniffed;
-    return _probeAudioCodec(path);
-  }
-
-  Future<String?> _sniffHeaderCodec(String path) async {
-    RandomAccessFile? raf;
-    try {
-      raf = await File(path).open();
-      final fileLength = await raf.length();
-      if (fileLength < 4) return null;
-      final bytes = await raf.read(math.min<int>(fileLength, 4096));
-      if (bytes.length >= 4 && _ascii(bytes, 0, 4) == 'fLaC') {
-        return 'flac';
-      }
-      if (bytes.length >= 12 &&
-          _ascii(bytes, 0, 4) == 'RIFF' &&
-          _ascii(bytes, 8, 12) == 'WAVE') {
-        return _wavCodecFromHeader(bytes);
-      }
-      if (bytes.length >= 2 &&
-          bytes[0] == 0xFF &&
-          (bytes[1] & 0xF6) == 0xF0) {
-        return 'aac';
-      }
-      return null;
-    } catch (_) {
-      return null;
-    } finally {
-      await raf?.close();
-    }
-  }
-
-  String _ascii(List<int> bytes, int start, int end) {
-    return String.fromCharCodes(bytes.sublist(start, end));
-  }
-
-  String? _wavCodecFromHeader(List<int> bytes) {
-    var pos = 12;
-    while (pos + 8 <= bytes.length) {
-      final id = _ascii(bytes, pos, pos + 4);
-      final size = bytes[pos + 4] |
-          (bytes[pos + 5] << 8) |
-          (bytes[pos + 6] << 16) |
-          (bytes[pos + 7] << 24);
-      final payload = pos + 8;
-      if (id == 'fmt ' && payload + 16 <= bytes.length) {
-        final formatTag = bytes[payload] | (bytes[payload + 1] << 8);
-        final channels = bytes[payload + 2] | (bytes[payload + 3] << 8);
-        final blockAlign = bytes[payload + 12] | (bytes[payload + 13] << 8);
-        final bits = bytes[payload + 14] | (bytes[payload + 15] << 8);
-        var actualTag = formatTag;
-        var validBits = bits;
-        if (formatTag == 0xFFFE) {
-          if (size < 40 || payload + 40 > bytes.length) return 'wav_other';
-          validBits = bytes[payload + 18] | (bytes[payload + 19] << 8);
-          actualTag = bytes[payload + 24] | (bytes[payload + 25] << 8);
-        }
-        final pcmLike = actualTag == 1 &&
-            (bits == 8 || bits == 16 || bits == 24 || bits == 32) &&
-            (validBits == 0 || validBits == bits) &&
-            channels >= 1 &&
-            channels <= 8 &&
-            blockAlign == channels * (bits ~/ 8);
-        return pcmLike ? 'pcm' : 'wav_other';
-      }
-      if (id == 'data') return 'wav_other';
-      final next = payload + size + (size & 1);
-      if (next <= pos) return 'wav_other';
-      pos = next;
-    }
-    return 'wav_other';
-  }
-
-  Future<String?> _probeAudioCodec(String path) async {
-    if (Platform.isAndroid) {
-      try {
-        final session = await FFprobeKit.getMediaInformation(path);
-        final information = session.getMediaInformation();
-        if (information == null) return null;
-        for (final stream in information.getStreams()) {
-          if (stream.getType() == 'audio') {
-            final codec = stream.getCodec();
-            if (codec != null && codec.isNotEmpty) {
-              return codec.toLowerCase();
-            }
-          }
-        }
-      } catch (_) {}
-      return null;
-    }
-    if (Platform.isLinux) {
-      try {
-        final result = await Process.run('ffprobe', [
-          '-v',
-          'error',
-          '-select_streams',
-          'a:0',
-          '-show_entries',
-          'stream=codec_name',
-          '-of',
-          'default=noprint_wrappers=1:nokey=1',
-          path,
-        ]);
-        if (result.exitCode == 0) {
-          for (final line in result.stdout.toString().split('\n')) {
-            final codec = line.trim();
-            if (codec.isNotEmpty) return codec.toLowerCase();
-          }
-        }
-      } catch (_) {}
-    }
-    return null;
   }
 
   Future<String?> _encodeDesktop({

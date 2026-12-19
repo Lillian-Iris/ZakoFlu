@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 import '../models/download_task.dart';
 import '../models/transcode_format.dart';
 import '../utils/file_icon_utils.dart';
+import 'audio_integrity_service.dart';
 import 'audio_transcode_service.dart';
 import 'cache_service.dart';
 import 'storage_service.dart';
@@ -896,6 +897,7 @@ class DownloadService {
     final format = TranscodeFormat.fromValue(
       StorageService.getString(TranscodeFormat.preferenceKey),
     );
+    var verified = false;
     if (format.isEnabled &&
         filePath.toLowerCase().endsWith('.wav') &&
         AudioTranscodeService.instance.isPlatformSupported) {
@@ -925,24 +927,104 @@ class DownloadService {
         current = newSize != null
             ? after.copyWith(totalBytes: newSize, downloadedBytes: newSize)
             : after;
+        verified = true;
+      } else if (result.error == TranscodeError.sourceVerificationFailed) {
+        _log.error(
+          '下载文件校验失败，删除损坏文件并标记任务失败: ${baseTask.fileName} '
+          '(${result.detail ?? ''})',
+          tag: 'Download',
+        );
+        return _handleCorruptDownload(
+          current: after,
+          workDir: workDir,
+          filePath: filePath,
+          detail: result.detail ?? '源文件校验失败',
+        );
       } else {
         _log.warning(
-          '自动转码失败，保留原文件: ${baseTask.fileName} '
+          '${result.error == TranscodeError.outputVerificationFailed ? '自动转码输出校验失败' : '自动转码失败'}，'
+          '保留原文件: ${baseTask.fileName} '
           '(${result.error?.name}: ${result.detail ?? ''})',
           tag: 'Download',
         );
         current = after;
+        // transcodeFileInPlace verified the source before encoding, so the
+        // untouched original is still a verified playable file.
+        verified = true;
       }
     } else {
       current = findCurrent() ?? current;
     }
 
+    if (!verified) {
+      final verify = await AudioIntegrityService.instance.verifyFile(
+        filePath,
+        expectedBytes: baseTask.totalBytes ?? current.totalBytes,
+      );
+      if (!verify.success) {
+        _log.error(
+          '下载文件校验失败，删除损坏文件并标记任务失败: ${baseTask.fileName} '
+          '(${verify.detail ?? ''})',
+          tag: 'Download',
+        );
+        return _handleCorruptDownload(
+          current: current,
+          workDir: workDir,
+          filePath: filePath,
+          detail: verify.detail ?? '可播放性校验失败',
+        );
+      }
+      _log.info(
+        '下载文件校验通过: ${baseTask.fileName} '
+        '(${verify.codec ?? 'unknown'})',
+        tag: 'Download',
+      );
+    }
+
     final completed = current.copyWith(
       status: DownloadStatus.completed,
       completedAt: current.completedAt ?? DateTime.now(),
+      clearError: true,
     );
     _updateTask(completed, immediate: true);
     return completed;
+  }
+
+  /// Removes a corrupt downloaded file and its marker, then leaves the task in
+  /// the failed state so the existing "重试" action can download it again.
+  Future<DownloadTask> _handleCorruptDownload({
+    required DownloadTask current,
+    required String workDir,
+    required String filePath,
+    required String detail,
+  }) async {
+    try {
+      await ResumableDownloader.cleanup(filePath);
+    } catch (_) {}
+    try {
+      final file = File(filePath);
+      if (await file.exists()) await file.delete();
+    } catch (e) {
+      _log.warning('删除损坏文件失败: $filePath: $e', tag: 'Download');
+    }
+    try {
+      await TranscodeMarkerService.instance.removeEntry(
+        Directory(workDir),
+        current.fileName,
+      );
+    } catch (e) {
+      _log.warning(
+        '清理损坏文件的转码标记失败: ${current.fileName}: $e',
+        tag: 'Download',
+      );
+    }
+    final failed = current.copyWith(
+      status: DownloadStatus.failed,
+      error: '文件校验失败，已删除损坏文件，可点击重试重新下载：$detail',
+      downloadedBytes: 0,
+    );
+    _updateTask(failed, immediate: true);
+    return failed;
   }
 
   Future<void> _startDownload(DownloadTask task) async {
@@ -1015,19 +1097,34 @@ class DownloadService {
             await cachedFile.copy(filePath);
             final copiedLength = await file.length();
 
-            final completedTask = await _completeDownloadedFile(
-              baseTask: task.copyWith(
-                downloadedBytes: copiedLength,
-                totalBytes: copiedLength,
-              ),
-              workDir: workDir,
-              filePath: filePath,
-            );
-            _log.debug('缓存复制完成: ${completedTask.fileName}', tag: 'Download');
-            if (identical(_cancelTokens[task.id], cancelToken)) {
-              _cancelTokens.remove(task.id);
+            final cachedVerify =
+                await AudioIntegrityService.instance.verifyFile(filePath);
+            if (!cachedVerify.success) {
+              _log.warning(
+                '缓存文件校验失败，改为网络下载: $cachedPath '
+                '(${cachedVerify.detail ?? ''})',
+                tag: 'Download',
+              );
+              await ResumableDownloader.cleanup(filePath);
+              try {
+                if (await file.exists()) await file.delete();
+              } catch (_) {}
+            } else {
+              final completedTask = await _completeDownloadedFile(
+                baseTask: task.copyWith(
+                  downloadedBytes: copiedLength,
+                  totalBytes: copiedLength,
+                ),
+                workDir: workDir,
+                filePath: filePath,
+              );
+              _log.debug('缓存复制完成: ${completedTask.fileName}',
+                  tag: 'Download');
+              if (identical(_cancelTokens[task.id], cancelToken)) {
+                _cancelTokens.remove(task.id);
+              }
+              return;
             }
-            return;
           }
         }
       }
@@ -1143,13 +1240,6 @@ class DownloadService {
       }
       await _completeDownloadedFile(
         baseTask: latestTask ?? task,
-        workDir: workDir,
-        filePath: filePath,
-      );
-
-      // 从 _tasks 获取当前版本以保留进度数据，并在需要时原地转码（文件名不变）
-      await _completeDownloadedFile(
-        baseTask: task,
         workDir: workDir,
         filePath: filePath,
       );
@@ -1279,7 +1369,7 @@ class DownloadService {
         (task.status == DownloadStatus.paused ||
             task.status == DownloadStatus.failed)) {
       _updateTask(
-        task.copyWith(status: DownloadStatus.pending),
+        task.copyWith(status: DownloadStatus.pending, clearError: true),
         immediate: true,
       );
       unawaited(_processQueue());
@@ -1305,7 +1395,9 @@ class DownloadService {
         continue;
       }
 
-      _updateTask(task.copyWith(status: DownloadStatus.pending));
+      _updateTask(
+        task.copyWith(status: DownloadStatus.pending, clearError: true),
+      );
       changed = true;
     }
 

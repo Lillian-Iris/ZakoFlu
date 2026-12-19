@@ -1,6 +1,7 @@
 #include <jni.h>
 
 #include <android/log.h>
+#include <FLAC/stream_decoder.h>
 #include <FLAC/stream_encoder.h>
 
 #include <algorithm>
@@ -176,6 +177,81 @@ inline int32_t decodeSample(const uint8_t* p, int bitsPerSample) {
     }
 }
 
+struct FlacVerifyContext {
+    int errors = 0;
+};
+
+FLAC__StreamDecoderWriteStatus verifyWriteCallback(
+    const FLAC__StreamDecoder* /*decoder*/,
+    const FLAC__Frame* /*frame*/,
+    const FLAC__int32* const /*buffer*/[],
+    void* /*client_data*/) {
+    return FLAC__STREAM_DECODER_WRITE_STATUS_CONTINUE;
+}
+
+void verifyMetadataCallback(const FLAC__StreamDecoder* /*decoder*/,
+                            const FLAC__StreamMetadata* /*metadata*/,
+                            void* /*client_data*/) {}
+
+void verifyErrorCallback(const FLAC__StreamDecoder* /*decoder*/,
+                         FLAC__StreamDecoderErrorStatus /*status*/,
+                         void* client_data) {
+    auto* context = static_cast<FlacVerifyContext*>(client_data);
+    if (context) context->errors++;
+}
+
+// Full FLAC decode + STREAMINFO MD5 verification.
+// 0 = valid, 1 = not a native FLAC stream (caller may fall back), 2 = corrupt.
+int verifyFlacFile(const char* path) {
+    FILE* file = fopen(path, "rb");
+    if (!file) {
+        LOGE("verify: cannot open %s", path);
+        return kResultEncodeFailed;
+    }
+    uint8_t magic[4] = {0, 0, 0, 0};
+    const size_t read = fread(magic, 1, sizeof(magic), file);
+    fclose(file);
+    if (read != sizeof(magic) || std::memcmp(magic, "fLaC", 4) != 0) {
+        LOGW("verify: not a native FLAC stream: %s", path);
+        return kResultUnsupported;
+    }
+
+    FLAC__StreamDecoder* decoder = FLAC__stream_decoder_new();
+    if (!decoder) {
+        LOGE("verify: FLAC__stream_decoder_new failed");
+        return kResultEncodeFailed;
+    }
+    FLAC__stream_decoder_set_md5_checking(decoder, true);
+    FlacVerifyContext context;
+    const FLAC__StreamDecoderInitStatus initStatus =
+        FLAC__stream_decoder_init_file(
+            decoder, path, verifyWriteCallback, verifyMetadataCallback,
+            verifyErrorCallback, &context);
+    if (initStatus != FLAC__STREAM_DECODER_INIT_STATUS_OK) {
+        LOGE("verify: libFLAC decoder init failed: %d",
+             static_cast<int>(initStatus));
+        FLAC__stream_decoder_delete(decoder);
+        return kResultEncodeFailed;
+    }
+
+    const FLAC__bool decoded =
+        FLAC__stream_decoder_process_until_end_of_stream(decoder);
+    const FLAC__StreamDecoderState state =
+        FLAC__stream_decoder_get_state(decoder);
+    const FLAC__bool finished = FLAC__stream_decoder_finish(decoder);
+    FLAC__stream_decoder_delete(decoder);
+
+    if (!decoded || !finished || context.errors > 0) {
+        LOGE("verify: libFLAC decode/MD5 failed (decoded=%d finished=%d "
+             "errors=%d state=%d): %s",
+             decoded ? 1 : 0, finished ? 1 : 0, context.errors,
+             static_cast<int>(state), path);
+        return kResultEncodeFailed;
+    }
+    LOGI("libFLAC verify ok: %s", path);
+    return kResultOk;
+}
+
 int encodeWavToFlac(const char* inputPath,
                     const char* outputPath,
                     int compressionLevel,
@@ -327,6 +403,16 @@ Java_com_meteor_kikoeruflutter_FlacEncoder_nativeEncodeWavToFlac(
     return encodeWavToFlac(input.c_str(), output.c_str(),
                            static_cast<int>(compressionLevel),
                            static_cast<int>(threads));
+}
+
+JNIEXPORT jint JNICALL
+Java_com_meteor_kikoeruflutter_FlacEncoder_nativeVerifyFlac(
+    JNIEnv* env,
+    jobject /*thiz*/,
+    jstring path) {
+    const std::string input = jstringToUtf8(env, path);
+    if (input.empty()) return kResultEncodeFailed;
+    return verifyFlacFile(input.c_str());
 }
 
 }  // extern "C"

@@ -250,4 +250,49 @@ void main() {
     expect(flacEntry, isNotNull);
     expect(flacEntry!.format, TranscodeFormat.flac);
   });
+
+  test('truncated WAV source is rejected and left untouched', () async {
+    final service = AudioTranscodeService.instance;
+    if (!service.isPlatformSupported) return;
+    if (!await service.isAvailable()) return;
+
+    final workDir = await Directory.systemTemp.createTemp('zakoflu_truncated_');
+    addTearDown(() async {
+      if (await workDir.exists()) await workDir.delete(recursive: true);
+    });
+    final source = File(p.join(workDir.path, 'broken.wav'));
+    final generated = await Process.run('ffmpeg', [
+      '-hide_banner',
+      '-loglevel',
+      'error',
+      '-f',
+      'lavfi',
+      '-i',
+      'sine=frequency=440:duration=1',
+      '-ar',
+      '44100',
+      '-ac',
+      '2',
+      '-c:a',
+      'pcm_s16le',
+      source.path,
+    ]);
+    expect(generated.exitCode, 0, reason: generated.stderr.toString());
+    final bytes = await source.readAsBytes();
+    final truncatedBytes = bytes.sublist(0, bytes.length - 2048);
+    await source.writeAsBytes(truncatedBytes);
+
+    final result = await service.transcodeFileInPlace(
+      workDir: workDir,
+      relativePath: 'broken.wav',
+      filePath: source.path,
+      format: TranscodeFormat.flac,
+    );
+    expect(result.success, isFalse);
+    expect(result.error, TranscodeError.sourceVerificationFailed);
+    expect(await source.readAsBytes(), truncatedBytes);
+    final marker = await TranscodeMarkerService.instance
+        .entryFor(workDir, 'broken.wav');
+    expect(marker, isNull);
+  });
 }
