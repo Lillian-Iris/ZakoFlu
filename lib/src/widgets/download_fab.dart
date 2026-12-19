@@ -20,7 +20,7 @@ class DownloadFab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<List<DownloadTask>>(
-      stream: DownloadService.instance.tasksStream,
+      stream: DownloadService.instance.taskStateStream,
       builder: (context, snapshot) {
         final activeCount = DownloadService.instance.activeDownloadCount;
 

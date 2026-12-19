@@ -541,7 +541,7 @@ class _LocalDownloadsScreenState extends ConsumerState<LocalDownloadsScreen>
     super.build(context);
 
     return StreamBuilder<List<DownloadTask>>(
-      stream: DownloadService.instance.tasksStream,
+      stream: DownloadService.instance.taskStateStream,
       initialData: DownloadService.instance.tasks,
       builder: (context, snapshot) {
         final tasks = snapshot.data ?? [];

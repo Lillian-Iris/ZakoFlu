@@ -12,6 +12,7 @@ import '../models/sort_options.dart';
 import '../providers/proxy_provider.dart';
 import '../providers/settings_provider.dart';
 import '../services/proxy_config.dart';
+import '../services/download_service.dart';
 import '../utils/l10n_extensions.dart';
 import '../utils/snackbar_util.dart';
 import '../widgets/radio_option_group.dart';
@@ -326,6 +327,43 @@ class PreferencesScreen extends ConsumerWidget {
     }
   }
 
+  void _showMaxConcurrentDownloadsDialog(
+    BuildContext pageContext,
+    WidgetRef ref,
+  ) {
+    final current = ref.read(maxConcurrentDownloadsProvider);
+    showDialog<void>(
+      context: pageContext,
+      builder: (dialogContext) => CommonOptionDialog<int>(
+        title: S.of(dialogContext).maxConcurrentDownloads,
+        description: S.of(dialogContext).maxConcurrentDownloadsSubtitle,
+        icon: Icons.download_for_offline_outlined,
+        value: current,
+        options: [
+          for (var n = DownloadService.minConcurrentDownloads;
+              n <= DownloadService.maxConcurrentDownloadsCap;
+              n++)
+            RadioOption<int>(
+              value: n,
+              title: Text('$n'),
+            ),
+        ],
+        onChanged: (value) async {
+          await ref
+              .read(maxConcurrentDownloadsProvider.notifier)
+              .setValue(value);
+          if (pageContext.mounted) {
+            SnackBarUtil.showSuccess(
+              pageContext,
+              S.of(pageContext).currentSettingLabel('$value'),
+            );
+          }
+          return true;
+        },
+      ),
+    );
+  }
+
   void _showPreloadThresholdDialog(BuildContext pageContext) {
     showDialog<void>(
       context: pageContext,
@@ -528,6 +566,16 @@ class PreferencesScreen extends ConsumerWidget {
                       _preloadValueLabel(context, preloadSettings),
                     ),
                 onTap: () => _showPreloadThresholdDialog(context),
+              ),
+              SettingsNavigationTile(
+                icon: Icons.download_for_offline_outlined,
+                title: S.of(context).maxConcurrentDownloads,
+                subtitle:
+                    '${S.of(context).maxConcurrentDownloadsSubtitle} · '
+                    '${ref.watch(maxConcurrentDownloadsProvider)} / '
+                    '${DownloadService.maxConcurrentDownloadsCap}',
+                onTap: () =>
+                    _showMaxConcurrentDownloadsDialog(context, ref),
               ),
               if (_supportsAudioGain(Theme.of(context).platform))
                 _AudioGainSettingsTile(ref: ref),

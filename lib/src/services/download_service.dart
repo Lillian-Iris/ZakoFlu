@@ -34,13 +34,25 @@ class DownloadService {
   final Map<String, Future<DownloadTask>> _pendingTaskAdds = {};
   final StreamController<List<DownloadTask>> _tasksController =
       StreamController<List<DownloadTask>>.broadcast();
+  // 只在任务状态/结构变化时广播，过滤纯进度更新，避免已下载页等无谓重建。
+  final StreamController<List<DownloadTask>> _taskStateController =
+      StreamController<List<DownloadTask>>.broadcast();
   final List<DownloadTask> _tasks = [];
   final Dio _dio = Dio();
   final LocalWorkMetadataService _localMetadataService =
       const LocalWorkMetadataService();
 
-  // 并发下载控制
-  static const int _maxConcurrentDownloads = 20;
+  // 并发下载控制（在「偏好设置」中可调，默认 5，范围 1–10）
+  static const int minConcurrentDownloads = 1;
+  static const int maxConcurrentDownloadsCap = 10;
+  static const int defaultConcurrentDownloads = 5;
+  static const String maxConcurrentDownloadsKey = 'max_concurrent_downloads';
+  int get _maxConcurrentDownloads {
+    final stored = StorageService.getInt(maxConcurrentDownloadsKey) ??
+        defaultConcurrentDownloads;
+    return stored.clamp(minConcurrentDownloads, maxConcurrentDownloadsCap);
+  }
+
   int _activeDownloadCount = 0;
   bool _isProcessingQueue = false;
 
@@ -48,7 +60,18 @@ class DownloadService {
   Timer? _saveTimer;
   bool _needsSave = false;
 
+  // 进度广播合并
+  static const Duration _progressNotifyInterval =
+      Duration(milliseconds: 300);
+  Timer? _progressNotifyTimer;
+  bool _progressNotifyPending = false;
+
   Stream<List<DownloadTask>> get tasksStream => _tasksController.stream;
+
+  /// 仅状态/结构变化（新增、暂停、恢复、完成、失败、删除、链接刷新等），
+  /// 不含下载进度的字节数更新。已下载列表、角标等只需订阅此流。
+  Stream<List<DownloadTask>> get taskStateStream =>
+      _taskStateController.stream;
   List<DownloadTask> get tasks => List.unmodifiable(_tasks);
 
   // 获取正在下载或等待下载的任务数量
@@ -63,6 +86,11 @@ class DownloadService {
 
   // 检查是否有任务正在下载
   bool get hasActiveDownloads => activeDownloadCount > 0;
+
+  /// 并发上限调大后可立即重新调度等待中的任务。
+  void kickQueue() {
+    unawaited(_processQueue());
+  }
 
   static const String _tasksKey = 'download_tasks';
 
@@ -605,7 +633,7 @@ class DownloadService {
 
         _tasks.add(task);
         await _saveTasks();
-        _tasksController.add(List.from(_tasks));
+        _emitTasksSnapshot(stateChanged: true);
 
         // 保存作品元数据到硬盘
         if (workMetadata != null) {
@@ -642,7 +670,7 @@ class DownloadService {
     );
 
     _tasks.add(task);
-    _tasksController.add(List.from(_tasks));
+    _emitTasksSnapshot(stateChanged: true);
 
     // 添加任务后立即保存
     await _saveTasks();
@@ -754,7 +782,10 @@ class DownloadService {
       if (currentTask != null &&
           currentTask.status == DownloadStatus.downloading &&
           currentTask.downloadedBytes != size) {
-        _updateTask(currentTask.copyWith(downloadedBytes: size));
+        _updateTask(
+          currentTask.copyWith(downloadedBytes: size),
+          progressOnly: true,
+        );
       }
     } catch (_) {}
   }
@@ -1002,6 +1033,7 @@ class DownloadService {
           if (currentTask?.status == DownloadStatus.downloading) {
             _updateTask(
               currentTask!.copyWith(downloadedBytes: downloaded),
+              progressOnly: true,
             );
           }
           return;
@@ -1038,6 +1070,7 @@ class DownloadService {
                 downloadedBytes: downloaded,
                 totalBytes: total,
               ),
+              progressOnly: true,
             );
           }
         }
@@ -1088,6 +1121,7 @@ class DownloadService {
             downloadedBytes: result.bytes,
             totalBytes: result.bytes,
           ),
+          progressOnly: true,
         );
       }
       await _completeDownloadedFile(
@@ -1314,7 +1348,7 @@ class DownloadService {
       await ResumableDownloader.cleanup(filePath);
     } catch (_) {}
     await _saveTasks();
-    _tasksController.add(List.from(_tasks));
+    _emitTasksSnapshot(stateChanged: true);
   }
 
   /// 删除单个文件（用于离线详情页）
@@ -1392,7 +1426,7 @@ class DownloadService {
       }
 
       await _saveTasks();
-      _tasksController.add(List.from(_tasks));
+      _emitTasksSnapshot(stateChanged: true);
     } catch (e) {
       _log.error('删除文件失败: $e', tag: 'Download');
       rethrow;
@@ -1459,29 +1493,62 @@ class DownloadService {
     return null;
   }
 
-  void _updateTask(DownloadTask updatedTask, {bool immediate = false}) {
-    final index = _tasks.indexWhere((t) => t.id == updatedTask.id);
-    if (index != -1) {
-      _tasks[index] = updatedTask;
-      _tasksController.add(List.from(_tasks));
-
-      // 对于下载进度更新，使用延迟保存避免频繁 I/O
-      if (immediate) {
-        _saveTasks();
-      } else {
-        _scheduleDelayedSave();
-      }
+  void _emitTasksSnapshot({required bool stateChanged}) {
+    final snapshot = List<DownloadTask>.from(_tasks);
+    _tasksController.add(snapshot);
+    if (stateChanged) {
+      _taskStateController.add(List<DownloadTask>.from(snapshot));
     }
   }
 
-  // 延迟保存，避免频繁的 I/O 操作
+  void _queueProgressNotification() {
+    _progressNotifyPending = true;
+    if (_progressNotifyTimer != null) return;
+    // 立即发出第一帧进度，之后在窗口内的多次进度合并为一次，避免高并发时
+    // 几十个任务各自广播导致 UI 每 500ms 重建几十次。
+    _emitTasksSnapshot(stateChanged: false);
+    _progressNotifyPending = false;
+    _progressNotifyTimer = Timer(_progressNotifyInterval, () {
+      _progressNotifyTimer = null;
+      if (_progressNotifyPending) {
+        _queueProgressNotification();
+      }
+    });
+  }
+
+  void _updateTask(
+    DownloadTask updatedTask, {
+    bool immediate = false,
+    bool progressOnly = false,
+  }) {
+    final index = _tasks.indexWhere((t) => t.id == updatedTask.id);
+    if (index == -1) return;
+    _tasks[index] = updatedTask;
+    if (progressOnly) {
+      _queueProgressNotification();
+    } else {
+      _progressNotifyPending = false;
+      _emitTasksSnapshot(stateChanged: true);
+    }
+
+    // 对于下载进度更新，使用延迟保存避免频繁 I/O
+    if (immediate) {
+      _saveTasks();
+    } else {
+      _scheduleDelayedSave();
+    }
+  }
+
+  // 延迟合并保存：首次进度更新后 2 秒写盘，期间不重置计时器，
+  // 否则几十个任务持续更新会让保存永远被推迟。
   void _scheduleDelayedSave() {
     _needsSave = true;
-    _saveTimer?.cancel();
+    if (_saveTimer != null) return;
     _saveTimer = Timer(const Duration(seconds: 2), () {
+      _saveTimer = null;
       if (_needsSave) {
-        _saveTasks();
         _needsSave = false;
+        _saveTasks();
       }
     });
   }
@@ -2107,7 +2174,7 @@ class DownloadService {
       }
 
       // 通知更新并保存
-      _tasksController.add(List.from(_tasks));
+      _emitTasksSnapshot(stateChanged: true);
       await _saveTasks();
 
       _log.info(
@@ -2133,7 +2200,10 @@ class DownloadService {
   void dispose() {
     _saveTimer?.cancel();
     _saveTimer = null;
+    _progressNotifyTimer?.cancel();
+    _progressNotifyTimer = null;
     _tasksController.close();
+    _taskStateController.close();
     for (final token in _cancelTokens.values) {
       token.cancel();
     }

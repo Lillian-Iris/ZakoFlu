@@ -97,7 +97,7 @@ class _MyScreenState extends ConsumerState<MyScreen>
       ),
       showFab: true,
       fabWidget: StreamBuilder<List<DownloadTask>>(
-        stream: DownloadService.instance.tasksStream,
+        stream: DownloadService.instance.taskStateStream,
         builder: (context, snapshot) {
           final activeCount = DownloadService.instance.activeDownloadCount;
           return Badge(

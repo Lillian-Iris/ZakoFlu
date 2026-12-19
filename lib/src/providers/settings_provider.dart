@@ -10,6 +10,7 @@ import '../models/audio_tap_playlist_mode.dart';
 import '../models/llm_api_protocol.dart';
 import '../models/sort_options.dart';
 import '../utils/persistent_enum_preference.dart';
+import '../services/download_service.dart';
 
 /// Triggers when Settings screen should refresh cache-related information.
 final settingsCacheRefreshTriggerProvider = StateProvider<int>((ref) => 0);
@@ -1146,6 +1147,56 @@ class KeepScreenAwakeNotifier extends StateNotifier<bool> {
 final keepScreenAwakeProvider =
     StateNotifierProvider<KeepScreenAwakeNotifier, bool>((ref) {
   return KeepScreenAwakeNotifier();
+});
+
+/// 最大同时下载数设置（1–10，默认 5）
+class MaxConcurrentDownloadsNotifier extends StateNotifier<int> {
+  MaxConcurrentDownloadsNotifier()
+      : super(DownloadService.defaultConcurrentDownloads) {
+    _loadPreference();
+  }
+
+  bool _changedLocally = false;
+
+  Future<void> _loadPreference() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (!mounted || _changedLocally) return;
+      final stored = prefs.getInt(DownloadService.maxConcurrentDownloadsKey);
+      state = (stored ?? DownloadService.defaultConcurrentDownloads).clamp(
+        DownloadService.minConcurrentDownloads,
+        DownloadService.maxConcurrentDownloadsCap,
+      );
+    } catch (_) {
+      if (!mounted) return;
+      state = DownloadService.defaultConcurrentDownloads;
+    }
+  }
+
+  Future<void> setValue(int value) async {
+    _changedLocally = true;
+    final normalized = value.clamp(
+      DownloadService.minConcurrentDownloads,
+      DownloadService.maxConcurrentDownloadsCap,
+    );
+    state = normalized;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt(
+        DownloadService.maxConcurrentDownloadsKey,
+        normalized,
+      );
+    } catch (_) {
+      // ignore persistence failure; in-memory value still applies
+    }
+    // 调大上限后立即调度等待中的任务
+    DownloadService.instance.kickQueue();
+  }
+}
+
+final maxConcurrentDownloadsProvider =
+    StateNotifierProvider<MaxConcurrentDownloadsNotifier, int>((ref) {
+  return MaxConcurrentDownloadsNotifier();
 });
 
 /// 默认排序设置状态

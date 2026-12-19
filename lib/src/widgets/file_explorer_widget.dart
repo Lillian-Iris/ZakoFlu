@@ -164,7 +164,7 @@ class _FileExplorerWidgetState extends ConsumerState<FileExplorerWidget> {
   // 监听下载任务变化，当有任务完成或被删除时重新检测
   void _listenToDownloadTasks() {
     final downloadService = DownloadService.instance;
-    _downloadTasksSubscription = downloadService.tasksStream.listen((tasks) {
+    _downloadTasksSubscription = downloadService.taskStateStream.listen((tasks) {
       // 过滤出与当前作品相关的任务
       final workTasks = tasks.where((t) => t.workId == widget.work.id).toList();
 

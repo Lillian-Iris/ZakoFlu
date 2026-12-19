@@ -444,6 +444,8 @@ class ResumableDownloader {
     if (body == null) return 0;
     final sink = await part.open(mode: append ? FileMode.append : FileMode.write);
     var received = 0;
+    final reportWatch = Stopwatch()..start();
+    var lastReportMs = -1000;
     try {
       await for (final chunk in body.stream) {
         if (cancelToken.isCancelled) {
@@ -452,12 +454,18 @@ class ResumableDownloader {
         if (chunk.isEmpty) continue;
         await sink.writeFrom(chunk);
         received += chunk.length;
-        onProgress?.call(baseBytes + received, totalBytes);
+        // 节流进度回调：每 120ms 最多一次，避免高并发时每个 chunk 都回到主 isolate。
+        final nowMs = reportWatch.elapsedMilliseconds;
+        if (nowMs - lastReportMs >= 120) {
+          lastReportMs = nowMs;
+          onProgress?.call(baseBytes + received, totalBytes);
+        }
       }
       await sink.flush();
     } finally {
       await sink.close();
     }
+    onProgress?.call(baseBytes + received, totalBytes);
     return received;
   }
 
