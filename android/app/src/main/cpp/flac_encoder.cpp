@@ -285,11 +285,12 @@ int encodeWavToFlac(const char* inputPath,
     const bool finished = FLAC__stream_encoder_finish(encoder);
     FLAC__stream_encoder_delete(encoder);
     fclose(input);
-    const bool closed = (fclose(output) == 0);
-    if (!encoded || !finished || !closed) {
+    // FLAC__stream_encoder_finish() owns and closes the FILE* passed to
+    // FLAC__stream_encoder_init_FILE(); closing it here again fails with EBADF.
+    if (!encoded || !finished) {
         std::remove(outputPath);
-        LOGE("libFLAC encode failed (encoded=%d finished=%d closed=%d)",
-             encoded ? 1 : 0, finished ? 1 : 0, closed ? 1 : 0);
+        LOGE("libFLAC encode failed (encoded=%d finished=%d)",
+             encoded ? 1 : 0, finished ? 1 : 0);
         return kResultEncodeFailed;
     }
 
