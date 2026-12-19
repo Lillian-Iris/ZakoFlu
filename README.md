@@ -88,7 +88,7 @@
 
 前往 [Releases](https://github.com/pa-jesusf/KikoFlu/releases/latest) 下载最新版本。
 
-支持平台：Android（universal / arm64-v8a）、iOS（未签名 IPA）、Windows（安装包 / 便携版）、macOS（DMG）、Linux（x64 / arm64）
+支持平台：Android（仅 arm64-v8a，targetSdk 37 / Android 17；包名 `com.zakoflu.app`，可与原版共存）、iOS（未签名 IPA）、Windows（安装包 / 便携版）、macOS（DMG）、Linux（x64 / arm64）
 
 ### AltStore / SideStore
 
@@ -114,7 +114,7 @@ flutter pub get
 
 | 平台 | 命令 |
 |------|------|
-| Android | `flutter build apk --release --split-per-abi` |
+| Android（仅 arm64-v8a / Android 17） | `./build_android.sh`（内部调用 `android/gradlew assembleRelease -Ptarget-platform=android-arm64`，包名 `com.zakoflu.app`） |
 | Windows | `flutter build windows --release` |
 | macOS | `flutter build macos --release` |
 | Linux | `flutter build linux --release` |

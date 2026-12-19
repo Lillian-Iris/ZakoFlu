@@ -118,3 +118,5 @@ logs
 
 # FVM Version Cache
 .fvm/
+# Local Android build outputs
+ZakoFlu-*.apk

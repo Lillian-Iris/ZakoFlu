@@ -16,8 +16,16 @@ val releaseKeystoreFile = keystoreProperties.getProperty("storeFile")?.let(rootP
 val hasReleaseKeystore = releaseKeystoreFile?.exists() == true
 
 android {
+    // 内部命名空间保持不变；对外安装包名（applicationId）改为独立包名，
+    // 避免覆盖/冲突原版 KikoFlu。
     namespace = "com.meteor.kikoeruflutter"
-    compileSdk = flutter.compileSdkVersion
+    // 仅面向 Android 17（API 37.0；SDK 平台目录为 android-37.0）
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 0
+        }
+    }
+    buildToolsVersion = "36.0.0"
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -31,13 +39,18 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.meteor.kikoeruflutter"
+        applicationId = "com.zakoflu.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
-        targetSdk = flutter.targetSdkVersion
+        targetSdk = 37
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // 仅打包 arm64-v8a（Flutter 插件默认会为全 ABI 配置过滤器，这里固定为 arm64）
+        ndk {
+            abiFilters.clear()
+            abiFilters.add("arm64-v8a")
+        }
     }
 
     signingConfigs {
