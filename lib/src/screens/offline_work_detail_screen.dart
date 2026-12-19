@@ -10,9 +10,12 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../models/transcode_format.dart';
 import '../models/work.dart';
 import '../providers/auth_provider.dart';
+import '../providers/transcode_provider.dart';
 import '../providers/work_detail_display_provider.dart';
+import '../services/audio_transcode_service.dart';
 import '../services/translation_service.dart';
 import '../services/download_service.dart';
 import '../utils/system_ui_style.dart';
@@ -28,6 +31,7 @@ import '../widgets/work_detail/work_metadata_sections.dart';
 import '../widgets/work_detail/work_extra_sections.dart';
 import '../widgets/work_detail/work_cover_frame.dart';
 import '../widgets/work_detail/work_detail_responsive_layout.dart';
+import '../widgets/transcode_dialogs.dart';
 
 /// 离线作品详情页 - 使用下载时保存的元数据展示作品信息
 /// 不依赖网络请求，完全离线可用
@@ -197,6 +201,62 @@ class _OfflineWorkDetailScreenState
     }
   }
 
+  // 批量转码本作品目录下的 WAV（原地替换，文件名保持不变）
+  Future<void> _transcodeWorkWavs() async {
+    final l10n = S.of(context);
+    if (!AudioTranscodeService.instance.isPlatformSupported) {
+      SnackBarUtil.showInfo(context, l10n.transcodeUnsupportedPlatform);
+      return;
+    }
+
+    final workDir = widget.localWorkDirPath != null
+        ? Directory(widget.localWorkDirPath!)
+        : await DownloadService.instance.getWorkDirectory(widget.work.id);
+    if (!await workDir.exists()) {
+      if (mounted) {
+        SnackBarUtil.showError(context, l10n.workDirectoryNotExist);
+      }
+      return;
+    }
+
+    final files = await AudioTranscodeService.instance
+        .listWavRelativePaths(workDir);
+    if (!mounted) return;
+    if (files.isEmpty) {
+      SnackBarUtil.showInfo(context, l10n.transcodeNoWavFiles);
+      return;
+    }
+
+    final preferred = ref.read(transcodeAfterDownloadProvider);
+    final format = await showTranscodeFormatPickerDialog(
+      context,
+      initial: preferred.isEnabled ? preferred : TranscodeFormat.flac,
+    );
+    if (format == null || !mounted) return;
+
+    final summary = await TranscodeProgressDialog.show(
+      context,
+      workDir: workDir,
+      relativePaths: files,
+      format: format,
+    );
+    if (summary == null || !mounted) return;
+
+    ref.read(transcodeRevisionProvider.notifier).state++;
+    if (summary.allSucceeded) {
+      SnackBarUtil.showSuccess(
+        context,
+        '${l10n.transcodeCompleted} (${format.displayName})',
+      );
+    } else {
+      SnackBarUtil.showWarning(
+        context,
+        '${l10n.transcodeFailed}: ${summary.lastError ?? ''} '
+        '(${summary.successCount}/${summary.total})',
+      );
+    }
+  }
+
   // 构建网络封面图片（使用缓存）
   Widget _buildNetworkCover(Work work, String host, String token) {
     return CachedNetworkImage(
@@ -229,6 +289,12 @@ class _OfflineWorkDetailScreenState
           appBar: ScrollableAppBar(
             systemOverlayStyle: systemOverlayStyle,
             actions: [
+              if (AudioTranscodeService.instance.isPlatformSupported)
+                IconButton(
+                  icon: const Icon(Icons.graphic_eq),
+                  tooltip: S.of(context).transcodeWorkWav,
+                  onPressed: _transcodeWorkWavs,
+                ),
               IconButton(
                 icon: const Icon(Icons.archive_outlined),
                 tooltip: S.of(context).exportAsZip,

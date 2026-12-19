@@ -1248,5 +1248,18 @@
   "proxyModeManualDescription": "使用下方設定的 HTTP 代理",
   "playlistDisplayFormat": "播放清單版面",
   "playlistDisplayFormatMasonry": "瀑布流",
-  "playlistDisplayFormatList": "列表"
+  "playlistDisplayFormatList": "列表",
+  "transcodeAfterDownload": "下載後自動轉碼",
+  "transcodeAfterDownloadSubtitle": "WAV 下載完成後原地轉碼，檔案名稱保持不變",
+  "transcodeKeepWav": "保留 WAV（不轉碼）",
+  "transcodeSelectFormat": "選擇目標格式",
+  "transcodeAction": "轉碼",
+  "transcodeWorkWav": "轉碼本作品的 WAV",
+  "transcodeInProgress": "正在轉碼…",
+  "transcodeCompleted": "轉碼完成",
+  "transcodeFailed": "轉碼失敗",
+  "transcodeUnsupportedPlatform": "目前平台不支援轉碼",
+  "transcodedBadge": "已轉碼",
+  "transcodeNoWavFiles": "沒有可轉碼的 WAV 檔案",
+  "transcodeTargetFormat": "目標格式"
 }

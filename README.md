@@ -1,11 +1,14 @@
 <div align="center">
   <img src="assets/icons/app_icon_opaque.png" alt="KikoFlu" width="120" height="120">
 
-  # KikoFlu
+  # ZakoFlu
 
   [English](README_EN.md) | [日本語](README_JA.md) | 简体中文
   
   一个跨平台同人音声客户端，支持连接 Kikoeru 自建服务器或在线服务
+
+> **ZakoFlu** 是基于 [pa-jesusf/KikoFlu](https://github.com/pa-jesusf/KikoFlu) 3.8.2 改名并继续维护的分支，保留 GPL-3.0 协议与原作者署名。
+> 当前相对上游新增：下载后自动原地转码（WAV → FLAC / ALAC / AAC，保持文件名与 `.wav` 后缀不变，通过作品目录内 `.zakoflu_transcode.json` 标记实际编码）与手动转码（单曲 / 整作品）。
 
   [![Flutter](https://img.shields.io/badge/Flutter-3.0+-02569B?logo=flutter)](https://flutter.dev)
   [![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS%20%7C%20Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)](#)

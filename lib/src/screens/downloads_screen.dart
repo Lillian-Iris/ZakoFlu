@@ -122,6 +122,7 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
                     final currentTasks = tasks.where(
                       (t) =>
                           t.status == DownloadStatus.downloading ||
+                          t.status == DownloadStatus.converting ||
                           t.status == DownloadStatus.paused ||
                           t.status == DownloadStatus.pending ||
                           t.status == DownloadStatus.failed,
@@ -179,6 +180,7 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
               .where(
                 (t) =>
                     t.status == DownloadStatus.downloading ||
+                    t.status == DownloadStatus.converting ||
                     t.status == DownloadStatus.paused ||
                     t.status == DownloadStatus.pending ||
                     t.status == DownloadStatus.failed,
@@ -272,7 +274,15 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (task.totalBytes != null && task.totalBytes! > 0) ...[
+          if (task.status == DownloadStatus.converting) ...[
+            const SizedBox(height: 4),
+            const LinearProgressIndicator(),
+            const SizedBox(height: 4),
+            Text(
+              S.of(context).transcodeInProgress,
+              style: const TextStyle(fontSize: 11),
+            ),
+          ] else if (task.totalBytes != null && task.totalBytes! > 0) ...[
             const SizedBox(height: 4),
             LinearProgressIndicator(
               value: task.progress,
@@ -309,6 +319,15 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
           height: 24,
           child: CircularProgressIndicator(strokeWidth: 2),
         );
+      case DownloadStatus.converting:
+        return SizedBox(
+          width: 24,
+          height: 24,
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
+            color: Colors.amber.shade700,
+          ),
+        );
       case DownloadStatus.paused:
         return const Icon(Icons.pause_circle, color: Colors.orange);
       case DownloadStatus.completed:
@@ -320,6 +339,9 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
 
   Widget _buildTaskActions(DownloadTask task) {
     switch (task.status) {
+      case DownloadStatus.converting:
+        // Wait for in-place transcoding to finish before allowing changes.
+        return const SizedBox.shrink();
       case DownloadStatus.downloading:
         return IconButton(
           icon: const Icon(Icons.pause),

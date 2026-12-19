@@ -3863,4 +3863,43 @@ class SRu extends S {
 
   @override
   String get playlistDisplayFormatList => 'Список';
+
+  @override
+  String get transcodeAfterDownload => 'Автоконвертация после загрузки';
+
+  @override
+  String get transcodeAfterDownloadSubtitle => 'Преобразование WAV на месте, имя файла не меняется';
+
+  @override
+  String get transcodeKeepWav => 'Оставить WAV (без преобразования)';
+
+  @override
+  String get transcodeSelectFormat => 'Выберите целевой формат';
+
+  @override
+  String get transcodeAction => 'Преобразовать';
+
+  @override
+  String get transcodeWorkWav => 'Преобразовать WAV этого произведения';
+
+  @override
+  String get transcodeInProgress => 'Преобразование…';
+
+  @override
+  String get transcodeCompleted => 'Преобразование завершено';
+
+  @override
+  String get transcodeFailed => 'Ошибка преобразования';
+
+  @override
+  String get transcodeUnsupportedPlatform => 'Преобразование не поддерживается на этой платформе';
+
+  @override
+  String get transcodedBadge => 'Преобразовано';
+
+  @override
+  String get transcodeNoWavFiles => 'Нет WAV-файлов для преобразования';
+
+  @override
+  String get transcodeTargetFormat => 'Целевой формат';
 }

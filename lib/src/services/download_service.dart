@@ -6,7 +6,9 @@ import 'package:dio/dio.dart';
 import 'package:path/path.dart' as p;
 
 import '../models/download_task.dart';
+import '../models/transcode_format.dart';
 import '../utils/file_icon_utils.dart';
+import 'audio_transcode_service.dart';
 import 'cache_service.dart';
 import 'storage_service.dart';
 import 'kikoeru_api_service.dart';
@@ -14,6 +16,7 @@ import 'download_path_service.dart';
 import 'download_file_path_service.dart';
 import 'local_work_metadata_service.dart';
 import 'log_service.dart';
+import 'transcode_marker_service.dart';
 
 final _log = LogService.instance;
 
@@ -52,6 +55,7 @@ class DownloadService {
       .where(
         (task) =>
             task.status == DownloadStatus.downloading ||
+            task.status == DownloadStatus.converting ||
             task.status == DownloadStatus.pending,
       )
       .length;
@@ -67,6 +71,16 @@ class DownloadService {
     for (final task in _tasks) {
       if (task.status == DownloadStatus.downloading) {
         _updateTask(task.copyWith(status: DownloadStatus.paused));
+      } else if (task.status == DownloadStatus.converting) {
+        // The app exited during in-place transcoding. The source file is
+        // either still the original WAV or already converted; either way it
+        // is playable and keeps its name, so settle back to completed.
+        _updateTask(
+          task.copyWith(
+            status: DownloadStatus.completed,
+            completedAt: task.completedAt ?? DateTime.now(),
+          ),
+        );
       }
     }
     // 启动时从硬盘完全同步任务（静默执行）
@@ -597,6 +611,14 @@ class DownloadService {
           await _saveWorkMetadata(workId, workMetadata, coverUrl, requestOwner);
         }
 
+        if (_shouldAutoTranscode(targetPath)) {
+          return _completeDownloadedFile(
+            baseTask: task,
+            workDir: workDir,
+            filePath: targetPath,
+          );
+        }
+
         return task;
       }
     }
@@ -717,6 +739,81 @@ class DownloadService {
     }
   }
 
+  bool _shouldAutoTranscode(String filePath) {
+    if (!filePath.toLowerCase().endsWith('.wav')) return false;
+    if (!AudioTranscodeService.instance.isPlatformSupported) return false;
+    final format = TranscodeFormat.fromValue(
+      StorageService.getString(TranscodeFormat.preferenceKey),
+    );
+    return format.isEnabled;
+  }
+
+  /// Marks a downloaded file completed and, when enabled, transcodes the WAV
+  /// in place. The file name and `.wav` suffix never change, so download
+  /// tasks, `work_metadata.json` and the offline file tree stay untouched.
+  Future<DownloadTask> _completeDownloadedFile({
+    required DownloadTask baseTask,
+    required String workDir,
+    required String filePath,
+  }) async {
+    DownloadTask? findCurrent() => _tasks.cast<DownloadTask?>().firstWhere(
+          (candidate) => candidate?.id == baseTask.id,
+          orElse: () => null,
+        );
+
+    var current = findCurrent() ?? baseTask;
+    final format = TranscodeFormat.fromValue(
+      StorageService.getString(TranscodeFormat.preferenceKey),
+    );
+    if (format.isEnabled &&
+        filePath.toLowerCase().endsWith('.wav') &&
+        AudioTranscodeService.instance.isPlatformSupported) {
+      _updateTask(
+        current.copyWith(status: DownloadStatus.converting),
+        immediate: true,
+      );
+      _log.info(
+        '开始自动转码: ${baseTask.fileName} -> ${format.displayName}（原地替换，文件名保持不变）',
+        tag: 'Download',
+      );
+      final result = await AudioTranscodeService.instance
+          .transcodeFileInPlace(
+        workDir: Directory(workDir),
+        relativePath: baseTask.fileName,
+        filePath: filePath,
+        format: format,
+      );
+      final after = findCurrent() ?? current;
+      if (result.success) {
+        final newSize = result.convertedSize;
+        _log.info(
+          '自动转码完成: ${baseTask.fileName} -> ${format.displayName}，'
+          '大小 $newSize 字节',
+          tag: 'Download',
+        );
+        current = newSize != null
+            ? after.copyWith(totalBytes: newSize, downloadedBytes: newSize)
+            : after;
+      } else {
+        _log.warning(
+          '自动转码失败，保留原文件: ${baseTask.fileName} '
+          '(${result.error?.name}: ${result.detail ?? ''})',
+          tag: 'Download',
+        );
+        current = after;
+      }
+    } else {
+      current = findCurrent() ?? current;
+    }
+
+    final completed = current.copyWith(
+      status: DownloadStatus.completed,
+      completedAt: current.completedAt ?? DateTime.now(),
+    );
+    _updateTask(completed, immediate: true);
+    return completed;
+  }
+
   Future<void> _startDownload(DownloadTask task) async {
     final currentTask = _tasks.cast<DownloadTask?>().firstWhere(
       (candidate) => candidate?.id == task.id,
@@ -784,14 +881,17 @@ class DownloadService {
           final cachedFile = File(cachedPath);
           if (await cachedFile.exists()) {
             await cachedFile.copy(filePath);
+            final copiedLength = await file.length();
 
-            final completedTask = task.copyWith(
-              status: DownloadStatus.completed,
-              completedAt: DateTime.now(),
-              downloadedBytes: await file.length(),
-              totalBytes: await file.length(),
+            final completedTask = await _completeDownloadedFile(
+              baseTask: task.copyWith(
+                downloadedBytes: copiedLength,
+                totalBytes: copiedLength,
+              ),
+              workDir: workDir,
+              filePath: filePath,
             );
-            _updateTask(completedTask, immediate: true);
+            _log.debug('缓存复制完成: ${completedTask.fileName}', tag: 'Download');
             if (identical(_cancelTokens[task.id], cancelToken)) {
               _cancelTokens.remove(task.id);
             }
@@ -865,16 +965,12 @@ class DownloadService {
 
       _log.info('下载完成: ${task.fileName}', tag: 'Download');
 
-      // 从 _tasks 获取当前版本以保留进度数据
-      final currentTask = _tasks.firstWhere(
-        (t) => t.id == task.id,
-        orElse: () => task,
+      // 从 _tasks 获取当前版本以保留进度数据，并在需要时原地转码（文件名不变）
+      await _completeDownloadedFile(
+        baseTask: task,
+        workDir: workDir,
+        filePath: filePath,
       );
-      final completedTask = currentTask.copyWith(
-        status: DownloadStatus.completed,
-        completedAt: DateTime.now(),
-      );
-      _updateTask(completedTask, immediate: true); // 完成时立即保存
       if (identical(_cancelTokens[task.id], cancelToken)) {
         _cancelTokens.remove(task.id);
       }
@@ -1093,6 +1189,16 @@ class DownloadService {
       await file.delete();
       _log.info('已删除文件: $relativePath', tag: 'Download');
 
+      // 清理该文件的转码标记，避免标记残留
+      try {
+        await TranscodeMarkerService.instance.removeEntry(
+          Directory(workDir),
+          relativePath,
+        );
+      } catch (e) {
+        _log.warning('清理转码标记失败: $relativePath ($e)', tag: 'Download');
+      }
+
       // 清理空文件夹
       await _cleanEmptyDirectories(file.parent, workDir);
 
@@ -1111,8 +1217,11 @@ class DownloadService {
           final dir = Directory(workDir);
           final contents = await dir.list(followLinks: false).toList();
           if (contents.every((entry) => entry is File &&
-              {LocalWorkMetadataService.metadataFileName, 'cover.jpg'}
-                  .contains(p.basename(entry.path)))) {
+              {
+                LocalWorkMetadataService.metadataFileName,
+                'cover.jpg',
+                TranscodeMarkerService.markerFileName,
+              }.contains(p.basename(entry.path)))) {
             for (final entry in contents) {
               await entry.delete();
             }
@@ -1635,6 +1744,8 @@ class DownloadService {
     switch (status) {
       case DownloadStatus.completed:
         return 4;
+      case DownloadStatus.converting:
+        return 3;
       case DownloadStatus.downloading:
         return 3;
       case DownloadStatus.pending:

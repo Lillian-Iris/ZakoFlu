@@ -13,10 +13,13 @@ import 'permissions_screen.dart';
 import 'privacy_mode_settings_screen.dart';
 import 'floating_lyric_style_screen.dart';
 import 'log_screen.dart';
+import '../models/transcode_format.dart';
 import '../providers/locale_provider.dart';
 import '../providers/settings_provider.dart';
+import '../providers/transcode_provider.dart';
 import '../providers/update_provider.dart';
 import '../providers/floating_lyric_provider.dart';
+import '../services/audio_transcode_service.dart';
 import '../services/cache_service.dart';
 import '../services/translation_service.dart';
 import '../utils/snackbar_util.dart';
@@ -381,6 +384,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             );
           },
         ),
+        Consumer(
+          builder: (context, ref, _) {
+            final format = ref.watch(transcodeAfterDownloadProvider);
+            final supported = AudioTranscodeService.instance.isPlatformSupported;
+            final subtitle = !supported
+                ? S.of(context).transcodeUnsupportedPlatform
+                : format.isEnabled
+                    ? '${S.of(context).transcodeTargetFormat}: '
+                        '${format.displayName}'
+                    : S.of(context).transcodeKeepWav;
+            return SettingsNavigationTile(
+              icon: Icons.graphic_eq,
+              title: S.of(context).transcodeAfterDownload,
+              subtitle: subtitle,
+              onTap: () => _showTranscodeFormatPicker(context, ref),
+            );
+          },
+        ),
         SettingsNavigationTile(
           icon: Icons.storage,
           title: S.of(context).cacheManagement,
@@ -388,6 +409,44 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           onTap: _showCacheManagementDialog,
         ),
       ],
+    );
+  }
+
+  void _showTranscodeFormatPicker(BuildContext context, WidgetRef ref) {
+    if (!AudioTranscodeService.instance.isPlatformSupported) {
+      SnackBarUtil.showInfo(
+        context,
+        S.of(context).transcodeUnsupportedPlatform,
+      );
+      return;
+    }
+    final selected = ref.read(transcodeAfterDownloadProvider);
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        final l10n = S.of(dialogContext);
+        return CommonOptionDialog<TranscodeFormat>(
+          title: l10n.transcodeAfterDownload,
+          icon: Icons.graphic_eq,
+          description: l10n.transcodeAfterDownloadSubtitle,
+          value: selected,
+          options: [
+            RadioOption<TranscodeFormat>(
+              value: TranscodeFormat.none,
+              title: Text(l10n.transcodeKeepWav),
+            ),
+            for (final format in TranscodeFormat.targets)
+              RadioOption<TranscodeFormat>(
+                value: format,
+                title: Text(format.displayName),
+              ),
+          ],
+          onChanged: (value) {
+            ref.read(transcodeAfterDownloadProvider.notifier).setFormat(value);
+            return true;
+          },
+        );
+      },
     );
   }
 

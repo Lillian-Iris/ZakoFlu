@@ -1248,5 +1248,18 @@
   "proxyModeManualDescription": "下で設定した HTTP プロキシを使用",
   "playlistDisplayFormat": "プレイリストの表示形式",
   "playlistDisplayFormatMasonry": "ウォーターフォール",
-  "playlistDisplayFormatList": "リスト"
+  "playlistDisplayFormatList": "リスト",
+  "transcodeAfterDownload": "ダウンロード後に自動変換",
+  "transcodeAfterDownloadSubtitle": "ダウンロードした WAV をその場で変換し、ファイル名は変更しません",
+  "transcodeKeepWav": "WAV のまま（変換しない）",
+  "transcodeSelectFormat": "出力形式を選択",
+  "transcodeAction": "変換",
+  "transcodeWorkWav": "この作品の WAV を変換",
+  "transcodeInProgress": "変換中…",
+  "transcodeCompleted": "変換が完了しました",
+  "transcodeFailed": "変換に失敗しました",
+  "transcodeUnsupportedPlatform": "このプラットフォームでは変換できません",
+  "transcodedBadge": "変換済み",
+  "transcodeNoWavFiles": "変換できる WAV ファイルがありません",
+  "transcodeTargetFormat": "出力形式"
 }

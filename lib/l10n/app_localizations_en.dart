@@ -3840,4 +3840,43 @@ class SEn extends S {
 
   @override
   String get playlistDisplayFormatList => 'List';
+
+  @override
+  String get transcodeAfterDownload => 'Transcode after download';
+
+  @override
+  String get transcodeAfterDownloadSubtitle => 'Convert downloaded WAV files in place; file names stay unchanged';
+
+  @override
+  String get transcodeKeepWav => 'Keep WAV (no transcoding)';
+
+  @override
+  String get transcodeSelectFormat => 'Select target format';
+
+  @override
+  String get transcodeAction => 'Transcode';
+
+  @override
+  String get transcodeWorkWav => 'Transcode WAV files in this work';
+
+  @override
+  String get transcodeInProgress => 'Transcoding…';
+
+  @override
+  String get transcodeCompleted => 'Transcoding completed';
+
+  @override
+  String get transcodeFailed => 'Transcoding failed';
+
+  @override
+  String get transcodeUnsupportedPlatform => 'Transcoding is not supported on this platform';
+
+  @override
+  String get transcodedBadge => 'Transcoded';
+
+  @override
+  String get transcodeNoWavFiles => 'No WAV files to transcode';
+
+  @override
+  String get transcodeTargetFormat => 'Target format';
 }

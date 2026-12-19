@@ -3,6 +3,8 @@ import 'package:equatable/equatable.dart';
 enum DownloadStatus {
   pending,
   downloading,
+  /// Download finished; the WAV file is being transcoded in place.
+  converting,
   completed,
   failed,
   paused,

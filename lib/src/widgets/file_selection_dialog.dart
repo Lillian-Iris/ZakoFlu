@@ -66,6 +66,7 @@ class _FileSelectionDialogState extends ConsumerState<FileSelectionDialog> {
               task.hash != null &&
               (task.status == DownloadStatus.pending ||
                   task.status == DownloadStatus.downloading ||
+                  task.status == DownloadStatus.converting ||
                   task.status == DownloadStatus.paused),
         )
         .map((task) => task.hash!)

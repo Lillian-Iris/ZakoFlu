@@ -1248,5 +1248,18 @@
   "proxyModeManualDescription": "Использовать настроенный ниже HTTP-прокси",
   "playlistDisplayFormat": "Вид плейлиста",
   "playlistDisplayFormatMasonry": "Мозаика",
-  "playlistDisplayFormatList": "Список"
+  "playlistDisplayFormatList": "Список",
+  "transcodeAfterDownload": "Автоконвертация после загрузки",
+  "transcodeAfterDownloadSubtitle": "Преобразование WAV на месте, имя файла не меняется",
+  "transcodeKeepWav": "Оставить WAV (без преобразования)",
+  "transcodeSelectFormat": "Выберите целевой формат",
+  "transcodeAction": "Преобразовать",
+  "transcodeWorkWav": "Преобразовать WAV этого произведения",
+  "transcodeInProgress": "Преобразование…",
+  "transcodeCompleted": "Преобразование завершено",
+  "transcodeFailed": "Ошибка преобразования",
+  "transcodeUnsupportedPlatform": "Преобразование не поддерживается на этой платформе",
+  "transcodedBadge": "Преобразовано",
+  "transcodeNoWavFiles": "Нет WAV-файлов для преобразования",
+  "transcodeTargetFormat": "Целевой формат"
 }

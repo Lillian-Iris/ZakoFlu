@@ -17,6 +17,8 @@ class FileTreeActions extends StatelessWidget {
     this.onPreviewText,
     this.onPreviewPdf,
     this.onDelete,
+    this.onTranscode,
+    this.transcodedFormatLabel,
     this.showPlaybackActions = true,
     this.showPreviewActions = true,
     this.showDeleteAction = false,
@@ -30,6 +32,10 @@ class FileTreeActions extends StatelessWidget {
   final FileTreeActionHandler? onPreviewText;
   final FileTreeActionHandler? onPreviewPdf;
   final FileTreeActionHandler? onDelete;
+  final FileTreeActionHandler? onTranscode;
+
+  /// Non-null when the file was transcoded in place; holds e.g. "Transcoded FLAC".
+  final String? transcodedFormatLabel;
   final bool showPlaybackActions;
   final bool showPreviewActions;
   final bool showDeleteAction;
@@ -60,6 +66,20 @@ class FileTreeActions extends StatelessWidget {
           icon: const Icon(Icons.visibility),
           color: Colors.blue,
           tooltip: S.of(context).preview,
+          iconSize: 20,
+        ),
+      if (onTranscode != null && _isWavAudio(item, entry.originalTitle))
+        IconButton(
+          onPressed: () => onTranscode?.call(item, entry.parentPath),
+          icon: Icon(
+            transcodedFormatLabel != null
+                ? Icons.check_circle_outline
+                : Icons.graphic_eq,
+          ),
+          color: transcodedFormatLabel != null
+              ? Colors.amber.shade700
+              : Colors.teal,
+          tooltip: transcodedFormatLabel ?? S.of(context).transcodeAction,
           iconSize: 20,
         ),
       if (showDeleteAction && onDelete != null)
@@ -106,6 +126,11 @@ class FileTreeActions extends StatelessWidget {
     return onLoadSubtitle != null &&
         FileIconUtils.isTextFile(item) &&
         FileIconUtils.isLyricFile(entry.originalTitle);
+  }
+
+  bool _isWavAudio(dynamic item, String title) {
+    return FileIconUtils.isAudioFile(item) &&
+        title.toLowerCase().endsWith('.wav');
   }
 
   bool _isPreviewable(dynamic item) {

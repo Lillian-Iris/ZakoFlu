@@ -1556,5 +1556,18 @@
   "proxyModeManualDescription": "Use the HTTP proxy configured below",
   "playlistDisplayFormat": "Playlist layout",
   "playlistDisplayFormatMasonry": "Masonry",
-  "playlistDisplayFormatList": "List"
+  "playlistDisplayFormatList": "List",
+  "transcodeAfterDownload": "Transcode after download",
+  "transcodeAfterDownloadSubtitle": "Convert downloaded WAV files in place; file names stay unchanged",
+  "transcodeKeepWav": "Keep WAV (no transcoding)",
+  "transcodeSelectFormat": "Select target format",
+  "transcodeAction": "Transcode",
+  "transcodeWorkWav": "Transcode WAV files in this work",
+  "transcodeInProgress": "Transcoding…",
+  "transcodeCompleted": "Transcoding completed",
+  "transcodeFailed": "Transcoding failed",
+  "transcodeUnsupportedPlatform": "Transcoding is not supported on this platform",
+  "transcodedBadge": "Transcoded",
+  "transcodeNoWavFiles": "No WAV files to transcode",
+  "transcodeTargetFormat": "Target format"
 }

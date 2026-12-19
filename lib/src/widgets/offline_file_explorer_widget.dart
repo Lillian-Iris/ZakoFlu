@@ -1,12 +1,17 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
+import '../models/transcode_format.dart';
 import '../models/work.dart';
+import '../services/audio_transcode_service.dart';
+import '../services/download_file_path_service.dart';
 import '../services/download_path_service.dart';
 import '../services/download_service.dart';
 import '../services/log_service.dart';
+import '../services/transcode_marker_service.dart';
 import '../services/translation_service.dart';
 import '../services/subtitle_match_loader.dart';
 import '../services/audio_playback_plan_builder.dart';
@@ -21,6 +26,7 @@ import '../services/file_delete_request_builder.dart';
 import '../providers/audio_provider.dart';
 import '../providers/lyric_provider.dart';
 import '../providers/settings_provider.dart';
+import '../providers/transcode_provider.dart';
 import '../utils/file_tree_utils.dart';
 import '../utils/snackbar_util.dart';
 import 'file_tree_actions.dart';
@@ -31,6 +37,7 @@ import 'image_gallery_screen.dart';
 import 'manual_subtitle_load_flow.dart';
 import 'text_preview_screen.dart';
 import 'pdf_preview_screen.dart';
+import 'transcode_dialogs.dart';
 import 'video_open_failure_dialog.dart';
 import 'translation_toggle_button.dart';
 import '../../l10n/app_localizations.dart';
@@ -63,6 +70,7 @@ class _OfflineFileExplorerWidgetState
   List<dynamic> _localFiles = []; // 仅包含本地存在的文件
   final Set<String> _expandedFolders = {}; // 记录展开的文件夹路径
   final Set<String> _audioWithLibrarySubtitles = {}; // 存储在字幕库中有匹配字幕的音频文件名
+  Map<String, TranscodeMarkerEntry> _transcodeEntries = const {};
   bool _isLoading = true;
   String? _errorMessage;
   String? _mainFolderPath; // 主文件夹路径
@@ -164,8 +172,13 @@ class _OfflineFileExplorerWidgetState
       );
       if (!_isCurrentLoad(generation)) return;
 
+      final transcodeEntries = await TranscodeMarkerService.instance
+          .readValidatedEntries(workDir);
+      if (!_isCurrentLoad(generation)) return;
+
       _workDirPath = workDir.path;
       _localFiles = scanResult.files;
+      _transcodeEntries = transcodeEntries;
       // 更新全局文件列表供字幕自动加载使用
       _fileListController.updateFiles(
         List<dynamic>.from(_localFiles),
@@ -551,7 +564,71 @@ class _OfflineFileExplorerWidgetState
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<int>(transcodeRevisionProvider, (previous, next) {
+      unawaited(_reloadTranscodeMarkers());
+    });
     return _buildFileList();
+  }
+
+  Future<void> _reloadTranscodeMarkers() async {
+    final path = _workDirPath;
+    if (path == null || !mounted) return;
+    final entries =
+        await TranscodeMarkerService.instance.readValidatedEntries(
+      Directory(path),
+    );
+    if (!mounted) return;
+    setState(() => _transcodeEntries = entries);
+  }
+
+  Future<void> _transcodeFile(dynamic item, String parentPath) async {
+    final l10n = S.of(context);
+    if (!AudioTranscodeService.instance.isPlatformSupported) {
+      SnackBarUtil.showInfo(context, l10n.transcodeUnsupportedPlatform);
+      return;
+    }
+    final workDirPath = _workDirPath;
+    if (workDirPath == null) return;
+
+    final relativePath = DownloadFilePathService.localRelativePathForItem(
+      item,
+      parentPath,
+    );
+    if (!relativePath.toLowerCase().endsWith('.wav')) return;
+    final normalized =
+        TranscodeMarkerService.normalizeRelativePath(relativePath);
+    final existing = _transcodeEntries[normalized];
+    final initialFormat = existing != null && existing.format.isEnabled
+        ? existing.format
+        : TranscodeFormat.flac;
+    final format = await showTranscodeFormatPickerDialog(
+      context,
+      initial: initialFormat,
+    );
+    if (format == null || !mounted) return;
+
+    final summary = await TranscodeProgressDialog.show(
+      context,
+      workDir: Directory(workDirPath),
+      relativePaths: [normalized],
+      format: format,
+    );
+    if (summary == null || !mounted) return;
+
+    ref.read(transcodeRevisionProvider.notifier).state++;
+    await _loadLocalFiles();
+    if (!mounted) return;
+    if (summary.allSucceeded) {
+      SnackBarUtil.showSuccess(
+        context,
+        '${l10n.transcodeCompleted} (${format.displayName})',
+      );
+    } else {
+      SnackBarUtil.showError(
+        context,
+        '${l10n.transcodeFailed}: ${summary.lastError ?? ''}',
+      );
+    }
   }
 
   Widget _buildFileList() {
@@ -586,6 +663,14 @@ class _OfflineFileExplorerWidgetState
   Widget? _buildFileMetadata(BuildContext context, FileTreeEntry entry) {
     if (entry.isFolder) return null;
 
+    final relativePath = TranscodeMarkerService.normalizeRelativePath(
+      DownloadFilePathService.localRelativePathForItem(
+        entry.item,
+        entry.parentPath,
+      ),
+    );
+    final marker = _transcodeEntries[relativePath];
+
     return FutureBuilder<int?>(
       future: _fileSizeResolver.resolveOffline(
         item: entry.item,
@@ -594,29 +679,74 @@ class _OfflineFileExplorerWidgetState
         workDirPath: _workDirPath,
       ),
       builder: (context, snapshot) {
-        final fileSize =
-            snapshot.hasData ? FileSizeResolver.formatBytes(snapshot.data) : '';
-        if (fileSize.isEmpty) {
+        final fileSize = snapshot.hasData
+            ? FileSizeResolver.formatBytes(snapshot.data)
+            : '';
+        if (fileSize.isEmpty && marker == null) {
           return const SizedBox.shrink();
         }
 
-        return Text(
-          fileSize,
-          style: TextStyle(
-            fontSize: 11,
-            color: Colors.grey[600],
-          ),
+        return Row(
+          children: [
+            if (fileSize.isNotEmpty)
+              Text(
+                fileSize,
+                style: TextStyle(
+                  fontSize: 11,
+                  color: Colors.grey[600],
+                ),
+              ),
+            if (fileSize.isNotEmpty && marker != null)
+              const SizedBox(width: 8),
+            if (marker != null)
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                decoration: BoxDecoration(
+                  color: Colors.amber.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(4),
+                  border: Border.all(
+                    color: Colors.amber.withValues(alpha: 0.6),
+                  ),
+                ),
+                child: Text(
+                  '${S.of(context).transcodedBadge} '
+                  '${marker.format.displayName}',
+                  style: TextStyle(
+                    fontSize: 10,
+                    color: Colors.amber.shade800,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+          ],
         );
       },
     );
   }
 
   Widget? _buildFileActions(BuildContext context, FileTreeEntry entry) {
+    final relativePath = entry.isFolder
+        ? null
+        : TranscodeMarkerService.normalizeRelativePath(
+            DownloadFilePathService.localRelativePathForItem(
+              entry.item,
+              entry.parentPath,
+            ),
+          );
+    final marker = relativePath == null ? null : _transcodeEntries[relativePath];
+
     return FileTreeActions(
       entry: entry,
       showPlaybackActions: false,
       showPreviewActions: false,
       showDeleteAction: true,
+      onTranscode: AudioTranscodeService.instance.isPlatformSupported
+          ? (item, parentPath) => _transcodeFile(item, parentPath)
+          : null,
+      transcodedFormatLabel: marker == null
+          ? null
+          : '${S.of(context).transcodedBadge} ${marker.format.displayName}',
       onLoadSubtitle: (item, _) => _loadLyricManually(item),
       onDelete: (item, parentPath) => _deleteFile(item, parentPath),
     );

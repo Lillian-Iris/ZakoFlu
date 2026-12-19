@@ -67,6 +67,14 @@ android {
             }
         }
     }
+
+    packaging {
+        jniLibs {
+            // ffmpeg-kit's native libraries must be extracted from the APK;
+            // loading them directly can raise "Bad JNI version" on some devices.
+            useLegacyPackaging = true
+        }
+    }
 }
 
 flutter {

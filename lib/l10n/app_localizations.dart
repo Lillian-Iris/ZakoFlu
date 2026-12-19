@@ -6833,6 +6833,32 @@ abstract class S {
   /// In en, this message translates to:
   /// **'List'**
   String get playlistDisplayFormatList;
+
+  String get transcodeAfterDownload;
+
+  String get transcodeAfterDownloadSubtitle;
+
+  String get transcodeKeepWav;
+
+  String get transcodeSelectFormat;
+
+  String get transcodeAction;
+
+  String get transcodeWorkWav;
+
+  String get transcodeInProgress;
+
+  String get transcodeCompleted;
+
+  String get transcodeFailed;
+
+  String get transcodeUnsupportedPlatform;
+
+  String get transcodedBadge;
+
+  String get transcodeNoWavFiles;
+
+  String get transcodeTargetFormat;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

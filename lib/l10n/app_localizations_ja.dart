@@ -3732,4 +3732,43 @@ class SJa extends S {
 
   @override
   String get playlistDisplayFormatList => 'リスト';
+
+  @override
+  String get transcodeAfterDownload => 'ダウンロード後に自動変換';
+
+  @override
+  String get transcodeAfterDownloadSubtitle => 'ダウンロードした WAV をその場で変換し、ファイル名は変更しません';
+
+  @override
+  String get transcodeKeepWav => 'WAV のまま（変換しない）';
+
+  @override
+  String get transcodeSelectFormat => '出力形式を選択';
+
+  @override
+  String get transcodeAction => '変換';
+
+  @override
+  String get transcodeWorkWav => 'この作品の WAV を変換';
+
+  @override
+  String get transcodeInProgress => '変換中…';
+
+  @override
+  String get transcodeCompleted => '変換が完了しました';
+
+  @override
+  String get transcodeFailed => '変換に失敗しました';
+
+  @override
+  String get transcodeUnsupportedPlatform => 'このプラットフォームでは変換できません';
+
+  @override
+  String get transcodedBadge => '変換済み';
+
+  @override
+  String get transcodeNoWavFiles => '変換できる WAV ファイルがありません';
+
+  @override
+  String get transcodeTargetFormat => '出力形式';
 }

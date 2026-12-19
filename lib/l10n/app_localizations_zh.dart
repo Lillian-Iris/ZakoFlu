@@ -3709,6 +3709,45 @@ class SZh extends S {
 
   @override
   String get playlistDisplayFormatList => '列表';
+
+  @override
+  String get transcodeAfterDownload => '下载后自动转码';
+
+  @override
+  String get transcodeAfterDownloadSubtitle => 'WAV 下载完成后原地转码，文件名保持不变';
+
+  @override
+  String get transcodeKeepWav => '保留 WAV（不转码）';
+
+  @override
+  String get transcodeSelectFormat => '选择目标格式';
+
+  @override
+  String get transcodeAction => '转码';
+
+  @override
+  String get transcodeWorkWav => '转码本作品的 WAV';
+
+  @override
+  String get transcodeInProgress => '正在转码…';
+
+  @override
+  String get transcodeCompleted => '转码完成';
+
+  @override
+  String get transcodeFailed => '转码失败';
+
+  @override
+  String get transcodeUnsupportedPlatform => '当前平台不支持转码';
+
+  @override
+  String get transcodedBadge => '已转码';
+
+  @override
+  String get transcodeNoWavFiles => '没有可转码的 WAV 文件';
+
+  @override
+  String get transcodeTargetFormat => '目标格式';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -7416,4 +7455,43 @@ class SZhHant extends SZh {
 
   @override
   String get playlistDisplayFormatList => '列表';
+
+  @override
+  String get transcodeAfterDownload => '下載後自動轉碼';
+
+  @override
+  String get transcodeAfterDownloadSubtitle => 'WAV 下載完成後原地轉碼，檔案名稱保持不變';
+
+  @override
+  String get transcodeKeepWav => '保留 WAV（不轉碼）';
+
+  @override
+  String get transcodeSelectFormat => '選擇目標格式';
+
+  @override
+  String get transcodeAction => '轉碼';
+
+  @override
+  String get transcodeWorkWav => '轉碼本作品的 WAV';
+
+  @override
+  String get transcodeInProgress => '正在轉碼…';
+
+  @override
+  String get transcodeCompleted => '轉碼完成';
+
+  @override
+  String get transcodeFailed => '轉碼失敗';
+
+  @override
+  String get transcodeUnsupportedPlatform => '目前平台不支援轉碼';
+
+  @override
+  String get transcodedBadge => '已轉碼';
+
+  @override
+  String get transcodeNoWavFiles => '沒有可轉碼的 WAV 檔案';
+
+  @override
+  String get transcodeTargetFormat => '目標格式';
 }
