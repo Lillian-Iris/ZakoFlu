@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -21,6 +23,8 @@ class UsbDacSettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _UsbDacSettingsScreenState extends ConsumerState<UsbDacSettingsScreen> {
+  Timer? _refreshTimer;
+
   @override
   void initState() {
     super.initState();
@@ -30,6 +34,23 @@ class _UsbDacSettingsScreenState extends ConsumerState<UsbDacSettingsScreen> {
         ref.read(usbDacProvider.notifier).refresh();
       }
     });
+    // Keep the live counters (frames / underruns / errors) fresh while the
+    // page is open. Native state only changes on open/close/error, so without
+    // polling the frame counter would stay at the value captured when the
+    // device was opened.
+    _refreshTimer = Timer.periodic(const Duration(milliseconds: 500), (_) {
+      if (!mounted) return;
+      final state = ref.read(usbDacProvider);
+      if (state.isSupported && (state.enabled || state.opened)) {
+        ref.read(usbDacProvider.notifier).refresh();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _refreshTimer?.cancel();
+    super.dispose();
   }
 
   String _statusLabel(S l10n, UsbDacState usb) {
