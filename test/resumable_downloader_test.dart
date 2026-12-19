@@ -8,6 +8,7 @@ import 'package:kikoeru_flutter/src/services/resumable_downloader.dart';
 import 'package:path/path.dart' as p;
 
 const _lastModified = 'Fri, 18 Dec 2026 18:53:35 GMT';
+const oldDateForTest = 'Thu, 01 Jan 2026 00:00:00 GMT';
 
 Uint8List _makeData(int length, {int seed = 1}) {
   return Uint8List.fromList(
@@ -86,7 +87,7 @@ void main() {
     expect(progress.last, data.length);
   });
 
-  test('resumes from existing part with Range and If-Range (206)', () async {
+  test('resumes from existing part with Range only (206) and no If-Range for Last-Modified', () async {
     final data = _makeData(150 * 1024);
     const resumeAt = 60 * 1024;
     const url = 'http://127.0.0.1:0/a';
@@ -144,7 +145,9 @@ void main() {
     expect(await File(filePath).readAsBytes(), data);
     expect(seen.length, 1);
     expect(seen.single['range'], 'bytes=$resumeAt-');
-    expect(seen.single['if-range'], _lastModified);
+    // Last-Modified is not used as If-Range: Cloudflare 206 omits it and
+    // edge PoPs disagree, answering 200 full when If-Range is sent.
+    expect(seen.single['if-range'], isNull);
   });
 
   test('truncated response is retried and resumed with Range', () async {
@@ -175,7 +178,6 @@ void main() {
       final start = int.parse(
         RegExp(r'bytes=(\d+)-').firstMatch(range)!.group(1)!,
       );
-      expect(req.headers.value('if-range'), _lastModified);
       req.response.statusCode = 206;
       req.response.headers.set('last-modified', _lastModified);
       req.response.headers.set(
@@ -202,16 +204,14 @@ void main() {
     expect(await File(filePath).readAsBytes(), data);
   });
 
-  test('200 response after If-Range mismatch restarts and overwrites part',
+  test('200 response when server ignores Range restarts and overwrites part',
       () async {
     final oldData = _makeData(100 * 1024, seed: 7);
     final newData = _makeData(120 * 1024, seed: 99);
     const oldDate = 'Thu, 01 Jan 2026 00:00:00 GMT';
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     addTearDown(() => server.close(force: true));
-    final seenIfRange = <String?>[];
     server.listen((req) async {
-      seenIfRange.add(req.headers.value('if-range'));
       expect(req.headers.value('range'), isNotNull);
       req.response.statusCode = 200;
       req.response.headers.set('last-modified', _lastModified);
@@ -237,10 +237,51 @@ void main() {
       cancelToken: CancelToken(),
     );
 
-    expect(seenIfRange.single, oldDate);
     expect(result.resumedFrom, 0);
     expect(result.bytes, newData.length);
     expect(await File(filePath).readAsBytes(), newData);
+  });
+
+  test('strong ETag in sidecar is sent as If-Range', () async {
+    final data = _makeData(48 * 1024);
+    const resumeAt = 16 * 1024;
+    String? seenIfRange;
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() => server.close(force: true));
+    server.listen((req) async {
+      seenIfRange = req.headers.value('if-range');
+      req.response.statusCode = 206;
+      req.response.headers.set(
+        'content-range',
+        'bytes $resumeAt-${data.length - 1}/${data.length}',
+      );
+      req.response.headers.set('content-length', data.length - resumeAt);
+      req.response.add(data.sublist(resumeAt));
+      await req.response.close();
+    });
+
+    final url = 'http://127.0.0.1:${server.port}/a';
+    await File(ResumableDownloader.partFilePath(filePath))
+        .writeAsBytes(data.sublist(0, resumeAt), flush: true);
+    await File(ResumableDownloader.metaFilePath(filePath)).writeAsString(
+      jsonEncode({
+        'version': 1,
+        'url': url,
+        'totalBytes': data.length,
+        'lastModified': oldDateForTest,
+        'etag': '"strong-etag"',
+      }),
+    );
+
+    final result = await _newDownloader().download(
+      url: url,
+      filePath: filePath,
+      cancelToken: CancelToken(),
+    );
+
+    expect(seenIfRange, '"strong-etag"');
+    expect(result.resumedFrom, resumeAt);
+    expect(await File(filePath).readAsBytes(), data);
   });
 
   test('retries 503 responses with backoff then succeeds', () async {

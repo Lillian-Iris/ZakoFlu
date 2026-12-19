@@ -66,13 +66,16 @@ class _PartMeta {
   final String? lastModified;
   final String? etag;
 
-  /// Prefer a strong ETag; fall back to Last-Modified (both are valid
-  /// If-Range validators per RFC 9110).
+  /// Only a strong ETag is safe to use as an If-Range validator here.
+  ///
+  /// The official CDN (Cloudflare) omits Last-Modified on 206 responses and
+  /// different edge PoPs can report different Last-Modified values for the
+  /// same object. Sending `If-Range: <Last-Modified>` then makes Cloudflare
+  /// answer 200 with the full body, defeating resume. So resume relies on a
+  /// plain Range request plus the Content-Range total-size check instead.
   String? get validator {
     final e = etag;
     if (e != null && e.isNotEmpty && !e.startsWith('W/')) return e;
-    final lm = lastModified;
-    if (lm != null && lm.isNotEmpty) return lm;
     return null;
   }
 
@@ -158,8 +161,7 @@ class ResumableDownloader {
           (expectedTotalBytes != null &&
               expectedTotalBytes > 0 &&
               meta.totalBytes != null &&
-              meta.totalBytes != expectedTotalBytes) ||
-          (meta.url != currentUrl && meta.validator == null);
+              meta.totalBytes != expectedTotalBytes);
       if (stale) {
         await cleanup(filePath);
         existingSize = 0;
