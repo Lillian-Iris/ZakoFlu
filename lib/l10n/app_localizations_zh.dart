@@ -68,7 +68,7 @@ class SZh extends S {
   }
 
   @override
-  String get appTitle => 'KikoFlu';
+  String get appTitle => 'ZakoFlu';
 
   @override
   String get navHome => '主页';
@@ -3842,7 +3842,7 @@ class SZhHant extends SZh {
   }
 
   @override
-  String get appTitle => 'KikoFlu';
+  String get appTitle => 'ZakoFlu';
 
   @override
   String get navHome => '首頁';

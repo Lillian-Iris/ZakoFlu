@@ -72,7 +72,7 @@ class SEn extends S {
   }
 
   @override
-  String get appTitle => 'KikoFlu';
+  String get appTitle => 'ZakoFlu';
 
   @override
   String get navHome => 'Home';

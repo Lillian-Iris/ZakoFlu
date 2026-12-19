@@ -423,7 +423,7 @@ class _KikoeruAppState extends ConsumerState<KikoeruApp>
 
         return MaterialApp(
           scaffoldMessengerKey: rootScaffoldMessengerKey,
-          title: 'Kikoeru',
+          title: 'ZakoFlu',
           debugShowCheckedModeBanner: false,
           localizationsDelegates: S.localizationsDelegates,
           supportedLocales: S.supportedLocales,

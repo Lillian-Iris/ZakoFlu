@@ -22,7 +22,7 @@
   "subtitleLibraryRelocated": "The subtitle library was copied and verified; its original copy was kept for recovery. Downloaded files moved: {files}; errors: {errors}. Other files were kept in their original location.",
   "@subtitleLibraryRelocated": {"placeholders": {"files": {"type": "int"}, "errors": {"type": "int"}}},
 
-  "appTitle": "KikoFlu",
+  "appTitle": "ZakoFlu",
 
   "navHome": "Home",
   "navSearch": "Search",

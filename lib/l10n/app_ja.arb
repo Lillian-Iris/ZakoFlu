@@ -18,7 +18,7 @@
   "subtitleLibraryStorageUnavailable": "字幕ライブラリの操作を完了できませんでした。既存のファイルは保持されています。空き容量、アクセス権限、アプリのログを確認してから再試行してください。",
   "subtitleLibraryRelocated": "字幕ライブラリをコピーし、検証しました。元のライブラリは復元用に保持されています。移動したダウンロードファイル: {files} 件、エラー: {errors} 件。その他のファイルは元の場所に保持されています。",
 
-  "appTitle": "KikoFlu",
+  "appTitle": "ZakoFlu",
 
   "navHome": "ホーム",
   "navSearch": "検索",
