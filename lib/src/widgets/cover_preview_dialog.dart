@@ -124,7 +124,7 @@ class _CoverPreviewDialogState extends State<CoverPreviewDialog> {
       }
 
       // 根据平台选择保存方式
-      if (Platform.isAndroid || Platform.isIOS) {
+      if (Platform.isAndroid) {
         await _saveToGallery(imageBytes, fileName);
       } else {
         await _saveToFile(imageBytes, fileName);

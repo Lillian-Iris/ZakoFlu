@@ -24,7 +24,7 @@ void main() {
     LiquidGlass.debugOverrideCapabilities(null);
   });
 
-  test('defaults on only when the Apple OS supports native glass', () {
+  test('defaults off on Android and Linux regardless of Apple capabilities', () {
     const supported = LiquidGlassCapabilities(
       nativeGlass: true,
       reduceTransparency: false,
@@ -36,29 +36,18 @@ void main() {
       osMajorVersion: 18,
     );
 
-    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-    expect(
-      LiquidGlassNavigationNotifier.defaultForCapabilities(supported),
-      isTrue,
-    );
-    expect(
-      LiquidGlassNavigationNotifier.defaultForCapabilities(fallbackOnly),
-      isFalse,
-    );
-
-    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
-    expect(
-      LiquidGlassNavigationNotifier.defaultForCapabilities(supported),
-      isTrue,
-    );
-    expect(
-      LiquidGlassNavigationNotifier.defaultForCapabilities(fallbackOnly),
-      isFalse,
-    );
-
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     expect(
       LiquidGlassNavigationNotifier.defaultForCapabilities(supported),
+      isFalse,
+    );
+    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+    expect(
+      LiquidGlassNavigationNotifier.defaultForCapabilities(supported),
+      isFalse,
+    );
+    expect(
+      LiquidGlassNavigationNotifier.defaultForCapabilities(fallbackOnly),
       isFalse,
     );
   });
@@ -84,8 +73,8 @@ void main() {
     expect(container.read(liquidGlassNavigationProvider), isTrue);
   });
 
-  test('first run adopts the preloaded native capability default', () async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+  test('first run keeps the native capability default off', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
     LiquidGlass.debugOverrideCapabilities(
       const LiquidGlassCapabilities(
         nativeGlass: true,
@@ -99,7 +88,7 @@ void main() {
 
     await _pumpAsyncPreferenceLoad();
 
-    expect(container.read(liquidGlassNavigationProvider), isTrue);
+    expect(container.read(liquidGlassNavigationProvider), isFalse);
   });
 
   test('liquid glass navigation loads and persists the selected value',

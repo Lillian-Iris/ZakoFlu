@@ -26,17 +26,6 @@ void main() {
       );
     });
 
-    test('normalizes leading slash before Windows drive letters on Windows',
-        () {
-      expect(
-        LocalFileUrl.pathFromUrl(
-          'file:///C:/Users/me/Music/track.mp3',
-          isWindows: true,
-        ),
-        'C:/Users/me/Music/track.mp3',
-      );
-    });
-
     test('returns null for non-local URLs', () {
       expect(
         LocalFileUrl.pathFromUrl('https://example.test/track.mp3'),

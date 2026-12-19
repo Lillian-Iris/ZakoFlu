@@ -8,7 +8,7 @@
   クロスプラットフォーム同人音声クライアント。Kikoeru 自前サーバーおよびオンラインサービスに対応。
 
   [![Flutter](https://img.shields.io/badge/Flutter-3.0+-02569B?logo=flutter)](https://flutter.dev)
-  [![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS%20%7C%20Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)](#)
+  [![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20Linux-lightgrey)](#)
   [![License](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
 
@@ -43,7 +43,7 @@
 - 保存先ディレクトリのカスタマイズ、ドライブ間コピー対応
 
 ### 🎨 インターフェース
-- 全プラットフォーム対応（Android / iOS / Windows / macOS / Linux）
+- Android と Linux に対応
 - Material Design 3
 - Liquid Glass ナビゲーションとミニプレーヤー（Apple 系 26+ プラットフォームではデフォルトで有効、その他では互換モードを使用）
 - 横画面モード対応
@@ -75,9 +75,8 @@
 - アップデートチェック
 
 ### 📝 フローティング字幕
-- Android、iOS、Windows、macOS、Linux に対応
-- Android はロック / アンロックとタッチパススルー、デスクトップはクリック透過に対応
-- iOS はシステムのピクチャ・イン・ピクチャを使用
+- Android と Linux に対応
+- Android はロック / アンロックとタッチパススルー、Linux デスクトップはクリック透過に対応
 
 ---
 
@@ -85,15 +84,8 @@
 
 最新バージョンは [Releases](https://github.com/pa-jesusf/KikoFlu/releases/latest) からダウンロードできます。
 
-対応プラットフォーム：Android（universal / arm64-v8a）、iOS（未署名 IPA）、Windows（インストーラー / ポータブル）、macOS（DMG）、Linux（x64 / arm64）
+対応プラットフォーム：Android（arm64-v8a）、Linux（x64 / arm64）
 
-### AltStore / SideStore
-
-iOS ユーザーは AltStore または SideStore にソースを追加して、KikoFlu を簡単にインストール・更新できます：
-
-**ソース URL：** `https://raw.githubusercontent.com/pa-jesusf/KikoFlu/main/altstore-source.json`
-
----
 
 ## ソースからビルド
 
@@ -112,10 +104,7 @@ flutter pub get
 | プラットフォーム | コマンド |
 |------------------|---------|
 | Android | `flutter build apk --release --split-per-abi` |
-| Windows | `flutter build windows --release` |
-| macOS | `flutter build macos --release` |
 | Linux | `flutter build linux --release` |
-| iOS | `./build_ios_xcode.sh` |
 
 ---
 

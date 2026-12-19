@@ -33,7 +33,6 @@ import 'src/services/floating_lyric_service.dart';
 import 'src/services/log_service.dart';
 import 'src/services/audio_player_service.dart';
 import 'src/services/playback_history_service.dart';
-import 'src/services/platform_appearance_service.dart';
 import 'src/models/work.dart';
 import 'l10n/app_localizations.dart';
 import 'src/providers/audio_provider.dart';
@@ -47,32 +46,17 @@ import 'src/utils/system_ui_style.dart';
 import 'src/widgets/screen_awake_observer.dart';
 
 void _setEnv(String key, String value) {
-  if (Platform.isWindows) {
-    final keyNative = key.toNativeUtf16();
-    final valueNative = value.toNativeUtf16();
-    try {
-      final setEnvironmentVariable = ffi.DynamicLibrary.open('kernel32.dll')
-          .lookupFunction<
-              ffi.Int32 Function(ffi.Pointer<Utf16>, ffi.Pointer<Utf16>),
-              int Function(ffi.Pointer<Utf16>,
-                  ffi.Pointer<Utf16>)>('SetEnvironmentVariableW');
-      setEnvironmentVariable(keyNative, valueNative);
-    } finally {
-      calloc.free(keyNative);
-      calloc.free(valueNative);
-    }
-  } else if (Platform.isMacOS || Platform.isLinux) {
-    final keyNative = key.toNativeUtf8();
-    final valueNative = value.toNativeUtf8();
-    try {
-      final setenv = ffi.DynamicLibrary.process().lookupFunction<
-          ffi.Int32 Function(ffi.Pointer<Utf8>, ffi.Pointer<Utf8>, ffi.Int32),
-          int Function(ffi.Pointer<Utf8>, ffi.Pointer<Utf8>, int)>('setenv');
-      setenv(keyNative, valueNative, 1);
-    } finally {
-      calloc.free(keyNative);
-      calloc.free(valueNative);
-    }
+  if (!Platform.isLinux) return;
+  final keyNative = key.toNativeUtf8();
+  final valueNative = value.toNativeUtf8();
+  try {
+    final setenv = ffi.DynamicLibrary.process().lookupFunction<
+        ffi.Int32 Function(ffi.Pointer<Utf8>, ffi.Pointer<Utf8>, ffi.Int32),
+        int Function(ffi.Pointer<Utf8>, ffi.Pointer<Utf8>, int)>('setenv');
+    setenv(keyNative, valueNative, 1);
+  } finally {
+    calloc.free(keyNative);
+    calloc.free(valueNative);
   }
 }
 
@@ -116,7 +100,7 @@ void _initSqfliteFfi() {
 }
 
 Future<void> _configureMpv() async {
-  if (!Platform.isWindows && !Platform.isMacOS && !Platform.isLinux) return;
+  if (!Platform.isLinux) return;
 
   try {
     final prefs = await SharedPreferences.getInstance();
@@ -137,8 +121,6 @@ Future<void> _configureMpv() async {
         _setEnv('https_proxy', httpsProxyUrl);
         _setEnv('HTTPS_PROXY', httpsProxyUrl);
       }
-      // Keep loopback, private IPv4, and local IPv6 endpoints on the direct
-      // path, matching ProxyConfig.findProxyFor().
       const noProxy =
           'localhost,127.*,10.*,169.254.*,192.168.*,172.16.*,172.17.*,'
           '172.18.*,172.19.*,172.20.*,172.21.*,172.22.*,172.23.*,'
@@ -150,21 +132,12 @@ Future<void> _configureMpv() async {
         '[Audio] Native proxy configured: http=$httpProxyUrl https=$httpsProxyUrl',
       );
     } else {
-      // A direct-mode session must also bypass proxy variables inherited from
-      // the shell or an older launcher environment.
       _setEnv('no_proxy', '*');
       _setEnv('NO_PROXY', '*');
     }
 
-    Directory configDir;
-    if (Platform.isWindows) {
-      final exePath = Platform.resolvedExecutable;
-      final exeDir = p.dirname(exePath);
-      configDir = Directory(p.join(exeDir, 'portable_config'));
-    } else {
-      final appSupportDir = await getApplicationSupportDirectory();
-      configDir = Directory(p.join(appSupportDir.path, 'mpv_config'));
-    }
+    final appSupportDir = await getApplicationSupportDirectory();
+    final configDir = Directory(p.join(appSupportDir.path, 'mpv_config'));
 
     if (!await configDir.exists()) {
       await configDir.create(recursive: true);
@@ -172,27 +145,13 @@ Future<void> _configureMpv() async {
 
     final configFile = File(p.join(configDir.path, 'mpv.conf'));
 
-    // Force set MPV_HOME to ensure config is read
     _setEnv('MPV_HOME', configDir.path);
     LogService.instance.captureOutput(
       '[Audio] Set MPV_HOME to: ${configDir.path}',
     );
 
     if (passthrough) {
-      String configContent;
-      if (Platform.isWindows) {
-        configContent = '''
-ao=wasapi
-audio-exclusive=yes
-audio-spdif=ac3,dts,eac3
-volume-max=400
-log-file=mpv_debug.log
-msg-level=all=v
-video=no
-sub-auto=no
-''';
-      } else if (Platform.isLinux) {
-        configContent = '''
+      final configContent = '''
 audio-spdif=ac3,dts,eac3
 volume-max=400
 log-file=${p.join(configDir.path, 'mpv_debug.log')}
@@ -200,43 +159,18 @@ msg-level=all=v
 video=no
 sub-auto=no
 ''';
-      } else {
-        configContent = '''
-ao=coreaudio
-audio-exclusive=yes
-audio-spdif=ac3,dts,eac3
-volume-max=400
-log-file=${p.join(configDir.path, 'mpv_debug.log')}
-msg-level=all=v
-video=no
-sub-auto=no
-''';
-      }
-
       await configFile.writeAsString(configContent);
       LogService.instance.captureOutput(
         '[Audio] Updated mpv.conf: Exclusive Mode ENABLED (Forced)',
       );
     } else {
-      // 即使不开启直通，也建议禁用视频输出以避免 Texture 崩溃
-      String configContent;
-      if (Platform.isWindows) {
-        configContent = '''
-volume-max=400
-log-file=mpv_debug.log
-msg-level=all=v
-video=no
-sub-auto=no
-''';
-      } else {
-        configContent = '''
+      final configContent = '''
 volume-max=400
 log-file=${p.join(configDir.path, 'mpv_debug.log')}
 msg-level=all=v
 video=no
 sub-auto=no
 ''';
-      }
       await configFile.writeAsString(configContent);
       LogService.instance
           .captureOutput('[Audio] Updated mpv.conf: Video Disabled');
@@ -284,39 +218,23 @@ void main(List<String> args) async {
     return;
   }
 
-  // Use media_kit only for desktop platforms. Android is natively supported
-  // by just_audio and should stay on its Media3/AudioTrack backend.
-  if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
+  // Linux desktop uses media_kit/libmpv; Android uses just_audio's Media3 backend.
+  if (Platform.isLinux) {
     await _configureMpv();
     JustAudioMediaKit.ensureInitialized();
-  }
-
-  if (Platform.isWindows || Platform.isLinux) {
     _initSqfliteFfi();
     databaseFactory = createDatabaseFactoryFfi(ffiInit: _initSqfliteFfi);
-  }
 
-  // Set minimum window size for desktop platforms
-  if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
     await windowManager.ensureInitialized();
-
-    final windowOptions = createDesktopWindowOptions(
-      isWindows: Platform.isWindows,
-    );
-
+    final windowOptions = createDesktopWindowOptions();
     windowManager.waitUntilReadyToShow(windowOptions, () async {
       await windowManager.show();
       await windowManager.focus();
     });
-  }
 
-  // Initialize Hive for local storage
-  if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
-    // For desktop platforms, use application documents directory
     final appDocDir = await getApplicationDocumentsDirectory();
     await Hive.initFlutter(p.join(appDocDir.path, 'KikoFlu'));
   } else {
-    // For mobile platforms, use default path
     await Hive.initFlutter();
   }
   await StorageService.init();
@@ -355,10 +273,6 @@ void main(List<String> args) async {
     DeviceOrientation.landscapeRight,
   ]);
 
-  if (Platform.isMacOS) {
-    await PlatformAppearanceService.instance.initialize();
-  }
-
   // Resolve the real native-material capability before providers choose the
   // first-run navigation style. Older Apple OSes stay on the classic default.
   await LiquidGlass.capabilities();
@@ -386,17 +300,12 @@ class KikoeruApp extends ConsumerStatefulWidget {
 
 class _KikoeruAppState extends ConsumerState<KikoeruApp>
     with WindowListener, WidgetsBindingObserver {
-  final _appearanceService = PlatformAppearanceService.instance;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    if (Platform.isMacOS) {
-      _appearanceService.addListener(_handleAppearanceChanged);
-      unawaited(_initializeMacOSAppearance());
-    }
-    if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
+    if (Platform.isLinux) {
       windowManager.addListener(this);
     }
     // Initialize audio and video services
@@ -407,17 +316,6 @@ class _KikoeruAppState extends ConsumerState<KikoeruApp>
       // Silent update check on startup
       _checkForUpdates();
     });
-  }
-
-  Future<void> _initializeMacOSAppearance() async {
-    await _appearanceService.initialize();
-    await _appearanceService.setMode(
-      ref.read(themeSettingsProvider).toThemeMode(),
-    );
-  }
-
-  void _handleAppearanceChanged() {
-    if (mounted) setState(() {});
   }
 
   void _initPlaybackHistoryService() {
@@ -437,10 +335,7 @@ class _KikoeruAppState extends ConsumerState<KikoeruApp>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    if (Platform.isMacOS) {
-      _appearanceService.removeListener(_handleAppearanceChanged);
-    }
-    if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
+    if (Platform.isLinux) {
       windowManager.removeListener(this);
     }
     super.dispose();
@@ -468,7 +363,7 @@ class _KikoeruAppState extends ConsumerState<KikoeruApp>
     // 桌面端关闭窗口时 flush 播放历史
     await PlaybackHistoryService.instance.flushNow(reason: FlushReason.dispose);
     await AudioPlayerService.instance.persistPlaybackPosition();
-    if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
+    if (Platform.isLinux) {
       // 关闭主窗口时，同时关闭悬浮字幕窗口
       await FloatingLyricService.instance.hide();
     }
@@ -497,20 +392,6 @@ class _KikoeruAppState extends ConsumerState<KikoeruApp>
   @override
   Widget build(BuildContext context) {
     final themeSettings = ref.watch(themeSettingsProvider);
-    if (Platform.isMacOS) {
-      ref.listen<AppThemeMode>(
-        themeSettingsProvider.select((settings) => settings.themeMode),
-        (previous, next) {
-          unawaited(
-            _appearanceService.setMode(switch (next) {
-              AppThemeMode.system => ThemeMode.system,
-              AppThemeMode.light => ThemeMode.light,
-              AppThemeMode.dark => ThemeMode.dark,
-            }),
-          );
-        },
-      );
-    }
     final locale = ref.watch(localeProvider);
     final effectiveLocale =
         locale ?? WidgetsBinding.instance.platformDispatcher.locale;
@@ -533,12 +414,7 @@ class _KikoeruAppState extends ConsumerState<KikoeruApp>
           AppThemeMode.light => ThemeMode.light,
           AppThemeMode.dark => ThemeMode.dark,
         };
-        final mode = Platform.isMacOS
-            ? PlatformAppearanceService.resolveMacOSThemeMode(
-                requestedMode,
-                _appearanceService.effectiveBrightness,
-              )
-            : requestedMode;
+        final mode = requestedMode;
 
         return MaterialApp(
           scaffoldMessengerKey: rootScaffoldMessengerKey,

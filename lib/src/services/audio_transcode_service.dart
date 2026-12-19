@@ -100,15 +100,9 @@ class AudioTranscodeService {
 
   final LogService _log = LogService.instance;
 
-  /// iOS AVFoundation relies on the file extension when decoding, so a FLAC
-  /// payload inside a `.wav` file is not safe there. Keep the feature off on
-  /// iOS; Android (ffmpeg-kit / ExoPlayer) and desktop (ffmpeg / mpv) sniff
+  /// Android (ffmpeg-kit / ExoPlayer) and Linux desktop (ffmpeg / mpv) sniff
   /// the container from file content.
-  bool get isPlatformSupported =>
-      Platform.isAndroid ||
-      Platform.isWindows ||
-      Platform.isLinux ||
-      Platform.isMacOS;
+  bool get isPlatformSupported => Platform.isAndroid || Platform.isLinux;
 
   bool? _desktopFfmpegAvailable;
 
@@ -120,7 +114,7 @@ class AudioTranscodeService {
     if (cached != null) return cached;
     try {
       final result = await Process.run(
-        Platform.isWindows ? 'ffmpeg.exe' : 'ffmpeg',
+        'ffmpeg',
         ['-version'],
       );
       _desktopFfmpegAvailable = result.exitCode == 0;
@@ -379,7 +373,7 @@ class AudioTranscodeService {
         tag: 'Transcode',
       );
       final process = await Process.start(
-        Platform.isWindows ? 'ffmpeg.exe' : 'ffmpeg',
+        'ffmpeg',
         args,
       );
       final stderrBuffer = StringBuffer();

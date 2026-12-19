@@ -1,5 +1,3 @@
-import 'dart:io' show Platform;
-
 class LocalFileUrl {
   LocalFileUrl._();
 
@@ -13,18 +11,11 @@ class LocalFileUrl {
     return '$schemePrefix$path';
   }
 
-  static String? pathFromUrl(String? url, {bool? isWindows}) {
+  static String? pathFromUrl(String? url) {
     if (!isLocalFileUrl(url)) return null;
 
     final rawPath = url!.substring(schemePrefix.length);
-    final decodedPath = _tryDecode(rawPath);
-
-    if ((isWindows ?? Platform.isWindows) &&
-        _looksLikeWindowsPathWithLeadingSlash(decodedPath)) {
-      return decodedPath.substring(1);
-    }
-
-    return decodedPath;
+    return _tryDecode(rawPath);
   }
 
   static String? pathFromUrlOrPath(String? value) {
@@ -38,17 +29,5 @@ class LocalFileUrl {
     } catch (_) {
       return path;
     }
-  }
-
-  static bool _looksLikeWindowsPathWithLeadingSlash(String path) {
-    return path.length >= 4 &&
-        path[0] == '/' &&
-        _isAsciiLetter(path.codeUnitAt(1)) &&
-        path[2] == ':';
-  }
-
-  static bool _isAsciiLetter(int codeUnit) {
-    return (codeUnit >= 65 && codeUnit <= 90) ||
-        (codeUnit >= 97 && codeUnit <= 122);
   }
 }

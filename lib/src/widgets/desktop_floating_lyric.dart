@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:desktop_multi_window/desktop_multi_window.dart';
@@ -95,66 +93,49 @@ class _DesktopFloatingLyricState extends State<DesktopFloatingLyric>
 
       await windowManager.setAsFrameless();
       await windowManager.setAlwaysOnTop(true);
-      if (Platform.isLinux) {
-        // The close button must not route through GTK's default delete-event
-        // handler, which can close the owning Flutter application.
-        await windowManager.setPreventClose(true);
-      }
+      // The close button must not route through GTK's default delete-event
+      // handler, which can close the owning Flutter application.
+      await windowManager.setPreventClose(true);
       await windowManager.setBackgroundColor(Colors.transparent);
-      if (!Platform.isLinux) {
-        await windowManager.setHasShadow(false);
-      }
       // 设置一个合理的默认大小
       await windowManager.setSize(const Size(800, 200));
 
-      if (Platform.isLinux) {
-        await windowManager.show();
-        final capabilities = await _linuxWindowChannel
-            .invokeMapMethod<String, dynamic>('configureWindow');
-        logOutput(
-          '[DesktopFloatingLyric] Linux window backend: '
-          '${capabilities?['backend'] ?? 'unknown'}, '
-          'transparent=${capabilities?['supportsTransparency'] ?? false}, '
-          'clickThrough=${capabilities?['supportsClickThrough'] ?? false}, '
-          'reliableAlwaysOnTop='
-          '${capabilities?['reliableAlwaysOnTop'] ?? false}, '
-          'diagnosticLogPath=${capabilities?['diagnosticLogPath'] ?? 'unknown'}',
-        );
-        // Reapply these hints after realization; some X11 window managers
-        // ignore pre-show keep-above requests.
-        await windowManager.setAlwaysOnTop(true);
-        await _applyTouchMode();
-      } else {
-        await _applyTouchMode();
-      }
+      await windowManager.show();
+      final capabilities = await _linuxWindowChannel
+          .invokeMapMethod<String, dynamic>('configureWindow');
+      logOutput(
+        '[DesktopFloatingLyric] Linux window backend: '
+        '${capabilities?['backend'] ?? 'unknown'}, '
+        'transparent=${capabilities?['supportsTransparency'] ?? false}, '
+        'clickThrough=${capabilities?['supportsClickThrough'] ?? false}, '
+        'reliableAlwaysOnTop='
+        '${capabilities?['reliableAlwaysOnTop'] ?? false}, '
+        'diagnosticLogPath=${capabilities?['diagnosticLogPath'] ?? 'unknown'}',
+      );
+      // Reapply these hints after realization; some X11 window managers
+      // ignore pre-show keep-above requests.
+      await windowManager.setAlwaysOnTop(true);
+      await _applyTouchMode();
     } catch (e) {
       logOutput('[DesktopFloatingLyric] Failed to init window: $e');
-      if (Platform.isLinux) {
-        try {
-          await windowManager.show();
-          await windowManager.setAlwaysOnTop(true);
-          await _linuxWindowChannel.invokeMethod<void>('configureWindow');
-          await _applyTouchMode();
-        } catch (showError) {
-          logOutput(
-            '[DesktopFloatingLyric] Failed to show Linux fallback window: '
-            '$showError',
-          );
-        }
+      try {
+        await windowManager.show();
+        await windowManager.setAlwaysOnTop(true);
+        await _linuxWindowChannel.invokeMethod<void>('configureWindow');
+        await _applyTouchMode();
+      } catch (showError) {
+        logOutput(
+          '[DesktopFloatingLyric] Failed to show Linux fallback window: '
+          '$showError',
+        );
       }
     }
   }
 
   Future<void> _applyTouchMode() async {
-    if (Platform.isLinux) {
-      await _linuxWindowChannel.invokeMethod<void>('setIgnoreMouseEvents', {
-        'ignore': !_touchEnabled,
-      });
-      return;
-    }
-    if (Platform.isWindows || Platform.isMacOS) {
-      await windowManager.setIgnoreMouseEvents(!_touchEnabled);
-    }
+    await _linuxWindowChannel.invokeMethod<void>('setIgnoreMouseEvents', {
+      'ignore': !_touchEnabled,
+    });
   }
 
   @override
@@ -180,13 +161,9 @@ class _DesktopFloatingLyricState extends State<DesktopFloatingLyric>
         }
         return true;
       case 'close':
-        if (Platform.isLinux) {
-          // Keep the secondary engine alive. Destroying a Linux secondary
-          // window can race Flutter's view removal and terminate the app.
-          await _linuxWindowChannel.invokeMethod<void>('hideWindow');
-        } else {
-          await windowManager.close();
-        }
+        // Keep the secondary engine alive. Destroying a Linux secondary
+        // window can race Flutter's view removal and terminate the app.
+        await _linuxWindowChannel.invokeMethod<void>('hideWindow');
         return true;
       case 'setTouchEnabled':
         final arguments = call.arguments;
@@ -212,11 +189,9 @@ class _DesktopFloatingLyricState extends State<DesktopFloatingLyric>
 
   @override
   void onWindowClose() {
-    if (Platform.isLinux) {
-      // window_manager emits this callback for the native close button while
-      // prevent-close is enabled. Hide instead of destroying the engine.
-      _hideLinuxWindow();
-    }
+    // window_manager emits this callback for the native close button while
+    // prevent-close is enabled. Hide instead of destroying the engine.
+    _hideLinuxWindow();
   }
 
   @override
@@ -249,9 +224,7 @@ class _DesktopFloatingLyricState extends State<DesktopFloatingLyric>
                     fontSize: _fontSize,
                     fontWeight: FontWeight.bold,
                     color: _textColor,
-                    fontFamilyFallback: Platform.isLinux
-                        ? _linuxFontFallback
-                        : null,
+                    fontFamilyFallback: _linuxFontFallback,
                     shadows: [
                       Shadow(
                         offset: const Offset(1.0, 1.0),

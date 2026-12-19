@@ -229,34 +229,4 @@ void main() {
     );
     expect(tester.widget<Slider>(find.byType(Slider).first).onChanged, isNull);
   });
-
-  testWidgets('iOS exposes attenuation without unsupported positive gain', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    await tester.pumpWidget(_testApp(platform: TargetPlatform.iOS));
-    await tester.pump();
-    await tester.scrollUntilVisible(
-      find.text('Global Audio Gain'),
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pump();
-
-    expect(
-      find.text('Reduce all audio; 0 dB keeps the original level'),
-      findsOneWidget,
-    );
-    final gainSlider = tester.widget<Slider>(find.byType(Slider).first);
-    expect(gainSlider.min, -12);
-    expect(gainSlider.max, 0);
-
-    gainSlider.onChanged!(-6);
-    await tester.pump();
-    expect(find.text('-6 dB'), findsOneWidget);
-  });
 }

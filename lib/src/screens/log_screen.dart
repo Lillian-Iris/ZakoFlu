@@ -111,17 +111,6 @@ class _LogScreenState extends State<LogScreen> {
       final content = logService.exportAsText();
       final fileName = logService.exportFileName;
 
-      if (Platform.isIOS) {
-        final result = await FilePicker.platform.saveFile(
-          dialogTitle: l10n.logExport,
-          fileName: fileName,
-          bytes: Uint8List.fromList(content.codeUnits),
-        );
-        if (!mounted || result == null) return;
-        SnackBarUtil.showSuccess(context, l10n.logExported(result));
-        return;
-      }
-
       final result = await FilePicker.platform.saveFile(
         dialogTitle: l10n.logExport,
         fileName: fileName,

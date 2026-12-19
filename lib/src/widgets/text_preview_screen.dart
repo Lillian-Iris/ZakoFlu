@@ -2,9 +2,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:path/path.dart' as path;
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../services/cache_service.dart';
 import '../services/log_service.dart';
@@ -187,40 +184,18 @@ class _TextPreviewScreenState extends State<TextPreviewScreen> {
         fileName = '$fileName.txt';
       }
 
-      if (Platform.isIOS) {
-        // iOS: 通过分享面板保存
-        final tempDir = await getTemporaryDirectory();
-        final tempFile = File(path.join(tempDir.path, fileName));
-        final bytes = _encodeString(contentToSave);
-        await tempFile.writeAsBytes(bytes);
-        if (!mounted) return;
-        try {
-          final box = context.findRenderObject() as RenderBox?;
-          await Share.shareXFiles(
-            [XFile(tempFile.path)],
-            sharePositionOrigin: box != null
-                ? box.localToGlobal(Offset.zero) & box.size
-                : Rect.fromLTWH(0, 0, MediaQuery.sizeOf(context).width, 80),
-          );
-        } finally {
-          if (await tempFile.exists()) {
-            await tempFile.delete();
-          }
-        }
-      } else {
-        // 其他平台: 选择目录后写入
-        final directoryPath = await FilePicker.platform.getDirectoryPath();
-        if (directoryPath == null) return;
+      // 选择目录后写入
+      final directoryPath = await FilePicker.platform.getDirectoryPath();
+      if (directoryPath == null) return;
 
-        final finalPath = await SubtitleLibraryService.exportSubtitleBytes(
-          directoryPath,
-          fileName,
-          _encodeString(contentToSave),
-        );
+      final finalPath = await SubtitleLibraryService.exportSubtitleBytes(
+        directoryPath,
+        fileName,
+        _encodeString(contentToSave),
+      );
 
-        if (!mounted) return;
-        SnackBarUtil.showSuccess(context, l10n.fileSavedToPath(finalPath));
-      }
+      if (!mounted) return;
+      SnackBarUtil.showSuccess(context, l10n.fileSavedToPath(finalPath));
     } catch (e) {
       if (!mounted) return;
       SnackBarUtil.showError(

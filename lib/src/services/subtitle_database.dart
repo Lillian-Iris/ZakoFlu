@@ -73,7 +73,7 @@ class SubtitleDatabase {
 
   Future<Database> _open() async {
     final String directory;
-    if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
+    if (Platform.isLinux) {
       directory = p.join(
         (await getApplicationDocumentsDirectory()).path,
         'KikoFlu',

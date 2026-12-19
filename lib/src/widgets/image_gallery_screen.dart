@@ -2,8 +2,6 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
-import 'package:path/path.dart' as path;
-import 'package:path_provider/path_provider.dart';
 import 'package:saver_gallery/saver_gallery.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -206,39 +204,7 @@ class _ImageGalleryScreenState extends State<ImageGalleryScreen> {
       fileName += '.jpg';
     }
 
-    if (Platform.isIOS) {
-      try {
-        final tempDir = await getTemporaryDirectory();
-        final tempFile = File(path.join(tempDir.path, fileName));
-        await tempFile.writeAsBytes(imageBytes);
-        if (!mounted) {
-          if (await tempFile.exists()) {
-            await tempFile.delete();
-          }
-          return;
-        }
-
-        final outputFile = await FilePicker.platform.saveFile(
-          dialogTitle: l10n.saveImage,
-          fileName: fileName,
-          type: FileType.image,
-          bytes: Uint8List.fromList(imageBytes),
-        );
-
-        if (outputFile != null && mounted) {
-          SnackBarUtil.showSuccess(context, l10n.imageSavedToGallery);
-        }
-
-        if (await tempFile.exists()) {
-          await tempFile.delete();
-        }
-      } catch (e) {
-        if (mounted) {
-          SnackBarUtil.showError(
-              context, l10n.saveFailedWithError(e.toString()));
-        }
-      }
-    } else {
+    {
       final outputFile = await FilePicker.platform.saveFile(
         dialogTitle: l10n.saveImage,
         fileName: fileName,

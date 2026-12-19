@@ -55,12 +55,10 @@ class DownloadPathService {
   /// 返回 null 表示用户取消选择
   /// 返回路径字符串表示成功
   static Future<String?> pickCustomDirectory() async {
-    // 根据平台不同处理
     if (Platform.isAndroid) {
       return await _pickDirectoryAndroid();
-    } else if (Platform.isIOS) {
-      return await _pickDirectoryIOS();
-    } else if (Platform.isWindows || Platform.isMacOS || Platform.isLinux) {
+    }
+    if (Platform.isLinux) {
       return await _pickDirectoryDesktop();
     }
     return null;
@@ -76,14 +74,7 @@ class DownloadPathService {
     return null;
   }
 
-  /// iOS 平台选择目录
-  static Future<String?> _pickDirectoryIOS() async {
-    // iOS 使用文档选择器
-    final result = await FilePicker.platform.getDirectoryPath();
-    return result;
-  }
-
-  /// 桌面平台（Windows/macOS/Linux）选择目录
+  /// Linux 桌面选择目录
   static Future<String?> _pickDirectoryDesktop() async {
     final result = await FilePicker.platform.getDirectoryPath();
     return result;
@@ -284,26 +275,15 @@ class DownloadPathService {
 
   /// 检查平台是否支持自定义路径
   static bool isPlatformSupported() {
-    // iOS 在沙盒限制下不建议支持自定义路径
-    // 但可以通过文档选择器访问
-    return Platform.isWindows ||
-        Platform.isMacOS ||
-        Platform.isAndroid ||
-        Platform.isLinux;
+    return Platform.isAndroid || Platform.isLinux;
   }
 
   /// 获取平台友好的提示信息
   static String getPlatformHint() {
     if (Platform.isAndroid) {
       return 'Android: 将使用系统文件选择器，可能需要存储权限';
-    } else if (Platform.isIOS) {
-      return 'iOS: 受系统限制，使用默认路径，可使用系统默认文件浏览器查看';
-    } else if (Platform.isWindows) {
-      return 'Windows: 可选择任意可访问的目录';
-    } else if (Platform.isMacOS) {
-      return 'macOS: 可选择任意可访问的目录';
     }
-    return '选择一个用于保存下载文件的目录';
+    return 'Linux: 可选择任意可访问的目录';
   }
 }
 

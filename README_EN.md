@@ -8,7 +8,7 @@
   A cross-platform doujin voice client. Supports self-hosted Kikoeru servers and online services.
 
   [![Flutter](https://img.shields.io/badge/Flutter-3.0+-02569B?logo=flutter)](https://flutter.dev)
-  [![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS%20%7C%20Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)](#)
+  [![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20Linux-lightgrey)](#)
   [![License](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
 
@@ -43,9 +43,9 @@
 - Custom save directory with cross-drive copy support
 
 ### 🎨 Interface
-- Full platform support (Android / iOS / Windows / macOS / Linux)
+- Supports Android and Linux
 - Material Design 3
-- Liquid Glass navigation and Mini Player, enabled by default on Apple 26+ platforms with a compatible fallback elsewhere
+- Liquid Glass navigation and Mini Player with a compatible fallback
 - Landscape mode support
 - Light and dark theme
 - Title, file directory, and text file translation
@@ -75,9 +75,8 @@
 - Update checker
 
 ### 📝 Floating Lyrics
-- Available on Android, iOS, Windows, macOS, and Linux
-- Android supports lock / unlock and touch passthrough; desktop platforms support click-through mode
-- iOS uses system Picture in Picture for floating lyrics
+- Available on Android and Linux
+- Android supports lock / unlock and touch passthrough; Linux desktop supports click-through mode
 
 ---
 
@@ -85,15 +84,8 @@
 
 Go to [Releases](https://github.com/pa-jesusf/KikoFlu/releases/latest) for the latest version.
 
-Platforms: Android (universal / arm64-v8a), iOS (unsigned IPA), Windows (installer / portable), macOS (DMG), Linux (x64 / arm64)
+Platforms: Android (arm64-v8a) and Linux (x64 / arm64)
 
-### AltStore / SideStore
-
-iOS users can add the KikoFlu source to AltStore or SideStore for easy installation and updates:
-
-**Source URL:** `https://raw.githubusercontent.com/pa-jesusf/KikoFlu/main/altstore-source.json`
-
----
 
 ## Build from Source
 
@@ -112,10 +104,7 @@ flutter pub get
 | Platform | Command |
 |----------|---------|
 | Android | `flutter build apk --release --split-per-abi` |
-| Windows | `flutter build windows --release` |
-| macOS | `flutter build macos --release` |
 | Linux | `flutter build linux --release` |
-| iOS | `./build_ios_xcode.sh` |
 
 ---
 

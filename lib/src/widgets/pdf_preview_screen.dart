@@ -147,7 +147,7 @@ class _PdfPreviewScreenState extends State<PdfPreviewScreen> {
       );
       if (!mounted) return;
 
-      if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
+      if (Platform.isLinux) {
         if (await _openDesktopPdf(filePath)) return;
         throw Exception(s.cannotOpenPdf);
       }
@@ -166,7 +166,7 @@ class _PdfPreviewScreenState extends State<PdfPreviewScreen> {
   }
 
   Future<bool> _openDesktopPdf(String filePath) async {
-    if (!Platform.isWindows && !Platform.isLinux && !Platform.isMacOS) {
+    if (!Platform.isLinux) {
       return false;
     }
 
@@ -271,7 +271,7 @@ class _PdfPreviewScreenState extends State<PdfPreviewScreen> {
       return Center(child: Text(S.of(context).pdfPathInvalid));
     }
 
-    if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
+    if (Platform.isLinux) {
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -287,12 +287,7 @@ class _PdfPreviewScreenState extends State<PdfPreviewScreen> {
                 if (await canLaunchUrl(uri)) {
                   await launchUrl(uri);
                 } else {
-                  // Fallback for Windows if canLaunchUrl fails for file URI
-                  if (Platform.isWindows) {
-                    await Process.run('explorer', [_localFilePath!]);
-                  } else if (Platform.isLinux) {
-                    await Process.run('xdg-open', [_localFilePath!]);
-                  }
+                  await Process.run('xdg-open', [_localFilePath!]);
                 }
               },
               icon: const Icon(Icons.open_in_new),

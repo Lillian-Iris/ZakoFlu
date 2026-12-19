@@ -71,7 +71,7 @@ class FloatingLyricService {
 
   void _recordNativeDiagnostic(dynamic arguments) {
     if (arguments is! Map) {
-      _log.warning('收到无法解析的原生诊断数据: $arguments', tag: 'FloatingLyric.iOS');
+      _log.warning('收到无法解析的原生诊断数据: $arguments', tag: 'FloatingLyric');
       return;
     }
 
@@ -93,13 +93,13 @@ class FloatingLyricService {
 
     switch (level) {
       case 'error':
-        _log.error(message, tag: 'FloatingLyric.iOS');
+        _log.error(message, tag: 'FloatingLyric');
         break;
       case 'warning':
-        _log.warning(message, tag: 'FloatingLyric.iOS');
+        _log.warning(message, tag: 'FloatingLyric');
         break;
       default:
-        _log.info(message, tag: 'FloatingLyric.iOS');
+        _log.info(message, tag: 'FloatingLyric');
     }
   }
 
@@ -108,15 +108,10 @@ class FloatingLyricService {
     return _instance!;
   }
 
-  bool get _usesDesktopMultiWindow => Platform.isWindows || Platform.isLinux;
+  bool get _usesDesktopMultiWindow => Platform.isLinux;
 
   /// 检查是否支持悬浮窗
-  bool get isSupported =>
-      Platform.isAndroid ||
-      Platform.isWindows ||
-      Platform.isLinux ||
-      Platform.isMacOS ||
-      Platform.isIOS;
+  bool get isSupported => Platform.isAndroid || Platform.isLinux;
 
   /// 显示悬浮窗
   /// [text] 要显示的文本内容
@@ -170,9 +165,6 @@ class FloatingLyricService {
         _windowId = controller.windowId;
         // Linux configures its transparent GTK surface inside the secondary
         // engine before showing it, avoiding an opaque startup flash.
-        if (Platform.isWindows) {
-          await controller.show();
-        }
         return true;
       } catch (e) {
         _log.captureOutput('[FloatingLyric] Desktop显示悬浮窗失败: $e');
@@ -189,7 +181,7 @@ class FloatingLyricService {
       final shown = result == true;
       _log.info(
         '悬浮窗启动结果: $shown',
-        tag: Platform.isIOS ? 'FloatingLyric.iOS' : 'FloatingLyric',
+        tag: 'FloatingLyric',
       );
       return shown;
     } catch (e) {
@@ -217,11 +209,7 @@ class FloatingLyricService {
           _log.captureOutput('[FloatingLyric] Desktop隐藏悬浮窗失败: $e');
         }
         // Linux close is a hide operation; keep the controller so a later
-        // enable can show the same secondary engine. Windows still destroys
-        // the secondary window and must clear its id.
-        if (Platform.isWindows) {
-          _windowId = null;
-        }
+        // enable can show the same secondary engine.
         _lastText = null;
         return true;
       }
@@ -285,10 +273,7 @@ class FloatingLyricService {
 
   /// 检查是否有悬浮窗权限
   Future<bool> hasPermission() async {
-    if (Platform.isWindows ||
-        Platform.isLinux ||
-        Platform.isMacOS ||
-        Platform.isIOS) {
+    if (Platform.isLinux) {
       return true;
     }
     if (!isSupported) {
@@ -306,10 +291,7 @@ class FloatingLyricService {
 
   /// 请求悬浮窗权限
   Future<bool> requestPermission() async {
-    if (Platform.isWindows ||
-        Platform.isLinux ||
-        Platform.isMacOS ||
-        Platform.isIOS) {
+    if (Platform.isLinux) {
       return true;
     }
     if (!isSupported) {
@@ -403,7 +385,7 @@ class FloatingLyricService {
       }
     }
 
-    if (!Platform.isAndroid && !Platform.isMacOS) return true;
+    if (!Platform.isAndroid) return true;
     try {
       final result = await _platform.invokeMethod('setTouchEnabled', {
         'enabled': enabled,
@@ -411,34 +393,6 @@ class FloatingLyricService {
       return result == true;
     } catch (e) {
       _log.captureOutput('[FloatingLyric] 设置触摸模式失败: $e');
-      return false;
-    }
-  }
-
-  /// 设置 FPS 显示开关（仅 iOS）
-  Future<bool> setFPSEnabled(bool enabled) async {
-    if (!Platform.isIOS) return false;
-    try {
-      final result = await _platform.invokeMethod('setFPSEnabled', {
-        'enabled': enabled,
-      });
-      return result == true;
-    } catch (e) {
-      _log.captureOutput('[FloatingLyric] 设置FPS显示失败: $e');
-      return false;
-    }
-  }
-
-  /// 设置网速显示开关（仅 iOS）
-  Future<bool> setNetworkSpeedEnabled(bool enabled) async {
-    if (!Platform.isIOS) return false;
-    try {
-      final result = await _platform.invokeMethod('setNetworkSpeedEnabled', {
-        'enabled': enabled,
-      });
-      return result == true;
-    } catch (e) {
-      _log.captureOutput('[FloatingLyric] 设置网速显示失败: $e');
       return false;
     }
   }

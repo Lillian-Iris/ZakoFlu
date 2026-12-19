@@ -1,8 +1,7 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'dart:io' show Platform;
 
-/// 音量控制组件，适用于桌面端平台（Windows/macOS/Linux/Web）
+/// 音量控制组件，仅用于 Linux 桌面端
 ///
 /// 功能特性：
 /// - 鼠标悬浮时显示垂直滑动条
@@ -169,23 +168,12 @@ class _VolumeControlState extends State<VolumeControl> {
     }
   }
 
-  /// 检查是否为桌面端平台（Windows/macOS/Linux/Web）
-  bool get _isDesktopPlatform {
-    // Web 平台
-    if (kIsWeb) return true;
-
-    // 桌面操作系统
-    try {
-      return Platform.isWindows || Platform.isMacOS || Platform.isLinux;
-    } catch (e) {
-      // 如果 Platform 不可用（如在 Web 上），返回 true
-      return true;
-    }
-  }
+  /// 桌面端仅维护 Linux
+  bool get _isDesktopPlatform => Platform.isLinux;
 
   @override
   Widget build(BuildContext context) {
-    // 只在桌面端平台显示（Windows/macOS/Linux/Web）
+    // 只在 Linux 桌面端显示
     if (!_isDesktopPlatform) {
       return const SizedBox.shrink();
     }

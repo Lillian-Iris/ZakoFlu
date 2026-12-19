@@ -7,7 +7,6 @@ import '../services/offline_work_export.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../models/transcode_format.dart';
@@ -171,17 +170,6 @@ class _OfflineWorkDetailScreenState
           if (!mounted) return;
           Navigator.of(context).pop();
           packing = false;
-          if (Platform.isIOS) {
-            final box = context.findRenderObject() as RenderBox?;
-            await Share.shareXFiles(
-              [XFile(archive.path)],
-              sharePositionOrigin: box != null
-                  ? box.localToGlobal(Offset.zero) & box.size
-                  : Rect.fromLTWH(0, 0, MediaQuery.sizeOf(context).width, 80),
-            );
-            return;
-          }
-
           final directory = await FilePicker.platform.getDirectoryPath();
           if (!mounted || directory == null) return;
           final savePath = path.join(directory, fileName);

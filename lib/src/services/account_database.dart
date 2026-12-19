@@ -18,7 +18,7 @@ class AccountDatabase {
 
   Future<Database> _initDB(String filePath) async {
     final String dbPath;
-    if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
+    if (Platform.isLinux) {
       // For desktop platforms, use application documents directory
       final appDocDir = await getApplicationDocumentsDirectory();
       dbPath = join(appDocDir.path, 'KikoFlu');

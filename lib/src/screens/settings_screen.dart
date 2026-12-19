@@ -217,12 +217,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             );
           },
         ),
-        // 显示悬浮字幕 (Android & Windows & Linux & macOS & iOS)
-        if (Platform.isAndroid ||
-            Platform.isWindows ||
-            Platform.isLinux ||
-            Platform.isMacOS ||
-            Platform.isIOS)
+        // 显示悬浮字幕 (Android & Linux)
+        if (Platform.isAndroid || Platform.isLinux)
           _buildFloatingLyricTile(context),
 
         // 仅在安卓平台显示权限管理
@@ -289,19 +285,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               );
             },
           ),
-          if (Platform.isAndroid ||
-              Platform.isWindows ||
-              Platform.isLinux ||
-              Platform.isMacOS) ...[
-            const SettingsDivider(),
-            _buildFloatingLyricTouchTile(context),
-          ],
-          if (Platform.isIOS) ...[
-            const SettingsDivider(),
-            _buildFloatingFPSTile(context),
-            const SettingsDivider(),
-            _buildFloatingNetworkSpeedTile(context),
-          ],
+          const SettingsDivider(),
+          _buildFloatingLyricTouchTile(context),
         ],
       ],
     );
@@ -311,8 +296,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Widget _buildFloatingLyricTouchTile(BuildContext context) {
     final touchEnabled = ref.watch(floatingLyricTouchEnabledProvider);
     final l10n = S.of(context);
-    final isDesktop =
-        Platform.isWindows || Platform.isLinux || Platform.isMacOS;
+    final isDesktop = Platform.isLinux;
     return SettingsSwitchTile(
       secondary: const SizedBox(width: 24),
       title: isDesktop
@@ -330,42 +314,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         await ref
             .read(floatingLyricTouchEnabledProvider.notifier)
             .setEnabled(!clickThroughEnabled);
-      },
-    );
-  }
-
-  /// 悬浮窗 FPS 显示开关（仅 iOS）
-  Widget _buildFloatingFPSTile(BuildContext context) {
-    final fpsEnabled = ref.watch(floatingLyricFPSEnabledProvider);
-    return SettingsSwitchTile(
-      secondary: const SizedBox(width: 24),
-      title: S.of(context).floatingFPS,
-      subtitle: fpsEnabled
-          ? S.of(context).floatingFPSEnabled
-          : S.of(context).floatingFPSDisabled,
-      value: fpsEnabled,
-      onChanged: (value) async {
-        await ref.read(floatingLyricFPSEnabledProvider.notifier).toggle();
-      },
-    );
-  }
-
-  /// 悬浮窗网速显示开关（仅 iOS）
-  Widget _buildFloatingNetworkSpeedTile(BuildContext context) {
-    final networkSpeedEnabled = ref.watch(
-      floatingLyricNetworkSpeedEnabledProvider,
-    );
-    return SettingsSwitchTile(
-      secondary: const SizedBox(width: 24),
-      title: S.of(context).floatingNetworkSpeed,
-      subtitle: networkSpeedEnabled
-          ? S.of(context).floatingNetworkSpeedEnabled
-          : S.of(context).floatingNetworkSpeedDisabled,
-      value: networkSpeedEnabled,
-      onChanged: (value) async {
-        await ref
-            .read(floatingLyricNetworkSpeedEnabledProvider.notifier)
-            .toggle();
       },
     );
   }

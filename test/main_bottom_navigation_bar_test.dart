@@ -76,73 +76,6 @@ void main() {
     expect(find.byType(NavigationRail), findsNothing);
   });
 
-  testWidgets(
-    'modern iOS glass bar compensates native inset and reports dock height',
-    (tester) async {
-      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-      LiquidGlass.debugOverrideCapabilities(
-        const LiquidGlassCapabilities(
-          nativeGlass: true,
-          reduceTransparency: false,
-          osMajorVersion: 26,
-        ),
-      );
-      double? reportedExtent;
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: MediaQuery(
-            data: const MediaQueryData(
-              size: Size(390, 844),
-              padding: EdgeInsets.only(bottom: 34),
-              viewPadding: EdgeInsets.only(bottom: 34),
-            ),
-            child: Scaffold(
-              body: Align(
-                alignment: Alignment.bottomCenter,
-                child: SizedBox(
-                  width: 390,
-                  child: MainBottomNavigationBar(
-                    selectedIndex: 0,
-                    liquidGlass: true,
-                    onLayoutExtentChanged: (extent) => reportedExtent = extent,
-                    onDestinationSelected: (_) {},
-                    destinations: const [
-                      NavigationDestination(
-                        icon: Icon(Icons.home_outlined),
-                        label: 'Home',
-                      ),
-                      NavigationDestination(
-                        icon: Icon(Icons.search_outlined),
-                        label: 'Search',
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-
-      expect(
-        tester.getSize(find.byType(LiquidGlassBottomBar)).width,
-        390 - LiquidGlassLayout.horizontalPadding * 2 + 40,
-      );
-      expect(
-        reportedExtent,
-        closeTo(
-          LiquidGlassLayout.iosNavigationBarHeight +
-              LiquidGlassLayout.verticalPadding +
-              34 / 3,
-          0.01,
-        ),
-      );
-      debugDefaultTargetPlatformOverride = null;
-    },
-  );
-
   testWidgets('legacy iOS and fallback bars align with the mini player', (
     tester,
   ) async {
@@ -292,7 +225,7 @@ void main() {
     debugDefaultTargetPlatformOverride = null;
   });
 
-  testWidgets('dock bottom inset adapts to platform and orientation', (
+  testWidgets('dock bottom inset keeps the full system inset', (
     tester,
   ) async {
     double? observedInset;
@@ -323,25 +256,18 @@ void main() {
 
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
     await pumpInset(
-      platform: TargetPlatform.iOS,
-      size: const Size(390, 844),
-      systemBottom: 34,
-    );
-    expect(observedInset, closeTo(34 / 3, 0.01));
-
-    await pumpInset(
-      platform: TargetPlatform.iOS,
-      size: const Size(844, 390),
-      systemBottom: 21,
-    );
-    expect(observedInset, closeTo(21 * 0.25, 0.01));
-
-    await pumpInset(
       platform: TargetPlatform.android,
       size: const Size(390, 844),
       systemBottom: 24,
     );
     expect(observedInset, 24);
+
+    await pumpInset(
+      platform: TargetPlatform.linux,
+      size: const Size(844, 390),
+      systemBottom: 21,
+    );
+    expect(observedInset, 21);
     debugDefaultTargetPlatformOverride = null;
   });
 
@@ -387,7 +313,7 @@ void main() {
   testWidgets('dock overlay keeps landscape page content behind the glass', (
     tester,
   ) async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
     const contentKey = ValueKey('landscape-content');
     const dockKey = ValueKey('landscape-dock');
@@ -415,9 +341,9 @@ void main() {
     final contentRect = tester.getRect(find.byKey(contentKey));
     final dockRect = tester.getRect(find.byKey(dockKey));
     expect(contentRect.bottom, 600);
-    expect(dockRect.bottom, closeTo(600 - 20 * 0.25, 0.01));
+    expect(dockRect.bottom, closeTo(600 - 20, 0.01));
     expect(dockRect.top, lessThan(contentRect.bottom));
-    expect(reportedExtent, closeTo(72 + 20 * 0.25, 0.01));
+    expect(reportedExtent, closeTo(72 + 20, 0.01));
     debugDefaultTargetPlatformOverride = null;
   });
 

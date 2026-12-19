@@ -46,7 +46,7 @@ class AudioHapticsService {
   bool _timerStartLogged = false;
 
   bool get enabled => _enabled;
-  bool get _supportsPlatform => Platform.isIOS || Platform.isAndroid;
+  bool get _supportsPlatform => Platform.isAndroid;
 
   void attachPlaybackState({
     required AudioHapticsPositionProvider positionProvider,

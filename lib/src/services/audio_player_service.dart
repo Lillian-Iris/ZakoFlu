@@ -7,7 +7,6 @@ import 'package:audio_service/audio_service.dart';
 import 'package:audio_session/audio_session.dart';
 import 'package:dio/dio.dart';
 import 'package:path/path.dart' as p;
-import 'package:smtc_windows/smtc_windows.dart';
 
 import '../models/audio_track.dart';
 import '../models/playback_repeat_mode.dart';
@@ -95,26 +94,6 @@ class AudioPlayerService {
     '.ssa',
   ];
 
-  static const Set<String> _audioExtensions = {
-    '.mp3',
-    '.wav',
-    '.flac',
-    '.m4a',
-    '.aac',
-    '.ogg',
-    '.opus',
-    '.wma',
-    '.m4b',
-  };
-
-  // macOS specific: Track completion state to prevent duplicate triggers
-  bool _completionHandled = false;
-  Timer?
-  _completionCheckTimer; // macOS workaround for StreamAudioSource completion bug
-
-  // Windows SMTC support
-  SMTCWindows? _smtc;
-
   // Privacy mode settings
   bool _privacyEnabled = false;
   bool _privacyBlurCover = true;
@@ -165,54 +144,6 @@ class AudioPlayerService {
       playingProvider: () => _player.playing,
     );
 
-    // Initialize Windows SMTC (System Media Transport Controls)
-    if (Platform.isWindows) {
-      try {
-        _smtc = SMTCWindows(
-          config: const SMTCConfig(
-            fastForwardEnabled: false,
-            nextEnabled: true,
-            pauseEnabled: true,
-            playEnabled: true,
-            rewindEnabled: false,
-            prevEnabled: true,
-            stopEnabled: true,
-          ),
-        );
-
-        // Register SMTC button callbacks
-        _smtc!.buttonPressStream.listen((button) {
-          if (_instance == null) return; // Prevent callback after disposal
-          switch (button) {
-            case PressedButton.play:
-              play();
-              break;
-            case PressedButton.pause:
-              pause();
-              break;
-            case PressedButton.next:
-              skipToNext();
-              break;
-            case PressedButton.previous:
-              skipToPrevious();
-              break;
-            case PressedButton.stop:
-              stop();
-              break;
-            default:
-              break;
-          }
-        });
-
-        // Enable SMTC
-        _smtc!.enableSmtc();
-      } catch (e) {
-        _log.captureOutput(
-          '[AudioPlayerService] Failed to initialize SMTC: $e',
-        );
-      }
-    }
-
     _setupPlayerListeners();
   }
 
@@ -221,16 +152,7 @@ class AudioPlayerService {
     _audioPassthroughEnabled = enablePassthrough;
     await _applyOutputLevel();
 
-    if (!Platform.isAndroid && !Platform.isIOS) return;
-
-    // iOS 平台如果用户认为不支持，则不应用直通配置，或者仅应用基础配置
-    // 这里根据需求，如果是在 iOS 上，我们可能不希望开启 "movie" 模式，或者保持默认
-    // 但为了代码一致性，我们还是允许配置，但可以通过平台判断来调整参数
-    if (Platform.isIOS && enablePassthrough) {
-      // 如果用户明确说 iOS 不支持，我们可以选择在这里直接返回，或者应用一个"无害"的配置
-      // 暂时保持与 Android 一致的逻辑，但如果用户反馈有问题，可以随时禁用
-      // _log.captureOutput('[AudioPlayerService] iOS passthrough requested but might not be fully supported.');
-    }
+    if (!Platform.isAndroid) return;
 
     try {
       _log.captureOutput(
@@ -239,12 +161,8 @@ class AudioPlayerService {
       final session = await AudioSession.instance;
 
       if (enablePassthrough) {
-        // Keep Apple playback non-mixable so this app can own the system Now
-        // Playing session. The Android attributes remain movie-oriented.
         await session.configure(
           const AudioSessionConfiguration(
-            avAudioSessionCategory: AVAudioSessionCategory.playback,
-            avAudioSessionMode: AVAudioSessionMode.moviePlayback,
             androidAudioAttributes: AndroidAudioAttributes(
               contentType: AndroidAudioContentType.movie,
               flags: AndroidAudioFlags.none,
@@ -279,60 +197,16 @@ class AudioPlayerService {
       if (!_isSwitchingTrack &&
           state.playing &&
           state.processingState == ProcessingState.completed) {
-        if (Platform.isMacOS) {
-          // macOS: Use dedicated handler to prevent duplicate triggers
-          if (!_completionHandled) {
-            _completionHandled = true;
-            unawaited(_handleTrackCompletion());
-          }
-        } else {
-          // Other platforms: Use simple direct handling
-          unawaited(_handleTrackCompletion());
-        }
+        unawaited(_handleTrackCompletion());
       }
 
       // Update audio service playback state
       _updatePlaybackState();
     });
 
-    // macOS specific: Additional position-based completion detection
-    if (Platform.isMacOS) {
-      Duration lastPosition = Duration.zero;
-      _player.positionStream.listen((position) {
-        final duration = _player.duration;
-
-        // Reset completion flag when track changes or seeks backward
-        if (position < lastPosition - const Duration(seconds: 1)) {
-          _completionHandled = false;
-        }
-
-        // Fallback: detect completion when position reaches duration
-        if (!_isSwitchingTrack &&
-            duration != null &&
-            position >= duration - const Duration(milliseconds: 100) &&
-            _player.playing &&
-            !_completionHandled) {
-          // Check if position is stuck at the end
-          if (lastPosition != Duration.zero &&
-              (position - lastPosition).inMilliseconds.abs() < 50 &&
-              position >= duration - const Duration(milliseconds: 100)) {
-            _completionHandled = true;
-            unawaited(_handleTrackCompletion());
-          }
-        }
-
-        lastPosition = position;
-        _updatePlaybackState();
-      });
-
-      // Start periodic completion check timer as final fallback
-      _startCompletionCheckTimer();
-    } else {
-      // Other platforms: Simple position stream for playback state updates
-      _player.positionStream.listen((position) {
-        _updatePlaybackState();
-      });
-    }
+    _player.positionStream.listen((_) {
+      _updatePlaybackState();
+    });
   }
 
   // Update audio service playback state for system controls
@@ -377,12 +251,6 @@ class AudioPlayerService {
       ),
     );
 
-    // Update Windows SMTC playback status
-    if (Platform.isWindows && _smtc != null) {
-      _smtc!.setPlaybackStatus(
-        playing ? PlaybackStatus.Playing : PlaybackStatus.Paused,
-      );
-    }
   }
 
   // 历史卡需要先异步获取目录和解析地址，这期间还没有开始加载音源。
@@ -491,10 +359,6 @@ class AudioPlayerService {
     _isSwitchingTrack = true;
     _updatePlaybackState();
 
-    // Reset completion flag for new track (macOS specific)
-    if (Platform.isMacOS) {
-      _completionHandled = false;
-    }
 
     try {
       // 清理上一首歌创建的临时文件
@@ -678,18 +542,6 @@ class AudioPlayerService {
       ),
     );
 
-    // Update Windows SMTC media info
-    if (Platform.isWindows && _smtc != null) {
-      _smtc!.updateMetadata(
-        MusicMetadata(
-          title: displayTitle,
-          artist: track.artist ?? '',
-          album: track.album ?? '',
-          thumbnail: displayArtworkUrl,
-        ),
-      );
-    }
-
     // Update playback state immediately after media item change
     _updatePlaybackState();
   }
@@ -710,10 +562,6 @@ class AudioPlayerService {
       final nextIndex = _adjacentIndex(1);
       if (_repeatMode == PlaybackRepeatMode.one) {
         // Single track repeat - replay current track
-        // macOS: Reset completion flag before replaying to allow next completion detection
-        if (Platform.isMacOS) {
-          _completionHandled = false;
-        }
         await seek(Duration.zero);
         if (!current()) return;
         unawaited(play());
@@ -804,52 +652,12 @@ class AudioPlayerService {
     }
   }
 
-  // macOS specific: Start periodic timer to check for track completion
-  // This is needed because StreamAudioSource on macOS doesn't properly fire completion events
-  void _startCompletionCheckTimer() {
-    if (!Platform.isMacOS) return;
-
-    _completionCheckTimer?.cancel();
-    _completionCheckTimer = Timer.periodic(const Duration(milliseconds: 500), (
-      timer,
-    ) {
-      final position = _player.position;
-      final duration = _player.duration;
-      final processingState = _player.processingState;
-      final playing = _player.playing;
-
-      if (playing && !_isSwitchingTrack && !_completionHandled) {
-        // Check if track is completed
-        if (processingState == ProcessingState.completed) {
-          _completionHandled = true;
-          unawaited(_handleTrackCompletion());
-        } else if (duration != null &&
-            duration > Duration.zero &&
-            position >= duration - const Duration(milliseconds: 50)) {
-          _completionHandled = true;
-          unawaited(_handleTrackCompletion());
-        }
-      }
-    });
-  }
-
   // Playback controls
   Future<void> play() async {
     _historyRequest++;
     final request = _loadGeneration;
     final pause = _pauseGeneration;
-    // 位置兜底也会在 ready 状态触发曲终。换曲和主动定位都会重置标记。
-    if (Platform.isMacOS && _completionHandled && !_player.playing) {
-      await seek(Duration.zero);
-      if (request != _loadGeneration || pause != _pauseGeneration) return;
-    }
     _sessionCompleted = false;
-
-    // macOS specific: Ensure completion check timer is running
-    if (Platform.isMacOS &&
-        (_completionCheckTimer == null || !_completionCheckTimer!.isActive)) {
-      _startCompletionCheckTimer();
-    }
 
     final playback = _player.play();
     _updatePlaybackState();
@@ -865,9 +673,7 @@ class AudioPlayerService {
         if (request == _loadGeneration &&
             pause == _pauseGeneration &&
             _player.playing &&
-            _player.processingState == ProcessingState.completed &&
-            (!Platform.isMacOS || !_completionHandled)) {
-          if (Platform.isMacOS) _completionHandled = true;
+            _player.processingState == ProcessingState.completed) {
           unawaited(_handleTrackCompletion());
         }
       });
@@ -899,10 +705,6 @@ class AudioPlayerService {
   }
 
   Future<void> seek(Duration position) async {
-    // macOS specific: Reset completion flag when seeking to allow new completion detection
-    if (Platform.isMacOS) {
-      _completionHandled = false;
-    }
     final request = _loadGeneration;
     await _player.seek(position);
     if (request != _loadGeneration) return;
@@ -1322,19 +1124,11 @@ class AudioPlayerService {
       return;
     }
 
-    if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
+    if (Platform.isLinux) {
       final effectiveVolume =
           _userVolume * AudioGainSettings.linearMultiplier(gainDecibels);
       await _player.setVolume(effectiveVolume);
-      return;
     }
-
-    // AVPlayer cannot boost above its native 1.0 ceiling, but attenuation is
-    // reliable. Ignore positive values instead of pretending they work.
-    final effectiveVolume =
-        _userVolume *
-        AudioGainSettings.linearMultiplier(math.min(gainDecibels, 0));
-    await _player.setVolume(effectiveVolume);
   }
 
   Future<void> setSpeed(double speed) async {
@@ -1395,7 +1189,6 @@ class AudioPlayerService {
   Future<void> dispose() async {
     ++_loadGeneration;
     await persistPlaybackPosition();
-    _completionCheckTimer?.cancel();
     await _hapticsService.stop();
     await _cleanupTempPlaybackFile();
     await _queueController.close();
@@ -1524,64 +1317,17 @@ class AudioPlayerService {
     return null;
   }
 
-  /// AVFoundation may reject the historical hash-based `.audio` cache because
-  /// it has no media extension. Keep that cache format for compatibility, but
-  /// give Darwin a temporary copy with the track's real extension.
-  Future<String?> _prepareCachedPlaybackPath(
-    String originalPath,
-    AudioTrack track,
-    int request,
-  ) async {
-    if (!(Platform.isIOS || Platform.isMacOS) ||
-        !originalPath.toLowerCase().endsWith('.audio')) {
-      return null;
-    }
-
-    final file = File(originalPath);
-    if (!await file.exists()) return null;
-
-    final extension = _audioExtensionForTrack(track);
-    final tempDir = await _getTempAudioDirectory();
-    final hash = originalPath.hashCode.abs().toRadixString(16);
-    final timestamp = DateTime.now().millisecondsSinceEpoch;
-    final tempPath = p.join(
-      tempDir.path,
-      'cached_audio_${timestamp}_${request}_$hash$extension',
-    );
-
-    try {
-      await file.copy(tempPath);
-      if (request != _loadGeneration) {
-        await File(tempPath).delete();
-        return null;
-      }
-      _tempPlaybackFilePath = tempPath;
-      _log.captureOutput('[Audio] 使用带扩展名的缓存播放副本: $tempPath');
-      return tempPath;
-    } catch (error) {
-      _log.captureOutput('[Audio] 创建缓存播放副本失败: $error');
-      return null;
-    }
-  }
-
   Future<bool> _tryPlayCachedAudio(
     String cachePath,
     AudioTrack track,
     int request,
   ) async {
     try {
-      final playbackPath = await _prepareCachedPlaybackPath(
-        cachePath,
-        track,
-        request,
-      );
-      if (request != _loadGeneration) return false;
-      await _player.setFilePath(playbackPath ?? cachePath);
+      await _player.setFilePath(cachePath);
       if (request != _loadGeneration) return false;
       await _prepareHapticsForDownloadedFile(
         track,
         downloadPath: cachePath,
-        analysisPath: playbackPath,
       );
       _log.captureOutput('[Audio] 使用缓存文件播放: ${track.title}');
       return true;
@@ -1599,20 +1345,6 @@ class AudioPlayerService {
       if (request == _loadGeneration) await _cleanupTempPlaybackFile();
       return false;
     }
-  }
-
-  String _audioExtensionForTrack(AudioTrack track) {
-    final candidates = <String>[track.title];
-    final uri = Uri.tryParse(track.url);
-    if (uri != null && uri.path.isNotEmpty) {
-      candidates.add(uri.path);
-    }
-
-    for (final candidate in candidates) {
-      final extension = p.extension(candidate).toLowerCase();
-      if (_audioExtensions.contains(extension)) return extension;
-    }
-    return '.mp3';
   }
 
   String? _remoteAudioUrlForHash(String hash) {

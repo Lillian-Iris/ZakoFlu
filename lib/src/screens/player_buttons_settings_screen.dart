@@ -56,7 +56,7 @@ class PlayerButtonsSettingsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isDesktop = !Platform.isAndroid && !Platform.isIOS;
+    final isDesktop = Platform.isLinux;
     final provider = isDesktop
         ? playerButtonsConfigDesktopProvider
         : playerButtonsConfigMobileProvider;

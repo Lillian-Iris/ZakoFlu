@@ -1,7 +1,5 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
-import 'package:real_liquid_glass/real_liquid_glass.dart';
 
 /// Shared geometry for the liquid-glass navigation stack.
 ///
@@ -25,10 +23,6 @@ abstract final class LiquidGlassLayout {
   static const double _fallbackSurfacePadding = 8;
 
   static double navigationBarHeight(BuildContext context) {
-    if (defaultTargetPlatform == TargetPlatform.iOS) {
-      return iosNavigationBarHeight;
-    }
-
     final mediaQuery = MediaQuery.of(context);
     final isCompactHeight =
         mediaQuery.orientation == Orientation.landscape &&
@@ -53,29 +47,13 @@ abstract final class LiquidGlassLayout {
         .toDouble();
   }
 
-  static double nativeTabBarExpansion(BuildContext context) {
-    if (defaultTargetPlatform != TargetPlatform.iOS) return 0;
-
-    // iOS 26's floating UITabBar has additional internal horizontal insets.
-    // Older system tab bars and Flutter-drawn fallbacks do not, so expanding
-    // those surfaces would make them overflow the viewport.
-    return LiquidGlass.cachedCapabilities?.nativeGlass == true ? 20 : 0;
-  }
+  static double nativeTabBarExpansion(BuildContext context) => 0;
 
   static double dockBottomInset(BuildContext context) {
     final mediaQuery = MediaQuery.of(context);
     final systemInset = mediaQuery.viewPadding.bottom;
     if (systemInset <= 0) return 0;
 
-    // UIKit floating controls intentionally sit inside part of the home-
-    // indicator safe area. Deriving the position from the device inset keeps
-    // phones with different indicators and landscape insets aligned without
-    // applying a model-specific point offset. Other platforms retain their
-    // complete system-navigation inset.
-    if (defaultTargetPlatform == TargetPlatform.iOS) {
-      final isLandscape = mediaQuery.orientation == Orientation.landscape;
-      return systemInset * (isLandscape ? 0.25 : 1 / 3);
-    }
     return systemInset;
   }
 }

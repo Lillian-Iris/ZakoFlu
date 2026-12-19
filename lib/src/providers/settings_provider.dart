@@ -1,7 +1,5 @@
 import 'dart:ui';
 
-import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:real_liquid_glass/real_liquid_glass.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -19,8 +17,8 @@ final settingsCacheRefreshTriggerProvider = StateProvider<int>((ref) => 0);
 final subtitleLibraryRefreshTriggerProvider = StateProvider<int>((ref) => 0);
 
 /// Controls the optional liquid-glass treatment for the main navigation and
-/// the mini player. Only Apple OS versions with native Liquid Glass support
-/// enable it by default; fallback remains available as an explicit choice.
+/// the mini player. Native Liquid Glass is unavailable on Android/Linux, so
+/// it defaults to off while the fallback remains an explicit choice.
 class LiquidGlassNavigationNotifier extends StateNotifier<bool> {
   static const String preferenceKey = 'liquid_glass_navigation_enabled';
 
@@ -29,10 +27,8 @@ class LiquidGlassNavigationNotifier extends StateNotifier<bool> {
   }
 
   static bool defaultForCapabilities(LiquidGlassCapabilities? capabilities) {
-    final isApplePlatform =
-        defaultTargetPlatform == TargetPlatform.iOS ||
-        defaultTargetPlatform == TargetPlatform.macOS;
-    return isApplePlatform && capabilities?.nativeGlass == true;
+    // Only Android and Linux are maintained; native Liquid Glass is Apple-only.
+    return false;
   }
 
   static bool get defaultValue =>

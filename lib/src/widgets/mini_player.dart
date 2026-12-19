@@ -620,51 +620,6 @@ class _PlayerPageRoute<T> extends PageRoute<T>
   @override
   Widget buildTransitions(BuildContext context, Animation<double> animation,
       Animation<double> secondaryAnimation, Widget child) {
-    // On iOS, always delegate to CupertinoRouteTransitionMixin so that
-    // the back-gesture detector stays in the widget tree at all times.
-    // This is critical — without it the HorizontalDragGestureRecognizer is
-    // never installed and swipe-back can never trigger.
-    if (Platform.isIOS) {
-      // While the gesture is in progress OR we're playing the dismiss
-      // animation that was started by a gesture, use the standard
-      // Cupertino slide transition for a natural iOS feel.
-      if (popGestureInProgress) {
-        return CupertinoRouteTransitionMixin.buildPageTransitions<T>(
-          this,
-          context,
-          animation,
-          secondaryAnimation,
-          child,
-        );
-      }
-
-      // Programmatic back (button): fade the page out so Hero can fly back.
-      if (animation.status == AnimationStatus.reverse) {
-        return FadeTransition(opacity: animation, child: child);
-      }
-
-      // Forward enter: scale + fade from bottom-left.
-      if (animation.status == AnimationStatus.forward ||
-          animation.status == AnimationStatus.completed) {
-        const curve = Curves.easeOutCubic;
-        final scale = Tween<double>(begin: 0.0, end: 1.0)
-            .chain(CurveTween(curve: curve))
-            .evaluate(animation);
-        final opacity = CurveTween(curve: Curves.easeIn).evaluate(animation);
-
-        // Wrap with the Cupertino gesture detector so swiping can start
-        // even while the forward animation is settling.
-        return _wrapWithGestureDetector(
-          context,
-          Transform.scale(
-            scale: scale,
-            alignment: Alignment.bottomLeft,
-            child: Opacity(opacity: opacity, child: child),
-          ),
-        );
-      }
-    }
-
     // Fallback / non-iOS: simple scale + fade
     const curve = Curves.easeOutCubic;
     final scale = Tween<double>(begin: 0.0, end: 1.0)
@@ -675,18 +630,6 @@ class _PlayerPageRoute<T> extends PageRoute<T>
       scale: scale,
       alignment: Alignment.bottomLeft,
       child: Opacity(opacity: opacity, child: child),
-    );
-  }
-
-  /// Wraps [child] with the Cupertino back-gesture detector so that
-  /// the swipe-from-left-edge gesture recognizer is always installed.
-  Widget _wrapWithGestureDetector(BuildContext context, Widget child) {
-    return CupertinoRouteTransitionMixin.buildPageTransitions<T>(
-      this,
-      context,
-      const AlwaysStoppedAnimation(1.0), // pretend fully visible
-      const AlwaysStoppedAnimation(0.0), // no secondary
-      child,
     );
   }
 }

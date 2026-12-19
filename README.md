@@ -10,10 +10,10 @@
 > **ZakoFlu** 是基于 [pa-jesusf/KikoFlu](https://github.com/pa-jesusf/KikoFlu) 3.8.2 改名并继续维护的分支，保留 GPL-3.0 协议与原作者署名。
 > 当前相对上游新增：下载后自动原地转码（WAV → FLAC / ALAC / AAC，保持文件名与 `.wav` 后缀不变，通过作品目录内 `.zakoflu_transcode.json` 标记实际编码）与手动转码（单曲 / 整作品）。
 > Android 另新增 USB DAC 独占输出（内置 libusb 1.0.30，通过 `UsbDeviceConnection` fd + `libusb_wrap_sys_device` 绕过系统混音器直出 PCM，可在设置中开关，失败自动回退系统输出）。
-> 下载新增 Range 断点续传（`.downloading` part + 点号 sidecar，支持 `Last-Modified` 校验）、失败退避重试与 403/404/410 链接自动刷新。
+> 下载新增 Range 断点续传（`.downloading` part + 点号 sidecar，支持大小校验）、失败退避重试与 403/404/410 链接自动刷新。
 
   [![Flutter](https://img.shields.io/badge/Flutter-3.0+-02569B?logo=flutter)](https://flutter.dev)
-  [![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS%20%7C%20Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)](#)
+  [![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20Linux-lightgrey)](#)
   [![License](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
 
@@ -48,9 +48,9 @@
 - 支持保存目录修改，跨硬盘拷贝
 
 ### 🎨 界面
-- 全平台支持（Android / iOS / Windows / macOS / Linux）
+- 支持 Android 与 Linux
 - Material Design 3 设计规范
-- 液态玻璃导航栏与迷你播放器；Apple 系 26+ 平台默认开启，其他平台提供兼容模式
+- 液态玻璃导航栏与迷你播放器（兼容模式）
 - 横屏模式支持
 - 明暗主题自适应
 - 标题、文件目录、文本文件翻译
@@ -80,9 +80,8 @@
 - 更新检查
 
 ### 📝 悬浮字幕
-- Android、iOS、Windows、macOS、Linux 均支持悬浮字幕
-- Android 支持锁定 / 解锁与触控穿透，桌面端支持点击穿透
-- iOS 使用系统画中画显示悬浮字幕
+- Android 与 Linux 支持悬浮字幕
+- Android 支持锁定 / 解锁与触控穿透，Linux 桌面支持点击穿透
 
 ---
 
@@ -90,15 +89,8 @@
 
 前往 [Releases](https://github.com/pa-jesusf/KikoFlu/releases/latest) 下载最新版本。
 
-支持平台：Android（仅 arm64-v8a，targetSdk 37 / Android 17；包名 `com.zakoflu.app`，可与原版共存）、iOS（未签名 IPA）、Windows（安装包 / 便携版）、macOS（DMG）、Linux（x64 / arm64）
+支持平台：Android（仅 arm64-v8a，targetSdk 37 / Android 17；包名 `com.zakoflu.app`，可与原版共存）、Linux（x64 / arm64）
 
-### AltStore / SideStore
-
-iOS 用户可通过 AltStore 或 SideStore 添加软件源来安装和更新 KikoFlu：
-
-**源地址：** `https://raw.githubusercontent.com/pa-jesusf/KikoFlu/main/altstore-source.json`
-
----
 
 ## 源码构建
 
@@ -117,10 +109,7 @@ flutter pub get
 | 平台 | 命令 |
 |------|------|
 | Android（仅 arm64-v8a / Android 17） | `./build_android.sh`（内部调用 `android/gradlew assembleRelease -Ptarget-platform=android-arm64`，包名 `com.zakoflu.app`） |
-| Windows | `flutter build windows --release` |
-| macOS | `flutter build macos --release` |
 | Linux | `flutter build linux --release` |
-| iOS | `./build_ios_xcode.sh` |
 
 ---
 

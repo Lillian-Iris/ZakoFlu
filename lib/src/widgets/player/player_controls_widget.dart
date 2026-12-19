@@ -125,7 +125,7 @@ class _PlayerControlsWidgetState extends ConsumerState<PlayerControlsWidget> {
   }
 
   void _showMoreMenu(BuildContext context, WidgetRef ref) {
-    final isDesktop = !Platform.isAndroid && !Platform.isIOS;
+    final isDesktop = Platform.isLinux;
     final config = isDesktop
         ? ref.read(playerButtonsConfigDesktopProvider)
         : ref.read(playerButtonsConfigMobileProvider);
@@ -687,7 +687,7 @@ class _PlayerControlsWidgetState extends ConsumerState<PlayerControlsWidget> {
         // Additional controls
         Consumer(
           builder: (context, ref, child) {
-            final isDesktop = !Platform.isAndroid && !Platform.isIOS;
+            final isDesktop = Platform.isLinux;
             final config = isDesktop
                 ? ref.watch(playerButtonsConfigDesktopProvider)
                 : ref.watch(playerButtonsConfigMobileProvider);

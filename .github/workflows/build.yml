@@ -194,150 +194,6 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
-  windows:
-    name: Windows Build
-    needs: prepare
-    # windows-latest currently ships newer VS/CMake versions that break
-    # older native Flutter plugins used by this project.
-    runs-on: windows-2022
-    steps:
-      - uses: actions/checkout@v6
-
-      - name: Set Application Version
-        shell: pwsh
-        run: |
-          $content = Get-Content pubspec.yaml -Raw
-          $content = [Regex]::Replace($content, '(?m)^version:\s+.*$', 'version: ${{ needs.prepare.outputs.version }}', 1)
-          Set-Content -Path pubspec.yaml -Value $content -NoNewline
-
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.44.7'
-          channel: 'stable'
-
-      - name: Get Dependencies
-        run: flutter pub get
-
-      - name: Build Windows Release
-        run: flutter build windows --release
-
-      - name: Install Inno Setup
-        run: |
-          choco install innosetup --no-progress
-          echo "C:\Program Files (x86)\Inno Setup 6" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-
-      - name: Build Windows Installer
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          New-Item -ItemType Directory -Force -Path dist | Out-Null
-          iscc /DMyAppVersion="${{ needs.prepare.outputs.version }}" installer_script.iss
-          Copy-Item -Path 'Output/KikoFlu-windows-setup.exe' -Destination "dist/KikoFlu-windows-setup_${{ needs.prepare.outputs.suffix }}.exe"
-
-      # Keep the legacy archive implementation and unsigned Windows outputs.
-      - name: Create Windows Portable Archive
-        uses: thedoctor0/zip-release@0.7.6
-        with:
-          type: 'zip'
-          filename: 'KikoFlu-windows.zip'
-          directory: 'build/windows/x64/runner/Release'
-
-      - name: Rename Windows Portable Archive
-        shell: pwsh
-        run: |
-          Move-Item -Path 'build/windows/x64/runner/Release/KikoFlu-windows.zip' -Destination "dist/KikoFlu-windows_${{ needs.prepare.outputs.suffix }}.zip"
-
-      - name: Upload Windows Artifacts
-        uses: actions/upload-artifact@v6
-        with:
-          name: release-assets-windows
-          path: dist/*
-          if-no-files-found: error
-
-  ios:
-    name: iOS Build (Unsigned)
-    needs: prepare
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v6
-
-      - name: Set Application Version
-        run: |
-          sed -i.bak -E 's/^version: .*/version: ${{ needs.prepare.outputs.version }}/' pubspec.yaml
-          rm pubspec.yaml.bak
-
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.44.7'
-          channel: 'stable'
-
-      - name: Get Dependencies
-        run: flutter pub get
-
-      - name: Build iOS App (Unsigned)
-        run: flutter build ios --release --no-codesign
-
-      - name: Package IPA
-        run: |
-          set -euo pipefail
-          rm -rf build/Payload dist
-          mkdir -p build/Payload dist
-          cp -R build/ios/iphoneos/Runner.app build/Payload/
-          (cd build && zip -qr \
-            "$GITHUB_WORKSPACE/dist/KikoFlu-ios-unsigned_${{ needs.prepare.outputs.suffix }}.ipa" \
-            Payload)
-
-      - name: Upload iOS Artifact
-        uses: actions/upload-artifact@v6
-        with:
-          name: release-assets-ios
-          path: dist/*
-          if-no-files-found: error
-
-  macos:
-    name: macOS Build
-    needs: prepare
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v6
-
-      - name: Set Application Version
-        run: |
-          sed -i.bak -E 's/^version: .*/version: ${{ needs.prepare.outputs.version }}/' pubspec.yaml
-          rm pubspec.yaml.bak
-
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.44.7'
-          channel: 'stable'
-
-      - name: Get Dependencies
-        run: flutter pub get
-
-      - name: Build macOS Release
-        run: flutter build macos --release
-
-      - name: Create DMG
-        run: |
-          set -euo pipefail
-          rm -rf build/dmg dist
-          mkdir -p build/dmg dist
-          cp -R build/macos/Build/Products/Release/KikoFlu.app build/dmg/
-          hdiutil create -volname "KikoFlu" \
-            -srcfolder build/dmg \
-            -ov -format UDZO \
-            "dist/KikoFlu-macos_${{ needs.prepare.outputs.suffix }}.dmg"
-
-      - name: Upload macOS Artifact
-        uses: actions/upload-artifact@v6
-        with:
-          name: release-assets-macos
-          path: dist/*
-          if-no-files-found: error
-
   linux:
     name: Linux x64 Build
     needs: prepare
@@ -455,9 +311,6 @@ jobs:
     needs:
       - prepare
       - android
-      - windows
-      - ios
-      - macos
       - linux
       - linux-arm64
     runs-on: ubuntu-latest
@@ -483,12 +336,8 @@ jobs:
           expected=(
             "KikoFlu-android-arm64-v8a_${{ needs.prepare.outputs.suffix }}.apk"
             "KikoFlu-android-universe_${{ needs.prepare.outputs.suffix }}.apk"
-            "KikoFlu-ios-unsigned_${{ needs.prepare.outputs.suffix }}.ipa"
             "KikoFlu-linux-arm64_${{ needs.prepare.outputs.suffix }}.tar.gz"
             "KikoFlu-linux-x64_${{ needs.prepare.outputs.suffix }}.tar.gz"
-            "KikoFlu-macos_${{ needs.prepare.outputs.suffix }}.dmg"
-            "KikoFlu-windows-setup_${{ needs.prepare.outputs.suffix }}.exe"
-            "KikoFlu-windows_${{ needs.prepare.outputs.suffix }}.zip"
           )
 
           assets=()

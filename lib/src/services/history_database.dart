@@ -19,7 +19,7 @@ class HistoryDatabase {
 
   Future<Database> _initDB(String filePath) async {
     final String dbPath;
-    if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
+    if (Platform.isLinux) {
       final appDocDir = await getApplicationDocumentsDirectory();
       dbPath = join(appDocDir.path, 'KikoFlu');
       await Directory(dbPath).create(recursive: true);

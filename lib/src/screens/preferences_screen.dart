@@ -588,21 +588,14 @@ class PreferencesScreen extends ConsumerWidget {
                   ref.read(keepScreenAwakeProvider.notifier).setEnabled(value);
                 },
               ),
-              if (Theme.of(context).platform == TargetPlatform.android ||
-                  Theme.of(context).platform == TargetPlatform.iOS)
+              if (Theme.of(context).platform == TargetPlatform.android)
                 _AudioHapticsSettingsTile(ref: ref),
-              // 仅在 Android, Windows 和 macOS 平台上显示音频直通设置
-              if (Theme.of(context).platform == TargetPlatform.android ||
-                  Theme.of(context).platform == TargetPlatform.windows ||
-                  Theme.of(context).platform == TargetPlatform.macOS)
+              // 音频直通设置仅在 Android 上显示（Linux 桌面走 mpv 默认输出）
+              if (Theme.of(context).platform == TargetPlatform.android)
                 SettingsSwitchTile(
                   icon: Icons.surround_sound,
                   title: S.of(context).audioPassthrough,
-                  subtitle: Theme.of(context).platform == TargetPlatform.windows
-                      ? S.of(context).audioPassthroughDescWindows
-                      : Theme.of(context).platform == TargetPlatform.macOS
-                      ? S.of(context).audioPassthroughDescMac
-                      : S.of(context).audioPassthroughDescAndroid,
+                  subtitle: S.of(context).audioPassthroughDescAndroid,
                   subtitleStyle: const TextStyle(fontSize: 12),
                   value: ref.watch(audioPassthroughProvider),
                   onChanged: (value) async {
@@ -623,12 +616,7 @@ class PreferencesScreen extends ConsumerWidget {
                       SnackBarUtil.showSuccess(
                         context,
                         value
-                            ? ((Theme.of(context).platform ==
-                                          TargetPlatform.windows ||
-                                      Theme.of(context).platform ==
-                                          TargetPlatform.macOS)
-                                  ? S.of(context).exclusiveModeEnabled
-                                  : S.of(context).audioPassthroughEnabled)
+                            ? S.of(context).audioPassthroughEnabled
                             : S.of(context).audioPassthroughDisabled,
                       );
                     }
@@ -645,10 +633,7 @@ class PreferencesScreen extends ConsumerWidget {
 
   bool _supportsAudioGain(TargetPlatform platform) {
     return platform == TargetPlatform.android ||
-        platform == TargetPlatform.iOS ||
-        platform == TargetPlatform.windows ||
-        platform == TargetPlatform.linux ||
-        platform == TargetPlatform.macOS;
+        platform == TargetPlatform.linux;
   }
 }
 
@@ -670,11 +655,7 @@ class _AudioGainSettingsTile extends StatelessWidget {
     final notifier = ref.read(audioGainSettingsProvider.notifier);
     final passthroughEnabled = ref.watch(audioPassthroughProvider);
     final colorScheme = Theme.of(context).colorScheme;
-    final platform = Theme.of(context).platform;
-    final supportsPositiveGain = platform != TargetPlatform.iOS;
-    final maxDecibels = supportsPositiveGain
-        ? AudioGainSettings.maxDecibels
-        : AudioGainSettings.defaultDecibels;
+    const maxDecibels = AudioGainSettings.maxDecibels;
     final displayedDecibels = settings.decibels
         .clamp(AudioGainSettings.minDecibels, maxDecibels)
         .toDouble();
@@ -687,9 +668,7 @@ class _AudioGainSettingsTile extends StatelessWidget {
           subtitle: Text(
             passthroughEnabled
                 ? S.of(context).audioGainPassthroughDesc
-                : supportsPositiveGain
-                ? S.of(context).audioGainDesc
-                : S.of(context).audioGainAttenuationDesc,
+                : S.of(context).audioGainDesc,
           ),
         ),
         Padding(

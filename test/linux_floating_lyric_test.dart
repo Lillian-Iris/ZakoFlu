@@ -14,13 +14,10 @@ void main() {
       'lib/src/screens/settings_screen.dart',
     ).readAsStringSync();
 
-    expect(serviceSource, contains('Platform.isWindows || Platform.isLinux'));
-    expect(serviceSource, contains('Platform.isLinux ||'));
-    expect(providerSource, contains('Platform.isLinux ||'));
-    expect(
-      settingsSource,
-      contains('Platform.isWindows || Platform.isLinux || Platform.isMacOS'),
-    );
+    expect(serviceSource, contains('_usesDesktopMultiWindow => Platform.isLinux'));
+    expect(serviceSource, contains('Platform.isAndroid || Platform.isLinux'));
+    expect(providerSource, contains('Platform.isLinux'));
+    expect(settingsSource, contains('Platform.isAndroid || Platform.isLinux'));
   });
 
   test('Linux secondary windows register transparency and input handling', () {

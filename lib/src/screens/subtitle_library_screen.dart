@@ -111,7 +111,7 @@ class _SubtitleLibraryScreenState extends ConsumerState<SubtitleLibraryScreen> {
           await SubtitleLibraryService.getSubtitleLibraryDirectory();
       final path = libraryDir.path;
 
-      if (Platform.isWindows || Platform.isMacOS || Platform.isLinux) {
+      if (Platform.isLinux) {
         final uri = Uri.file(path);
         await launchUrl(uri);
       }
@@ -417,17 +417,15 @@ class _SubtitleLibraryScreenState extends ConsumerState<SubtitleLibraryScreen> {
             _importFile();
           },
         ),
-        // iOS 不支持文件夹选择器
-        if (!Platform.isIOS)
-          ListTile(
-            leading: const Icon(Icons.folder),
-            title: Text(S.of(context).importFolder),
-            subtitle: Text(S.of(context).importFolderDesc),
-            onTap: () {
-              Navigator.pop(context);
-              _importFolder();
-            },
-          ),
+        ListTile(
+          leading: const Icon(Icons.folder),
+          title: Text(S.of(context).importFolder),
+          subtitle: Text(S.of(context).importFolderDesc),
+          onTap: () {
+            Navigator.pop(context);
+            _importFolder();
+          },
+        ),
         ListTile(
           leading: const Icon(Icons.archive),
           title: Text(S.of(context).importArchive),
@@ -915,8 +913,7 @@ class _SubtitleLibraryScreenState extends ConsumerState<SubtitleLibraryScreen> {
       searchController: _searchController,
       currentPath: _currentPath,
       rootPath: _rootPath,
-      showOpenFolderButton:
-          Platform.isWindows || Platform.isMacOS || Platform.isLinux,
+      showOpenFolderButton: Platform.isLinux,
       stats: _stats,
       pathSeparator: Platform.pathSeparator,
       onExitSelection: _toggleSelectionMode,
@@ -1085,7 +1082,7 @@ class _SubtitleLibraryScreenState extends ConsumerState<SubtitleLibraryScreen> {
             tooltip: S.of(context).subtitleLibraryGuide,
             onPressed: _showLibraryInfoDialog,
           ),
-          if (Platform.isWindows || Platform.isMacOS || Platform.isLinux)
+          if (Platform.isLinux)
             FloatingToolbarIconButton(
               icon: Icons.folder_open,
               tooltip: S.of(context).openFolder,

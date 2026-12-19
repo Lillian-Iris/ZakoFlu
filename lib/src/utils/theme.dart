@@ -3,69 +3,12 @@ import 'package:flutter/material.dart';
 import '../providers/theme_provider.dart';
 
 class AppTheme {
-  // iOS 使用 Cupertino 转场以支持侧滑返回
   static const _pageTransitionsTheme = PageTransitionsTheme();
 
-  /// Apple 平台对应语言的原生 CJK 字体。
-  ///
-  /// 显式给出有限 fallback 可避免信息流滚动时反复搜索系统字体；把当前
-  /// 语言的字体放在首位，则不会再把中文界面优先渲染成日文字形。
-  @visibleForTesting
-  static List<String> iosFontFamilyFallback(Locale locale) {
-    if (locale.languageCode == 'zh') {
-      final isTraditional = locale.scriptCode == 'Hant' ||
-          locale.countryCode == 'TW' ||
-          locale.countryCode == 'HK' ||
-          locale.countryCode == 'MO';
-      return isTraditional
-          ? const ['PingFang TC', 'PingFang HK', 'Hiragino Sans']
-          : const ['PingFang SC', 'PingFang TC', 'Hiragino Sans'];
-    }
-
-    return const ['Hiragino Sans', 'PingFang SC', 'PingFang TC'];
-  }
-
-  static List<String>? _platformFontFamilyFallback(Locale locale) =>
-      Platform.isIOS ? iosFontFamilyFallback(locale) : null;
+  static List<String>? _platformFontFamilyFallback(Locale locale) => null;
 
   // 平台字体配置
   static TextTheme? _getTextTheme() {
-    if (Platform.isWindows) {
-      // 使用 Microsoft YaHei 作为主字体，确保中文显示一致
-      const fontFamily = 'Microsoft YaHei';
-      return const TextTheme(
-        displayLarge:
-            TextStyle(fontFamily: fontFamily, fontWeight: FontWeight.w400),
-        displayMedium:
-            TextStyle(fontFamily: fontFamily, fontWeight: FontWeight.w400),
-        displaySmall:
-            TextStyle(fontFamily: fontFamily, fontWeight: FontWeight.w400),
-        headlineLarge:
-            TextStyle(fontFamily: fontFamily, fontWeight: FontWeight.w400),
-        headlineMedium:
-            TextStyle(fontFamily: fontFamily, fontWeight: FontWeight.w400),
-        headlineSmall:
-            TextStyle(fontFamily: fontFamily, fontWeight: FontWeight.w400),
-        titleLarge:
-            TextStyle(fontFamily: fontFamily, fontWeight: FontWeight.w500),
-        titleMedium:
-            TextStyle(fontFamily: fontFamily, fontWeight: FontWeight.w500),
-        titleSmall:
-            TextStyle(fontFamily: fontFamily, fontWeight: FontWeight.w500),
-        bodyLarge:
-            TextStyle(fontFamily: fontFamily, fontWeight: FontWeight.w400),
-        bodyMedium:
-            TextStyle(fontFamily: fontFamily, fontWeight: FontWeight.w400),
-        bodySmall:
-            TextStyle(fontFamily: fontFamily, fontWeight: FontWeight.w400),
-        labelLarge:
-            TextStyle(fontFamily: fontFamily, fontWeight: FontWeight.w500),
-        labelMedium:
-            TextStyle(fontFamily: fontFamily, fontWeight: FontWeight.w500),
-        labelSmall:
-            TextStyle(fontFamily: fontFamily, fontWeight: FontWeight.w500),
-      );
-    }
     if (Platform.isLinux) {
       // Linux 上 Flutter 默认使用 Roboto，不含 CJK 字符
       // 通过 fontFamilyFallback 回退到系统 CJK 字体

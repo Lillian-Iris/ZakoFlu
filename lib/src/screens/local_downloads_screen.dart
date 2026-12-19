@@ -141,7 +141,7 @@ class _LocalDownloadsScreenState extends ConsumerState<LocalDownloadsScreen>
       final path = downloadDir.path;
 
       // 检查平台并打开文件夹
-      if (Platform.isWindows || Platform.isMacOS || Platform.isLinux) {
+      if (Platform.isLinux) {
         final uri = Uri.file(path);
         final canLaunch = await canLaunchUrl(uri);
 
@@ -806,7 +806,7 @@ class _LocalDownloadsScreenState extends ConsumerState<LocalDownloadsScreen>
             tooltip: S.of(context).sortOptions,
             onPressed: _showSortDialog,
           ),
-          if (Platform.isWindows || Platform.isMacOS || Platform.isLinux)
+          if (Platform.isLinux)
             FloatingToolbarIconButton(
               icon: Icons.folder_open,
               tooltip: S.of(context).openFolder,
