@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # macOS 发行版构建脚本
-# 构建 KikoFlu 的 macOS 应用程序
+# 构建 ZakoFlu 的 macOS 应用程序
 
 set -e
 
@@ -31,7 +31,7 @@ echo "🔨 构建 macOS Release 版本..."
 flutter build macos --release
 
 # 检查构建结果
-if [ ! -d "build/macos/Build/Products/Release/KikoFlu.app" ]; then
+if [ ! -d "build/macos/Build/Products/Release/ZakoFlu.app" ]; then
     echo "❌ 构建失败"
     exit 1
 fi
@@ -41,7 +41,7 @@ echo ""
 
 # 显示应用信息
 echo "📱 macOS 应用程序信息："
-ls -lh build/macos/Build/Products/Release/KikoFlu.app
+ls -lh build/macos/Build/Products/Release/ZakoFlu.app
 echo ""
 
 # 创建 DMG（可选）
@@ -52,31 +52,31 @@ if [ "$create_dmg" = "y" ] || [ "$create_dmg" = "Y" ]; then
     echo "🔨 创建 DMG 安装包..."
     
     # 清理旧的 DMG
-    rm -f KikoFlu-macOS.dmg
+    rm -f ZakoFlu-macOS.dmg
     
     # 创建临时目录
     mkdir -p build/dmg
     
     # 复制应用到临时目录
-    cp -R build/macos/Build/Products/Release/KikoFlu.app build/dmg/
+    cp -R build/macos/Build/Products/Release/ZakoFlu.app build/dmg/
     
     # 创建 DMG
-    hdiutil create -volname "KikoFlu" \
+    hdiutil create -volname "ZakoFlu" \
         -srcfolder build/dmg \
         -ov -format UDZO \
-        KikoFlu-macOS.dmg
+        ZakoFlu-macOS.dmg
     
     # 清理临时目录
     rm -rf build/dmg
     
-    if [ -f "KikoFlu-macOS.dmg" ]; then
+    if [ -f "ZakoFlu-macOS.dmg" ]; then
         echo "✅ DMG 创建成功！"
         echo ""
         echo "📦 DMG 文件信息："
-        ls -lh KikoFlu-macOS.dmg
+        ls -lh ZakoFlu-macOS.dmg
         echo ""
         echo "📍 文件位置:"
-        echo "$(pwd)/KikoFlu-macOS.dmg"
+        echo "$(pwd)/ZakoFlu-macOS.dmg"
     else
         echo "❌ DMG 创建失败"
     fi
@@ -84,7 +84,7 @@ fi
 
 echo ""
 echo "📍 应用程序位置:"
-echo "$(pwd)/build/macos/Build/Products/Release/KikoFlu.app"
+echo "$(pwd)/build/macos/Build/Products/Release/ZakoFlu.app"
 echo ""
 echo "📝 可以直接运行应用程序或将其拖到应用程序文件夹"
 echo "   对于分发，建议创建 DMG 或进行代码签名"
