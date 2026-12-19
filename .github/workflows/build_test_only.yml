@@ -75,7 +75,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          flutter build apk --release --target-platform android-arm64
+          flutter build apk --release --target-platform android-arm64 \
+            --dart-define=ZAKOFLU_REPO_URL=https://github.com/${{ github.repository }}
           mv build/app/outputs/flutter-apk/app-release.apk \
             dist/ZakoFlu-android-arm64-v8a-test.apk
 
@@ -163,7 +164,7 @@ jobs:
         run: flutter pub get
 
       - name: Build Linux Release
-        run: flutter build linux --release
+        run: flutter build linux --release --dart-define=ZAKOFLU_REPO_URL=https://github.com/${{ github.repository }}
 
       - name: Create Archive
         run: |
@@ -213,7 +214,7 @@ jobs:
             flutter pub get
             for attempt in 1 2; do
               echo "Linux ARM64 test build attempt ${attempt}/2"
-              if flutter build linux --release; then
+              if flutter build linux --release --dart-define=ZAKOFLU_REPO_URL=https://github.com/${{ github.repository }}; then
                 break
               fi
               if [ "$attempt" -eq 2 ]; then exit 1; fi
