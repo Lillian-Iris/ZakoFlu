@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -70,6 +71,19 @@ class TranscodeMarkerService {
   static const int _schemaVersion = 1;
 
   final LogService _log = LogService.instance;
+  Future<void> _writeTail = Future<void>.value();
+
+  Future<T> _serializeWrite<T>(Future<T> Function() action) async {
+    final previous = _writeTail;
+    final completer = Completer<void>();
+    _writeTail = completer.future;
+    try {
+      await previous.then<void>((_) {}, onError: (Object _, StackTrace __) {});
+      return await action();
+    } finally {
+      completer.complete();
+    }
+  }
 
   File markerFile(Directory workDir) =>
       File(p.join(workDir.path, markerFileName));
@@ -146,34 +160,38 @@ class TranscodeMarkerService {
     required int size,
     int? originalSize,
     DateTime? convertedAt,
-  }) async {
-    final normalized = normalizeRelativePath(relativePath);
-    final entries = await read(workDir);
-    entries[normalized] = TranscodeMarkerEntry(
-      codec: format.value,
-      size: size,
-      originalSize: originalSize,
-      convertedAt: convertedAt ?? DateTime.now(),
-    );
-    await _write(workDir, entries);
+  }) {
+    return _serializeWrite(() async {
+      final normalized = normalizeRelativePath(relativePath);
+      final entries = await read(workDir);
+      entries[normalized] = TranscodeMarkerEntry(
+        codec: format.value,
+        size: size,
+        originalSize: originalSize,
+        convertedAt: convertedAt ?? DateTime.now(),
+      );
+      await _write(workDir, entries);
+    });
   }
 
   /// Removes the marker entry for a deleted file. Deletes the marker file
   /// itself once no entries remain.
-  Future<void> removeEntry(Directory workDir, String relativePath) async {
-    final normalized = normalizeRelativePath(relativePath);
-    final entries = await read(workDir);
-    if (entries.remove(normalized) == null) return;
-    if (entries.isEmpty) {
-      final file = markerFile(workDir);
-      try {
-        if (await file.exists()) await file.delete();
-      } catch (e) {
-        _log.warning('[TranscodeMarker] 删除标记文件失败: $e', tag: 'Transcode');
+  Future<void> removeEntry(Directory workDir, String relativePath) {
+    return _serializeWrite(() async {
+      final normalized = normalizeRelativePath(relativePath);
+      final entries = await read(workDir);
+      if (entries.remove(normalized) == null) return;
+      if (entries.isEmpty) {
+        final file = markerFile(workDir);
+        try {
+          if (await file.exists()) await file.delete();
+        } catch (e) {
+          _log.warning('[TranscodeMarker] 删除标记文件失败: $e', tag: 'Transcode');
+        }
+        return;
       }
-      return;
-    }
-    await _write(workDir, entries);
+      await _write(workDir, entries);
+    });
   }
 
   Future<void> _write(

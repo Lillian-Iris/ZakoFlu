@@ -31,6 +31,7 @@ class MainActivity : AudioServiceActivity() {
             UsbDacAudioSink(ctx.applicationContext, defaultSink as DefaultAudioSink)
         }
         UsbDacManager.initialize(this, flutterEngine.dartExecutor.binaryMessenger)
+        FlacEncoder.initialize(flutterEngine.dartExecutor.binaryMessenger)
         
         // 注册悬浮字幕插件
         floatingLyricPlugin = FloatingLyricPlugin.getInstance(this)

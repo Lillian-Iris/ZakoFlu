@@ -107,6 +107,23 @@ void main() {
     expect(await markerFile.exists(), isFalse);
   });
 
+  test('concurrent markTranscoded calls keep every entry', () async {
+    await Future.wait([
+      for (var i = 0; i < 20; i++)
+        TranscodeMarkerService.instance.markTranscoded(
+          workDir,
+          relativePath: 'f$i.wav',
+          format: TranscodeFormat.flac,
+          size: i + 1,
+        ),
+    ]);
+    final entries = await TranscodeMarkerService.instance.read(workDir);
+    expect(entries.length, 20);
+    for (var i = 0; i < 20; i++) {
+      expect(entries['f$i.wav']?.size, i + 1);
+    }
+  });
+
   test('offline scanner does not list marker or temp files', () async {
     await writeTrack('01.wav', 32);
     final marker = TranscodeMarkerService.instance.markerFile(workDir);

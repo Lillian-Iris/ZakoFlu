@@ -7,7 +7,7 @@ import 'package:kikoeru_flutter/src/services/transcode_marker_service.dart';
 import 'package:path/path.dart' as p;
 
 void main() {
-  test('buildFfmpegArgs keeps Edge-compatible encoder settings', () {
+  test('buildFfmpegArgs uses FLAC level 5 and compatible encoder settings', () {
     expect(
       AudioTranscodeService.buildFfmpegArgs(
         TranscodeFormat.flac,
@@ -18,7 +18,7 @@ void main() {
         '-i',
         'in.wav',
         '-compression_level',
-        '8',
+        '5',
         '-f',
         'flac',
         '-y',
@@ -172,5 +172,82 @@ void main() {
           name.startsWith('.zakoflu_orig_')),
       isEmpty,
     );
+
+    // Transcoding the same file to the same format again must be skipped via
+    // the marker instead of re-encoding the already-converted file.
+    final skipped = await service.transcodeFileInPlace(
+      workDir: workDir,
+      relativePath: '01.wav',
+      filePath: track.path,
+      format: TranscodeFormat.flac,
+    );
+    expect(skipped.success, isTrue, reason: skipped.detail);
+    expect(skipped.convertedSize, convertedSize);
+    expect(await track.length(), convertedSize);
+  });
+
+  test('AAC data with a .wav suffix is detected and handled', () async {
+    final service = AudioTranscodeService.instance;
+    if (!service.isPlatformSupported) return;
+    if (!await service.isAvailable()) return;
+
+    final workDir = await Directory.systemTemp.createTemp('zakoflu_aac_wav_');
+    addTearDown(() async {
+      if (await workDir.exists()) await workDir.delete(recursive: true);
+    });
+    final track = File(p.join(workDir.path, 'aac_track.wav'));
+    final generated = await Process.run('ffmpeg', [
+      '-hide_banner',
+      '-loglevel',
+      'error',
+      '-f',
+      'lavfi',
+      '-i',
+      'sine=frequency=440:duration=1',
+      '-ar',
+      '44100',
+      '-ac',
+      '2',
+      '-c:a',
+      'aac',
+      '-b:a',
+      '128k',
+      '-f',
+      'adts',
+      track.path,
+    ]);
+    expect(generated.exitCode, 0, reason: generated.stderr.toString());
+    final originalBytes = await track.readAsBytes();
+
+    // Target AAC: the content is already AAC, so keep the bytes untouched and
+    // only record the marker (avoiding a lossy second generation).
+    final skipped = await service.transcodeFileInPlace(
+      workDir: workDir,
+      relativePath: 'aac_track.wav',
+      filePath: track.path,
+      format: TranscodeFormat.aac,
+    );
+    expect(skipped.success, isTrue, reason: skipped.detail);
+    expect(await track.readAsBytes(), originalBytes);
+    final aacEntry = await TranscodeMarkerService.instance
+        .entryFor(workDir, 'aac_track.wav');
+    expect(aacEntry, isNotNull);
+    expect(aacEntry!.format, TranscodeFormat.aac);
+    expect(aacEntry.size, originalBytes.length);
+
+    // Target FLAC: decode the AAC content via ffmpeg (not libFLAC WAV path).
+    final converted = await service.transcodeFileInPlace(
+      workDir: workDir,
+      relativePath: 'aac_track.wav',
+      filePath: track.path,
+      format: TranscodeFormat.flac,
+    );
+    expect(converted.success, isTrue, reason: converted.detail);
+    final flacHeader = (await track.readAsBytes()).take(4).toList();
+    expect(String.fromCharCodes(flacHeader), 'fLaC');
+    final flacEntry = await TranscodeMarkerService.instance
+        .entryFor(workDir, 'aac_track.wav');
+    expect(flacEntry, isNotNull);
+    expect(flacEntry!.format, TranscodeFormat.flac);
   });
 }

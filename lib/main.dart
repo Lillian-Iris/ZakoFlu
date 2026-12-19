@@ -54,6 +54,7 @@ void _registerBundledThirdPartyLicenses() {
     for (final (package, asset) in const [
       ('FFmpeg Kit / FFmpeg', 'assets/licenses/ffmpeg-kit-NOTICE.txt'),
       ('libusb', 'assets/licenses/libusb-LGPL-2.1.txt'),
+      ('libFLAC', 'assets/licenses/libFLAC-COPYING.Xiph.txt'),
       ('mpv / libmpv', 'assets/licenses/mpv-GPL-2.0.txt'),
     ]) {
       try {
