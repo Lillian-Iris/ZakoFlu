@@ -6965,6 +6965,18 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Exclusive output active'**
   String get usbDacStreaming;
+
+  /// No description provided for @thirdPartyLicenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Third-party licenses'**
+  String get thirdPartyLicenses;
+
+  /// No description provided for @thirdPartyLicensesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'FFmpeg, libusb, mpv and Flutter packages'**
+  String get thirdPartyLicensesSubtitle;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

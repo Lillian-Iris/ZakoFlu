@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/icons/app_icon_opaque.png" alt="KikoFlu" width="120" height="120">
+  <img src="assets/icons/app_icon_opaque.png" alt="ZakoFlu" width="120" height="120">
 
   # ZakoFlu
 
@@ -20,7 +20,7 @@
 </div>
 
 <div align="center">
-  <img src="screenshots/8.png" width="900" alt="KikoFlu 截图">
+  <img src="screenshots/8.png" width="900" alt="ZakoFlu 截图">
 </div>
 
 ## 特性
@@ -87,7 +87,7 @@
 
 ## 下载
 
-前往 [Releases](https://github.com/pa-jesusf/KikoFlu/releases/latest) 下载最新版本。
+前往 [Releases](../../releases/latest) 下载最新版本。
 
 支持平台：Android（仅 arm64-v8a，targetSdk 37 / Android 17；包名 `com.zakoflu.app`，可与原版共存）、Linux（x64 / arm64）
 
@@ -95,12 +95,12 @@
 ## 源码构建
 
 ### 环境要求
-- Flutter SDK 3.44.1+
+- Flutter SDK 3.44.7（见 `.fvmrc`）
 - Dart SDK 3.12.1+
 
 ```bash
-git clone https://github.com/pa-jesusf/KikoFlu.git
-cd KikoFlu
+git clone https://github.com/your-account/ZakoFlu.git   # 替换为实际仓库地址
+cd ZakoFlu
 flutter pub get
 ```
 
@@ -120,12 +120,11 @@ flutter pub get
 
 ## 开源协议
 
-[GPL-3.0 License](LICENSE)
+[GPL-3.0 License](LICENSE) · [第三方组件声明](THIRD_PARTY_NOTICES.md)
 
 ## 联系方式
 
-- **问题反馈**：[Issues](https://github.com/pa-jesusf/KikoFlu/issues)
-- **交流群组**：[Telegram](https://t.me/+PrkiN-pZrXs4ZTU1)
+- **问题反馈**：[Issues](../../issues)
 
 ---
 

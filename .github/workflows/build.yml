@@ -21,6 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
+      build: ${{ steps.version.outputs.build }}
       tag: ${{ steps.version.outputs.tag }}
       suffix: ${{ steps.version.outputs.suffix }}
     steps:
@@ -41,6 +42,7 @@ jobs:
 
           tag="v${version}"
           suffix="${version//./}"
+          build="$(( GITHUB_RUN_NUMBER + 1000 ))"
 
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "::error::Release $tag already exists. Choose a new version."
@@ -53,9 +55,10 @@ jobs:
           fi
 
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "suffix=$suffix" >> "$GITHUB_OUTPUT"
-          echo "Building release $tag with filename suffix $suffix"
+          echo "Building release $tag+$build with filename suffix $suffix"
 
   android:
     name: Android Build
@@ -66,7 +69,7 @@ jobs:
 
       - name: Set Application Version
         run: |
-          sed -i.bak -E 's/^version: .*/version: ${{ needs.prepare.outputs.version }}/' pubspec.yaml
+          sed -i.bak -E 's/^version: .*/version: ${{ needs.prepare.outputs.version }}+${{ needs.prepare.outputs.build }}/' pubspec.yaml
           rm pubspec.yaml.bak
 
       - name: Prepare Android Signing
@@ -77,10 +80,9 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
-            echo "ANDROID_KEYSTORE_BASE64 secret missing; skipping signing setup."
-            echo "configured=false" >> "$GITHUB_OUTPUT"
-            exit 0
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEYSTORE_PASSWORD" ] || [ -z "$ANDROID_KEY_ALIAS" ] || [ -z "$ANDROID_KEY_PASSWORD" ]; then
+            echo "::error::Release signing secrets are required: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD."
+            exit 1
           fi
           printf "%s" "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/release-key.jks
           cat <<EOF > android/key.properties
@@ -96,7 +98,17 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: 'zulu'
-          java-version: '17'
+          java-version: '21'
+
+      - name: Install Android SDK packages
+        run: |
+          set -euo pipefail
+          sdkmanager="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$sdkmanager" ]; then
+            sdkmanager="$(command -v sdkmanager)"
+          fi
+          (yes || true) | "$sdkmanager" --licenses >/dev/null || true
+          "$sdkmanager" "platforms;android-37.0" "build-tools;36.0.0" "ndk;28.2.13676358"
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -107,34 +119,36 @@ jobs:
       - name: Get Dependencies
         run: flutter pub get
 
-      - name: Build Android APKs
+      - name: Build Android APK
         run: |
           set -euo pipefail
           mkdir -p dist
-
-          flutter build apk --release
+          flutter build apk --release --target-platform android-arm64
           mv build/app/outputs/flutter-apk/app-release.apk \
-            "dist/KikoFlu-android-universe_${{ needs.prepare.outputs.suffix }}.apk"
-
-          # Preserve the legacy split APK versionCode scheme so existing
-          # arm64 installations can be upgraded in place.
-          flutter build apk --release --split-per-abi
-          mv build/app/outputs/flutter-apk/app-arm64-v8a-release.apk \
-            "dist/KikoFlu-android-arm64-v8a_${{ needs.prepare.outputs.suffix }}.apk"
+            "dist/ZakoFlu-android-arm64_${{ needs.prepare.outputs.suffix }}.apk"
 
       - name: Verify Android Package Compatibility
         env:
           EXPECTED_VERSION: ${{ needs.prepare.outputs.version }}
+          EXPECTED_BUILD: ${{ needs.prepare.outputs.build }}
           SIGNING_CONFIGURED: ${{ steps.android_signing.outputs.configured }}
-          EXPECTED_CERT_SHA256: b49fcc1a879b7dab15f223f7431dfbee447dbe268d1578fc549340c430ddc87f
+          EXPECTED_CERT_SHA256: ${{ secrets.ANDROID_CERT_SHA256 }}
         run: |
           set -euo pipefail
+
+          if [ "$SIGNING_CONFIGURED" != "true" ]; then
+            echo "::error::Release signing is required for a publishable APK."
+            exit 1
+          fi
+          if [ -z "$EXPECTED_CERT_SHA256" ]; then
+            echo "::error::ANDROID_CERT_SHA256 secret is required to verify the release signing certificate."
+            exit 1
+          fi
 
           build_tools_dir="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
           aapt="$build_tools_dir/aapt"
           apksigner="$build_tools_dir/apksigner"
-          universal_apk="dist/KikoFlu-android-universe_${{ needs.prepare.outputs.suffix }}.apk"
-          arm64_apk="dist/KikoFlu-android-arm64-v8a_${{ needs.prepare.outputs.suffix }}.apk"
+          apk="dist/ZakoFlu-android-arm64_${{ needs.prepare.outputs.suffix }}.apk"
 
           for tool in "$aapt" "$apksigner"; do
             if [ ! -x "$tool" ]; then
@@ -143,48 +157,39 @@ jobs:
             fi
           done
 
-          universal_badging="$("$aapt" dump badging "$universal_apk" | sed -n '1p')"
-          arm64_badging="$("$aapt" dump badging "$arm64_apk" | sed -n '1p')"
-          universal_code="$(sed -n "s/.*versionCode='\([^']*\)'.*/\1/p" <<< "$universal_badging")"
-          arm64_code="$(sed -n "s/.*versionCode='\([^']*\)'.*/\1/p" <<< "$arm64_badging")"
-
-          for badging in "$universal_badging" "$arm64_badging"; do
-            package_name="$(sed -n "s/.*package: name='\([^']*\)'.*/\1/p" <<< "$badging")"
-            version_name="$(sed -n "s/.*versionName='\([^']*\)'.*/\1/p" <<< "$badging")"
-            if [ "$package_name" != "com.meteor.kikoeruflutter" ] || [ "$version_name" != "$EXPECTED_VERSION" ]; then
-              echo "::error::Unexpected Android package metadata: $badging"
-              exit 1
-            fi
-          done
-
-          if [ "$arm64_code" -ne $((universal_code + 2000)) ]; then
-            echo "::error::arm64 versionCode $arm64_code does not preserve the legacy split offset from $universal_code."
+          badging="$("$aapt" dump badging "$apk" | sed -n '1p')"
+          package_name="$(sed -n "s/.*package: name='\([^']*\)'.*/\1/p" <<< "$badging")"
+          version_name="$(sed -n "s/.*versionName='\([^']*\)'.*/\1/p" <<< "$badging")"
+          version_code="$(sed -n "s/.*versionCode='\([^']*\)'.*/\1/p" <<< "$badging")"
+          if [ "$package_name" != "com.zakoflu.app" ] || [ "$version_name" != "$EXPECTED_VERSION" ] || [ "$version_code" != "$EXPECTED_BUILD" ]; then
+            echo "::error::Unexpected Android package metadata: $badging"
+            exit 1
+          fi
+          if ! "$aapt" dump badging "$apk" | grep -q "native-code: 'arm64-v8a'"; then
+            echo "::error::APK is not arm64-v8a only"
             exit 1
           fi
 
-          if [ "$SIGNING_CONFIGURED" = "true" ]; then
-            for apk in "$universal_apk" "$arm64_apk"; do
-              cert_output="$("$apksigner" verify --print-certs "$apk" 2>&1)"
-              actual_cert="$(
-                printf '%s\n' "$cert_output" |
-                  sed -nE '/certificate SHA-256 digest:/I {
-                    s/.*certificate SHA-256 digest:[[:space:]]*//I
-                    p
-                    q
-                  }' |
-                  tr -d '[:space:]:' |
-                  tr '[:upper:]' '[:lower:]'
-              )"
-              if [ -z "$actual_cert" ]; then
-                echo "::error::Unable to read the Android signing certificate for $apk."
-                printf '%s\n' "$cert_output" >&2
-                exit 1
-              fi
-              if [ "$actual_cert" != "$EXPECTED_CERT_SHA256" ]; then
-                echo "::error::Unexpected Android signing certificate for $apk: $actual_cert"
-                exit 1
-              fi
-            done
+          cert_output="$("$apksigner" verify --print-certs "$apk" 2>&1)"
+          actual_cert="$(
+            printf '%s\n' "$cert_output" |
+              sed -nE '/certificate SHA-256 digest:/I {
+                s/.*certificate SHA-256 digest:[[:space:]]*//I
+                p
+                q
+              }' |
+              tr -d '[:space:]:' |
+              tr '[:upper:]' '[:lower:]'
+          )"
+          expected_cert="$(printf '%s' "$EXPECTED_CERT_SHA256" | tr -d '[:space:]:' | tr '[:upper:]' '[:lower:]')"
+          if [ -z "$actual_cert" ]; then
+            echo "::error::Unable to read the Android signing certificate for $apk."
+            printf '%s\n' "$cert_output" >&2
+            exit 1
+          fi
+          if [ "$actual_cert" != "$expected_cert" ]; then
+            echo "::error::Unexpected Android signing certificate for $apk: $actual_cert"
+            exit 1
           fi
 
       - name: Upload Android Artifacts
@@ -203,7 +208,7 @@ jobs:
 
       - name: Set Application Version
         run: |
-          sed -i.bak -E 's/^version: .*/version: ${{ needs.prepare.outputs.version }}/' pubspec.yaml
+          sed -i.bak -E 's/^version: .*/version: ${{ needs.prepare.outputs.version }}+${{ needs.prepare.outputs.build }}/' pubspec.yaml
           rm pubspec.yaml.bak
 
       - name: Install Linux Dependencies
@@ -232,7 +237,7 @@ jobs:
           set -euo pipefail
           mkdir -p dist
           (cd build/linux/x64/release/bundle && tar -czf \
-            "$GITHUB_WORKSPACE/dist/KikoFlu-linux-x64_${{ needs.prepare.outputs.suffix }}.tar.gz" .)
+            "$GITHUB_WORKSPACE/dist/ZakoFlu-linux-x64_${{ needs.prepare.outputs.suffix }}.tar.gz" .)
 
       - name: Upload Linux Artifact
         uses: actions/upload-artifact@v6
@@ -276,7 +281,7 @@ jobs:
             export CXX=clang++
             export CMAKE_BUILD_PARALLEL_LEVEL=1
             export MAKEFLAGS="-j1"
-            sed -i.bak -E 's/^version: .*/version: ${{ needs.prepare.outputs.version }}/' pubspec.yaml
+            sed -i.bak -E 's/^version: .*/version: ${{ needs.prepare.outputs.version }}+${{ needs.prepare.outputs.build }}/' pubspec.yaml
             rm pubspec.yaml.bak
             flutter pub get
 
@@ -297,7 +302,7 @@ jobs:
 
             mkdir -p "$GITHUB_WORKSPACE/dist"
             (cd build/linux/arm64/release/bundle && tar -czf \
-              "$GITHUB_WORKSPACE/dist/KikoFlu-linux-arm64_${{ needs.prepare.outputs.suffix }}.tar.gz" .)
+              "$GITHUB_WORKSPACE/dist/ZakoFlu-linux-arm64_${{ needs.prepare.outputs.suffix }}.tar.gz" .)
 
       - name: Upload Linux ARM64 Artifact
         uses: actions/upload-artifact@v6
@@ -334,10 +339,9 @@ jobs:
           set -euo pipefail
 
           expected=(
-            "KikoFlu-android-arm64-v8a_${{ needs.prepare.outputs.suffix }}.apk"
-            "KikoFlu-android-universe_${{ needs.prepare.outputs.suffix }}.apk"
-            "KikoFlu-linux-arm64_${{ needs.prepare.outputs.suffix }}.tar.gz"
-            "KikoFlu-linux-x64_${{ needs.prepare.outputs.suffix }}.tar.gz"
+            "ZakoFlu-android-arm64_${{ needs.prepare.outputs.suffix }}.apk"
+            "ZakoFlu-linux-arm64_${{ needs.prepare.outputs.suffix }}.tar.gz"
+            "ZakoFlu-linux-x64_${{ needs.prepare.outputs.suffix }}.tar.gz"
           )
 
           assets=()

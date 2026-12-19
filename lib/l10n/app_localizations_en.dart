@@ -3910,4 +3910,11 @@ class SEn extends S {
 
   @override
   String get usbDacStreaming => 'Exclusive output active';
+
+  @override
+  String get thirdPartyLicenses => 'Third-party licenses';
+
+  @override
+  String get thirdPartyLicensesSubtitle =>
+      'FFmpeg, libusb, mpv and Flutter packages';
 }

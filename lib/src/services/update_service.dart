@@ -2,13 +2,10 @@ import 'package:dio/dio.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../utils/app_links.dart';
+
 /// Service to check for app updates from GitHub releases
 class UpdateService {
-  static const String _githubApiUrl =
-      'https://api.github.com/repos/Meteor-Sage/KikoFlu/releases/latest';
-  static const String _releasePageUrl =
-      'https://github.com/Meteor-Sage/KikoFlu/releases/latest';
-
   static const String _keyLastCheckedVersion = 'last_checked_version';
   static const String _keyLastNotifiedVersion = 'last_notified_version';
   static const String _keyLastCheckTime = 'last_check_time';
@@ -25,6 +22,12 @@ class UpdateService {
       final packageInfo = await PackageInfo.fromPlatform();
       final currentVersion = packageInfo.version;
 
+      final githubApiUrl = AppLinks.latestReleaseApiUrl;
+      if (githubApiUrl == null) {
+        // Repository URL has not been configured for this build yet.
+        return null;
+      }
+
       // Check if we should skip the check (recently checked)
       if (!force) {
         final prefs = await SharedPreferences.getInstance();
@@ -38,7 +41,7 @@ class UpdateService {
             return UpdateInfo(
               latestVersion: lastCheckedVersion,
               currentVersion: currentVersion,
-              releaseUrl: _releasePageUrl,
+              releaseUrl: AppLinks.releasesUrl,
               hasNewVersion: true,
             );
           }
@@ -48,7 +51,7 @@ class UpdateService {
 
       // Make API request with timeout
       final response = await _dio.get(
-        _githubApiUrl,
+        githubApiUrl,
         options: Options(
           headers: {
             'Accept': 'application/vnd.github.v3+json',
@@ -86,7 +89,7 @@ class UpdateService {
         return UpdateInfo(
           latestVersion: latestVersion,
           currentVersion: currentVersion,
-          releaseUrl: _releasePageUrl,
+          releaseUrl: AppLinks.releasesUrl,
           hasNewVersion: hasNewVersion,
         );
       }

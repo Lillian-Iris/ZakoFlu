@@ -1313,5 +1313,7 @@
   "usbDacWaitingDevice": "等待插入 USB DAC",
   "usbDacWaitingPermission": "已检测到 USB DAC，等待授权确认",
   "usbDacReady": "已连接，播放时自动接管",
-  "usbDacStreaming": "独占输出中"
+  "usbDacStreaming": "独占输出中",
+  "thirdPartyLicenses": "第三方开源许可",
+  "thirdPartyLicensesSubtitle": "FFmpeg、libusb、mpv 及 Flutter 依赖"
 }

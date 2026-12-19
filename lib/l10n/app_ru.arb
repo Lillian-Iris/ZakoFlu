@@ -1270,5 +1270,7 @@
   "usbDacWaitingDevice": "Ожидание подключения USB ЦАП",
   "usbDacWaitingPermission": "USB ЦАП обнаружен — ожидание разрешения",
   "usbDacReady": "Готово (переключение при воспроизведении)",
-  "usbDacStreaming": "Монопольный вывод активен"
+  "usbDacStreaming": "Монопольный вывод активен",
+  "thirdPartyLicenses": "Лицензии сторонних компонентов",
+  "thirdPartyLicensesSubtitle": "FFmpeg, libusb, mpv и пакеты Flutter"
 }

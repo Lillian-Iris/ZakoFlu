@@ -3776,6 +3776,12 @@ class SZh extends S {
 
   @override
   String get usbDacStreaming => '独占输出中';
+
+  @override
+  String get thirdPartyLicenses => '第三方开源许可';
+
+  @override
+  String get thirdPartyLicensesSubtitle => 'FFmpeg、libusb、mpv 及 Flutter 依赖';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -7550,4 +7556,10 @@ class SZhHant extends SZh {
 
   @override
   String get usbDacStreaming => '獨佔輸出中';
+
+  @override
+  String get thirdPartyLicenses => '第三方開源授權';
+
+  @override
+  String get thirdPartyLicensesSubtitle => 'FFmpeg、libusb、mpv 及 Flutter 相依套件';
 }

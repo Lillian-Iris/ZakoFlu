@@ -42,7 +42,17 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: 'zulu'
-          java-version: '17'
+          java-version: '21'
+
+      - name: Install Android SDK packages
+        run: |
+          set -euo pipefail
+          sdkmanager="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$sdkmanager" ]; then
+            sdkmanager="$(command -v sdkmanager)"
+          fi
+          (yes || true) | "$sdkmanager" --licenses >/dev/null || true
+          "$sdkmanager" "platforms;android-37.0" "build-tools;36.0.0" "ndk;28.2.13676358"
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -61,27 +71,25 @@ jobs:
           flutter test --no-pub test/subtitle_path_migration_test.dart test/subtitle_storage_path_policy_test.dart test/subtitle_upgrade_regression_test.dart test/subtitle_library_export_test.dart test/subtitle_library_tree_test.dart test/subtitle_matching_test.dart test/lyric_local_file_test.dart
           python3 -m unittest discover -s tools -p 'test_audit_subtitle_backup.py'
 
-      - name: Build Android APKs
+      - name: Build Android APK
         run: |
           set -euo pipefail
           mkdir -p dist
-          flutter build apk --release
-          mv build/app/outputs/flutter-apk/app-release.apk dist/KikoFlu-android-universe-test.apk
-          flutter build apk --release --split-per-abi
-          mv build/app/outputs/flutter-apk/app-arm64-v8a-release.apk dist/KikoFlu-android-arm64-v8a-test.apk
+          flutter build apk --release --target-platform android-arm64
+          mv build/app/outputs/flutter-apk/app-release.apk \
+            dist/ZakoFlu-android-arm64-v8a-test.apk
 
       - name: Verify Android Package Compatibility
         env:
           SIGNING_CONFIGURED: ${{ steps.android_signing.outputs.configured }}
-          EXPECTED_CERT_SHA256: b49fcc1a879b7dab15f223f7431dfbee447dbe268d1578fc549340c430ddc87f
+          EXPECTED_CERT_SHA256: ${{ secrets.ANDROID_CERT_SHA256 }}
         run: |
           set -euo pipefail
 
           build_tools_dir="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
           aapt="$build_tools_dir/aapt"
           apksigner="$build_tools_dir/apksigner"
-          universal_apk="dist/KikoFlu-android-universe-test.apk"
-          arm64_apk="dist/KikoFlu-android-arm64-v8a-test.apk"
+          apk="dist/ZakoFlu-android-arm64-v8a-test.apk"
 
           for tool in "$aapt" "$apksigner"; do
             if [ ! -x "$tool" ]; then
@@ -90,47 +98,39 @@ jobs:
             fi
           done
 
-          universal_badging="$("$aapt" dump badging "$universal_apk" | sed -n '1p')"
-          arm64_badging="$("$aapt" dump badging "$arm64_apk" | sed -n '1p')"
-          universal_code="$(sed -n "s/.*versionCode='\([^']*\)'.*/\1/p" <<< "$universal_badging")"
-          arm64_code="$(sed -n "s/.*versionCode='\([^']*\)'.*/\1/p" <<< "$arm64_badging")"
-
-          for badging in "$universal_badging" "$arm64_badging"; do
-            package_name="$(sed -n "s/.*package: name='\([^']*\)'.*/\1/p" <<< "$badging")"
-            if [ "$package_name" != "com.meteor.kikoeruflutter" ]; then
-              echo "::error::Unexpected Android package metadata: $badging"
-              exit 1
-            fi
-          done
-
-          if [ "$arm64_code" -ne $((universal_code + 2000)) ]; then
-            echo "::error::arm64 versionCode $arm64_code does not preserve the legacy split offset from $universal_code."
+          badging="$("$aapt" dump badging "$apk" | sed -n '1p')"
+          package_name="$(sed -n "s/.*package: name='\([^']*\)'.*/\1/p" <<< "$badging")"
+          if [ "$package_name" != "com.zakoflu.app" ]; then
+            echo "::error::Unexpected Android package metadata: $badging"
+            exit 1
+          fi
+          if ! "$aapt" dump badging "$apk" | grep -q "native-code: 'arm64-v8a'"; then
+            echo "::error::APK is not arm64-v8a only"
             exit 1
           fi
 
-          if [ "$SIGNING_CONFIGURED" = "true" ]; then
-            for apk in "$universal_apk" "$arm64_apk"; do
-              cert_output="$("$apksigner" verify --print-certs "$apk" 2>&1)"
-              actual_cert="$(
-                printf '%s\n' "$cert_output" |
-                  sed -nE '/certificate SHA-256 digest:/I {
-                    s/.*certificate SHA-256 digest:[[:space:]]*//I
-                    p
-                    q
-                  }' |
-                  tr -d '[:space:]:' |
-                  tr '[:upper:]' '[:lower:]'
-              )"
-              if [ -z "$actual_cert" ]; then
-                echo "::error::Unable to read the Android signing certificate for $apk."
-                printf '%s\n' "$cert_output" >&2
-                exit 1
-              fi
-              if [ "$actual_cert" != "$EXPECTED_CERT_SHA256" ]; then
-                echo "::error::Unexpected Android signing certificate for $apk: $actual_cert"
-                exit 1
-              fi
-            done
+          if [ "$SIGNING_CONFIGURED" = "true" ] && [ -n "$EXPECTED_CERT_SHA256" ]; then
+            cert_output="$("$apksigner" verify --print-certs "$apk" 2>&1)"
+            actual_cert="$(
+              printf '%s\n' "$cert_output" |
+                sed -nE '/certificate SHA-256 digest:/I {
+                  s/.*certificate SHA-256 digest:[[:space:]]*//I
+                  p
+                  q
+                }' |
+                tr -d '[:space:]:' |
+                tr '[:upper:]' '[:lower:]'
+            )"
+            if [ -z "$actual_cert" ]; then
+              echo "::error::Unable to read the Android signing certificate for $apk."
+              printf '%s\n' "$cert_output" >&2
+              exit 1
+            fi
+            expected_cert="$(printf '%s' "$EXPECTED_CERT_SHA256" | tr -d '[:space:]:' | tr '[:upper:]' '[:lower:]')"
+            if [ "$actual_cert" != "$expected_cert" ]; then
+              echo "::error::Unexpected Android signing certificate for $apk: $actual_cert"
+              exit 1
+            fi
           fi
 
       - name: Upload Android Artifacts
@@ -169,7 +169,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          (cd build/linux/x64/release/bundle && tar -czf "$GITHUB_WORKSPACE/dist/KikoFlu-linux-x64-test.tar.gz" .)
+          (cd build/linux/x64/release/bundle && tar -czf "$GITHUB_WORKSPACE/dist/ZakoFlu-linux-x64-test.tar.gz" .)
 
       - name: Upload Linux Artifact
         uses: actions/upload-artifact@v6
@@ -221,7 +221,7 @@ jobs:
               flutter pub get
             done
             mkdir -p "$GITHUB_WORKSPACE/dist"
-            (cd build/linux/arm64/release/bundle && tar -czf "$GITHUB_WORKSPACE/dist/KikoFlu-linux-arm64-test.tar.gz" .)
+            (cd build/linux/arm64/release/bundle && tar -czf "$GITHUB_WORKSPACE/dist/ZakoFlu-linux-arm64-test.tar.gz" .)
 
       - name: Upload Linux ARM64 Artifact
         uses: actions/upload-artifact@v6

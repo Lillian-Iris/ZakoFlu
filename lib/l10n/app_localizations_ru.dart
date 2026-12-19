@@ -3933,4 +3933,11 @@ class SRu extends S {
 
   @override
   String get usbDacStreaming => 'Монопольный вывод активен';
+
+  @override
+  String get thirdPartyLicenses => 'Лицензии сторонних компонентов';
+
+  @override
+  String get thirdPartyLicensesSubtitle =>
+      'FFmpeg, libusb, mpv и пакеты Flutter';
 }

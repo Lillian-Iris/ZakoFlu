@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart'
+    show LicenseEntryWithLineBreaks, LicenseRegistry;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dynamic_color/dynamic_color.dart';
@@ -44,6 +46,25 @@ import 'src/utils/desktop_window_options.dart';
 import 'src/utils/global_keys.dart';
 import 'src/utils/system_ui_style.dart';
 import 'src/widgets/screen_awake_observer.dart';
+
+/// Registers license texts for native/third-party components that are not
+/// covered by Flutter's auto-generated pub package NOTICES.
+void _registerBundledThirdPartyLicenses() {
+  LicenseRegistry.addLicense(() async* {
+    for (final (package, asset) in const [
+      ('FFmpeg Kit / FFmpeg', 'assets/licenses/ffmpeg-kit-NOTICE.txt'),
+      ('libusb', 'assets/licenses/libusb-LGPL-2.1.txt'),
+      ('mpv / libmpv', 'assets/licenses/mpv-GPL-2.0.txt'),
+    ]) {
+      try {
+        final text = await rootBundle.loadString(asset);
+        yield LicenseEntryWithLineBreaks([package], text);
+      } catch (_) {
+        // Missing notice asset must not break startup.
+      }
+    }
+  });
+}
 
 void _setEnv(String key, String value) {
   if (!Platform.isLinux) return;
@@ -193,6 +214,7 @@ void main(List<String> args) async {
 
   // 初始化日志系统，拦截 print/debugPrint 输出
   setupLogCapture();
+  _registerBundledThirdPartyLicenses();
 
   if (args.firstOrNull == 'multi_window') {
     final windowId = args.length > 1 ? args[1] : '0';

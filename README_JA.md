@@ -1,11 +1,14 @@
 <div align="center">
-  <img src="assets/icons/app_icon_opaque.png" alt="KikoFlu" width="120" height="120">
+  <img src="assets/icons/app_icon_opaque.png" alt="ZakoFlu" width="120" height="120">
 
-  # KikoFlu
+  # ZakoFlu
 
   [English](README_EN.md) | 日本語 | [简体中文](README.md)
   
   クロスプラットフォーム同人音声クライアント。Kikoeru 自前サーバーおよびオンラインサービスに対応。
+
+> **ZakoFlu** は [pa-jesusf/KikoFlu](https://github.com/pa-jesusf/KikoFlu) 3.8.2 をベースにした独立フォークで、GPL-3.0 と原作者の表示を保持しています。
+> 上流からの主な変更：WAV のインプレース変換（自動／手動）、Range 対応のレジュームダウンロード、libusb 1.0.30 による Android USB DAC 専用出力、Android と Linux のみのサポート。
 
   [![Flutter](https://img.shields.io/badge/Flutter-3.0+-02569B?logo=flutter)](https://flutter.dev)
   [![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20Linux-lightgrey)](#)
@@ -15,7 +18,7 @@
 </div>
 
 <div align="center">
-  <img src="screenshots/8.png" width="900" alt="KikoFlu スクリーンショット">
+  <img src="screenshots/8.png" width="900" alt="ZakoFlu スクリーンショット">
 </div>
 
 ## 機能
@@ -82,7 +85,7 @@
 
 ## ダウンロード
 
-最新バージョンは [Releases](https://github.com/pa-jesusf/KikoFlu/releases/latest) からダウンロードできます。
+最新バージョンは [Releases](../../releases/latest) からダウンロードできます。
 
 対応プラットフォーム：Android（arm64-v8a）、Linux（x64 / arm64）
 
@@ -90,12 +93,12 @@
 ## ソースからビルド
 
 ### 必要環境
-- Flutter SDK 3.0+
-- Dart SDK 3.0+
+- Flutter SDK 3.44.7（`.fvmrc` 参照）
+- Dart SDK 3.12.1+
 
 ```bash
-git clone https://github.com/pa-jesusf/KikoFlu.git
-cd KikoFlu
+git clone https://github.com/your-account/ZakoFlu.git   # 実際のリポジトリ URL に置き換えてください
+cd ZakoFlu
 flutter pub get
 ```
 
@@ -103,7 +106,7 @@ flutter pub get
 
 | プラットフォーム | コマンド |
 |------------------|---------|
-| Android | `flutter build apk --release --split-per-abi` |
+| Android（arm64-v8a / API 37） | `./build_android.sh` |
 | Linux | `flutter build linux --release` |
 
 ---
@@ -115,9 +118,8 @@ flutter pub get
 
 ## ライセンス
 
-[GPL-3.0 License](LICENSE)
+[GPL-3.0 License](LICENSE) · [サードパーティー通知](THIRD_PARTY_NOTICES.md)
 
 ## お問い合わせ
 
-- **バグ報告**：[Issues](https://github.com/pa-jesusf/KikoFlu/issues)
-- **コミュニティ**：[Telegram](https://t.me/+PrkiN-pZrXs4ZTU1)
+- **バグ報告**：[Issues](../../issues)

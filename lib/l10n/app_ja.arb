@@ -1270,5 +1270,7 @@
   "usbDacWaitingDevice": "USB DAC の接続を待機中",
   "usbDacWaitingPermission": "USB DAC を検出しました — 許可を待っています",
   "usbDacReady": "接続済み（再生時に自動で切り替え）",
-  "usbDacStreaming": "専用出力中"
+  "usbDacStreaming": "専用出力中",
+  "thirdPartyLicenses": "サードパーティライセンス",
+  "thirdPartyLicensesSubtitle": "FFmpeg、libusb、mpv、Flutter パッケージ"
 }

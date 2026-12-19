@@ -1578,5 +1578,7 @@
   "usbDacWaitingDevice": "Waiting for a USB DAC to be connected",
   "usbDacWaitingPermission": "USB DAC detected — waiting for authorization",
   "usbDacReady": "Ready (takes over on playback)",
-  "usbDacStreaming": "Exclusive output active"
+  "usbDacStreaming": "Exclusive output active",
+  "thirdPartyLicenses": "Third-party licenses",
+  "thirdPartyLicensesSubtitle": "FFmpeg, libusb, mpv and Flutter packages"
 }

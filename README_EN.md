@@ -1,11 +1,14 @@
 <div align="center">
-  <img src="assets/icons/app_icon_opaque.png" alt="KikoFlu" width="120" height="120">
+  <img src="assets/icons/app_icon_opaque.png" alt="ZakoFlu" width="120" height="120">
 
-  # KikoFlu
+  # ZakoFlu
 
   English | [日本語](README_JA.md) | [简体中文](README.md)
   
   A cross-platform doujin voice client. Supports self-hosted Kikoeru servers and online services.
+
+> **ZakoFlu** is an independent fork based on [pa-jesusf/KikoFlu](https://github.com/pa-jesusf/KikoFlu) 3.8.2, continuing under GPL-3.0 with original attribution.
+> Changes since upstream: in-place WAV transcoding (auto/manual), Range-resumable downloads, Android USB DAC exclusive output via libusb 1.0.30, and Android/Linux-only maintenance.
 
   [![Flutter](https://img.shields.io/badge/Flutter-3.0+-02569B?logo=flutter)](https://flutter.dev)
   [![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20Linux-lightgrey)](#)
@@ -15,7 +18,7 @@
 </div>
 
 <div align="center">
-  <img src="screenshots/8.png" width="900" alt="KikoFlu Screenshot">
+  <img src="screenshots/8.png" width="900" alt="ZakoFlu Screenshot">
 </div>
 
 ## Features
@@ -82,7 +85,7 @@
 
 ## Download
 
-Go to [Releases](https://github.com/pa-jesusf/KikoFlu/releases/latest) for the latest version.
+Go to [Releases](../../releases/latest) for the latest version.
 
 Platforms: Android (arm64-v8a) and Linux (x64 / arm64)
 
@@ -90,12 +93,12 @@ Platforms: Android (arm64-v8a) and Linux (x64 / arm64)
 ## Build from Source
 
 ### Requirements
-- Flutter SDK 3.0+
-- Dart SDK 3.0+
+- Flutter SDK 3.44.7 (see `.fvmrc`)
+- Dart SDK 3.12.1+
 
 ```bash
-git clone https://github.com/pa-jesusf/KikoFlu.git
-cd KikoFlu
+git clone https://github.com/your-account/ZakoFlu.git   # replace with the actual repository URL
+cd ZakoFlu
 flutter pub get
 ```
 
@@ -103,7 +106,7 @@ flutter pub get
 
 | Platform | Command |
 |----------|---------|
-| Android | `flutter build apk --release --split-per-abi` |
+| Android (arm64-v8a / API 37) | `./build_android.sh` |
 | Linux | `flutter build linux --release` |
 
 ---
@@ -115,9 +118,8 @@ flutter pub get
 
 ## License
 
-[GPL-3.0 License](LICENSE)
+[GPL-3.0 License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 ## Contact
 
-- **Bug Reports**: [Issues](https://github.com/pa-jesusf/KikoFlu/issues)
-- **Community**: [Telegram](https://t.me/+PrkiN-pZrXs4ZTU1)
+- **Bug Reports**: [Issues](../../issues)

@@ -3800,4 +3800,10 @@ class SJa extends S {
 
   @override
   String get usbDacStreaming => '専用出力中';
+
+  @override
+  String get thirdPartyLicenses => 'サードパーティライセンス';
+
+  @override
+  String get thirdPartyLicensesSubtitle => 'FFmpeg、libusb、mpv、Flutter パッケージ';
 }

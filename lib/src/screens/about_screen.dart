@@ -5,6 +5,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../providers/update_provider.dart';
+import '../utils/app_links.dart';
 import '../utils/ui_tokens.dart';
 import '../widgets/scrollable_appbar.dart';
 import '../widgets/settings_section.dart';
@@ -18,8 +19,6 @@ class AboutScreen extends ConsumerStatefulWidget {
 }
 
 class _AboutScreenState extends ConsumerState<AboutScreen> {
-  static final Uri _repoUri =
-      Uri.parse('https://github.com/Meteor-Sage/Kikoeru-Flutter');
   late final Future<_AboutData> _aboutFuture;
 
   @override
@@ -173,7 +172,8 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                   icon: Icons.person_outline,
                   iconColor: primaryColor,
                   title: S.of(context).author,
-                  subtitle: 'Meteor-Sage',
+                  subtitle:
+                      '${AppLinks.upstreamAuthor} · ZakoFlu contributors',
                 ),
               ),
               const SizedBox(height: 16),
@@ -182,7 +182,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                   icon: Icons.link,
                   iconColor: primaryColor,
                   title: S.of(context).projectRepo,
-                  subtitle: _repoUri.toString(),
+                  subtitle: AppLinks.repositoryUrl,
                   trailing: const Icon(Icons.open_in_new),
                   onTap: () => _openRepository(),
                 ),
@@ -193,9 +193,20 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                   icon: Icons.gavel_outlined,
                   iconColor: primaryColor,
                   title: S.of(context).openSourceLicense,
-                  subtitle: 'LICENSE',
+                  subtitle: 'GPL-3.0 · LICENSE',
                   trailing: const Icon(Icons.arrow_forward_ios),
                   onTap: () => _showLicenseDialog(data.license),
+                ),
+              ),
+              const SizedBox(height: 16),
+              SettingsSectionCard(
+                child: SettingsListTile(
+                  icon: Icons.description_outlined,
+                  iconColor: primaryColor,
+                  title: S.of(context).thirdPartyLicenses,
+                  subtitle: S.of(context).thirdPartyLicensesSubtitle,
+                  trailing: const Icon(Icons.arrow_forward_ios),
+                  onTap: () => _showThirdPartyLicenses(versionLabel),
                 ),
               ),
             ],
@@ -206,7 +217,17 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
   }
 
   Future<void> _openRepository() async {
-    await _openUrl(_repoUri.toString());
+    await _openUrl(AppLinks.repositoryUrl);
+  }
+
+  void _showThirdPartyLicenses(String versionLabel) {
+    showLicensePage(
+      context: context,
+      applicationName: S.of(context).appTitle,
+      applicationVersion: versionLabel,
+      applicationLegalese:
+          'GPL-3.0 · Based on KikoFlu by ${AppLinks.upstreamAuthor}',
+    );
   }
 
   Future<void> _openUrl(String urlString) async {
