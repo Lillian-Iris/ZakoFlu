@@ -22,6 +22,7 @@ class UsbDacNative {
     ): Boolean
 
     external fun nativeSetPaused(ptr: Long, paused: Boolean)
+    external fun nativeSetVolume(ptr: Long, volume: Float)
     external fun nativeFlush(ptr: Long)
     external fun nativeWrite(ptr: Long, buffer: ByteBuffer, length: Int): Int
     external fun nativeStop(ptr: Long)

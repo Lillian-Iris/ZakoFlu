@@ -92,7 +92,13 @@ class _UsbDacSettingsScreenState extends ConsumerState<UsbDacSettingsScreen> {
   }
 
   String _chainText(S l10n, UsbDacState usb, UsbDacStatusInfo? info) {
-    if (!usb.isSupported || !usb.enabled || !usb.opened) {
+    final error = usb.error ?? '';
+    if (!usb.isSupported ||
+        !usb.enabled ||
+        !usb.opened ||
+        !usb.streaming ||
+        error.contains('回退') ||
+        usb.fatal) {
       return 'ExoPlayer → AudioTrack → ${l10n.usbDacSystemOutput}';
     }
     final source = _sourceFormat(info);
@@ -113,7 +119,7 @@ class _UsbDacSettingsScreenState extends ConsumerState<UsbDacSettingsScreen> {
     if (error.contains('回退') || usb.fatal) {
       return l10n.usbDacFallbackActive;
     }
-    if (usb.enabled && usb.opened) return l10n.usbDacUsbOutput;
+    if (usb.enabled && usb.opened && usb.streaming) return l10n.usbDacUsbOutput;
     return l10n.usbDacSystemOutput;
   }
 

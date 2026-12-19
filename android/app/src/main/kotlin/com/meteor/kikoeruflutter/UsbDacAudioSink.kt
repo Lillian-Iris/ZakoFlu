@@ -36,11 +36,20 @@ class UsbDacAudioSink(
     }
 
     private var pendingVolume = 1f
+    private val audioManager =
+        appContext.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+    private var lastAppliedUsbVolume = -1f
+    private var lastVolumeRefreshNs = 0L
     private var preferredDevice: AudioDeviceInfo? = null
     private var speakerDevice: AudioDeviceInfo? = null
     private var speakerResolved = false
 
     @Volatile private var usbActive = false
+    // Mirrors DefaultAudioSink's playing flag. ExoPlayer may call play()
+    // before configure() (e.g. when restoring a session or switching tracks),
+    // so configure() must preserve the current playing state instead of
+    // starting the native stream paused unconditionally.
+    private var playing = false
     private var sampleRate = 48000
     private var channelCount = 2
     private var sourceBits = 16
@@ -65,6 +74,42 @@ class UsbDacAudioSink(
             null
         }
         return speakerDevice
+    }
+
+    private fun updateUsbVolume(force: Boolean = false) {
+        if (!usbActive) return
+        val now = System.nanoTime()
+        if (!force && now - lastVolumeRefreshNs < 250_000_000L) return
+        lastVolumeRefreshNs = now
+
+        val ratio = try {
+            val am = audioManager
+            val max = am?.getStreamMaxVolume(AudioManager.STREAM_MUSIC) ?: 0
+            if (am != null && max > 0) {
+                if (am.isStreamMute(AudioManager.STREAM_MUSIC)) {
+                    0f
+                } else {
+                    (am.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat() /
+                            max.toFloat()).coerceIn(0f, 1f)
+                }
+            } else {
+                1f
+            }
+        } catch (t: Throwable) {
+            Log.w(TAG, "read system volume failed", t)
+            1f
+        }
+
+        // The direct USB path bypasses AudioFlinger's volume stage, so apply
+        // the app's player volume multiplied by the system media volume here.
+        // At 100% + max system volume this stays unity (bit-perfect) and the
+        // native converter can keep its direct-copy fast path.
+        val effective = (pendingVolume * ratio).coerceIn(0f, 1f)
+        if (force || effective != lastAppliedUsbVolume) {
+            lastAppliedUsbVolume = effective
+            UsbDacManager.setVolume(effective)
+            Log.i(TAG, "USB volume app=$pendingVolume system=$ratio effective=$effective")
+        }
     }
 
     private fun muteDelegateForUsb() {
@@ -100,7 +145,8 @@ class UsbDacAudioSink(
         if (canUseUsb) {
             usbActive = true
             resetAnchors()
-            UsbDacManager.pauseStream(true)
+            UsbDacManager.pauseStream(!playing)
+            updateUsbVolume(force = true)
             muteDelegateForUsb()
             val delegateFormat = if (sampleRate > 48000) {
                 format.buildUpon().setSampleRate(48000).build()
@@ -111,7 +157,7 @@ class UsbDacAudioSink(
             Log.i(
                 TAG,
                 "USB sink configured: ${sampleRate}Hz/${sourceBits}bit/$channelCount ch " +
-                    "float=$sourceIsFloat status=${UsbDacManager.statusText()}",
+                    "float=$sourceIsFloat playing=$playing status=${UsbDacManager.statusText()}",
             )
         } else {
             if (usbActive) {
@@ -148,6 +194,7 @@ class UsbDacAudioSink(
         }
         val remaining = buffer.remaining()
         if (remaining <= 0) return true
+        updateUsbVolume()
 
         val direct: ByteBuffer = if (buffer.isDirect) {
             buffer.slice().order(buffer.order())
@@ -160,26 +207,32 @@ class UsbDacAudioSink(
         }
 
         val written = UsbDacManager.write(direct, remaining)
-        if (written != remaining || UsbDacManager.hasFatalError()) {
+        if (written < 0 || UsbDacManager.hasFatalError()) {
             Log.w(
                 TAG,
                 "USB write failed (written=$written/$remaining) — falling back to system output",
             )
             usbActive = false
+            UsbDacManager.stopStream()
             UsbDacManager.reportStreamFailure("USB 输出失败，已自动回退系统输出")
             unmuteDelegate()
             return super.handleBuffer(buffer, presentationTimeUs, encodedAccessUnitCount)
         }
+        if (written == 0) {
+            // Ring is full (normal while ExoPlayer pre-buffers when paused).
+            // Retain this buffer and let ExoPlayer retry it later.
+            return false
+        }
 
-        buffer.position(buffer.limit())
+        buffer.position(buffer.position() + written)
         if (anchorMediaTimeUs < 0L) {
             anchorMediaTimeUs = maxOf(0L, presentationTimeUs)
             anchorFrames = UsbDacManager.framesWritten()
             pendingBase = anchorFrames
             pendingEnqueued = 0L
         }
-        pendingEnqueued += (remaining / sourceFrameBytes).toLong()
-        return true
+        pendingEnqueued += (written / sourceFrameBytes).toLong()
+        return written == remaining
     }
 
     override fun getCurrentPositionUs(sourceEnded: Boolean): Long {
@@ -208,13 +261,22 @@ class UsbDacAudioSink(
     }
 
     override fun play() {
+        playing = true
         super.play()
-        if (usbActive) UsbDacManager.pauseStream(false)
+        Log.i(TAG, "USB sink play (usbActive=$usbActive)")
+        if (usbActive) {
+            updateUsbVolume(force = true)
+            UsbDacManager.pauseStream(false)
+        }
     }
 
     override fun pause() {
+        playing = false
         super.pause()
-        if (usbActive) UsbDacManager.pauseStream(true)
+        Log.i(TAG, "USB sink pause (usbActive=$usbActive)")
+        if (usbActive) {
+            UsbDacManager.pauseStream(true)
+        }
     }
 
     override fun flush() {
@@ -230,6 +292,7 @@ class UsbDacAudioSink(
     }
 
     override fun reset() {
+        playing = false
         if (usbActive) {
             UsbDacManager.stopStream()
             usbActive = false
@@ -240,6 +303,7 @@ class UsbDacAudioSink(
     }
 
     override fun release() {
+        playing = false
         if (usbActive) {
             UsbDacManager.stopStream()
             usbActive = false
@@ -253,6 +317,7 @@ class UsbDacAudioSink(
         pendingVolume = volume
         if (usbActive) {
             super.setVolume(0f)
+            updateUsbVolume(force = true)
         } else {
             super.setVolume(volume)
         }

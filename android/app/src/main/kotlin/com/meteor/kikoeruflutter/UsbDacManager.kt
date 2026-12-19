@@ -48,7 +48,6 @@ object UsbDacManager {
     @Volatile private var enabled: Boolean = false
     @Volatile private var currentDevice: UsbDevice? = null
     @Volatile private var connection: UsbDeviceConnection? = null
-    @Volatile private var claimedInterface: UsbInterface? = null
     @Volatile private var deviceName: String = ""
     @Volatile private var lastError: String? = null
     @Volatile private var pendingPermissionDeviceId: Int = -1
@@ -268,8 +267,7 @@ object UsbDacManager {
 
         closeCurrent()
 
-        val intf = findStreamingInterface(device)
-        if (intf == null) {
+        if (findStreamingInterface(device) == null) {
             lastError = "该 USB 设备没有音频流接口"
             notifyState()
             return
@@ -283,28 +281,18 @@ object UsbDacManager {
                 notifyState()
                 return
             }
-            val claimed = try {
-                conn.claimInterface(intf, true)
-            } catch (t: Throwable) {
-                Log.w(TAG, "claimInterface threw", t)
-                false
-            }
-            if (!claimed) {
-                lastError = "无法占用 USB 音频接口（可能被系统音频驱动占用）"
-                conn.close()
-                notifyState()
-                return
-            }
+            // Interface claims (AudioControl + AudioStreaming) are owned by
+            // the native libusb driver, which also detaches the kernel audio
+            // driver. Claiming in Java first makes libusb_claim_interface()
+            // fail with BUSY and breaks libusb_set_interface_alt_setting().
             val opened = n.nativeOpen(nativePtr, conn.fileDescriptor)
             if (!opened) {
-                lastError = "无法初始化 USB DAC（设备可能不支持 UAC 音频流）"
-                runCatching { conn.releaseInterface(intf) }
+                lastError = "无法初始化 USB DAC（可能被系统音频驱动占用或不支持 UAC 音频流）"
                 conn.close()
                 notifyState()
                 return
             }
             connection = conn
-            claimedInterface = intf
             currentDevice = device
             deviceName = try {
                 device.productName?.takeIf { it.isNotBlank() } ?: "USB DAC"
@@ -328,13 +316,10 @@ object UsbDacManager {
             runCatching { native?.nativeClose(nativePtr) }
         }
         val conn = connection
-        val intf = claimedInterface
         connection = null
-        claimedInterface = null
         currentDevice = null
         deviceName = ""
         if (conn != null) {
-            runCatching { if (intf != null) conn.releaseInterface(intf) }
             runCatching { conn.close() }
         }
     }
@@ -410,7 +395,10 @@ object UsbDacManager {
             false
         }
         if (!ok) {
-            lastError = "无法启动 USB 音频流"
+            lastError = "无法启动 USB 音频流，已回退系统输出"
+            notifyState()
+        } else if (lastError != null) {
+            lastError = null
             notifyState()
         }
         return ok
@@ -424,6 +412,13 @@ object UsbDacManager {
     fun pauseStream(paused: Boolean) {
         if (nativePtr == 0L) return
         runCatching { native?.nativeSetPaused(nativePtr, paused) }
+    }
+
+    fun setVolume(volume: Float) {
+        if (nativePtr == 0L) return
+        runCatching {
+            native?.nativeSetVolume(nativePtr, volume.coerceIn(0f, 1f))
+        }
     }
 
     fun flushStream() {

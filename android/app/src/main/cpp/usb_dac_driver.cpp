@@ -30,7 +30,6 @@ constexpr int kPacketsPerUrb = 8;
 constexpr int kHighSpeedUrbs = 24;   // 24 * 8 * 125us = 24ms of buffering
 constexpr int kFullSpeedUrbs = 4;    // 4 * 8 * 1ms   = 32ms of buffering
 constexpr size_t kRingSize = 1u << 20; // 1 MiB (~1s of 24-bit 48k stereo)
-constexpr int kWriteWaitMs = 400;
 constexpr int kEventTimeoutUs = 50000;
 
 inline uint16_t rd16(const uint8_t* p) { return uint16_t(p[0]) | (uint16_t(p[1]) << 8); }
@@ -49,6 +48,8 @@ struct UsbDacDriver::Impl {
     // ── resolved USB audio endpoint ──
     int acInterface = -1;
     int streamInterface = -1;
+    int claimedAcInterface = -1;
+    int claimedStreamInterface = -1;
     int altSetting = -1;
     int epOut = 0;
     int maxPacketSize = 0;
@@ -64,6 +65,7 @@ struct UsbDacDriver::Impl {
     int srcChannels = 2;
     int srcBits = 16;
     bool srcFloat = false;
+    std::atomic<float> volume{1.0f};
 
     // ── ring buffer (producer: ExoPlayer thread, consumer: USB event thread) ──
     std::vector<uint8_t> ring;
@@ -455,13 +457,24 @@ struct UsbDacDriver::Impl {
         }
     }
 
+    inline int32_t applyDigitalVolume(int32_t sample) const {
+        const float v = volume.load(std::memory_order_relaxed);
+        if (v >= 0.9999f) return sample;
+        if (v <= 0.0001f) return 0;
+        double scaled = static_cast<double>(sample) * static_cast<double>(v);
+        if (scaled > 2147483647.0) scaled = 2147483647.0;
+        if (scaled < -2147483648.0) scaled = -2147483648.0;
+        return static_cast<int32_t>(scaled);
+    }
+
     size_t convertPcm(const uint8_t* src, size_t srcBytes) {
         const int srcBytesPerSample = srcFloat ? 4 : (srcBits + 7) / 8;
         const int srcFrameBytes = std::max(1, srcBytesPerSample * srcChannels);
         const int outFrameBytes = dacSubslotBytes * dacChannels;
         const size_t frames = srcBytes / static_cast<size_t>(srcFrameBytes);
 
-        const bool directCopy = !srcFloat && srcBits == dacBits &&
+        const bool unityVolume = volume.load(std::memory_order_relaxed) >= 0.9999f;
+        const bool directCopy = unityVolume && !srcFloat && srcBits == dacBits &&
                                 srcChannels == dacChannels &&
                                 srcBytesPerSample == dacSubslotBytes;
 
@@ -479,10 +492,10 @@ struct UsbDacDriver::Impl {
             const uint8_t* frame = src + f * static_cast<size_t>(srcFrameBytes);
             int32_t ch[2] = {0, 0};
             if (srcChannels >= 2) {
-                ch[0] = sampleToS32(frame);
-                ch[1] = sampleToS32(frame + srcBytesPerSample);
+                ch[0] = applyDigitalVolume(sampleToS32(frame));
+                ch[1] = applyDigitalVolume(sampleToS32(frame + srcBytesPerSample));
             } else {
-                ch[0] = sampleToS32(frame);
+                ch[0] = applyDigitalVolume(sampleToS32(frame));
                 ch[1] = ch[0];
             }
             if (dacChannels == 1) {
@@ -771,6 +784,96 @@ struct UsbDacDriver::Impl {
     }
 
     // ──────────────────────────────────────────────
+    // Interface ownership
+    // ──────────────────────────────────────────────
+
+    // libusb is the single owner of the USB audio interface claims. Kotlin
+    // only opens the UsbDeviceConnection and passes its fd. Claiming in Java
+    // first makes libusb's auto-detach claim fail with EBUSY (the interface is
+    // already owned by usbfs), which leaves libusb's claimed_interfaces bit
+    // unset and makes every libusb_set_interface_alt_setting() fail with
+    // LIBUSB_ERROR_NOT_FOUND.
+    bool ensureInterfacesClaimed() {
+        if (!handle) return false;
+
+        // A format change may select a different streaming interface; drop
+        // stale claims before claiming the newly resolved interfaces.
+        if (claimedStreamInterface >= 0 && claimedStreamInterface != streamInterface) {
+            int r = libusb_release_interface(handle, claimedStreamInterface);
+            if (r != LIBUSB_SUCCESS) {
+                LOGW("release_interface(stream=%d) failed: %s",
+                     claimedStreamInterface, libusb_error_name(r));
+            }
+            claimedStreamInterface = -1;
+        }
+        if (claimedAcInterface >= 0 && claimedAcInterface != acInterface) {
+            int r = libusb_release_interface(handle, claimedAcInterface);
+            if (r != LIBUSB_SUCCESS) {
+                LOGW("release_interface(ac=%d) failed: %s",
+                     claimedAcInterface, libusb_error_name(r));
+            }
+            claimedAcInterface = -1;
+        }
+
+        // UAC2 sample-frequency control is an interface request addressed to
+        // the AudioControl interface. Linux usbfs rejects it with EBUSY unless
+        // this file descriptor also owns that interface.
+        if (acInterface >= 0 && acInterface != streamInterface &&
+            claimedAcInterface != acInterface) {
+            int r = libusb_claim_interface(handle, acInterface);
+            if (r == LIBUSB_SUCCESS) {
+                claimedAcInterface = acInterface;
+                LOGI("claimed AudioControl iface=%d", acInterface);
+            } else if (uacVersion >= 2) {
+                LOGE("claim_interface(ac=%d) failed: %s",
+                     acInterface, libusb_error_name(r));
+                return false;
+            } else {
+                LOGW("claim_interface(ac=%d) failed: %s; UAC1 may still work",
+                     acInterface, libusb_error_name(r));
+            }
+        }
+
+        if (claimedStreamInterface != streamInterface) {
+            int r = libusb_claim_interface(handle, streamInterface);
+            if (r != LIBUSB_SUCCESS) {
+                LOGE("claim_interface(stream=%d) failed: %s",
+                     streamInterface, libusb_error_name(r));
+                return false;
+            }
+            claimedStreamInterface = streamInterface;
+            LOGI("claimed AudioStreaming iface=%d", streamInterface);
+        }
+        return true;
+    }
+
+    void releaseClaimedInterfaces() {
+        if (!handle) {
+            claimedAcInterface = -1;
+            claimedStreamInterface = -1;
+            return;
+        }
+        // Release AudioControl first so the kernel audio driver can bind the
+        // control interface before the streaming interface is handed back.
+        if (claimedAcInterface >= 0) {
+            int r = libusb_release_interface(handle, claimedAcInterface);
+            if (r != LIBUSB_SUCCESS) {
+                LOGW("release_interface(ac=%d) failed: %s",
+                     claimedAcInterface, libusb_error_name(r));
+            }
+            claimedAcInterface = -1;
+        }
+        if (claimedStreamInterface >= 0) {
+            int r = libusb_release_interface(handle, claimedStreamInterface);
+            if (r != LIBUSB_SUCCESS) {
+                LOGW("release_interface(stream=%d) failed: %s",
+                     claimedStreamInterface, libusb_error_name(r));
+            }
+            claimedStreamInterface = -1;
+        }
+    }
+
+    // ──────────────────────────────────────────────
     // Open / close
     // ──────────────────────────────────────────────
 
@@ -814,16 +917,13 @@ struct UsbDacDriver::Impl {
             return false;
         }
 
-        // Claim streaming interface; Kotlin may already have claimed it on the same fd (BUSY is ok)
-        ret = libusb_claim_interface(handle, streamInterface);
-        if (ret != LIBUSB_SUCCESS && ret != LIBUSB_ERROR_BUSY) {
-            LOGE("libusb_claim_interface(%d) failed: %s", streamInterface, libusb_error_name(ret));
-            closeNoLock();
-            return false;
-        }
-
-        // Start in alt 0 (zero bandwidth) until start()
-        setAlt(0);
+        // Keep the audio interfaces with the kernel driver while idle so other
+        // apps / system audio can keep using the DAC. The interfaces are
+        // claimed in start() only when this app actually begins USB playback.
+        framesWritten.store(0);
+        underruns.store(0);
+        transferErrors.store(0);
+        fatal.store(false);
         LOGI("USB DAC opened: %04x:%04x uac=%d iface=%d alt=%d ep=0x%02x maxPkt=%d dac=%dbit/%dch "
              "clock=%d speed=%s",
              vendorId, productId, uacVersion, streamInterface, altSetting, epOut, maxPacketSize,
@@ -836,6 +936,7 @@ struct UsbDacDriver::Impl {
         if (streaming.load() || !transfers.empty()) {
             stopStreamingLocked();
         }
+        releaseClaimedInterfaces();
         if (handle) {
             libusb_close(handle);
             handle = nullptr;
@@ -872,9 +973,16 @@ struct UsbDacDriver::Impl {
         srcFloat = isFloat;
 
         // Re-resolve alt setting in case the source bit depth changed
-        if (!resolveAltSetting()) return false;
+        if (!resolveAltSetting()) {
+            releaseClaimedInterfaces();
+            return false;
+        }
 
-        return startStreamingLocked();
+        if (!ensureInterfacesClaimed() || !startStreamingLocked()) {
+            releaseClaimedInterfaces();
+            return false;
+        }
+        return true;
     }
 
     int write(const uint8_t* data, int length) {
@@ -883,31 +991,30 @@ struct UsbDacDriver::Impl {
             return -1;
         }
 
-        size_t outBytes = convertPcm(data, static_cast<size_t>(length));
-        if (outBytes == 0) return length;
+        const int srcBytesPerSample = srcFloat ? 4 : (srcBits + 7) / 8;
+        const int srcFrameBytes = std::max(1, srcBytesPerSample * srcChannels);
+        const size_t frames = static_cast<size_t>(length) / static_cast<size_t>(srcFrameBytes);
+        if (frames == 0) return length;
 
-        size_t written = 0;
-        std::unique_lock<std::mutex> lk(ringMutex);
-        while (written < outBytes) {
-            if (!streaming.load(std::memory_order_acquire) || fatal.load(std::memory_order_acquire)) {
-                return -1;
-            }
-            size_t freeSpace = kRingSize - (ringWrite - ringRead);
-            if (freeSpace == 0) {
-                if (ringSpaceCv.wait_for(lk, std::chrono::milliseconds(kWriteWaitMs)) ==
-                    std::cv_status::timeout) {
-                    if (!streaming.load(std::memory_order_acquire) || fatal.load(std::memory_order_acquire)) {
-                        return -1;
-                    }
-                    LOGE("ring buffer stall: no USB progress for %d ms", kWriteWaitMs);
-                    return -1;
-                }
-                continue;
-            }
-            size_t n = ringWriteBytes(scratch.data() + written, outBytes - written);
-            written += n;
-        }
-        return length;
+        const size_t outBytes = convertPcm(data, static_cast<size_t>(length));
+        const size_t outFrameBytes = static_cast<size_t>(dacSubslotBytes * dacChannels);
+        if (outBytes == 0 || outFrameBytes == 0) return length;
+
+        // Non-blocking, partial write: ExoPlayer keeps pre-buffering while the
+        // sink is paused, and a blocking write that timed out used to be
+        // mistaken for a USB failure. Return the number of source bytes that
+        // fit into the ring so handleBuffer() can tell ExoPlayer to retry the
+        // rest later.
+        std::lock_guard<std::mutex> lk(ringMutex);
+        const size_t used = ringWrite - ringRead;
+        if (used >= kRingSize) return 0;
+        const size_t freeFrames = (kRingSize - used) / outFrameBytes;
+        const size_t framesToWrite =
+            std::min(frames, std::min(outBytes / outFrameBytes, freeFrames));
+        if (framesToWrite == 0) return 0;
+
+        ringWriteBytes(scratch.data(), framesToWrite * outFrameBytes);
+        return static_cast<int>(framesToWrite * static_cast<size_t>(srcFrameBytes));
     }
 
     std::string status() {
@@ -950,11 +1057,16 @@ void UsbDacDriver::setPaused(bool paused) {
     impl_->paused.store(paused, std::memory_order_release);
 }
 
+void UsbDacDriver::setVolume(float volume) {
+    impl_->volume.store(std::clamp(volume, 0.0f, 1.0f), std::memory_order_relaxed);
+}
+
 void UsbDacDriver::stop() {
     std::lock_guard<std::mutex> lock(impl_->stateMutex);
     if (impl_->streaming.load() || !impl_->transfers.empty()) {
         impl_->stopStreamingLocked();
     }
+    impl_->releaseClaimedInterfaces();
 }
 
 void UsbDacDriver::flush() {
@@ -1019,6 +1131,12 @@ JNIEXPORT void JNICALL
 Java_com_meteor_kikoeruflutter_UsbDacNative_nativeSetPaused(JNIEnv*, jobject, jlong ptr, jboolean paused) {
     auto* d = asDriver(ptr);
     if (d) d->setPaused(paused == JNI_TRUE);
+}
+
+JNIEXPORT void JNICALL
+Java_com_meteor_kikoeruflutter_UsbDacNative_nativeSetVolume(JNIEnv*, jobject, jlong ptr, jfloat volume) {
+    auto* d = asDriver(ptr);
+    if (d) d->setVolume(static_cast<float>(volume));
 }
 
 JNIEXPORT void JNICALL

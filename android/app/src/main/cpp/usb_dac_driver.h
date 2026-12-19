@@ -37,6 +37,9 @@ public:
     /** Pause/resume: while paused, silence is streamed so the DAC keeps its clock. */
     void setPaused(bool paused);
 
+    /** Digital volume applied to PCM before it is sent to the DAC (0..1). */
+    void setVolume(float volume);
+
     /** Stop streaming transfers (keeps the device handle open for the next start). */
     void stop();
 
