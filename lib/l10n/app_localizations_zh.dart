@@ -3748,6 +3748,34 @@ class SZh extends S {
 
   @override
   String get transcodeTargetFormat => '目标格式';
+
+  @override
+  String get usbDacExclusive => 'USB DAC 独占输出';
+
+  @override
+  String get usbDacExclusiveSubtitle =>
+      '绕过系统混音器，通过 libusb 将 PCM 直接输出到 USB DAC（仅 Android，切换后下一次播放生效）';
+
+  @override
+  String get usbDacOff => '关闭（使用系统音频输出）';
+
+  @override
+  String get usbDacOn => '开启（插入 DAC 后自动接管）';
+
+  @override
+  String get usbDacUnsupported => '仅 Android 支持';
+
+  @override
+  String get usbDacWaitingDevice => '等待插入 USB DAC';
+
+  @override
+  String get usbDacWaitingPermission => '已检测到 USB DAC，等待授权确认';
+
+  @override
+  String get usbDacReady => '已连接，播放时自动接管';
+
+  @override
+  String get usbDacStreaming => '独占输出中';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -7494,4 +7522,32 @@ class SZhHant extends SZh {
 
   @override
   String get transcodeTargetFormat => '目標格式';
+
+  @override
+  String get usbDacExclusive => 'USB DAC 獨佔輸出';
+
+  @override
+  String get usbDacExclusiveSubtitle =>
+      '繞過系統混音器，透過 libusb 將 PCM 直接輸出到 USB DAC（僅 Android，切換後下一次播放生效）';
+
+  @override
+  String get usbDacOff => '關閉（使用系統音訊輸出）';
+
+  @override
+  String get usbDacOn => '開啟（插入 DAC 後自動接管）';
+
+  @override
+  String get usbDacUnsupported => '僅 Android 支援';
+
+  @override
+  String get usbDacWaitingDevice => '等待插入 USB DAC';
+
+  @override
+  String get usbDacWaitingPermission => '已偵測到 USB DAC，等待授權確認';
+
+  @override
+  String get usbDacReady => '已連接，播放時自動接管';
+
+  @override
+  String get usbDacStreaming => '獨佔輸出中';
 }

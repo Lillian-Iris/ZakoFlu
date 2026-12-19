@@ -1569,5 +1569,14 @@
   "transcodeUnsupportedPlatform": "Transcoding is not supported on this platform",
   "transcodedBadge": "Transcoded",
   "transcodeNoWavFiles": "No WAV files to transcode",
-  "transcodeTargetFormat": "Target format"
+  "transcodeTargetFormat": "Target format",
+  "usbDacExclusive": "USB DAC exclusive output",
+  "usbDacExclusiveSubtitle": "Bypass the system mixer and send PCM directly to a USB DAC via libusb",
+  "usbDacOff": "Off (use system audio output)",
+  "usbDacOn": "On (auto take over when DAC is connected)",
+  "usbDacUnsupported": "Only supported on Android",
+  "usbDacWaitingDevice": "Waiting for a USB DAC to be connected",
+  "usbDacWaitingPermission": "USB DAC detected — waiting for authorization",
+  "usbDacReady": "Ready (takes over on playback)",
+  "usbDacStreaming": "Exclusive output active"
 }

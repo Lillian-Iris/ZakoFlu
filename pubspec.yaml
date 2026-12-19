@@ -31,7 +31,9 @@ dependencies:
   translator: ^1.0.0
   
   # Audio & Video & Pdf
-  just_audio: ^0.9.36
+  # ZakoFlu fork: adds AudioSinkHook so a custom AudioSink (USB DAC exclusive) can wrap ExoPlayer's sink.
+  just_audio:
+    path: third_party/just_audio
   # Upstream 2.1.0 leaves load() pending when libmpv reports an open error.
   # Keep the pinned adapter patch local so restore failures reach Dart.
   just_audio_media_kit:

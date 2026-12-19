@@ -35,7 +35,10 @@
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
     
-    <application
+        <!-- USB DAC direct output (optional hardware) -->
+    <uses-feature android:name="android.hardware.usb.host" android:required="false" />
+
+<application
         android:label="ZakoFlu"
         android:name="${applicationName}"
         android:icon="@mipmap/launcher_icon"

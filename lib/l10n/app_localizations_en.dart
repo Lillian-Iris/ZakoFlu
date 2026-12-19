@@ -3881,4 +3881,33 @@ class SEn extends S {
 
   @override
   String get transcodeTargetFormat => 'Target format';
+
+  @override
+  String get usbDacExclusive => 'USB DAC exclusive output';
+
+  @override
+  String get usbDacExclusiveSubtitle =>
+      'Bypass the system mixer and send PCM directly to a USB DAC via libusb';
+
+  @override
+  String get usbDacOff => 'Off (use system audio output)';
+
+  @override
+  String get usbDacOn => 'On (auto take over when DAC is connected)';
+
+  @override
+  String get usbDacUnsupported => 'Only supported on Android';
+
+  @override
+  String get usbDacWaitingDevice => 'Waiting for a USB DAC to be connected';
+
+  @override
+  String get usbDacWaitingPermission =>
+      'USB DAC detected — waiting for authorization';
+
+  @override
+  String get usbDacReady => 'Ready (takes over on playback)';
+
+  @override
+  String get usbDacStreaming => 'Exclusive output active';
 }

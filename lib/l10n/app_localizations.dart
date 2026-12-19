@@ -6911,6 +6911,60 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Target format'**
   String get transcodeTargetFormat;
+
+  /// No description provided for @usbDacExclusive.
+  ///
+  /// In en, this message translates to:
+  /// **'USB DAC exclusive output'**
+  String get usbDacExclusive;
+
+  /// No description provided for @usbDacExclusiveSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bypass the system mixer and send PCM directly to a USB DAC via libusb'**
+  String get usbDacExclusiveSubtitle;
+
+  /// No description provided for @usbDacOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off (use system audio output)'**
+  String get usbDacOff;
+
+  /// No description provided for @usbDacOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On (auto take over when DAC is connected)'**
+  String get usbDacOn;
+
+  /// No description provided for @usbDacUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Only supported on Android'**
+  String get usbDacUnsupported;
+
+  /// No description provided for @usbDacWaitingDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a USB DAC to be connected'**
+  String get usbDacWaitingDevice;
+
+  /// No description provided for @usbDacWaitingPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'USB DAC detected — waiting for authorization'**
+  String get usbDacWaitingPermission;
+
+  /// No description provided for @usbDacReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready (takes over on playback)'**
+  String get usbDacReady;
+
+  /// No description provided for @usbDacStreaming.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclusive output active'**
+  String get usbDacStreaming;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

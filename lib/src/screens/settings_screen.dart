@@ -17,6 +17,7 @@ import '../models/transcode_format.dart';
 import '../providers/locale_provider.dart';
 import '../providers/settings_provider.dart';
 import '../providers/transcode_provider.dart';
+import '../providers/usb_dac_provider.dart';
 import '../providers/update_provider.dart';
 import '../providers/floating_lyric_provider.dart';
 import '../services/audio_transcode_service.dart';
@@ -402,6 +403,35 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             );
           },
         ),
+        Consumer(
+          builder: (context, ref, _) {
+            final usb = ref.watch(usbDacProvider);
+            final l10n = S.of(context);
+            String subtitle;
+            if (!usb.isSupported) {
+              subtitle = l10n.usbDacUnsupported;
+            } else if (!usb.enabled) {
+              subtitle = l10n.usbDacOff;
+            } else if (usb.error != null && usb.error!.isNotEmpty) {
+              subtitle = usb.deviceName.isNotEmpty
+                  ? '${usb.deviceName} · ${usb.error}'
+                  : usb.error!;
+            } else if (usb.opened) {
+              final name = usb.deviceName.isNotEmpty ? usb.deviceName : 'USB DAC';
+              subtitle = '$name · ${usb.streaming ? l10n.usbDacStreaming : l10n.usbDacReady}';
+            } else if (usb.devicePresent) {
+              subtitle = l10n.usbDacWaitingPermission;
+            } else {
+              subtitle = l10n.usbDacWaitingDevice;
+            }
+            return SettingsNavigationTile(
+              icon: Icons.usb,
+              title: l10n.usbDacExclusive,
+              subtitle: subtitle,
+              onTap: () => _showUsbDacDialog(context, ref),
+            );
+          },
+        ),
         SettingsNavigationTile(
           icon: Icons.storage,
           title: S.of(context).cacheManagement,
@@ -443,6 +473,34 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ],
           onChanged: (value) {
             ref.read(transcodeAfterDownloadProvider.notifier).setFormat(value);
+            return true;
+          },
+        );
+      },
+    );
+  }
+
+  void _showUsbDacDialog(BuildContext context, WidgetRef ref) {
+    if (!Platform.isAndroid) {
+      SnackBarUtil.showInfo(context, S.of(context).usbDacUnsupported);
+      return;
+    }
+    final current = ref.read(usbDacProvider).enabled;
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        final l10n = S.of(dialogContext);
+        return CommonOptionDialog<bool>(
+          title: l10n.usbDacExclusive,
+          icon: Icons.usb,
+          description: l10n.usbDacExclusiveSubtitle,
+          value: current,
+          options: [
+            RadioOption<bool>(value: false, title: Text(l10n.usbDacOff)),
+            RadioOption<bool>(value: true, title: Text(l10n.usbDacOn)),
+          ],
+          onChanged: (value) {
+            ref.read(usbDacProvider.notifier).setEnabled(value);
             return true;
           },
         );

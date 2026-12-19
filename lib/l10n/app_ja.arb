@@ -1261,5 +1261,14 @@
   "transcodeUnsupportedPlatform": "このプラットフォームでは変換できません",
   "transcodedBadge": "変換済み",
   "transcodeNoWavFiles": "変換できる WAV ファイルがありません",
-  "transcodeTargetFormat": "出力形式"
+  "transcodeTargetFormat": "出力形式",
+  "usbDacExclusive": "USB DAC 専用出力",
+  "usbDacExclusiveSubtitle": "システムミキサーをバイパスし、libusb で USB DAC に PCM を直接出力します（Android のみ、次回再生から有効）",
+  "usbDacOff": "オフ（システム音声出力を使用）",
+  "usbDacOn": "オン（DAC 接続時に自動で切り替え）",
+  "usbDacUnsupported": "Android のみ対応",
+  "usbDacWaitingDevice": "USB DAC の接続を待機中",
+  "usbDacWaitingPermission": "USB DAC を検出しました — 許可を待っています",
+  "usbDacReady": "接続済み（再生時に自動で切り替え）",
+  "usbDacStreaming": "専用出力中"
 }

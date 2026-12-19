@@ -1261,5 +1261,14 @@
   "transcodeUnsupportedPlatform": "Преобразование не поддерживается на этой платформе",
   "transcodedBadge": "Преобразовано",
   "transcodeNoWavFiles": "Нет WAV-файлов для преобразования",
-  "transcodeTargetFormat": "Целевой формат"
+  "transcodeTargetFormat": "Целевой формат",
+  "usbDacExclusive": "Монопольный вывод на USB DAC",
+  "usbDacExclusiveSubtitle": "Обход системного микшера и прямой вывод PCM на USB DAC через libusb (только Android, применяется при следующем воспроизведении)",
+  "usbDacOff": "Выкл. (системный вывод звука)",
+  "usbDacOn": "Вкл. (автопереключение при подключении ЦАП)",
+  "usbDacUnsupported": "Поддерживается только на Android",
+  "usbDacWaitingDevice": "Ожидание подключения USB ЦАП",
+  "usbDacWaitingPermission": "USB ЦАП обнаружен — ожидание разрешения",
+  "usbDacReady": "Готово (переключение при воспроизведении)",
+  "usbDacStreaming": "Монопольный вывод активен"
 }

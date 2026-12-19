@@ -3772,4 +3772,32 @@ class SJa extends S {
 
   @override
   String get transcodeTargetFormat => '出力形式';
+
+  @override
+  String get usbDacExclusive => 'USB DAC 専用出力';
+
+  @override
+  String get usbDacExclusiveSubtitle =>
+      'システムミキサーをバイパスし、libusb で USB DAC に PCM を直接出力します（Android のみ、次回再生から有効）';
+
+  @override
+  String get usbDacOff => 'オフ（システム音声出力を使用）';
+
+  @override
+  String get usbDacOn => 'オン（DAC 接続時に自動で切り替え）';
+
+  @override
+  String get usbDacUnsupported => 'Android のみ対応';
+
+  @override
+  String get usbDacWaitingDevice => 'USB DAC の接続を待機中';
+
+  @override
+  String get usbDacWaitingPermission => 'USB DAC を検出しました — 許可を待っています';
+
+  @override
+  String get usbDacReady => '接続済み（再生時に自動で切り替え）';
+
+  @override
+  String get usbDacStreaming => '専用出力中';
 }

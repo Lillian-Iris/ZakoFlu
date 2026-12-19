@@ -3904,4 +3904,33 @@ class SRu extends S {
 
   @override
   String get transcodeTargetFormat => 'Целевой формат';
+
+  @override
+  String get usbDacExclusive => 'Монопольный вывод на USB DAC';
+
+  @override
+  String get usbDacExclusiveSubtitle =>
+      'Обход системного микшера и прямой вывод PCM на USB DAC через libusb (только Android, применяется при следующем воспроизведении)';
+
+  @override
+  String get usbDacOff => 'Выкл. (системный вывод звука)';
+
+  @override
+  String get usbDacOn => 'Вкл. (автопереключение при подключении ЦАП)';
+
+  @override
+  String get usbDacUnsupported => 'Поддерживается только на Android';
+
+  @override
+  String get usbDacWaitingDevice => 'Ожидание подключения USB ЦАП';
+
+  @override
+  String get usbDacWaitingPermission =>
+      'USB ЦАП обнаружен — ожидание разрешения';
+
+  @override
+  String get usbDacReady => 'Готово (переключение при воспроизведении)';
+
+  @override
+  String get usbDacStreaming => 'Монопольный вывод активен';
 }

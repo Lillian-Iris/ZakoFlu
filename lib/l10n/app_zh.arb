@@ -1304,5 +1304,14 @@
   "transcodeUnsupportedPlatform": "当前平台不支持转码",
   "transcodedBadge": "已转码",
   "transcodeNoWavFiles": "没有可转码的 WAV 文件",
-  "transcodeTargetFormat": "目标格式"
+  "transcodeTargetFormat": "目标格式",
+  "usbDacExclusive": "USB DAC 独占输出",
+  "usbDacExclusiveSubtitle": "绕过系统混音器，通过 libusb 将 PCM 直接输出到 USB DAC（仅 Android，切换后下一次播放生效）",
+  "usbDacOff": "关闭（使用系统音频输出）",
+  "usbDacOn": "开启（插入 DAC 后自动接管）",
+  "usbDacUnsupported": "仅 Android 支持",
+  "usbDacWaitingDevice": "等待插入 USB DAC",
+  "usbDacWaitingPermission": "已检测到 USB DAC，等待授权确认",
+  "usbDacReady": "已连接，播放时自动接管",
+  "usbDacStreaming": "独占输出中"
 }
