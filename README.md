@@ -89,7 +89,7 @@
 
 前往 [Releases](../../releases/latest) 下载最新版本。
 
-支持平台：Android（仅 arm64-v8a，targetSdk 37 / Android 17；包名 `com.zakoflu.app`，可与原版共存）、Linux（x64 / arm64）
+支持平台：Android（仅 arm64-v8a，targetSdk 37 / Android 17；包名 `com.zakoflu.app`，可与原版共存）、Linux（x64）
 
 
 ## 源码构建

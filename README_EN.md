@@ -87,7 +87,7 @@
 
 Go to [Releases](../../releases/latest) for the latest version.
 
-Platforms: Android (arm64-v8a) and Linux (x64 / arm64)
+Platforms: Android (arm64-v8a) and Linux (x64)
 
 
 ## Build from Source

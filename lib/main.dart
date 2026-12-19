@@ -88,8 +88,6 @@ ffi.DynamicLibrary _openSqliteOnLinux() {
     p.join(executableDir, 'lib', 'libsqlite3.so'),
     'libsqlite3.so.0',
     'libsqlite3.so',
-    '/lib/aarch64-linux-gnu/libsqlite3.so.0',
-    '/usr/lib/aarch64-linux-gnu/libsqlite3.so.0',
     '/lib/x86_64-linux-gnu/libsqlite3.so.0',
     '/usr/lib/x86_64-linux-gnu/libsqlite3.so.0',
   ];

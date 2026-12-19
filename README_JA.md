@@ -87,7 +87,7 @@
 
 最新バージョンは [Releases](../../releases/latest) からダウンロードできます。
 
-対応プラットフォーム：Android（arm64-v8a）、Linux（x64 / arm64）
+対応プラットフォーム：Android（arm64-v8a）、Linux（x64）
 
 
 ## ソースからビルド
