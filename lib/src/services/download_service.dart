@@ -94,7 +94,11 @@ class DownloadService {
 
   static const String _tasksKey = 'download_tasks';
 
-  Future<void> initialize() async {
+  /// Loads persisted tasks so the UI can render immediately.
+  ///
+  /// When [syncDisk] is false the potentially slow full disk reconciliation is
+  /// skipped; call [syncDownloadedFiles] after the first frame instead.
+  Future<void> initialize({bool syncDisk = true}) async {
     await _loadTasks();
     // 恢复未完成的下载任务
     for (final task in _tasks) {
@@ -112,7 +116,17 @@ class DownloadService {
         );
       }
     }
-    // 启动时从硬盘完全同步任务（静默执行）
+    // Publish cached tasks right away so listeners get data even before the
+    // background disk sync finishes.
+    _emitTasksSnapshot(stateChanged: true);
+
+    if (syncDisk) {
+      await syncDownloadedFiles();
+    }
+  }
+
+  /// Reconciles tasks with files on disk (silently logs failures).
+  Future<void> syncDownloadedFiles() async {
     try {
       await reloadMetadataFromDisk();
       _log.info('启动时同步完成', tag: 'Download');
@@ -349,15 +363,18 @@ class DownloadService {
   }
 
   // 从硬盘读取作品元数据
-  Future<Map<String, dynamic>?> _loadWorkMetadata(int workId) async {
+  Future<Map<String, dynamic>?> _loadWorkMetadata(
+    int workId, {
+    Directory? workDir,
+  }) async {
     try {
-      final workDir = await _findExistingWorkDirectory(workId);
-      if (workDir == null) {
+      final resolvedDir = workDir ?? await _findExistingWorkDirectory(workId);
+      if (resolvedDir == null) {
         _log.warning('未找到作品目录，无法加载元数据: workId=$workId', tag: 'Download');
         return null;
       }
 
-      final metadataFile = _workMetadataFile(workDir);
+      final metadataFile = _workMetadataFile(resolvedDir);
 
       if (await metadataFile.exists()) {
         final content = await metadataFile.readAsString();
@@ -366,10 +383,10 @@ class DownloadService {
           metadata['id'] = workId;
         }
         metadata[LocalWorkMetadataService.localWorkDirNameKey] = p.basename(
-          workDir.path,
+          resolvedDir.path,
         );
         _log.debug(
-          '已从磁盘加载元数据: workId=$workId, dir=${p.basename(workDir.path)}, '
+          '已从磁盘加载元数据: workId=$workId, dir=${p.basename(resolvedDir.path)}, '
           'metadataId=${metadata['id']}, sourceId=${metadata['source_id']}, '
           'children=${(metadata['children'] as List?)?.length ?? 0}',
           tag: 'Download',
@@ -390,7 +407,7 @@ class DownloadService {
         return metadata;
       }
       _log.warning(
-        '作品目录存在但缺少 work_metadata.json: workId=$workId, dir=${workDir.path}',
+        '作品目录存在但缺少 work_metadata.json: workId=$workId, dir=${resolvedDir.path}',
         tag: 'Download',
       );
     } catch (e) {
@@ -2017,29 +2034,45 @@ class DownloadService {
         tag: 'Download',
       );
 
-      // 第一步：删除硬盘上不存在的已完成任务
+      // 第一步：删除硬盘上不存在的已完成任务。
+      // 逐文件 exists 在大媒体库上很慢，这里用有限并发批量检查，
+      // 避免几百上千个文件串行等待文件系统。
+      final completedTasks = _tasks
+          .where((t) => t.status == DownloadStatus.completed)
+          .toList();
       final tasksToRemove = <String>[];
-      for (final task in _tasks) {
-        if (task.status == DownloadStatus.completed) {
+      var nextTaskIndex = 0;
+      Future<void> checkTasksWorker() async {
+        while (true) {
+          final index = nextTaskIndex++;
+          if (index >= completedTasks.length) return;
+          final task = completedTasks[index];
           final workDir = workFolders[task.workId];
           if (workDir == null) {
-            // 作品文件夹不存在，删除任务
             tasksToRemove.add(task.id);
             _log.warning('作品文件夹不存在，删除任务: ${task.workTitle}', tag: 'Download');
-          } else {
-            // 检查文件是否存在
-            final file = File(
-              DownloadFilePathService.localPathForRelativePath(
-                rootPath: workDir.path,
-                relativePath: task.fileName,
-              ),
-            );
-            if (!await file.exists()) {
-              tasksToRemove.add(task.id);
-              _log.warning('文件不存在，删除任务: ${task.fileName}', tag: 'Download');
-            }
+            continue;
+          }
+          final file = File(
+            DownloadFilePathService.localPathForRelativePath(
+              rootPath: workDir.path,
+              relativePath: task.fileName,
+            ),
+          );
+          if (!await file.exists()) {
+            tasksToRemove.add(task.id);
+            _log.warning('文件不存在，删除任务: ${task.fileName}', tag: 'Download');
           }
         }
+      }
+
+      final workerCount = completedTasks.length < 16
+          ? completedTasks.length
+          : 16;
+      if (workerCount > 0) {
+        await Future.wait(
+          List.generate(workerCount, (_) => checkTasksWorker()),
+        );
       }
 
       // 执行删除
@@ -2063,6 +2096,27 @@ class DownloadService {
         }
       }
 
+      // Cache metadata per work for the rest of the sync so each
+      // work_metadata.json is parsed at most once instead of once per task.
+      final metadataCache = <int, Map<String, dynamic>?>{};
+      Future<Map<String, dynamic>?> metadataFor(int workId) async {
+        if (metadataCache.containsKey(workId)) {
+          return metadataCache[workId];
+        }
+        final loaded = await _loadWorkMetadata(
+          workId,
+          workDir: workFolders[workId],
+        );
+        metadataCache[workId] = loaded;
+        return loaded;
+      }
+
+      // Index existing tasks by work + file path for O(1) lookups while
+      // scanning large libraries.
+      final taskKeys = <String>{
+        for (final task in _tasks) '${task.workId}\u0000${task.fileName}',
+      };
+
       // 第四步：扫描硬盘上的所有文件，添加新发现的任务
       final newTasks = <DownloadTask>[];
       for (final entry in workFolders.entries) {
@@ -2070,7 +2124,7 @@ class DownloadService {
         final workDir = entry.value;
 
         // 加载元数据（现在可能已经通过升级创建了）
-        final metadata = await _loadWorkMetadata(workId);
+        final metadata = await metadataFor(workId);
         final workTitle = metadata?['title'] as String? ?? 'RJ$workId';
         if (metadata == null) {
           _log.warning(
@@ -2099,20 +2153,11 @@ class DownloadService {
                   : '$relativePath/$fileName';
 
               // 检查该文件是否已有对应的任务
-              final existingTask = _tasks.firstWhere(
-                (t) => t.workId == workId && t.fileName == fullFileName,
-                orElse: () => DownloadTask(
-                  id: '',
-                  workId: 0,
-                  workTitle: '',
-                  fileName: '',
-                  downloadUrl: '',
-                  createdAt: DateTime.now(),
-                ),
-              );
-
-              if (existingTask.id.isEmpty) {
-                // 发现新文件，创建任务
+              final taskKey = '$workId\u0000$fullFileName';
+              if (!taskKeys.contains(taskKey)) {
+                // 发现新文件，创建任务；一次 stat 拿到大小与修改时间
+                final stat = await entity.stat();
+                final modified = stat.modified;
                 final newTask = DownloadTask(
                   id: DownloadTask.createId(
                     workId: workId,
@@ -2124,16 +2169,17 @@ class DownloadService {
                   fileName: fullFileName,
                   downloadUrl: '', // 硬盘扫描的任务没有下载URL
                   status: DownloadStatus.completed,
-                  totalBytes: await entity.length(),
-                  downloadedBytes: await entity.length(),
-                  createdAt: entity.statSync().modified,
-                  completedAt: entity.statSync().modified,
+                  totalBytes: stat.size,
+                  downloadedBytes: stat.size,
+                  createdAt: modified,
+                  completedAt: modified,
                   workMetadata: metadata ?? {
                     LocalWorkMetadataService.localWorkDirNameKey:
                         p.basename(workDir.path),
                   },
                 );
                 newTasks.add(newTask);
+                taskKeys.add(taskKey);
                 _log.info('发现新文件: $fullFileName ($workTitle)', tag: 'Download');
               }
             } else if (entity is Directory) {
@@ -2156,11 +2202,12 @@ class DownloadService {
         _log.info('添加了 ${newTasks.length} 个新任务', tag: 'Download');
       }
 
-      // 第五步：为所有已完成任务更新元数据（包含新同步的文件树）
+      // 第五步：为所有已完成任务更新元数据（包含新同步的文件树）。
+      // 同一作品只读取一次元数据，并让任务共享同一份只读映射。
       for (var i = 0; i < _tasks.length; i++) {
         final task = _tasks[i];
         if (task.status == DownloadStatus.completed) {
-          final metadata = await _loadWorkMetadata(task.workId);
+          final metadata = await metadataFor(task.workId);
           if (metadata != null) {
             _tasks[i] = task.copyWith(workMetadata: metadata);
           } else {
@@ -2173,9 +2220,11 @@ class DownloadService {
         }
       }
 
-      // 通知更新并保存
+      // 通知更新；仅在有结构变化时写回任务列表，避免每次启动都序列化写盘
       _emitTasksSnapshot(stateChanged: true);
-      await _saveTasks();
+      if (tasksToRemove.isNotEmpty || newTasks.isNotEmpty) {
+        await _saveTasks();
+      }
 
       _log.info(
         '同步完成：删除 ${tasksToRemove.length} 个，新增 ${newTasks.length} 个',

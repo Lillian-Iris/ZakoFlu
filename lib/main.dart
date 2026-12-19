@@ -257,8 +257,9 @@ void main(List<String> args) async {
     LogService.instance.captureOutput('[Cache] 启动时检查缓存失�? $e');
   });
 
-  // 初始化下载服�?
-  await DownloadService.instance.initialize();
+  // 只读取缓存的任务列表，避免大量本地文件时阻塞首帧；
+  // 完整的磁盘同步放到首帧渲染后在后台执行。
+  await DownloadService.instance.initialize(syncDisk: false);
 
   // Android applies this together with edge-to-edge before initialization.
   if (!Platform.isAndroid) {
@@ -315,6 +316,10 @@ class _KikoeruAppState extends ConsumerState<KikoeruApp>
 
       // Silent update check on startup
       _checkForUpdates();
+
+      // Reconcile downloaded files with disk after the first frame so large
+      // local libraries do not delay entering the app.
+      unawaited(DownloadService.instance.syncDownloadedFiles());
     });
   }
 
