@@ -3917,4 +3917,86 @@ class SEn extends S {
   @override
   String get thirdPartyLicensesSubtitle =>
       'FFmpeg, libusb, mpv and Flutter packages';
+
+  @override
+  String get usbDacSettingsSectionTitle => 'Output settings';
+
+  @override
+  String get usbDacDeviceInfo => 'Device information';
+
+  @override
+  String get usbDacOutputChain => 'Current output chain';
+
+  @override
+  String get usbDacRefresh => 'Rescan devices';
+
+  @override
+  String get usbDacRefreshSubtitle => 'Rescan USB and request permission';
+
+  @override
+  String get usbDacRescanRequested => 'USB devices rescanned';
+
+  @override
+  String get usbDacDeviceName => 'Device name';
+
+  @override
+  String get usbDacManufacturer => 'Manufacturer';
+
+  @override
+  String get usbDacDeviceNode => 'Device node';
+
+  @override
+  String get usbDacVendorProduct => 'Vendor / Product ID';
+
+  @override
+  String get usbDacUsbAudioClass => 'USB Audio Class';
+
+  @override
+  String get usbDacAltSetting => 'Interface alt setting';
+
+  @override
+  String get usbDacDacFormat => 'DAC output format';
+
+  @override
+  String get usbDacSourceFormat => 'Source PCM format';
+
+  @override
+  String get usbDacDecoder => 'Decoder';
+
+  @override
+  String get usbDacOutputMode => 'Output mode';
+
+  @override
+  String get usbDacPath => 'Path';
+
+  @override
+  String get usbDacUsbOutput => 'USB DAC exclusive';
+
+  @override
+  String get usbDacSystemOutput => 'System default output';
+
+  @override
+  String get usbDacFallbackActive => 'Fallen back to system output';
+
+  @override
+  String get usbDacNotConnected => 'Not connected';
+
+  @override
+  String get usbDacUnknown => 'Unknown';
+
+  @override
+  String get usbDacFrames => 'Frames written';
+
+  @override
+  String get usbDacUnderruns => 'Underruns';
+
+  @override
+  String get usbDacTransferErrors => 'Transfer errors';
+
+  @override
+  String get usbDacNotes => 'Notes';
+
+  @override
+  String get usbDacNotesBody =>
+      'Takes over automatically when a supported USB DAC is connected and falls back to system output on failure. Exclusive mode bypasses the system mixer, so hardware volume may not follow the system volume slider. Changes apply on the next track or playback start.';
 }

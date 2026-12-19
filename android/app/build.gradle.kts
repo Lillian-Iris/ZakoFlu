@@ -1,3 +1,4 @@
+import java.io.File
 import java.util.Properties
 
 plugins {
@@ -8,11 +9,25 @@ plugins {
 }
 
 val keystoreProperties = Properties()
-val keystorePropertiesFile = rootProject.file("key.properties")
-if (keystorePropertiesFile.exists()) {
+// Release keystore is read from ZAKOFLU_KEY_DIR or android/key.properties.
+val keyDirCandidates = buildList {
+    System.getenv("ZAKOFLU_KEY_DIR")?.takeIf { it.isNotBlank() }?.let {
+        add(file(it).resolve("key.properties"))
+    }
+    add(rootProject.file("key.properties"))
+}
+val keystorePropertiesFile = keyDirCandidates.firstOrNull { it.exists() }
+if (keystorePropertiesFile != null) {
     keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }
 }
-val releaseKeystoreFile = keystoreProperties.getProperty("storeFile")?.let(rootProject::file)
+val releaseKeystoreFile = keystoreProperties.getProperty("storeFile")?.let { path ->
+    val file = File(path)
+    when {
+        file.isAbsolute -> file
+        keystorePropertiesFile != null -> keystorePropertiesFile.parentFile.resolve(path)
+        else -> rootProject.file(path)
+    }
+}
 val hasReleaseKeystore = releaseKeystoreFile?.exists() == true
 
 android {

@@ -3940,4 +3940,87 @@ class SRu extends S {
   @override
   String get thirdPartyLicensesSubtitle =>
       'FFmpeg, libusb, mpv и пакеты Flutter';
+
+  @override
+  String get usbDacSettingsSectionTitle => 'Параметры вывода';
+
+  @override
+  String get usbDacDeviceInfo => 'Информация об устройстве';
+
+  @override
+  String get usbDacOutputChain => 'Текущая цепочка вывода';
+
+  @override
+  String get usbDacRefresh => 'Повторно найти устройство';
+
+  @override
+  String get usbDacRefreshSubtitle =>
+      'Повторное сканирование USB и запрос разрешения';
+
+  @override
+  String get usbDacRescanRequested => 'USB-устройства повторно проверены';
+
+  @override
+  String get usbDacDeviceName => 'Имя устройства';
+
+  @override
+  String get usbDacManufacturer => 'Производитель';
+
+  @override
+  String get usbDacDeviceNode => 'Узел устройства';
+
+  @override
+  String get usbDacVendorProduct => 'ID производителя / продукта';
+
+  @override
+  String get usbDacUsbAudioClass => 'Класс USB Audio';
+
+  @override
+  String get usbDacAltSetting => 'Настройка alt интерфейса';
+
+  @override
+  String get usbDacDacFormat => 'Формат вывода DAC';
+
+  @override
+  String get usbDacSourceFormat => 'Формат исходного PCM';
+
+  @override
+  String get usbDacDecoder => 'Декодер';
+
+  @override
+  String get usbDacOutputMode => 'Режим вывода';
+
+  @override
+  String get usbDacPath => 'Цепочка';
+
+  @override
+  String get usbDacUsbOutput => 'Монопольный USB DAC';
+
+  @override
+  String get usbDacSystemOutput => 'Системный вывод по умолчанию';
+
+  @override
+  String get usbDacFallbackActive => 'Выполнен откат на системный вывод';
+
+  @override
+  String get usbDacNotConnected => 'Не подключено';
+
+  @override
+  String get usbDacUnknown => 'Неизвестно';
+
+  @override
+  String get usbDacFrames => 'Записано кадров';
+
+  @override
+  String get usbDacUnderruns => 'Недостатки буфера';
+
+  @override
+  String get usbDacTransferErrors => 'Ошибки передачи';
+
+  @override
+  String get usbDacNotes => 'Примечания';
+
+  @override
+  String get usbDacNotesBody =>
+      'Автоматически переключает вывод при подключении поддерживаемого USB DAC и откатывается на системный вывод при ошибке. Монопольный режим обходит системный микшер, поэтому системная громкость может не влиять на вывод. Изменения вступают в силу при следующем воспроизведении или смене трека.';
 }

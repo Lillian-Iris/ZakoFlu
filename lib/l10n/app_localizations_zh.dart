@@ -3782,6 +3782,88 @@ class SZh extends S {
 
   @override
   String get thirdPartyLicensesSubtitle => 'FFmpeg、libusb、mpv 及 Flutter 依赖';
+
+  @override
+  String get usbDacSettingsSectionTitle => '参数设置';
+
+  @override
+  String get usbDacDeviceInfo => '设备信息';
+
+  @override
+  String get usbDacOutputChain => '当前输出链路';
+
+  @override
+  String get usbDacRefresh => '重新检测设备';
+
+  @override
+  String get usbDacRefreshSubtitle => '重新扫描 USB 设备并请求授权';
+
+  @override
+  String get usbDacRescanRequested => '已重新检测 USB 设备';
+
+  @override
+  String get usbDacDeviceName => '设备名称';
+
+  @override
+  String get usbDacManufacturer => '制造商';
+
+  @override
+  String get usbDacDeviceNode => '设备节点';
+
+  @override
+  String get usbDacVendorProduct => '厂商 / 产品 ID';
+
+  @override
+  String get usbDacUsbAudioClass => 'USB 音频类';
+
+  @override
+  String get usbDacAltSetting => '接口 Alt Setting';
+
+  @override
+  String get usbDacDacFormat => 'DAC 输出格式';
+
+  @override
+  String get usbDacSourceFormat => '源 PCM 格式';
+
+  @override
+  String get usbDacDecoder => '解码器';
+
+  @override
+  String get usbDacOutputMode => '输出模式';
+
+  @override
+  String get usbDacPath => '链路';
+
+  @override
+  String get usbDacUsbOutput => 'USB DAC 独占';
+
+  @override
+  String get usbDacSystemOutput => '系统默认输出';
+
+  @override
+  String get usbDacFallbackActive => '已回退到系统输出';
+
+  @override
+  String get usbDacNotConnected => '未连接';
+
+  @override
+  String get usbDacUnknown => '未知';
+
+  @override
+  String get usbDacFrames => '已输出帧数';
+
+  @override
+  String get usbDacUnderruns => '欠载次数';
+
+  @override
+  String get usbDacTransferErrors => '传输错误';
+
+  @override
+  String get usbDacNotes => '说明';
+
+  @override
+  String get usbDacNotesBody =>
+      '开启后会在插入支持的 USB DAC 时自动接管输出，播放失败会自动回退到系统输出。独占模式绕过系统混音器，系统音量滑块可能不影响 USB 输出。切换后将在下一次播放或切歌时生效。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -7562,4 +7644,86 @@ class SZhHant extends SZh {
 
   @override
   String get thirdPartyLicensesSubtitle => 'FFmpeg、libusb、mpv 及 Flutter 相依套件';
+
+  @override
+  String get usbDacSettingsSectionTitle => '參數設定';
+
+  @override
+  String get usbDacDeviceInfo => '裝置資訊';
+
+  @override
+  String get usbDacOutputChain => '目前輸出鏈路';
+
+  @override
+  String get usbDacRefresh => '重新偵測裝置';
+
+  @override
+  String get usbDacRefreshSubtitle => '重新掃描 USB 裝置並要求授權';
+
+  @override
+  String get usbDacRescanRequested => '已重新偵測 USB 裝置';
+
+  @override
+  String get usbDacDeviceName => '裝置名稱';
+
+  @override
+  String get usbDacManufacturer => '製造商';
+
+  @override
+  String get usbDacDeviceNode => '裝置節點';
+
+  @override
+  String get usbDacVendorProduct => '廠商 / 產品 ID';
+
+  @override
+  String get usbDacUsbAudioClass => 'USB 音訊類別';
+
+  @override
+  String get usbDacAltSetting => '介面 Alt Setting';
+
+  @override
+  String get usbDacDacFormat => 'DAC 輸出格式';
+
+  @override
+  String get usbDacSourceFormat => '來源 PCM 格式';
+
+  @override
+  String get usbDacDecoder => '解碼器';
+
+  @override
+  String get usbDacOutputMode => '輸出模式';
+
+  @override
+  String get usbDacPath => '鏈路';
+
+  @override
+  String get usbDacUsbOutput => 'USB DAC 獨佔';
+
+  @override
+  String get usbDacSystemOutput => '系統預設輸出';
+
+  @override
+  String get usbDacFallbackActive => '已回退至系統輸出';
+
+  @override
+  String get usbDacNotConnected => '未連接';
+
+  @override
+  String get usbDacUnknown => '未知';
+
+  @override
+  String get usbDacFrames => '已輸出影格數';
+
+  @override
+  String get usbDacUnderruns => '欠載次數';
+
+  @override
+  String get usbDacTransferErrors => '傳輸錯誤';
+
+  @override
+  String get usbDacNotes => '說明';
+
+  @override
+  String get usbDacNotesBody =>
+      '開啟後會在插入支援的 USB DAC 時自動接管輸出，播放失敗會自動回退至系統輸出。獨佔模式繞過系統混音器，系統音量滑桿可能不影響 USB 輸出。切換後將於下一次播放或切歌時生效。';
 }

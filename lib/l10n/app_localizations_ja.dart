@@ -3806,4 +3806,86 @@ class SJa extends S {
 
   @override
   String get thirdPartyLicensesSubtitle => 'FFmpeg、libusb、mpv、Flutter パッケージ';
+
+  @override
+  String get usbDacSettingsSectionTitle => '出力設定';
+
+  @override
+  String get usbDacDeviceInfo => 'デバイス情報';
+
+  @override
+  String get usbDacOutputChain => '現在の出力経路';
+
+  @override
+  String get usbDacRefresh => 'デバイスを再検出';
+
+  @override
+  String get usbDacRefreshSubtitle => 'USB を再スキャンして権限を要求';
+
+  @override
+  String get usbDacRescanRequested => 'USB デバイスを再検出しました';
+
+  @override
+  String get usbDacDeviceName => 'デバイス名';
+
+  @override
+  String get usbDacManufacturer => '製造元';
+
+  @override
+  String get usbDacDeviceNode => 'デバイスノード';
+
+  @override
+  String get usbDacVendorProduct => 'ベンダー / プロダクト ID';
+
+  @override
+  String get usbDacUsbAudioClass => 'USB オーディオクラス';
+
+  @override
+  String get usbDacAltSetting => 'インターフェース Alt 設定';
+
+  @override
+  String get usbDacDacFormat => 'DAC 出力形式';
+
+  @override
+  String get usbDacSourceFormat => 'ソース PCM 形式';
+
+  @override
+  String get usbDacDecoder => 'デコーダー';
+
+  @override
+  String get usbDacOutputMode => '出力モード';
+
+  @override
+  String get usbDacPath => '経路';
+
+  @override
+  String get usbDacUsbOutput => 'USB DAC 専用';
+
+  @override
+  String get usbDacSystemOutput => 'システム既定の出力';
+
+  @override
+  String get usbDacFallbackActive => 'システム出力へフォールバック済み';
+
+  @override
+  String get usbDacNotConnected => '未接続';
+
+  @override
+  String get usbDacUnknown => '不明';
+
+  @override
+  String get usbDacFrames => '出力フレーム数';
+
+  @override
+  String get usbDacUnderruns => 'アンダーラン回数';
+
+  @override
+  String get usbDacTransferErrors => '転送エラー';
+
+  @override
+  String get usbDacNotes => '注意事項';
+
+  @override
+  String get usbDacNotesBody =>
+      '有効にすると対応する USB DAC 接続時に自動で出力を切り替え、失敗時はシステム出力へフォールバックします。専用モードはシステムミキサーをバイパスするため、システム音量スライダーが USB 出力に反映されない場合があります。変更は次回再生または曲送り時に反映されます。';
 }

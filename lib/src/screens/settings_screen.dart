@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'account_management_screen.dart';
 import 'download_path_settings_screen.dart';
+import 'usb_dac_settings_screen.dart';
 import 'theme_settings_screen.dart';
 import 'ui_settings_screen.dart';
 import 'preferences_screen.dart';
@@ -376,7 +377,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               icon: Icons.usb,
               title: l10n.usbDacExclusive,
               subtitle: subtitle,
-              onTap: () => _showUsbDacDialog(context, ref),
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => const UsbDacSettingsScreen(),
+                  ),
+                );
+              },
             );
           },
         ),
@@ -421,34 +428,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ],
           onChanged: (value) {
             ref.read(transcodeAfterDownloadProvider.notifier).setFormat(value);
-            return true;
-          },
-        );
-      },
-    );
-  }
-
-  void _showUsbDacDialog(BuildContext context, WidgetRef ref) {
-    if (!Platform.isAndroid) {
-      SnackBarUtil.showInfo(context, S.of(context).usbDacUnsupported);
-      return;
-    }
-    final current = ref.read(usbDacProvider).enabled;
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) {
-        final l10n = S.of(dialogContext);
-        return CommonOptionDialog<bool>(
-          title: l10n.usbDacExclusive,
-          icon: Icons.usb,
-          description: l10n.usbDacExclusiveSubtitle,
-          value: current,
-          options: [
-            RadioOption<bool>(value: false, title: Text(l10n.usbDacOff)),
-            RadioOption<bool>(value: true, title: Text(l10n.usbDacOn)),
-          ],
-          onChanged: (value) {
-            ref.read(usbDacProvider.notifier).setEnabled(value);
             return true;
           },
         );

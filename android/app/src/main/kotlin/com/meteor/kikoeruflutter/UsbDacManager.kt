@@ -339,12 +339,36 @@ object UsbDacManager {
         }
     }
 
+    private fun safeProductName(device: UsbDevice?): String {
+        if (device == null) return ""
+        return try {
+            device.productName?.takeIf { it.isNotBlank() } ?: ""
+        } catch (_: Throwable) {
+            ""
+        }
+    }
+
+    private fun safeManufacturerName(device: UsbDevice?): String {
+        if (device == null) return ""
+        return try {
+            device.manufacturerName?.takeIf { it.isNotBlank() } ?: ""
+        } catch (_: Throwable) {
+            ""
+        }
+    }
+
     private fun stateMap(): Map<String, Any?> {
-        val device = if (enabled) findAudioDevice() else null
+        val presentDevice = findAudioDevice()
+        val infoDevice = currentDevice ?: presentDevice
+        val displayName = deviceName.ifBlank { safeProductName(infoDevice) }
         return mapOf(
             "enabled" to enabled,
-            "devicePresent" to (findAudioDevice() != null),
-            "deviceName" to deviceName,
+            "devicePresent" to (presentDevice != null),
+            "deviceName" to displayName,
+            "manufacturer" to safeManufacturerName(infoDevice),
+            "vendorId" to infoDevice?.vendorId,
+            "productId" to infoDevice?.productId,
+            "devicePath" to (infoDevice?.deviceName ?: ""),
             "opened" to (connection != null && nativePtr != 0L),
             "streaming" to isStreaming(),
             "fatal" to (nativePtr != 0L && (runCatching { native?.nativeHasFatalError(nativePtr) == true }.getOrDefault(false))),

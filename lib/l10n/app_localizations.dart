@@ -6977,6 +6977,168 @@ abstract class S {
   /// In en, this message translates to:
   /// **'FFmpeg, libusb, mpv and Flutter packages'**
   String get thirdPartyLicensesSubtitle;
+
+  /// No description provided for @usbDacSettingsSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Output settings'**
+  String get usbDacSettingsSectionTitle;
+
+  /// No description provided for @usbDacDeviceInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Device information'**
+  String get usbDacDeviceInfo;
+
+  /// No description provided for @usbDacOutputChain.
+  ///
+  /// In en, this message translates to:
+  /// **'Current output chain'**
+  String get usbDacOutputChain;
+
+  /// No description provided for @usbDacRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Rescan devices'**
+  String get usbDacRefresh;
+
+  /// No description provided for @usbDacRefreshSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rescan USB and request permission'**
+  String get usbDacRefreshSubtitle;
+
+  /// No description provided for @usbDacRescanRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'USB devices rescanned'**
+  String get usbDacRescanRequested;
+
+  /// No description provided for @usbDacDeviceName.
+  ///
+  /// In en, this message translates to:
+  /// **'Device name'**
+  String get usbDacDeviceName;
+
+  /// No description provided for @usbDacManufacturer.
+  ///
+  /// In en, this message translates to:
+  /// **'Manufacturer'**
+  String get usbDacManufacturer;
+
+  /// No description provided for @usbDacDeviceNode.
+  ///
+  /// In en, this message translates to:
+  /// **'Device node'**
+  String get usbDacDeviceNode;
+
+  /// No description provided for @usbDacVendorProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Vendor / Product ID'**
+  String get usbDacVendorProduct;
+
+  /// No description provided for @usbDacUsbAudioClass.
+  ///
+  /// In en, this message translates to:
+  /// **'USB Audio Class'**
+  String get usbDacUsbAudioClass;
+
+  /// No description provided for @usbDacAltSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Interface alt setting'**
+  String get usbDacAltSetting;
+
+  /// No description provided for @usbDacDacFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'DAC output format'**
+  String get usbDacDacFormat;
+
+  /// No description provided for @usbDacSourceFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Source PCM format'**
+  String get usbDacSourceFormat;
+
+  /// No description provided for @usbDacDecoder.
+  ///
+  /// In en, this message translates to:
+  /// **'Decoder'**
+  String get usbDacDecoder;
+
+  /// No description provided for @usbDacOutputMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Output mode'**
+  String get usbDacOutputMode;
+
+  /// No description provided for @usbDacPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Path'**
+  String get usbDacPath;
+
+  /// No description provided for @usbDacUsbOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'USB DAC exclusive'**
+  String get usbDacUsbOutput;
+
+  /// No description provided for @usbDacSystemOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'System default output'**
+  String get usbDacSystemOutput;
+
+  /// No description provided for @usbDacFallbackActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Fallen back to system output'**
+  String get usbDacFallbackActive;
+
+  /// No description provided for @usbDacNotConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected'**
+  String get usbDacNotConnected;
+
+  /// No description provided for @usbDacUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get usbDacUnknown;
+
+  /// No description provided for @usbDacFrames.
+  ///
+  /// In en, this message translates to:
+  /// **'Frames written'**
+  String get usbDacFrames;
+
+  /// No description provided for @usbDacUnderruns.
+  ///
+  /// In en, this message translates to:
+  /// **'Underruns'**
+  String get usbDacUnderruns;
+
+  /// No description provided for @usbDacTransferErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer errors'**
+  String get usbDacTransferErrors;
+
+  /// No description provided for @usbDacNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get usbDacNotes;
+
+  /// No description provided for @usbDacNotesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Takes over automatically when a supported USB DAC is connected and falls back to system output on failure. Exclusive mode bypasses the system mixer, so hardware volume may not follow the system volume slider. Changes apply on the next track or playback start.'**
+  String get usbDacNotesBody;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {
