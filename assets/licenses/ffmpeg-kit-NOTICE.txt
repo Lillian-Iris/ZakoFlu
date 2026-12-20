@@ -12,8 +12,9 @@ The Android/desktop binaries bundled with ZakoFlu report
 replaced in the application package.
 
 Source code:
-- ffmpeg-kit fork: https://github.com/sk3llo/ffmpeg_kit_flutter
-- FFmpeg: https://ffmpeg.org/download.html
+- ffmpeg-kit fork 3.7.2: https://github.com/sk3llo/ffmpeg_kit_flutter
+- Native FFmpeg Kit package: com.antonkarpenko:ffmpeg-kit-min:2.2.3
+- FFmpeg 6.0 LTS: https://ffmpeg.org/releases/ffmpeg-6.0.tar.xz
 
 This component is distributed under the GNU Lesser General Public License
 version 3 (or later). Full license text follows.

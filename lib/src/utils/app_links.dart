@@ -2,15 +2,15 @@ import 'package:flutter/foundation.dart';
 
 /// Central place for external project links.
 ///
-/// Replace [repositoryUrl] with the real repository before publishing, or pass
-/// `--dart-define=ZAKOFLU_REPO_URL=https://github.com/<owner>/ZakoFlu` at build
-/// time. Update checking is disabled while the placeholder is still in place.
+/// [repositoryUrl] defaults to the public ZakoFlu repository and can be
+/// overridden with `--dart-define=ZAKOFLU_REPO_URL=...`. Update checking is
+/// disabled if a placeholder URL is supplied.
 class AppLinks {
   AppLinks._();
 
   static const String repositoryUrl = String.fromEnvironment(
     'ZAKOFLU_REPO_URL',
-    defaultValue: 'https://github.com/your-account/ZakoFlu',
+    defaultValue: 'https://github.com/Lillian-Iris/ZakoFlu',
   );
 
   /// Upstream project this fork is based on (GPL-3.0).

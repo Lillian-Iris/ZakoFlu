@@ -7,7 +7,7 @@
   
   クロスプラットフォーム同人音声クライアント。Kikoeru 自前サーバーおよびオンラインサービスに対応。
 
-> **ZakoFlu** は [pa-jesusf/KikoFlu](https://github.com/pa-jesusf/KikoFlu) 3.8.2 をベースにした独立フォークで、GPL-3.0 と原作者の表示を保持しています。
+> **ZakoFlu** は [pa-jesusf/KikoFlu](https://github.com/pa-jesusf/KikoFlu) 3.8.2 をベースにした独立フォークで、GPL-3.0 と原作者の表示を保持しています。2026-12-19 以降に変更されており、詳細は [NOTICE](NOTICE) を参照してください。
 > 上流からの主な変更：WAV のインプレース変換（自動／手動）、Range 対応のレジュームダウンロード、Android と Linux のみのサポート。
 
   [![Flutter](https://img.shields.io/badge/Flutter-3.0+-02569B?logo=flutter)](https://flutter.dev)
@@ -97,7 +97,7 @@
 - Dart SDK 3.12.1+
 
 ```bash
-git clone https://github.com/your-account/ZakoFlu.git   # 実際のリポジトリ URL に置き換えてください
+git clone https://github.com/Lillian-Iris/ZakoFlu.git
 cd ZakoFlu
 flutter pub get
 ```
@@ -109,6 +109,8 @@ flutter pub get
 | Android（arm64-v8a / API 37） | `./build_android.sh` |
 | Linux | `flutter build linux --release` |
 
+Linux のビルドには `clang cmake ninja-build pkg-config libgtk-3-dev libmpv-dev libsqlite3-dev` が必要です。実行時にはシステムの libmpv（Ubuntu/Debian では通常 `libmpv1` または `libmpv2`）と SQLite ランタイムが必要です。ZakoFlu の Linux パッケージは **libmpv を同梱しません**。
+
 ---
 
 ## 関連プロジェクト
@@ -118,7 +120,7 @@ flutter pub get
 
 ## ライセンス
 
-[GPL-3.0 License](LICENSE) · [サードパーティー通知](THIRD_PARTY_NOTICES.md)
+[GPL-3.0 License](LICENSE) · [サードパーティー通知](THIRD_PARTY_NOTICES.md) · [変更通知](NOTICE)
 
 ## お問い合わせ
 

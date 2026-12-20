@@ -26,4 +26,5 @@ cd ..
 OUT="build/app/outputs/flutter-apk/app-release.apk"
 DEST="ZakoFlu-${VERSION}-android-arm64-release.apk"
 cp "$OUT" "$DEST"
+tools/verify_license_bundle.sh "$DEST"
 echo "APK: $DEST"

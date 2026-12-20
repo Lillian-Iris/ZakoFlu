@@ -7,7 +7,7 @@
   
   A cross-platform doujin voice client. Supports self-hosted Kikoeru servers and online services.
 
-> **ZakoFlu** is an independent fork based on [pa-jesusf/KikoFlu](https://github.com/pa-jesusf/KikoFlu) 3.8.2, continuing under GPL-3.0 with original attribution.
+> **ZakoFlu** is an independent fork based on [pa-jesusf/KikoFlu](https://github.com/pa-jesusf/KikoFlu) 3.8.2, continuing under GPL-3.0 with original attribution. Modified since 2026-12-19; see [NOTICE](NOTICE).
 > Changes since upstream: in-place WAV transcoding (auto/manual), Range-resumable downloads and Android/Linux-only maintenance.
 
   [![Flutter](https://img.shields.io/badge/Flutter-3.0+-02569B?logo=flutter)](https://flutter.dev)
@@ -97,7 +97,7 @@ Platforms: Android (arm64-v8a) and Linux (x64)
 - Dart SDK 3.12.1+
 
 ```bash
-git clone https://github.com/your-account/ZakoFlu.git   # replace with the actual repository URL
+git clone https://github.com/Lillian-Iris/ZakoFlu.git
 cd ZakoFlu
 flutter pub get
 ```
@@ -109,6 +109,8 @@ flutter pub get
 | Android (arm64-v8a / API 37) | `./build_android.sh` |
 | Linux | `flutter build linux --release` |
 
+Linux builds require `clang cmake ninja-build pkg-config libgtk-3-dev libmpv-dev libsqlite3-dev`; at runtime the system must provide libmpv (usually `libmpv1` or `libmpv2` on Ubuntu/Debian) and the SQLite runtime library. The ZakoFlu Linux archive **does not bundle libmpv**.
+
 ---
 
 ## Related Projects
@@ -118,7 +120,7 @@ flutter pub get
 
 ## License
 
-[GPL-3.0 License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+[GPL-3.0 License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Modification notice](NOTICE)
 
 ## Contact
 

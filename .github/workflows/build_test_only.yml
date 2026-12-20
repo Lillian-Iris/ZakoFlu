@@ -81,6 +81,9 @@ jobs:
           mv build/app/outputs/flutter-apk/app-release.apk \
             dist/ZakoFlu-android-arm64-v8a-test.apk
 
+      - name: Verify Bundled License Notices
+        run: tools/verify_license_bundle.sh dist/ZakoFlu-android-arm64-v8a-test.apk
+
       - name: Verify Android Package Compatibility
         env:
           SIGNING_CONFIGURED: ${{ steps.android_signing.outputs.configured }}
@@ -171,6 +174,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
+          cp LICENSE NOTICE THIRD_PARTY_NOTICES.md build/linux/x64/release/bundle/
+          tools/verify_license_bundle.sh build/linux/x64/release/bundle
           (cd build/linux/x64/release/bundle && tar -czf "$GITHUB_WORKSPACE/dist/ZakoFlu-linux-x64-test.tar.gz" .)
 
       - name: Upload Linux Artifact

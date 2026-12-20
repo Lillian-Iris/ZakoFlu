@@ -226,7 +226,8 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
       applicationName: S.of(context).appTitle,
       applicationVersion: versionLabel,
       applicationLegalese:
-          'GPL-3.0 · Based on KikoFlu by ${AppLinks.upstreamAuthor}',
+          'GPL-3.0 · Based on KikoFlu by ${AppLinks.upstreamAuthor} '
+          '· Modified since 2026-12-19',
     );
   }
 

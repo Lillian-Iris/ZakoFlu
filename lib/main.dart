@@ -51,8 +51,13 @@ import 'src/widgets/screen_awake_observer.dart';
 void _registerBundledThirdPartyLicenses() {
   LicenseRegistry.addLicense(() async* {
     for (final (package, asset) in const [
+      ('ZakoFlu modification notice', 'assets/licenses/zakoflu-NOTICE.txt'),
       ('FFmpeg Kit / FFmpeg', 'assets/licenses/ffmpeg-kit-NOTICE.txt'),
       ('libFLAC', 'assets/licenses/libFLAC-COPYING.Xiph.txt'),
+      ('PDFium / AndroidPdfViewer / FreeType / libpng',
+          'assets/licenses/pdfium-NOTICE.txt'),
+      ('AndroidX DataStore', 'assets/licenses/androidx-datastore-NOTICE.txt'),
+      ('mimalloc', 'assets/licenses/mimalloc-NOTICE.txt'),
       ('mpv / libmpv', 'assets/licenses/mpv-GPL-2.0.txt'),
     ]) {
       try {

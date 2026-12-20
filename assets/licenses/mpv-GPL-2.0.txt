@@ -1,9 +1,12 @@
-mpv / libmpv (Linux desktop build)
-==================================
+mpv / libmpv (Linux desktop runtime dependency)
+===============================================
 
-The Linux desktop build uses package:media_kit and package:media_kit_libs_linux,
-which bundle libmpv/mpv and related components. mpv is licensed under the GNU
-General Public License version 2 or later (some components are LGPL-2.1+).
+The Linux desktop build uses package:media_kit, which loads the system's
+libmpv shared library at runtime. The ZakoFlu Linux archive does not bundle
+libmpv; install the libmpv package supplied by your distribution. mpv is
+licensed under the GNU General Public License version 2 or later (some
+components are LGPL-2.1+). Distributors that bundle libmpv must provide the
+corresponding mpv source.
 
 Source code:
 - mpv: https://github.com/mpv-player/mpv

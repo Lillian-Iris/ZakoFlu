@@ -125,3 +125,6 @@ ZakoFlu-*.tar.gz
 # Local scratch data and backups
 .tmp/
 .backup/
+
+# Gradle build cache
+.gradle/

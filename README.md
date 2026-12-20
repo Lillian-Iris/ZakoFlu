@@ -7,7 +7,7 @@
   
   一个跨平台同人音声客户端，支持连接 Kikoeru 自建服务器或在线服务
 
-> **ZakoFlu** 是基于 [pa-jesusf/KikoFlu](https://github.com/pa-jesusf/KikoFlu) 3.8.2 改名并继续维护的分支，保留 GPL-3.0 协议与原作者署名。
+> **ZakoFlu** 是基于 [pa-jesusf/KikoFlu](https://github.com/pa-jesusf/KikoFlu) 3.8.2 改名并继续维护的分支，保留 GPL-3.0 协议与原作者署名；自 2026-12-19 起修改，详见 [NOTICE](NOTICE)。
 > 当前相对上游新增：下载后自动原地转码（WAV → FLAC / ALAC / AAC，保持文件名与 `.wav` 后缀不变，通过作品目录内 `.zakoflu_transcode.json` 标记实际编码）与手动转码（单曲 / 整作品）；Android 的 FLAC 编码使用内置 libFLAC 1.5.0 多线程加速（压缩等级 5），重复转码会依据标记和实际内容跳过已完成文件，并兼容后缀为 `.wav` 但实际为 AAC 等编码的音频；下载和转码完成后会做可播放性校验（WAV 检查 RIFF/data 长度、FLAC 完整解码校验 MD5、AAC/ALAC 用 ffprobe 检查），损坏的下载会被删除并标记失败，可重试重新下载。
 > 下载新增 Range 断点续传（`.downloading` part + 点号 sidecar，支持大小校验）、失败退避重试与 403/404/410 链接自动刷新。
 
@@ -98,7 +98,7 @@
 - Dart SDK 3.12.1+
 
 ```bash
-git clone https://github.com/your-account/ZakoFlu.git   # 替换为实际仓库地址
+git clone https://github.com/Lillian-Iris/ZakoFlu.git
 cd ZakoFlu
 flutter pub get
 ```
@@ -110,6 +110,8 @@ flutter pub get
 | Android（仅 arm64-v8a / Android 17） | `./build_android.sh`（内部调用 `android/gradlew assembleRelease -Ptarget-platform=android-arm64`，包名 `com.zakoflu.app`） |
 | Linux | `flutter build linux --release` |
 
+Linux 构建需要 `clang cmake ninja-build pkg-config libgtk-3-dev libmpv-dev libsqlite3-dev`；运行时需要系统提供 libmpv（Ubuntu/Debian 通常为 `libmpv1` 或 `libmpv2`）和 SQLite 运行库。ZakoFlu 的 Linux 包**不捆绑 libmpv**。
+
 ---
 
 ## 相关项目
@@ -119,7 +121,7 @@ flutter pub get
 
 ## 开源协议
 
-[GPL-3.0 License](LICENSE) · [第三方组件声明](THIRD_PARTY_NOTICES.md)
+[GPL-3.0 License](LICENSE) · [第三方组件声明](THIRD_PARTY_NOTICES.md) · [修改声明](NOTICE)
 
 ## 联系方式
 
