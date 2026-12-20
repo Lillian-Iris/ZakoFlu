@@ -752,7 +752,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   usagePercentText: '$workUsagePercent%',
                   overLimit: workOverLimit,
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
                 _CacheLimitSlider(
                   title: s.cacheSizeLimit,
                   value: currentSliderValue,
@@ -775,10 +775,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     }
                   },
                 ),
-                const SizedBox(height: 16),
-                _CacheInfoBox(
-                  description: s.autoCleanDescription,
-                ),
               ],
             );
 
@@ -787,7 +783,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               initialSizeBytes: translationSizeBytes,
             );
 
+            final clearButtonStyle = TextButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.error,
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              minimumSize: const Size(0, 40),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              visualDensity: VisualDensity.compact,
+            );
+
             return AlertDialog(
+              insetPadding: const EdgeInsets.symmetric(
+                horizontal: 20,
+                vertical: 24,
+              ),
+              titlePadding: const EdgeInsets.fromLTRB(24, 16, 12, 0),
+              contentPadding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
+              actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
               title: Row(
                 children: [
                   Expanded(
@@ -796,12 +807,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       style: UiTextStyles.pageTitle,
                     ),
                   ),
-                  if (isLandscape)
-                    IconButton(
-                      icon: const Icon(Icons.close),
-                      onPressed: () => Navigator.of(context).pop(),
-                      tooltip: s.close,
-                    ),
+                  IconButton(
+                    icon: const Icon(Icons.close),
+                    onPressed: () => Navigator.of(context).pop(),
+                    tooltip: s.close,
+                  ),
                 ],
               ),
               content: SingleChildScrollView(
@@ -824,36 +834,40 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           workCacheBlock,
-                          const SizedBox(height: 24),
+                          const SizedBox(height: 16),
                           const Divider(height: 1),
-                          const SizedBox(height: 24),
+                          const SizedBox(height: 16),
                           translationCacheBlock,
                         ],
                       ),
               ),
               actions: [
-                if (!isLandscape)
-                  TextButton(
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                    },
-                    child: Text(s.close),
-                  ),
-                TextButton.icon(
-                  onPressed: () => _confirmAndClearCache(context),
-                  icon: const Icon(Icons.delete_outline),
-                  label: Text(s.clearCache),
-                  style: TextButton.styleFrom(
-                    foregroundColor: Theme.of(context).colorScheme.error,
-                  ),
-                ),
-                TextButton.icon(
-                  onPressed: () => _clearTranslationCache(context),
-                  icon: const ClearTranslationIcon(size: 18),
-                  label: Text(s.clearTranslationCache),
-                  style: TextButton.styleFrom(
-                    foregroundColor: Theme.of(context).colorScheme.error,
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextButton.icon(
+                        onPressed: () => _confirmAndClearCache(context),
+                        icon: const Icon(Icons.delete_outline),
+                        label: Text(
+                          s.clearCache,
+                          textAlign: TextAlign.center,
+                        ),
+                        style: clearButtonStyle,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: TextButton.icon(
+                        onPressed: () => _clearTranslationCache(context),
+                        icon: const ClearTranslationIcon(size: 18),
+                        label: Text(
+                          s.clearTranslationCache,
+                          textAlign: TextAlign.center,
+                        ),
+                        style: clearButtonStyle,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             );
@@ -891,28 +905,37 @@ class _CacheInfoCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return SettingsSectionCard(
       color: scheme.surfaceContainerHighest,
+      margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              title,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-              ),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  sizeText,
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: scheme.primary,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 8),
-            Text(
-              sizeText,
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: scheme.primary,
-              ),
-            ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             LinearProgressIndicator(
               value: usage,
               backgroundColor: Colors.grey[300],
@@ -921,33 +944,32 @@ class _CacheInfoCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 4),
-            Text(
-              limitText,
-              style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-            ),
-            const SizedBox(height: 8),
             Row(
               children: [
-                Text(
-                  S.of(context).cacheUsagePercent,
-                  style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                Expanded(
+                  child: Text(
+                    limitText,
+                    style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 8),
                 Text(
                   usagePercentText,
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: 12,
                     fontWeight: FontWeight.bold,
                     color: overLimit ? Colors.red : scheme.primary,
                   ),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 4),
                 Icon(
                   overLimit
                       ? Icons.warning_amber_rounded
                       : Icons.check_circle_outline,
                   color: overLimit ? Colors.red : Colors.green,
-                  size: 20,
+                  size: 16,
                 ),
               ],
             ),
@@ -988,22 +1010,18 @@ class _CacheLimitSlider extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          title,
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-        ),
-        const SizedBox(height: 8),
-        Column(
+        Row(
           children: [
-            Slider(
-              value: value,
-              min: min,
-              max: max,
-              divisions: divisions,
-              label: label,
-              onChanged: onChanged,
-              onChangeEnd: onChangeEnd,
+            Expanded(
+              child: Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
             ),
+            const SizedBox(width: 8),
             Text(
               valueText,
               style: TextStyle(
@@ -1014,54 +1032,21 @@ class _CacheLimitSlider extends StatelessWidget {
             ),
           ],
         ),
+        Slider(
+          value: value,
+          min: min,
+          max: max,
+          divisions: divisions,
+          label: label,
+          onChanged: onChanged,
+          onChangeEnd: onChangeEnd,
+        ),
       ],
     );
   }
 }
 
-/// Shared blue information box for cache cleanup behavior.
-class _CacheInfoBox extends StatelessWidget {
-  const _CacheInfoBox({required this.description});
-
-  final String description;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.blue.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(
-                Icons.info_outline,
-                size: 16,
-                color: Colors.blue,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                S.of(context).autoCleanTitle,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w500,
-                  color: Colors.blue,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(description, style: const TextStyle(fontSize: 12)),
-        ],
-      ),
-    );
-  }
-}
-
-/// Size card, limit slider and cleanup note for the translation cache.
+/// Size card and limit slider for the translation cache.
 class _TranslationCacheLimitSection extends StatefulWidget {
   const _TranslationCacheLimitSection({
     required this.initialLimitMB,
@@ -1132,7 +1117,7 @@ class _TranslationCacheLimitSectionState
           usagePercentText: '$usagePercent%',
           overLimit: overLimit,
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
         _CacheLimitSlider(
           title: s.translationCacheSizeLimit,
           value: _limitMB
@@ -1155,8 +1140,6 @@ class _TranslationCacheLimitSectionState
           },
           onChangeEnd: _onLimitChangeEnd,
         ),
-        const SizedBox(height: 16),
-        _CacheInfoBox(description: s.translationCacheLimitHint),
       ],
     );
   }
