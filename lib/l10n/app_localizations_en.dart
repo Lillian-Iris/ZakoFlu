@@ -3699,21 +3699,19 @@ class SEn extends S {
   String get translationCacheCleared => 'Translation cache cleared';
 
   @override
-  String currentTranslationCacheSize(String size) {
-    return 'Current translation cache: $size';
-  }
+  String get currentTranslationCacheSize => 'Current Translation Cache Size';
 
   @override
   String get translationCacheSizeLimit => 'Translation Cache Size Limit';
 
   @override
   String translationCacheLimitLabelMB(int size) {
-    return 'Limit: ${size}MB';
+    return 'Translation cache limit: ${size}MB';
   }
 
   @override
   String get translationCacheLimitHint =>
-      'Oldest translations are removed automatically when the cache exceeds its limit (max 1GB).';
+      '• Translation cache is auto-cleaned when exceeding the limit\n• Deletes until translation cache drops to 80% of limit\n• Oldest translations are removed first (max 1GB)';
 
   @override
   String get clearWorkTranslation => 'Clear translation';

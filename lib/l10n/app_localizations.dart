@@ -6579,8 +6579,8 @@ abstract class S {
   /// No description provided for @currentTranslationCacheSize.
   ///
   /// In en, this message translates to:
-  /// **'Current translation cache: {size}'**
-  String currentTranslationCacheSize(String size);
+  /// **'Current Translation Cache Size'**
+  String get currentTranslationCacheSize;
 
   /// No description provided for @translationCacheSizeLimit.
   ///
@@ -6591,13 +6591,13 @@ abstract class S {
   /// No description provided for @translationCacheLimitLabelMB.
   ///
   /// In en, this message translates to:
-  /// **'Limit: {size}MB'**
+  /// **'Translation cache limit: {size}MB'**
   String translationCacheLimitLabelMB(int size);
 
   /// No description provided for @translationCacheLimitHint.
   ///
   /// In en, this message translates to:
-  /// **'Oldest translations are removed automatically when the cache exceeds its limit (max 1GB).'**
+  /// **'• Translation cache is auto-cleaned when exceeding the limit\n• Deletes until translation cache drops to 80% of limit\n• Oldest translations are removed first (max 1GB)'**
   String get translationCacheLimitHint;
 
   /// No description provided for @clearWorkTranslation.

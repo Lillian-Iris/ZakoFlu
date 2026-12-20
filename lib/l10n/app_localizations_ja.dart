@@ -3597,21 +3597,19 @@ class SJa extends S {
   String get translationCacheCleared => '翻訳キャッシュをクリアしました';
 
   @override
-  String currentTranslationCacheSize(String size) {
-    return '現在の翻訳キャッシュ: $size';
-  }
+  String get currentTranslationCacheSize => '現在の翻訳キャッシュサイズ';
 
   @override
   String get translationCacheSizeLimit => '翻訳キャッシュサイズ上限';
 
   @override
   String translationCacheLimitLabelMB(int size) {
-    return '上限: ${size}MB';
+    return '翻訳キャッシュ上限: ${size}MB';
   }
 
   @override
   String get translationCacheLimitHint =>
-      '翻訳キャッシュが上限を超えると、古い翻訳から自動的に削除されます（最大 1GB）。';
+      '• 翻訳キャッシュが上限を超えると自動的にクリーニングされます\n• 翻訳キャッシュが上限の80%まで削除されます\n• 古い翻訳から優先的に削除されます（最大 1GB）';
 
   @override
   String get clearWorkTranslation => '翻訳をクリア';

@@ -3721,21 +3721,19 @@ class SRu extends S {
   String get translationCacheCleared => 'Кэш переводов очищен';
 
   @override
-  String currentTranslationCacheSize(String size) {
-    return 'Текущий кэш переводов: $size';
-  }
+  String get currentTranslationCacheSize => 'Текущий размер кэша переводов';
 
   @override
   String get translationCacheSizeLimit => 'Ограничение размера кэша переводов';
 
   @override
   String translationCacheLimitLabelMB(int size) {
-    return 'Лимит: $sizeМБ';
+    return 'Лимит кэша переводов: $sizeМБ';
   }
 
   @override
   String get translationCacheLimitHint =>
-      'При превышении лимита самые старые переводы удаляются автоматически (максимум 1 ГБ).';
+      '• Кэш переводов автоматически очищается при превышении лимита\n• Удаление до 80% от лимита\n• Сначала удаляются самые старые переводы (максимум 1 ГБ)';
 
   @override
   String get clearWorkTranslation => 'Очистить перевод';

@@ -1203,10 +1203,10 @@
 
   "clearTranslationCache": "翻訳キャッシュをクリア",
   "translationCacheCleared": "翻訳キャッシュをクリアしました",
-  "currentTranslationCacheSize": "現在の翻訳キャッシュ: {size}",
+  "currentTranslationCacheSize": "現在の翻訳キャッシュサイズ",
   "translationCacheSizeLimit": "翻訳キャッシュサイズ上限",
-  "translationCacheLimitLabelMB": "上限: {size}MB",
-  "translationCacheLimitHint": "翻訳キャッシュが上限を超えると、古い翻訳から自動的に削除されます（最大 1GB）。",
+  "translationCacheLimitLabelMB": "翻訳キャッシュ上限: {size}MB",
+  "translationCacheLimitHint": "• 翻訳キャッシュが上限を超えると自動的にクリーニングされます\n• 翻訳キャッシュが上限の80%まで削除されます\n• 古い翻訳から優先的に削除されます（最大 1GB）",
   "clearWorkTranslation": "翻訳をクリア",
   "workTranslationCleared": "この作品の翻訳をクリアしました",
   "clearWorkTranslationFailed": "翻訳のクリアに失敗しました: {error}",

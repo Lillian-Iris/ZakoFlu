@@ -1246,10 +1246,10 @@
 
   "clearTranslationCache": "清除翻译缓存",
   "translationCacheCleared": "翻译缓存已清除",
-  "currentTranslationCacheSize": "当前翻译缓存: {size}",
+  "currentTranslationCacheSize": "当前翻译缓存大小",
   "translationCacheSizeLimit": "翻译缓存大小上限",
-  "translationCacheLimitLabelMB": "上限: {size}MB",
-  "translationCacheLimitHint": "翻译缓存超过上限时会自动删除最早的译文（最多 1GB）。",
+  "translationCacheLimitLabelMB": "翻译缓存上限: {size}MB",
+  "translationCacheLimitHint": "• 当翻译缓存超过上限时，会自动执行清理\n• 删除直到翻译缓存降低到上限的80%\n• 按最早写入的译文优先删除（最多 1GB）",
   "clearWorkTranslation": "清除翻译",
   "workTranslationCleared": "已清除当前作品的翻译",
   "clearWorkTranslationFailed": "清除翻译失败: {error}",

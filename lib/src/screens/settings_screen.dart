@@ -666,16 +666,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   // 显示缓存管理对话框
   Future<void> _showCacheManagementDialog() async {
-    // 直接使用已经获取的 _cacheSize，避免重复调用
     final currentSize = await CacheService.getCacheSize();
-    final formattedSize = _cacheSize; // 使用已缓存的格式化字符串
-    int currentLimit = await CacheService.getCacheSizeLimit();
+    // Format the freshly read size so both cache cards use the same formatter.
+    final formattedSize = CacheService.formatBytes(currentSize);
+    final currentLimit = await CacheService.getCacheSizeLimit();
     var translationLimitMB = TranslationCacheLimits.defaultMB;
     var translationSizeBytes = 0;
     try {
       await TranslationCacheStore.instance.enforceLimit();
       translationLimitMB = await TranslationCacheStore.instance.getLimitMB();
-      translationSizeBytes = await TranslationCacheStore.instance.getSizeBytes();
+      translationSizeBytes =
+          await TranslationCacheStore.instance.getSizeBytes();
     } catch (_) {
       // The cache dialog should still open if the translation cache database
       // cannot be read.
@@ -730,457 +731,337 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             MediaQuery.of(context).orientation == Orientation.landscape;
 
         return StatefulBuilder(
-          builder: (context, setDialogState) => AlertDialog(
-            title: Row(
+          builder: (context, setDialogState) {
+            final s = S.of(context);
+            final workLimitBytes = tempLimit * 1024 * 1024;
+            final workUsage = workLimitBytes > 0
+                ? (currentSize / workLimitBytes).clamp(0.0, 1.0)
+                : 0.0;
+            final workOverLimit = currentSize > workLimitBytes;
+            final workUsagePercent = (workUsage * 100).toStringAsFixed(1);
+
+            final workCacheBlock = Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Text(
-                    S.of(context).cacheManagement,
-                    style: UiTextStyles.pageTitle,
-                  ),
+                _CacheInfoCard(
+                  title: s.currentCacheSize,
+                  sizeText: formattedSize,
+                  usage: workUsage,
+                  limitText: s.cacheLimitLabelMB(tempLimit),
+                  usagePercentText: '$workUsagePercent%',
+                  overLimit: workOverLimit,
                 ),
-                if (isLandscape)
-                  IconButton(
-                    icon: const Icon(Icons.close),
-                    onPressed: () => Navigator.of(context).pop(),
-                    tooltip: S.of(context).close,
-                  ),
+                const SizedBox(height: 16),
+                _CacheLimitSlider(
+                  title: s.cacheSizeLimit,
+                  value: currentSliderValue,
+                  min: 0,
+                  max: 100,
+                  divisions: 20,
+                  label: _formatCacheLimit(tempLimit),
+                  valueText: _formatCacheLimit(tempLimit),
+                  onChanged: (value) {
+                    setDialogState(() {
+                      currentSliderValue = value;
+                      tempLimit = sliderValueToMB(value);
+                    });
+                  },
+                  onChangeEnd: (value) async {
+                    final finalLimit = sliderValueToMB(value);
+                    await CacheService.setCacheSizeLimit(finalLimit);
+                    if (mounted) {
+                      setState(() {}); // 刷新主界面
+                    }
+                  },
+                ),
+                const SizedBox(height: 16),
+                _CacheInfoBox(
+                  description: s.autoCleanDescription,
+                ),
               ],
-            ),
-            content: SingleChildScrollView(
-              child: isLandscape
-                  ? SizedBox(
-                      width: MediaQuery.of(context).size.width * 0.65,
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // 左列：缓存信息
-                          Expanded(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                // 当前缓存大小
-                                SettingsSectionCard(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.surfaceContainerHighest,
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(16.0),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          S.of(context).currentCacheSize,
-                                          style: const TextStyle(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 8),
-                                        Text(
-                                          formattedSize,
-                                          style: TextStyle(
-                                            fontSize: 24,
-                                            fontWeight: FontWeight.bold,
-                                            color: Theme.of(
-                                              context,
-                                            ).colorScheme.primary,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 8),
-                                        LinearProgressIndicator(
-                                          value: currentLimit > 0
-                                              ? (currentSize /
-                                                        (currentLimit *
-                                                            1024 *
-                                                            1024))
-                                                    .clamp(0.0, 1.0)
-                                              : 0.0,
-                                          backgroundColor: Colors.grey[300],
-                                          valueColor:
-                                              AlwaysStoppedAnimation<Color>(
-                                                currentSize >
-                                                        currentLimit *
-                                                            1024 *
-                                                            1024
-                                                    ? Colors.red
-                                                    : Theme.of(
-                                                        context,
-                                                      ).colorScheme.primary,
-                                              ),
-                                        ),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          S
-                                              .of(context)
-                                              .cacheLimitLabelMB(currentLimit),
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            color: Colors.grey[600],
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 16),
-                                // 使用量详情
-                                SettingsSectionCard(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.surfaceContainerHighest,
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(16.0),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          S.of(context).cacheUsagePercent,
-                                          style: const TextStyle(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 8),
-                                        Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Text(
-                                              '${currentLimit > 0 ? ((currentSize / (currentLimit * 1024 * 1024)) * 100).clamp(0.0, 100.0).toStringAsFixed(1) : "0.0"}%',
-                                              style: TextStyle(
-                                                fontSize: 20,
-                                                fontWeight: FontWeight.bold,
-                                                color:
-                                                    currentSize >
-                                                        currentLimit *
-                                                            1024 *
-                                                            1024
-                                                    ? Colors.red
-                                                    : Theme.of(
-                                                        context,
-                                                      ).colorScheme.primary,
-                                              ),
-                                            ),
-                                            Icon(
-                                              currentSize >
-                                                      currentLimit * 1024 * 1024
-                                                  ? Icons.warning_amber_rounded
-                                                  : Icons.check_circle_outline,
-                                              color:
-                                                  currentSize >
-                                                      currentLimit * 1024 * 1024
-                                                  ? Colors.red
-                                                  : Colors.green,
-                                              size: 28,
-                                            ),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          const VerticalDivider(width: 1),
-                          const SizedBox(width: 16),
-                          // 右列：设置和说明
-                          Expanded(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                // 缓存大小上限设置
-                                Text(
-                                  S.of(context).cacheSizeLimit,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Column(
-                                  children: [
-                                    Slider(
-                                      value: currentSliderValue,
-                                      min: 0,
-                                      max: 100,
-                                      divisions: 20,
-                                      label: tempLimit < 1024
-                                          ? '${tempLimit}MB'
-                                          : '${(tempLimit / 1024).toStringAsFixed(1)}GB',
-                                      onChanged: (value) {
-                                        setDialogState(() {
-                                          currentSliderValue = value;
-                                          tempLimit = sliderValueToMB(value);
-                                        });
-                                      },
-                                      onChangeEnd: (value) async {
-                                        final finalLimit = sliderValueToMB(
-                                          value,
-                                        );
-                                        await CacheService.setCacheSizeLimit(
-                                          finalLimit,
-                                        );
-                                        if (mounted) {
-                                          setState(() {}); // 刷新主界面
-                                        }
-                                      },
-                                    ),
-                                    Text(
-                                      tempLimit < 1024
-                                          ? '${tempLimit}MB'
-                                          : '${(tempLimit / 1024).toStringAsFixed(1)}GB',
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold,
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.primary,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 16),
+            );
 
-                                // 翻译缓存大小上限设置
-                                _TranslationCacheLimitSection(
-                                  initialLimitMB: translationLimitMB,
-                                  initialSizeBytes: translationSizeBytes,
-                                ),
-                                const SizedBox(height: 16),
+            final translationCacheBlock = _TranslationCacheLimitSection(
+              initialLimitMB: translationLimitMB,
+              initialSizeBytes: translationSizeBytes,
+            );
 
-                                // 说明文本
-                                Container(
-                                  padding: const EdgeInsets.all(12),
-                                  decoration: BoxDecoration(
-                                    color: Colors.blue.withValues(alpha: 0.1),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          const Icon(
-                                            Icons.info_outline,
-                                            size: 16,
-                                            color: Colors.blue,
-                                          ),
-                                          const SizedBox(width: 8),
-                                          Text(
-                                            S.of(context).autoCleanTitle,
-                                            style: const TextStyle(
-                                              fontWeight: FontWeight.w500,
-                                              color: Colors.blue,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 8),
-                                      Text(
-                                        S.of(context).autoCleanDescription,
-                                        style: const TextStyle(fontSize: 12),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    )
-                  : Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // 当前缓存大小
-                        SettingsSectionCard(
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.surfaceContainerHighest,
-                          child: Padding(
-                            padding: const EdgeInsets.all(16.0),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  S.of(context).currentCacheSize,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  formattedSize,
-                                  style: TextStyle(
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.bold,
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.primary,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                LinearProgressIndicator(
-                                  value: currentLimit > 0
-                                      ? (currentSize /
-                                                (currentLimit * 1024 * 1024))
-                                            .clamp(0.0, 1.0)
-                                      : 0.0,
-                                  backgroundColor: Colors.grey[300],
-                                  valueColor: AlwaysStoppedAnimation<Color>(
-                                    currentSize > currentLimit * 1024 * 1024
-                                        ? Colors.red
-                                        : Theme.of(context).colorScheme.primary,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  S.of(context).cacheLimitLabelMB(currentLimit),
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: Colors.grey[600],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-
-                        Text(
-                          S.of(context).cacheSizeLimit,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Column(
+            return AlertDialog(
+              title: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      s.cacheManagement,
+                      style: UiTextStyles.pageTitle,
+                    ),
+                  ),
+                  if (isLandscape)
+                    IconButton(
+                      icon: const Icon(Icons.close),
+                      onPressed: () => Navigator.of(context).pop(),
+                      tooltip: s.close,
+                    ),
+                ],
+              ),
+              content: SingleChildScrollView(
+                child: isLandscape
+                    ? SizedBox(
+                        width: MediaQuery.of(context).size.width * 0.65,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Slider(
-                              value: currentSliderValue,
-                              min: 0,
-                              max: 100,
-                              divisions: 20,
-                              label: tempLimit < 1024
-                                  ? '${tempLimit}MB'
-                                  : '${(tempLimit / 1024).toStringAsFixed(1)}GB',
-                              onChanged: (value) {
-                                setDialogState(() {
-                                  currentSliderValue = value;
-                                  tempLimit = sliderValueToMB(value);
-                                });
-                              },
-                              onChangeEnd: (value) async {
-                                final finalLimit = sliderValueToMB(value);
-                                await CacheService.setCacheSizeLimit(
-                                  finalLimit,
-                                );
-                                if (mounted) {
-                                  setState(() {}); // 刷新主界面
-                                }
-                              },
-                            ),
-                            Text(
-                              tempLimit < 1024
-                                  ? '${tempLimit}MB'
-                                  : '${(tempLimit / 1024).toStringAsFixed(1)}GB',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: Theme.of(context).colorScheme.primary,
-                              ),
-                            ),
+                            Expanded(child: workCacheBlock),
+                            const SizedBox(width: 16),
+                            const VerticalDivider(width: 1),
+                            const SizedBox(width: 16),
+                            Expanded(child: translationCacheBlock),
                           ],
                         ),
-                        const SizedBox(height: 16),
-
-                        // 翻译缓存大小上限设置
-                        _TranslationCacheLimitSection(
-                          initialLimitMB: translationLimitMB,
-                          initialSizeBytes: translationSizeBytes,
-                        ),
-                        const SizedBox(height: 16),
-
-                        // 说明文本
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: Colors.blue.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  const Icon(
-                                    Icons.info_outline,
-                                    size: 16,
-                                    color: Colors.blue,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    S.of(context).autoCleanTitle,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w500,
-                                      color: Colors.blue,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                S.of(context).autoCleanDescriptionShort,
-                                style: const TextStyle(fontSize: 12),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-            ),
-            actions: [
-              if (!isLandscape)
-                TextButton(
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                  },
-                  child: Text(S.of(context).close),
-                ),
-              ElevatedButton.icon(
-                onPressed: () => _confirmAndClearCache(context),
-                icon: const Icon(Icons.delete_outline),
-                label: Text(S.of(context).clearCache),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red,
-                  foregroundColor: Colors.white,
-                ),
+                      )
+                    : Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          workCacheBlock,
+                          const SizedBox(height: 24),
+                          const Divider(height: 1),
+                          const SizedBox(height: 24),
+                          translationCacheBlock,
+                        ],
+                      ),
               ),
-              TextButton.icon(
-                onPressed: () => _clearTranslationCache(context),
-                icon: const ClearTranslationIcon(),
-                label: Text(S.of(context).clearTranslationCache),
-              ),
-            ],
-          ),
+              actions: [
+                if (!isLandscape)
+                  TextButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                    },
+                    child: Text(s.close),
+                  ),
+                TextButton.icon(
+                  onPressed: () => _confirmAndClearCache(context),
+                  icon: const Icon(Icons.delete_outline),
+                  label: Text(s.clearCache),
+                  style: TextButton.styleFrom(
+                    foregroundColor: Theme.of(context).colorScheme.error,
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: () => _clearTranslationCache(context),
+                  icon: const ClearTranslationIcon(size: 18),
+                  label: Text(s.clearTranslationCache),
+                  style: TextButton.styleFrom(
+                    foregroundColor: Theme.of(context).colorScheme.error,
+                  ),
+                ),
+              ],
+            );
+          },
         );
       },
     );
   }
 }
 
-/// Slider for the translation cache size limit (up to 1 GiB).
+String _formatCacheLimit(int mb) => mb < 1024
+    ? '${mb}MB'
+    : '${(mb / 1024).toStringAsFixed(1)}GB';
+
+/// Shared cache summary card used by both the work cache and translation cache.
+class _CacheInfoCard extends StatelessWidget {
+  const _CacheInfoCard({
+    required this.title,
+    required this.sizeText,
+    required this.usage,
+    required this.limitText,
+    required this.usagePercentText,
+    required this.overLimit,
+  });
+
+  final String title;
+  final String sizeText;
+  final double usage;
+  final String limitText;
+  final String usagePercentText;
+  final bool overLimit;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return SettingsSectionCard(
+      color: scheme.surfaceContainerHighest,
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              sizeText,
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: scheme.primary,
+              ),
+            ),
+            const SizedBox(height: 8),
+            LinearProgressIndicator(
+              value: usage,
+              backgroundColor: Colors.grey[300],
+              valueColor: AlwaysStoppedAnimation<Color>(
+                overLimit ? Colors.red : scheme.primary,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              limitText,
+              style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Text(
+                  S.of(context).cacheUsagePercent,
+                  style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                ),
+                const Spacer(),
+                Text(
+                  usagePercentText,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: overLimit ? Colors.red : scheme.primary,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Icon(
+                  overLimit
+                      ? Icons.warning_amber_rounded
+                      : Icons.check_circle_outline,
+                  color: overLimit ? Colors.red : Colors.green,
+                  size: 20,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Shared cache limit slider section used by both cache types.
+class _CacheLimitSlider extends StatelessWidget {
+  const _CacheLimitSlider({
+    required this.title,
+    required this.value,
+    required this.min,
+    required this.max,
+    required this.divisions,
+    required this.label,
+    required this.valueText,
+    required this.onChanged,
+    required this.onChangeEnd,
+  });
+
+  final String title;
+  final double value;
+  final double min;
+  final double max;
+  final int divisions;
+  final String label;
+  final String valueText;
+  final ValueChanged<double> onChanged;
+  final ValueChanged<double> onChangeEnd;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+        ),
+        const SizedBox(height: 8),
+        Column(
+          children: [
+            Slider(
+              value: value,
+              min: min,
+              max: max,
+              divisions: divisions,
+              label: label,
+              onChanged: onChanged,
+              onChangeEnd: onChangeEnd,
+            ),
+            Text(
+              valueText,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: scheme.primary,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Shared blue information box for cache cleanup behavior.
+class _CacheInfoBox extends StatelessWidget {
+  const _CacheInfoBox({required this.description});
+
+  final String description;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.blue.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.info_outline,
+                size: 16,
+                color: Colors.blue,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                S.of(context).autoCleanTitle,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w500,
+                  color: Colors.blue,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(description, style: const TextStyle(fontSize: 12)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Size card, limit slider and cleanup note for the translation cache.
 class _TranslationCacheLimitSection extends StatefulWidget {
   const _TranslationCacheLimitSection({
     required this.initialLimitMB,
@@ -1206,10 +1087,6 @@ class _TranslationCacheLimitSectionState
     _limitMB = TranslationCacheLimits.normalize(widget.initialLimitMB);
     _sizeBytes = widget.initialSizeBytes;
   }
-
-  String _formatLimit(int mb) => mb < 1024
-      ? '${mb}MB'
-      : '${(mb / 1024).toStringAsFixed(1)}GB';
 
   Future<void> _onLimitChangeEnd(double value) async {
     final previousLimit = _limitMB;
@@ -1240,33 +1117,24 @@ class _TranslationCacheLimitSectionState
     final usage = limitBytes > 0
         ? (_sizeBytes / limitBytes).clamp(0.0, 1.0)
         : 0.0;
+    final overLimit = _sizeBytes > limitBytes;
+    final usagePercent = (usage * 100).toStringAsFixed(1);
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          s.translationCacheSizeLimit,
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+        _CacheInfoCard(
+          title: s.currentTranslationCacheSize,
+          sizeText: CacheService.formatBytes(_sizeBytes),
+          usage: usage,
+          limitText: s.translationCacheLimitLabelMB(_limitMB),
+          usagePercentText: '$usagePercent%',
+          overLimit: overLimit,
         ),
-        const SizedBox(height: 8),
-        LinearProgressIndicator(
-          value: usage,
-          backgroundColor: Colors.grey[300],
-          valueColor: AlwaysStoppedAnimation<Color>(
-            _sizeBytes > limitBytes
-                ? Colors.red
-                : Theme.of(context).colorScheme.primary,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          s.currentTranslationCacheSize(
-            CacheService.formatBytes(_sizeBytes),
-          ),
-          style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-        ),
-        const SizedBox(height: 8),
-        Slider(
+        const SizedBox(height: 16),
+        _CacheLimitSlider(
+          title: s.translationCacheSizeLimit,
           value: _limitMB
               .clamp(
                 TranslationCacheLimits.minMB,
@@ -1278,7 +1146,8 @@ class _TranslationCacheLimitSectionState
           divisions: (TranslationCacheLimits.maxMB -
                   TranslationCacheLimits.minMB) ~/
               TranslationCacheLimits.stepMB,
-          label: _formatLimit(_limitMB),
+          label: _formatCacheLimit(_limitMB),
+          valueText: _formatCacheLimit(_limitMB),
           onChanged: (value) {
             setState(() {
               _limitMB = TranslationCacheLimits.normalize(value.round());
@@ -1286,19 +1155,8 @@ class _TranslationCacheLimitSectionState
           },
           onChangeEnd: _onLimitChangeEnd,
         ),
-        Text(
-          s.translationCacheLimitLabelMB(_limitMB),
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: Theme.of(context).colorScheme.primary,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          s.translationCacheLimitHint,
-          style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-        ),
+        const SizedBox(height: 16),
+        _CacheInfoBox(description: s.translationCacheLimitHint),
       ],
     );
   }

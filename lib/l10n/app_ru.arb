@@ -1203,10 +1203,10 @@
 
   "clearTranslationCache": "Очистить кэш переводов",
   "translationCacheCleared": "Кэш переводов очищен",
-  "currentTranslationCacheSize": "Текущий кэш переводов: {size}",
+  "currentTranslationCacheSize": "Текущий размер кэша переводов",
   "translationCacheSizeLimit": "Ограничение размера кэша переводов",
-  "translationCacheLimitLabelMB": "Лимит: {size}МБ",
-  "translationCacheLimitHint": "При превышении лимита самые старые переводы удаляются автоматически (максимум 1 ГБ).",
+  "translationCacheLimitLabelMB": "Лимит кэша переводов: {size}МБ",
+  "translationCacheLimitHint": "• Кэш переводов автоматически очищается при превышении лимита\n• Удаление до 80% от лимита\n• Сначала удаляются самые старые переводы (максимум 1 ГБ)",
   "clearWorkTranslation": "Очистить перевод",
   "workTranslationCleared": "Перевод этого произведения очищен",
   "clearWorkTranslationFailed": "Не удалось очистить перевод: {error}",

@@ -3576,20 +3576,19 @@ class SZh extends S {
   String get translationCacheCleared => '翻译缓存已清除';
 
   @override
-  String currentTranslationCacheSize(String size) {
-    return '当前翻译缓存: $size';
-  }
+  String get currentTranslationCacheSize => '当前翻译缓存大小';
 
   @override
   String get translationCacheSizeLimit => '翻译缓存大小上限';
 
   @override
   String translationCacheLimitLabelMB(int size) {
-    return '上限: ${size}MB';
+    return '翻译缓存上限: ${size}MB';
   }
 
   @override
-  String get translationCacheLimitHint => '翻译缓存超过上限时会自动删除最早的译文（最多 1GB）。';
+  String get translationCacheLimitHint =>
+      '• 当翻译缓存超过上限时，会自动执行清理\n• 删除直到翻译缓存降低到上限的80%\n• 按最早写入的译文优先删除（最多 1GB）';
 
   @override
   String get clearWorkTranslation => '清除翻译';
@@ -7355,20 +7354,19 @@ class SZhHant extends SZh {
   String get translationCacheCleared => '翻譯快取已清除';
 
   @override
-  String currentTranslationCacheSize(String size) {
-    return '目前翻譯快取: $size';
-  }
+  String get currentTranslationCacheSize => '目前翻譯快取大小';
 
   @override
   String get translationCacheSizeLimit => '翻譯快取大小上限';
 
   @override
   String translationCacheLimitLabelMB(int size) {
-    return '上限: ${size}MB';
+    return '翻譯快取上限: ${size}MB';
   }
 
   @override
-  String get translationCacheLimitHint => '翻譯快取超過上限時會自動刪除最早的譯文（最多 1GB）。';
+  String get translationCacheLimitHint =>
+      '• 當翻譯快取超過上限時，會自動執行清理\n• 刪除直到翻譯快取降低到上限的80%\n• 按最早寫入的譯文優先刪除（最多 1GB）';
 
   @override
   String get clearWorkTranslation => '清除翻譯';

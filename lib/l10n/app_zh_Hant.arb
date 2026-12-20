@@ -1203,10 +1203,10 @@
 
   "clearTranslationCache": "清除翻譯快取",
   "translationCacheCleared": "翻譯快取已清除",
-  "currentTranslationCacheSize": "目前翻譯快取: {size}",
+  "currentTranslationCacheSize": "目前翻譯快取大小",
   "translationCacheSizeLimit": "翻譯快取大小上限",
-  "translationCacheLimitLabelMB": "上限: {size}MB",
-  "translationCacheLimitHint": "翻譯快取超過上限時會自動刪除最早的譯文（最多 1GB）。",
+  "translationCacheLimitLabelMB": "翻譯快取上限: {size}MB",
+  "translationCacheLimitHint": "• 當翻譯快取超過上限時，會自動執行清理\n• 刪除直到翻譯快取降低到上限的80%\n• 按最早寫入的譯文優先刪除（最多 1GB）",
   "clearWorkTranslation": "清除翻譯",
   "workTranslationCleared": "已清除目前作品的翻譯",
   "clearWorkTranslationFailed": "清除翻譯失敗: {error}",
