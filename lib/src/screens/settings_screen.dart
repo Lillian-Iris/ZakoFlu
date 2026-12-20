@@ -5,7 +5,6 @@ import 'dart:io';
 
 import 'account_management_screen.dart';
 import 'download_path_settings_screen.dart';
-import 'usb_dac_settings_screen.dart';
 import 'theme_settings_screen.dart';
 import 'ui_settings_screen.dart';
 import 'preferences_screen.dart';
@@ -18,7 +17,6 @@ import '../models/transcode_format.dart';
 import '../providers/locale_provider.dart';
 import '../providers/settings_provider.dart';
 import '../providers/transcode_provider.dart';
-import '../providers/usb_dac_provider.dart';
 import '../providers/update_provider.dart';
 import '../providers/floating_lyric_provider.dart';
 import '../services/audio_transcode_service.dart';
@@ -350,41 +348,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               title: S.of(context).transcodeAfterDownload,
               subtitle: subtitle,
               onTap: () => _showTranscodeFormatPicker(context, ref),
-            );
-          },
-        ),
-        Consumer(
-          builder: (context, ref, _) {
-            final usb = ref.watch(usbDacProvider);
-            final l10n = S.of(context);
-            String subtitle;
-            if (!usb.isSupported) {
-              subtitle = l10n.usbDacUnsupported;
-            } else if (!usb.enabled) {
-              subtitle = l10n.usbDacOff;
-            } else if (usb.error != null && usb.error!.isNotEmpty) {
-              subtitle = usb.deviceName.isNotEmpty
-                  ? '${usb.deviceName} · ${usb.error}'
-                  : usb.error!;
-            } else if (usb.opened) {
-              final name = usb.deviceName.isNotEmpty ? usb.deviceName : 'USB DAC';
-              subtitle = '$name · ${usb.streaming ? l10n.usbDacStreaming : l10n.usbDacReady}';
-            } else if (usb.devicePresent) {
-              subtitle = l10n.usbDacWaitingPermission;
-            } else {
-              subtitle = l10n.usbDacWaitingDevice;
-            }
-            return SettingsNavigationTile(
-              icon: Icons.usb,
-              title: l10n.usbDacExclusive,
-              subtitle: subtitle,
-              onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => const UsbDacSettingsScreen(),
-                  ),
-                );
-              },
             );
           },
         ),

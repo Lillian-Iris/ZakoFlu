@@ -8,7 +8,7 @@
   クロスプラットフォーム同人音声クライアント。Kikoeru 自前サーバーおよびオンラインサービスに対応。
 
 > **ZakoFlu** は [pa-jesusf/KikoFlu](https://github.com/pa-jesusf/KikoFlu) 3.8.2 をベースにした独立フォークで、GPL-3.0 と原作者の表示を保持しています。
-> 上流からの主な変更：WAV のインプレース変換（自動／手動）、Range 対応のレジュームダウンロード、libusb 1.0.30 による Android USB DAC 専用出力、Android と Linux のみのサポート。
+> 上流からの主な変更：WAV のインプレース変換（自動／手動）、Range 対応のレジュームダウンロード、Android と Linux のみのサポート。
 
   [![Flutter](https://img.shields.io/badge/Flutter-3.0+-02569B?logo=flutter)](https://flutter.dev)
   [![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20Linux-lightgrey)](#)

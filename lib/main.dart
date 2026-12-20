@@ -24,7 +24,6 @@ import 'src/screens/main_screen.dart';
 import 'src/widgets/desktop_floating_lyric.dart';
 import 'src/utils/theme.dart';
 import 'src/services/storage_service.dart';
-import 'src/services/usb_dac_service.dart';
 import 'src/services/subtitle_library_service.dart';
 import 'src/services/proxy_config.dart';
 import 'src/services/account_database.dart';
@@ -53,7 +52,6 @@ void _registerBundledThirdPartyLicenses() {
   LicenseRegistry.addLicense(() async* {
     for (final (package, asset) in const [
       ('FFmpeg Kit / FFmpeg', 'assets/licenses/ffmpeg-kit-NOTICE.txt'),
-      ('libusb', 'assets/licenses/libusb-LGPL-2.1.txt'),
       ('libFLAC', 'assets/licenses/libFLAC-COPYING.Xiph.txt'),
       ('mpv / libmpv', 'assets/licenses/mpv-GPL-2.0.txt'),
     ]) {
@@ -259,11 +257,6 @@ void main(List<String> args) async {
     await Hive.initFlutter();
   }
   await StorageService.init();
-
-  // 初始化 USB DAC 独占输出（Android）：恢复已保存的开关状态并尝试连接设备
-  if (Platform.isAndroid) {
-    await UsbDacService.instance.initialize();
-  }
 
   // 在用户打开字幕库或备份前检查旧路径，其他页面无需等待。
   unawaited(SubtitleLibraryService.ensureInitialized().catchError((Object e) {

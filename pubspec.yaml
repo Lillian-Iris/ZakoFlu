@@ -3,7 +3,7 @@ description: A cross-platform Flutter app for browsing and playing Kikoeru serve
 
 publish_to: 'none'
 
-version: 3.8.2+2
+version: 3.8.2+3
 
 environment:
   sdk: '>=3.12.1 <4.0.0'
@@ -31,9 +31,7 @@ dependencies:
   translator: ^1.0.0
   
   # Audio & Video & Pdf
-  # ZakoFlu fork: adds AudioSinkHook so a custom AudioSink (USB DAC exclusive) can wrap ExoPlayer's sink.
-  just_audio:
-    path: third_party/just_audio
+  just_audio: ^0.9.36
   # Upstream 2.1.0 leaves load() pending when libmpv reports an open error.
   # Keep the pinned adapter patch local so restore failures reach Dart.
   just_audio_media_kit:

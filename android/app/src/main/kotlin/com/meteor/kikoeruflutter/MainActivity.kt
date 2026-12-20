@@ -2,11 +2,7 @@ package com.meteor.kikoeruflutter
 
 import android.content.Intent
 import android.view.WindowManager
-import androidx.annotation.OptIn
-import androidx.media3.common.util.UnstableApi
-import androidx.media3.exoplayer.audio.DefaultAudioSink
 import com.ryanheise.audioservice.AudioServiceActivity
-import com.ryanheise.just_audio.AudioSinkHook
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.net.InetSocketAddress
@@ -21,16 +17,9 @@ class MainActivity : AudioServiceActivity() {
     private val screenAwakeChannelName = "com.meteor.kikoeruflutter/screen_awake"
     private val systemProxyChannelName = "com.meteor.kikoeruflutter/system_proxy"
 
-    @OptIn(UnstableApi::class)
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 
-        // USB DAC exclusive output (libusb): install the custom AudioSink hook
-        // before any just_audio player is created by Dart.
-        AudioSinkHook.setWrapper { ctx, defaultSink ->
-            UsbDacAudioSink(ctx.applicationContext, defaultSink as DefaultAudioSink)
-        }
-        UsbDacManager.initialize(this, flutterEngine.dartExecutor.binaryMessenger)
         FlacEncoder.initialize(flutterEngine.dartExecutor.binaryMessenger)
         
         // 注册悬浮字幕插件
