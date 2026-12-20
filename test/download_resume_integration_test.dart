@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:kikoeru_flutter/src/models/download_task.dart';
 import 'package:kikoeru_flutter/src/services/download_service.dart';
+import 'package:kikoeru_flutter/src/services/app_state_storage.dart';
 import 'package:kikoeru_flutter/src/services/resumable_downloader.dart';
 import 'package:kikoeru_flutter/src/services/storage_service.dart';
 import 'package:path/path.dart' as p;
@@ -44,7 +45,9 @@ void main() {
 
   test('DownloadService resumes from part file after pause', () async {
     final tmp = await Directory.systemTemp.createTemp('svc-resume-');
+    debugAppStateDirectoryProvider = () async => tmp;
     addTearDown(() => tmp.delete(recursive: true));
+    addTearDown(() => debugAppStateDirectoryProvider = null);
     Hive.init('${tmp.path}/hive');
     addTearDown(Hive.close);
     SharedPreferences.setMockInitialValues({'custom_download_path': tmp.path});

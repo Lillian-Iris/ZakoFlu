@@ -7,6 +7,7 @@ import 'package:kikoeru_flutter/src/models/download_task.dart';
 import 'package:kikoeru_flutter/src/models/transcode_format.dart';
 import 'package:kikoeru_flutter/src/services/audio_transcode_service.dart';
 import 'package:kikoeru_flutter/src/services/download_service.dart';
+import 'package:kikoeru_flutter/src/services/app_state_storage.dart';
 import 'package:kikoeru_flutter/src/services/storage_service.dart';
 import 'package:kikoeru_flutter/src/services/transcode_marker_service.dart';
 import 'package:path/path.dart' as p;
@@ -63,7 +64,9 @@ void main() {
     if (!await transcode.isAvailable()) return;
 
     final tmp = await Directory.systemTemp.createTemp('svc-auto-transcode-');
+    debugAppStateDirectoryProvider = () async => tmp;
     addTearDown(() async {
+      debugAppStateDirectoryProvider = null;
       if (await tmp.exists()) await tmp.delete(recursive: true);
     });
     Hive.init('${tmp.path}/hive');

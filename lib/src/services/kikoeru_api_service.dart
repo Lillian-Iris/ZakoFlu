@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:convert';
 import '../models/work.dart';
@@ -101,8 +102,11 @@ class KikoeruApiService {
 
     _dio.interceptors.add(
       LogInterceptor(
-        requestBody: true,
-        responseBody: true,
+        // Full payloads are only useful while debugging; keep release logs
+        // small so large work/file responses are not serialized and scrubbed
+        // on every request.
+        requestBody: kDebugMode,
+        responseBody: kDebugMode,
         logPrint: (object) {
           // Custom logging if needed
           _logOutput(object);

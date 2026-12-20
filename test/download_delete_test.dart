@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:kikoeru_flutter/src/services/download_service.dart';
+import 'package:kikoeru_flutter/src/services/app_state_storage.dart';
 import 'package:kikoeru_flutter/src/services/storage_service.dart';
 
 void main() {
@@ -18,9 +19,11 @@ void main() {
     Hive.init('${tmp.path}/hive');
     root = '${tmp.path}/root';
     SharedPreferences.setMockInitialValues({'custom_download_path': root});
+    debugAppStateDirectoryProvider = () async => tmp;
     await StorageService.init();
   });
   tearDown(() async {
+    debugAppStateDirectoryProvider = null;
     await Hive.close();
     await tmp.delete(recursive: true);
   });

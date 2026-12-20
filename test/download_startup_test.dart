@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:kikoeru_flutter/src/models/download_task.dart';
+import 'package:kikoeru_flutter/src/services/app_state_storage.dart';
 import 'package:kikoeru_flutter/src/services/download_service.dart';
 import 'package:kikoeru_flutter/src/services/storage_service.dart';
 
@@ -15,7 +16,9 @@ void main() {
     'initialize(syncDisk: false) loads cached tasks before disk sync',
     () async {
       final tmp = await Directory.systemTemp.createTemp('kiko-startup-');
+      debugAppStateDirectoryProvider = () async => tmp;
       addTearDown(() async {
+        debugAppStateDirectoryProvider = null;
         await Hive.close();
         await tmp.delete(recursive: true);
       });
@@ -66,6 +69,8 @@ void main() {
 
       // Cached task is available immediately; the disk-only file has not been
       // scanned yet because the full sync was deferred.
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.containsKey('download_tasks'), isFalse);
       expect(service.tasks.map((t) => t.id), contains(cached.id));
       expect(service.tasks.length, 1);
       await Future<void>.delayed(Duration.zero);

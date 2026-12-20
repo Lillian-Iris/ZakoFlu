@@ -48,7 +48,6 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
     final isPlaying = ref.watch(isPlayingProvider);
     final isTrackLoading =
         ref.watch(isTrackLoadingProvider).valueOrNull ?? false;
-    final position = ref.watch(positionProvider);
     final duration = ref.watch(durationProvider);
     final authState = ref.watch(authProvider);
     final isMiniPlayerVisible = ref.watch(miniPlayerVisibilityProvider);
@@ -80,20 +79,6 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
         if (track == null || !isMiniPlayerVisible) {
           return const SizedBox.shrink();
         }
-
-        final progress = position.when(
-          data: (pos) => duration.when(
-            data: (dur) => dur != null && dur.inMilliseconds > 0
-                ? pos.inMilliseconds / dur.inMilliseconds
-                : 0.0,
-            loading: () => 0.0,
-            error: (_, __) => 0.0,
-          ),
-          loading: () => 0.0,
-          error: (_, __) => 0.0,
-        );
-
-        final displayProgress = _isDragging ? _dragValue : progress;
 
         // Build work cover URL（优先使用本地文件）
         String? workCoverUrl;
@@ -255,46 +240,68 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
                           // Draggable Progress bar
                           SizedBox(
                             height: 4,
-                            child: SliderTheme(
-                              data: SliderTheme.of(context).copyWith(
-                                trackHeight: 4,
-                                thumbShape: const RoundSliderThumbShape(
-                                  enabledThumbRadius: 0,
-                                  disabledThumbRadius: 0,
-                                ),
-                                overlayShape: SliderComponentShape.noOverlay,
-                                activeTrackColor:
-                                    Theme.of(context).colorScheme.primary,
-                                inactiveTrackColor: Theme.of(context)
-                                    .colorScheme
-                                    .outline
-                                    .withValues(alpha: 0.2),
-                              ),
-                              child: Slider(
-                                value: displayProgress.clamp(0.0, 1.0),
-                                onChanged: (value) {
-                                  setState(() {
-                                    _isDragging = true;
-                                    _dragValue = value;
-                                  });
-                                },
-                                onChangeEnd: (value) {
-                                  final dur = duration.valueOrNull;
-                                  if (dur != null) {
-                                    final seekPosition = Duration(
-                                      milliseconds:
-                                          (value * dur.inMilliseconds).round(),
-                                    );
-                                    ref
-                                        .read(audioPlayerControllerProvider
-                                            .notifier)
-                                        .seekAndPersist(seekPosition);
-                                  }
-                                  setState(() {
-                                    _isDragging = false;
-                                  });
-                                },
-                              ),
+                            child: Consumer(
+                              builder: (context, ref, child) {
+                                final position = ref.watch(positionProvider);
+                                final progress = position.when(
+                                  data: (pos) => duration.when(
+                                    data: (dur) =>
+                                        dur != null && dur.inMilliseconds > 0
+                                            ? pos.inMilliseconds /
+                                                dur.inMilliseconds
+                                            : 0.0,
+                                    loading: () => 0.0,
+                                    error: (_, __) => 0.0,
+                                  ),
+                                  loading: () => 0.0,
+                                  error: (_, __) => 0.0,
+                                );
+                                final displayProgress =
+                                    _isDragging ? _dragValue : progress;
+                                return SliderTheme(
+                                  data: SliderTheme.of(context).copyWith(
+                                    trackHeight: 4,
+                                    thumbShape: const RoundSliderThumbShape(
+                                      enabledThumbRadius: 0,
+                                      disabledThumbRadius: 0,
+                                    ),
+                                    overlayShape:
+                                        SliderComponentShape.noOverlay,
+                                    activeTrackColor:
+                                        Theme.of(context).colorScheme.primary,
+                                    inactiveTrackColor: Theme.of(context)
+                                        .colorScheme
+                                        .outline
+                                        .withValues(alpha: 0.2),
+                                  ),
+                                  child: Slider(
+                                    value: displayProgress.clamp(0.0, 1.0),
+                                    onChanged: (value) {
+                                      setState(() {
+                                        _isDragging = true;
+                                        _dragValue = value;
+                                      });
+                                    },
+                                    onChangeEnd: (value) {
+                                      final dur = duration.valueOrNull;
+                                      if (dur != null) {
+                                        final seekPosition = Duration(
+                                          milliseconds:
+                                              (value * dur.inMilliseconds)
+                                                  .round(),
+                                        );
+                                        ref
+                                            .read(audioPlayerControllerProvider
+                                                .notifier)
+                                            .seekAndPersist(seekPosition);
+                                      }
+                                      setState(() {
+                                        _isDragging = false;
+                                      });
+                                    },
+                                  ),
+                                );
+                              },
                             ),
                           ),
                         ],

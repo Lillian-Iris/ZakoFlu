@@ -15,6 +15,7 @@ import 'storage_service.dart';
 import 'kikoeru_api_service.dart';
 import 'download_path_service.dart';
 import 'download_file_path_service.dart';
+import 'download_task_storage.dart';
 import 'local_work_metadata_service.dart';
 import 'resumable_downloader.dart';
 import 'log_service.dart';
@@ -42,6 +43,7 @@ class DownloadService {
   final Dio _dio = Dio();
   final LocalWorkMetadataService _localMetadataService =
       const LocalWorkMetadataService();
+  final DownloadTaskStorage _taskStorage = DownloadTaskStorage();
 
   // 并发下载控制（在「偏好设置」中可调，默认 5，范围 1–10）
   static const int minConcurrentDownloads = 1;
@@ -92,8 +94,6 @@ class DownloadService {
   void kickQueue() {
     unawaited(_processQueue());
   }
-
-  static const String _tasksKey = 'download_tasks';
 
   /// Loads persisted tasks so the UI can render immediately.
   ///
@@ -2036,8 +2036,7 @@ class DownloadService {
 
   Future<void> _loadTasks() async {
     try {
-      final prefs = await StorageService.getPrefs();
-      final tasksJson = prefs.getString(_tasksKey);
+      final tasksJson = await _taskStorage.read();
       if (tasksJson != null) {
         final List<dynamic> tasksList = jsonDecode(tasksJson);
         var taskIdsMigrated = false;
@@ -2330,9 +2329,8 @@ class DownloadService {
 
   Future<void> _saveTasks() async {
     try {
-      final prefs = await StorageService.getPrefs();
       final tasksJson = jsonEncode(_tasks.map((t) => t.toJson()).toList());
-      await prefs.setString(_tasksKey, tasksJson);
+      await _taskStorage.write(tasksJson);
     } catch (e) {
       _log.error('保存下载任务失败: $e', tag: 'Download');
     }

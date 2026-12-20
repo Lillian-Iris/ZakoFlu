@@ -224,7 +224,6 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
   Widget build(BuildContext context) {
     final currentTrack = ref.watch(currentTrackProvider);
     final isPlaying = ref.watch(isPlayingProvider);
-    final position = ref.watch(positionProvider);
     final duration = ref.watch(durationProvider);
     final audioState = ref.watch(audioPlayerControllerProvider);
     final isTrackLoading =
@@ -253,7 +252,6 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
               context,
               currentTrack,
               isPlaying,
-              position,
               duration,
               audioState,
               isTrackLoading,
@@ -262,7 +260,6 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
               context,
               currentTrack,
               isPlaying,
-              position,
               duration,
               audioState,
               isTrackLoading,
@@ -325,7 +322,6 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
     BuildContext context,
     AsyncValue currentTrack,
     bool isPlaying,
-    AsyncValue<Duration> position,
     AsyncValue<Duration?> duration,
     AudioPlayerState audioState,
     bool isTrackLoading,
@@ -442,7 +438,6 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
                     isLandscape: false,
                     audioState: audioState,
                     isPlaying: isPlaying,
-                    position: position,
                     duration: duration,
                     isSeekingManually: _isSeekingManually,
                     seekValue: _seekValue,
@@ -477,7 +472,6 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
     BuildContext context,
     AsyncValue currentTrack,
     bool isPlaying,
-    AsyncValue<Duration> position,
     AsyncValue<Duration?> duration,
     AudioPlayerState audioState,
     bool isTrackLoading,
@@ -610,7 +604,6 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
                           isLandscape: true,
                           audioState: audioState,
                           isPlaying: isPlaying,
-                          position: position,
                           duration: duration,
                           isSeekingManually: _isSeekingManually,
                           seekValue: _seekValue,

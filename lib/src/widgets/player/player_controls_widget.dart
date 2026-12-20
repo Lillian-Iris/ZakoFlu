@@ -20,7 +20,6 @@ class PlayerControlsWidget extends ConsumerStatefulWidget {
   final bool isLandscape;
   final AudioPlayerState audioState;
   final bool isPlaying;
-  final AsyncValue<Duration> position;
   final AsyncValue<Duration?> duration;
   final bool isSeekingManually;
   final double seekValue;
@@ -37,7 +36,6 @@ class PlayerControlsWidget extends ConsumerStatefulWidget {
     required this.isLandscape,
     required this.audioState,
     required this.isPlaying,
-    required this.position,
     required this.duration,
     required this.isSeekingManually,
     required this.seekValue,
@@ -571,7 +569,8 @@ class _PlayerControlsWidgetState extends ConsumerState<PlayerControlsWidget> {
           children: [
             Consumer(
               builder: (context, ref, child) {
-                final pos = widget.position.value ?? Duration.zero;
+                final pos =
+                    ref.watch(positionProvider).value ?? Duration.zero;
                 final dur = widget.duration.value ?? Duration.zero;
 
                 return SliderTheme(
@@ -599,7 +598,8 @@ class _PlayerControlsWidgetState extends ConsumerState<PlayerControlsWidget> {
             // Time labels
             Consumer(
               builder: (context, ref, child) {
-                final pos = widget.position.value ?? Duration.zero;
+                final pos =
+                    ref.watch(positionProvider).value ?? Duration.zero;
                 final dur = widget.duration.value ?? Duration.zero;
 
                 final displayPos = widget.isSeekingManually

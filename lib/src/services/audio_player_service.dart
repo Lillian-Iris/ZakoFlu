@@ -30,7 +30,9 @@ class AudioPlayerService {
   static AudioPlayerService get instance =>
       _instance ??= AudioPlayerService._();
 
-  AudioPlayerService._() : _shuffleRandom = math.Random() {
+  AudioPlayerService._()
+      : _shuffleRandom = math.Random(),
+        _playbackSessionStore = FilePlaybackSessionStore() {
     if (Platform.isAndroid) {
       _androidLoudnessEnhancer = AndroidLoudnessEnhancer();
       _player = AudioPlayer(
@@ -48,7 +50,9 @@ class AudioPlayerService {
     AudioPlayer player, {
     List<AudioTrack> queue = const [],
     math.Random? shuffleRandom,
-  }) : _shuffleRandom = shuffleRandom ?? math.Random() {
+    PlaybackSessionStore? sessionStore,
+  })  : _shuffleRandom = shuffleRandom ?? math.Random(),
+        _playbackSessionStore = sessionStore ?? MemoryPlaybackSessionStore() {
     _player = player;
     _queue.addAll(queue);
     _setupPlayerListeners();
@@ -68,8 +72,10 @@ class AudioPlayerService {
   bool _isSwitchingTrack = false; // Flag to indicate track switching state
 
   static const Duration _sessionCheckpointInterval = Duration(seconds: 5);
-  final PlaybackSessionStore _playbackSessionStore =
-      const SharedPreferencesPlaybackSessionStore();
+  static const Duration _playbackStatePositionInterval = Duration(seconds: 1);
+  final PlaybackSessionStore _playbackSessionStore;
+  DateTime _lastPositionPlaybackStateUpdate =
+      DateTime.fromMillisecondsSinceEpoch(0);
   Future<void> _sessionWrite = Future.value();
   int _lastSessionPositionMs = 0;
   bool _isRestoringSession = false;
@@ -190,6 +196,13 @@ class AudioPlayerService {
     _player.positionStream.listen((position) {
       _maybePreloadNextTrack(position, _player.duration);
       _checkpointPlaybackSession(position);
+      final now = DateTime.now();
+      if (now.difference(_lastPositionPlaybackStateUpdate) <
+          _playbackStatePositionInterval) {
+        return;
+      }
+      _lastPositionPlaybackStateUpdate = now;
+      _updatePlaybackState();
     });
 
     // Listen to player state changes
@@ -204,9 +217,6 @@ class AudioPlayerService {
       _updatePlaybackState();
     });
 
-    _player.positionStream.listen((_) {
-      _updatePlaybackState();
-    });
   }
 
   // Update audio service playback state for system controls

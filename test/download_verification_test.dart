@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:kikoeru_flutter/src/models/download_task.dart';
 import 'package:kikoeru_flutter/src/services/download_service.dart';
+import 'package:kikoeru_flutter/src/services/app_state_storage.dart';
 import 'package:kikoeru_flutter/src/services/resumable_downloader.dart';
 import 'package:kikoeru_flutter/src/services/storage_service.dart';
 import 'package:kikoeru_flutter/src/services/transcode_marker_service.dart';
@@ -58,7 +59,9 @@ void main() {
 
   test('corrupt download is deleted/fails and can be retried', () async {
     final tmp = await Directory.systemTemp.createTemp('svc-verify-');
+    debugAppStateDirectoryProvider = () async => tmp;
     addTearDown(() async {
+      debugAppStateDirectoryProvider = null;
       if (await tmp.exists()) await tmp.delete(recursive: true);
     });
     Hive.init('${tmp.path}/hive');

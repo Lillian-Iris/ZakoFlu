@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:kikoeru_flutter/src/services/download_path_service.dart';
 import 'package:kikoeru_flutter/src/services/download_service.dart';
+import 'package:kikoeru_flutter/src/services/app_state_storage.dart';
 import 'package:kikoeru_flutter/src/models/download_task.dart';
 import 'package:kikoeru_flutter/src/services/storage_service.dart';
 import 'package:kikoeru_flutter/src/utils/local_file_url.dart';
@@ -34,6 +35,7 @@ void main() {
     'local export reuses legacy parents, indexes and preserves conflicts',
     () async {
       final temp = await Directory.systemTemp.createTemp('subtitle-export-');
+      debugAppStateDirectoryProvider = () async => temp;
       final provider = PathProviderPlatform.instance;
       PathProviderPlatform.instance = _Documents(temp.path);
       databaseFactory = databaseFactoryFfi;
@@ -45,6 +47,7 @@ void main() {
       await StorageService.init();
       final database = SubtitleDatabase.instance;
       addTearDown(() async {
+        debugAppStateDirectoryProvider = null;
         await (await database.database).close();
         await Hive.close();
         PathProviderPlatform.instance = provider;
