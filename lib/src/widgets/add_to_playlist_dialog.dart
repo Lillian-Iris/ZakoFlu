@@ -7,6 +7,7 @@ import '../providers/playlist_detail_provider.dart';
 import '../providers/playlists_provider.dart';
 import '../services/log_service.dart';
 import '../utils/snackbar_util.dart';
+import '../utils/playlist_display_name.dart';
 import '../../l10n/app_localizations.dart';
 import 'responsive_dialog.dart';
 
@@ -126,7 +127,7 @@ class _AddToPlaylistDialogState extends ConsumerState<AddToPlaylistDialog> {
               await _isWorkInPlaylist(apiService, playlist),
             );
           } catch (e) {
-            _log.debug('检查播放列表成员失败: ${playlist.displayName}, $e',
+            _log.debug('检查播放列表成员失败: ${playlist.name}, $e',
                 tag: 'Playlist');
             return MapEntry(playlist.id, false);
           }
@@ -199,7 +200,9 @@ class _AddToPlaylistDialogState extends ConsumerState<AddToPlaylistDialog> {
 
         SnackBarUtil.showSuccess(
           context,
-          S.of(context).addedToPlaylist(playlist.displayName),
+          S.of(context).addedToPlaylist(
+            playlist.localizedDisplayName(S.of(context)),
+          ),
         );
       }
     } catch (e) {
@@ -241,7 +244,9 @@ class _AddToPlaylistDialogState extends ConsumerState<AddToPlaylistDialog> {
 
         SnackBarUtil.showSuccess(
           context,
-          S.of(context).removedFromPlaylist(playlist.displayName),
+          S.of(context).removedFromPlaylist(
+            playlist.localizedDisplayName(S.of(context)),
+          ),
         );
       }
     } catch (e) {
@@ -373,7 +378,7 @@ class _AddToPlaylistDialogState extends ConsumerState<AddToPlaylistDialog> {
                     ],
                   ),
                   title: Text(
-                    playlist.displayName,
+                    playlist.localizedDisplayName(S.of(context)),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),

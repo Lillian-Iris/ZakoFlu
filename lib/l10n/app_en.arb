@@ -204,7 +204,7 @@
   "maxConcurrentDownloads": "Max Concurrent Downloads",
   "maxConcurrentDownloadsSubtitle": "Limit simultaneous download tasks",
   "cacheManagement": "Cache Management",
-  "currentCache": "Current cache: {size}",
+  "currentCache": "Work cache: {size}",
   "@currentCache": {
     "placeholders": {
       "size": { "type": "String" }
@@ -656,7 +656,7 @@
 
   "audioFormatSettingsTitle": "Audio Format Settings",
   "preferredFormat": "Preferred Format",
-  "cacheSizeLimit": "Cache Size Limit",
+  "cacheSizeLimit": "Work Cache Size Limit",
 
   "llmApiUrl": "API URL",
   "llmApiKey": "API Key",
@@ -707,9 +707,9 @@
   "unblock": "Unblock",
   "noBlockedItems": "No blocked items",
 
-  "clearCache": "Clear Cache",
-  "clearCacheConfirm": "Are you sure you want to clear all cache?",
-  "cacheCleared": "Cache cleared",
+  "clearCache": "Clear Work Cache",
+  "clearCacheConfirm": "Are you sure you want to clear all work cache?",
+  "cacheCleared": "Work cache cleared",
 
   "imagePreview": "Image Preview",
   "saveImage": "Save Image",
@@ -775,15 +775,15 @@
   "operationFailedWithError": "Operation failed: {error}",
   "@operationFailedWithError": { "placeholders": { "error": { "type": "String" } } },
   "aboutSubtitle": "Check updates, licenses, etc.",
-  "currentCacheSize": "Current Cache Size",
-  "cacheLimitLabelMB": "Limit: {size}MB",
+  "currentCacheSize": "Current Work Cache Size",
+  "cacheLimitLabelMB": "Work cache limit: {size}MB",
   "@cacheLimitLabelMB": { "placeholders": { "size": { "type": "int" } } },
   "cacheUsagePercent": "Usage",
   "autoCleanTitle": "Auto Clean Info",
-  "autoCleanDescription": "• Cache is auto-cleaned when exceeding the limit\n• Deletes until cache drops to 80% of limit\n• Uses Least Recently Used (LRU) strategy",
-  "autoCleanDescriptionShort": "• Cache is auto-cleaned when exceeding the limit\n• Deletes until cache drops to 80% of limit",
+  "autoCleanDescription": "• Work cache is auto-cleaned when exceeding the limit\n• Deletes until work cache drops to 80% of limit\n• Uses Least Recently Used (LRU) strategy",
+  "autoCleanDescriptionShort": "• Work cache is auto-cleaned when exceeding the limit\n• Deletes until work cache drops to 80% of limit",
   "confirmClear": "Confirm Clear",
-  "confirmClearCacheMessage": "Are you sure you want to clear all cache? This action cannot be undone.",
+  "confirmClearCacheMessage": "Are you sure you want to clear all work cache? This action cannot be undone.",
   "clearCacheFailedWithError": "Clear cache failed: {error}",
   "@clearCacheFailedWithError": { "placeholders": { "error": { "type": "String" } } },
   "hasNewVersion": "New version",
@@ -1508,6 +1508,12 @@
 
   "clearTranslationCache": "Clear Translation Cache",
   "translationCacheCleared": "Translation cache cleared",
+  "currentTranslationCacheSize": "Current translation cache: {size}",
+  "@currentTranslationCacheSize": { "placeholders": { "size": { "type": "String" } } },
+  "translationCacheSizeLimit": "Translation Cache Size Limit",
+  "translationCacheLimitLabelMB": "Limit: {size}MB",
+  "@translationCacheLimitLabelMB": { "placeholders": { "size": { "type": "int" } } },
+  "translationCacheLimitHint": "Oldest translations are removed automatically when the cache exceeds its limit (max 1GB).",
   "clearWorkTranslation": "Clear translation",
   "workTranslationCleared": "Cleared translations for this work",
   "clearWorkTranslationFailed": "Failed to clear translations: {error}",

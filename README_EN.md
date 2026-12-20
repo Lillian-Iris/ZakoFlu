@@ -69,7 +69,7 @@
 ### ⚙️ Settings
 - Multi-account support
 - Custom server address ([Guide](https://github.com/pa-jesusf/KikoFlu/wiki/%E4%BD%BF%E7%94%A8%E8%87%AA%E5%BB%BA%E5%90%8E%E7%AB%AF%E6%9C%8D%E5%8A%A1%E5%99%A8)) with connection latency testing
-- Cache size limit and cleanup strategy
+- Separate size limits and cleanup strategies for work cache and translation cache (translations up to 1GB)
 - Theme and color scheme customization
 - Separate translation target language setting, with custom target languages in LLM mode
 - Playback settings for subtitle-library priority, preferred audio format, preloading, and audio gain

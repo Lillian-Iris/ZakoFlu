@@ -1253,6 +1253,15 @@ class AudioPlayerService {
     String originalPath,
     int request,
   ) async {
+    // The full-file copy works around MPV issues on Linux (non-ASCII paths and
+    // auto-loaded same-named subtitles). Android uses ExoPlayer, which handles
+    // Unicode file paths itself and does not auto-load external subtitles, so
+    // avoid the extra copy, disk writes and playback delay there.
+    final isLinux = Platform.isLinux;
+    if (!isLinux) {
+      return null;
+    }
+
     final lowerPath = originalPath.toLowerCase();
     final shouldInspect =
         lowerPath.endsWith('.wav') ||
@@ -1288,7 +1297,11 @@ class AudioPlayerService {
     }
 
     // 如果有非 ASCII 字符或同名字幕文件，复制到临时目录使用纯 ASCII 文件名
-    if (hasNonAscii || hasLyricFile) {
+    if (shouldCopyLocalPlaybackFile(
+      isLinux: isLinux,
+      hasNonAscii: hasNonAscii,
+      hasLyricFile: hasLyricFile,
+    )) {
       final reason = hasNonAscii ? '文件名含非ASCII字符' : '存在同名字幕文件';
       _log.captureOutput('[Audio] $reason，需要使用临时文件');
 
@@ -1419,4 +1432,17 @@ class _AudioPlayerHandler extends BaseAudioHandler with SeekHandler {
 
   @override
   Future<void> skipToPrevious() => _service.skipToPrevious();
+}
+
+/// Whether [AudioPlayerService] should copy a local file to a temporary ASCII
+/// path before playback.
+///
+/// The copy is a Linux/MPV workaround; Android's ExoPlayer does not need it.
+@visibleForTesting
+bool shouldCopyLocalPlaybackFile({
+  required bool isLinux,
+  required bool hasNonAscii,
+  required bool hasLyricFile,
+}) {
+  return isLinux && (hasNonAscii || hasLyricFile);
 }

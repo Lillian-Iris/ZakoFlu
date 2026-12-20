@@ -60,9 +60,38 @@ jobs:
           echo "suffix=$suffix" >> "$GITHUB_OUTPUT"
           echo "Building release $tag+$build with filename suffix $suffix"
 
+  quality:
+    name: Static Analysis and Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.7'
+          channel: 'stable'
+
+      - name: Get Dependencies
+        run: flutter pub get
+
+      - name: Static analysis
+        run: dart analyze lib test
+
+      - name: Run tests
+        # Network translation tests are skipped unless RUN_NETWORK_TESTS=1.
+        run: flutter test --no-pub
+
+      - name: Verify generated localizations
+        run: |
+          flutter gen-l10n
+          git diff --exit-code -- lib/l10n
+
   android:
     name: Android Build
-    needs: prepare
+    needs:
+      - prepare
+      - quality
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -202,7 +231,9 @@ jobs:
 
   linux:
     name: Linux x64 Build
-    needs: prepare
+    needs:
+      - prepare
+      - quality
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v6

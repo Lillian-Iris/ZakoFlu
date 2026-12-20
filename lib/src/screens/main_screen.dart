@@ -29,6 +29,9 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   // 使用 PageStorageBucket 来保存页面状态
   final PageStorageBucket _bucket = PageStorageBucket();
   final ValueNotifier<double> _liquidDockExtent = ValueNotifier(0);
+  // Tabs are built only after their first visit. Keeping the set means a tab
+  // stays mounted once opened, so scroll positions and state are preserved.
+  final Set<int> _visitedTabs = {0};
 
   late final List<Widget> _screens;
 
@@ -87,6 +90,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
       return;
     }
 
+    _visitedTabs.add(index);
     setState(() {
       _currentIndex = index;
     });
@@ -94,6 +98,24 @@ class _MainScreenState extends ConsumerState<MainScreen> {
     if (index == _settingsTabIndex) {
       ref.read(settingsCacheRefreshTriggerProvider.notifier).state++;
     }
+  }
+
+  Widget _buildPages() {
+    return PageStorage(
+      bucket: _bucket,
+      child: IndexedStack(
+        index: _currentIndex,
+        children: List.generate(_screens.length, (index) {
+          if (!_visitedTabs.contains(index)) {
+            return const SizedBox.shrink();
+          }
+          return HeroMode(
+            enabled: index == _currentIndex,
+            child: _screens[index],
+          );
+        }),
+      ),
+    );
   }
 
   @override
@@ -159,18 +181,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
                           !authState.isLoggedIn &&
                           authState.error != null;
 
-                      final pages = PageStorage(
-                        bucket: _bucket,
-                        child: IndexedStack(
-                          index: _currentIndex,
-                          children: List.generate(_screens.length, (index) {
-                            return HeroMode(
-                              enabled: index == _currentIndex,
-                              child: _screens[index],
-                            );
-                          }),
-                        ),
-                      );
+                      final pages = _buildPages();
                       final miniPlayer = Consumer(
                         builder: (context, ref, child) {
                           final currentTrack = ref.watch(currentTrackProvider);
@@ -346,18 +357,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
                   top: false,
                   bottom: false,
                   child: LiquidGlassDockMediaQuery(
-                    child: PageStorage(
-                      bucket: _bucket,
-                      child: IndexedStack(
-                        index: _currentIndex,
-                        children: List.generate(_screens.length, (index) {
-                          return HeroMode(
-                            enabled: index == _currentIndex,
-                            child: _screens[index],
-                          );
-                        }),
-                      ),
-                    ),
+                    child: _buildPages(),
                   ),
                 ),
               );

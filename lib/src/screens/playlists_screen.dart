@@ -4,6 +4,7 @@ import '../../l10n/app_localizations.dart';
 import '../providers/playlists_provider.dart';
 import '../providers/auth_provider.dart';
 import '../utils/l10n_extensions.dart';
+import '../utils/playlist_display_name.dart';
 import '../widgets/playlist_card.dart';
 import '../widgets/virtualized_sliver_collection.dart';
 import '../utils/scroll_optimization.dart';
@@ -576,7 +577,8 @@ class _PlaylistsScreenState extends ConsumerState<PlaylistsScreen>
             MaterialPageRoute(
               builder: (context) => PlaylistDetailScreen(
                 playlistId: playlist.id,
-                playlistName: playlist.displayName,
+                playlistName:
+                    playlist.localizedDisplayName(S.of(context)),
               ),
             ),
           );

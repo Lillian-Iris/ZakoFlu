@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -37,7 +38,7 @@ class UpdateService {
         if (now - lastCheckTime < 3600000) {
           final lastCheckedVersion = prefs.getString(_keyLastCheckedVersion);
           if (lastCheckedVersion != null &&
-              lastCheckedVersion != currentVersion) {
+              compareVersions(currentVersion, lastCheckedVersion) < 0) {
             return UpdateInfo(
               latestVersion: lastCheckedVersion,
               currentVersion: currentVersion,
@@ -65,12 +66,7 @@ class UpdateService {
         final data = response.data;
         final tagName = data['tag_name'] as String? ?? '';
 
-        // Extract version from tag_name (remove 'v' prefix and anything after '(')
-        // Examples: 'v1.0.6' -> '1.0.6', 'v1.0.6(1024)' -> '1.0.6', '1.0.6' -> '1.0.6'
-        String latestVersion = tagName
-            .replaceFirst('v', '')
-            .replaceFirst(RegExp(r'\(.*\)'), '')
-            .trim();
+        final latestVersion = extractVersionFromTag(tagName);
 
         if (latestVersion.isEmpty) {
           return null;
@@ -84,7 +80,7 @@ class UpdateService {
 
         // Compare versions
         final hasNewVersion =
-            _compareVersions(currentVersion, latestVersion) < 0;
+            compareVersions(currentVersion, latestVersion) < 0;
 
         return UpdateInfo(
           latestVersion: latestVersion,
@@ -117,7 +113,7 @@ class UpdateService {
       final currentVersion = packageInfo.version;
 
       // Show red dot if there's a new version and it hasn't been notified
-      return _compareVersions(currentVersion, lastCheckedVersion) < 0 &&
+      return compareVersions(currentVersion, lastCheckedVersion) < 0 &&
           lastCheckedVersion != lastNotifiedVersion;
     } catch (e) {
       return false;
@@ -137,9 +133,22 @@ class UpdateService {
     }
   }
 
-  /// Compare two version strings
-  /// Returns: -1 if v1 < v2, 0 if equal, 1 if v1 > v2
-  int _compareVersions(String v1, String v2) {
+  /// Extract a version from a release tag.
+  ///
+  /// Examples: 'v1.0.6' -> '1.0.6', 'v1.0.6(1024)' -> '1.0.6',
+  /// '1.0.6' -> '1.0.6'.
+  @visibleForTesting
+  static String extractVersionFromTag(String tagName) {
+    return tagName
+        .replaceFirst('v', '')
+        .replaceFirst(RegExp(r'\(.*\)'), '')
+        .trim();
+  }
+
+  /// Compare two version strings.
+  /// Returns: -1 if v1 < v2, 0 if equal, 1 if v1 > v2.
+  @visibleForTesting
+  static int compareVersions(String v1, String v2) {
     final parts1 = v1.split('.').map((e) => int.tryParse(e) ?? 0).toList();
     final parts2 = v2.split('.').map((e) => int.tryParse(e) ?? 0).toList();
 

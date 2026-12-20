@@ -1,80 +1,115 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kikoeru_flutter/src/services/update_service.dart';
+import 'package:kikoeru_flutter/src/utils/app_links.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  group('Version Comparison Tests', () {
-    // Simulate the version comparison logic
-    int compareVersions(String v1, String v2) {
-      final parts1 = v1.split('.').map((e) => int.tryParse(e) ?? 0).toList();
-      final parts2 = v2.split('.').map((e) => int.tryParse(e) ?? 0).toList();
+  TestWidgetsFlutterBinding.ensureInitialized();
 
-      final maxLength =
-          parts1.length > parts2.length ? parts1.length : parts2.length;
+  void setCurrentVersion(String version) {
+    PackageInfo.setMockInitialValues(
+      appName: 'ZakoFlu',
+      packageName: 'com.zakoflu.app',
+      version: version,
+      buildNumber: '1',
+      buildSignature: '',
+    );
+  }
 
-      for (int i = 0; i < maxLength; i++) {
-        final p1 = i < parts1.length ? parts1[i] : 0;
-        final p2 = i < parts2.length ? parts2[i] : 0;
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    PackageInfo.setMockInitialValues(
+      appName: 'ZakoFlu',
+      packageName: 'com.zakoflu.app',
+      version: '3.8.2',
+      buildNumber: '1',
+      buildSignature: '',
+    );
+    AppLinks.repositoryUrlOverride = 'https://github.com/example/ZakoFlu';
+  });
 
-        if (p1 < p2) return -1;
-        if (p1 > p2) return 1;
-      }
+  tearDown(() {
+    AppLinks.repositoryUrlOverride = null;
+  });
 
-      return 0;
+  group('Release tag and version helpers', () {
+    test('extracts versions from release tags', () {
+      expect(UpdateService.extractVersionFromTag('v1.0.6'), '1.0.6');
+      expect(UpdateService.extractVersionFromTag('1.0.6'), '1.0.6');
+      expect(UpdateService.extractVersionFromTag('v1.0.6(1024)'), '1.0.6');
+      expect(UpdateService.extractVersionFromTag('1.0.6(1024)'), '1.0.6');
+      expect(UpdateService.extractVersionFromTag('v1.0.5(0721)'), '1.0.5');
+      expect(UpdateService.extractVersionFromTag('  v2.0.0  '), '2.0.0');
+    });
+
+    test('compares dotted numeric versions', () {
+      expect(UpdateService.compareVersions('1.0.5', '1.0.6'), -1);
+      expect(UpdateService.compareVersions('1.0.5', '1.1.0'), -1);
+      expect(UpdateService.compareVersions('1.0.5', '2.0.0'), -1);
+      expect(UpdateService.compareVersions('1.0.6', '1.0.5'), 1);
+      expect(UpdateService.compareVersions('1.1.0', '1.0.5'), 1);
+      expect(UpdateService.compareVersions('2.0.0', '1.0.5'), 1);
+      expect(UpdateService.compareVersions('1.0.5', '1.0.5'), 0);
+      expect(UpdateService.compareVersions('1.0', '1.0.0'), 0);
+      expect(UpdateService.compareVersions('1.0.0', '1.0.0.1'), -1);
+    });
+  });
+
+  group('UpdateService cached result', () {
+    Future<void> cacheRecentCheck(String version) async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('last_checked_version', version);
+      await prefs.setInt(
+        'last_check_time',
+        DateTime.now().millisecondsSinceEpoch,
+      );
     }
 
-    // Simulate the tag name processing
-    String extractVersion(String tagName) {
-      return tagName
-          .replaceFirst('v', '')
-          .replaceFirst(RegExp(r'\(.*\)'), '')
-          .trim();
-    }
+    test('does not report an update for an older cached version', () async {
+      setCurrentVersion('3.8.3');
+      await cacheRecentCheck('3.8.2');
 
-    test('Extract version from various tag formats', () {
-      expect(extractVersion('v1.0.6'), '1.0.6');
-      expect(extractVersion('1.0.6'), '1.0.6');
-      expect(extractVersion('v1.0.6(1024)'), '1.0.6');
-      expect(extractVersion('1.0.6(1024)'), '1.0.6');
-      expect(extractVersion('v1.0.5(0721)'), '1.0.5');
+      final info = await UpdateService().checkForUpdates();
+
+      expect(info, isNull);
     });
 
-    test('Current version 1.0.5 vs new version 1.0.6', () {
-      const current = '1.0.5';
-      final latest = extractVersion('v1.0.6');
-      expect(compareVersions(current, latest), -1); // 1.0.5 < 1.0.6
+    test('does not report an update for the same cached version', () async {
+      await cacheRecentCheck('3.8.2');
+
+      final info = await UpdateService().checkForUpdates();
+
+      expect(info, isNull);
     });
 
-    test('Current version 1.0.5 vs new version 1.0.6(1024)', () {
-      const current = '1.0.5';
-      final latest = extractVersion('v1.0.6(1024)');
-      expect(compareVersions(current, latest), -1); // 1.0.5 < 1.0.6
+    test('reports a newer cached version', () async {
+      await cacheRecentCheck('3.8.3');
+
+      final info = await UpdateService().checkForUpdates();
+
+      expect(info, isNotNull);
+      expect(info!.hasNewVersion, isTrue);
+      expect(info.latestVersion, '3.8.3');
+      expect(info.currentVersion, '3.8.2');
+      expect(
+        info.releaseUrl,
+        'https://github.com/example/ZakoFlu/releases/latest',
+      );
     });
 
-    test('Current version 1.0.5 vs same version 1.0.5', () {
-      const current = '1.0.5';
-      final latest = extractVersion('v1.0.5');
-      expect(compareVersions(current, latest), 0); // 1.0.5 = 1.0.5
-    });
+    test('red dot follows the version comparison', () async {
+      setCurrentVersion('3.8.2');
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('last_checked_version', '3.8.3');
 
-    test('Current version 1.0.5 vs same version 1.0.5(0721)', () {
-      const current = '1.0.5';
-      final latest = extractVersion('v1.0.5(0721)');
-      expect(compareVersions(current, latest), 0); // 1.0.5 = 1.0.5
-    });
+      expect(await UpdateService().shouldShowRedDot(), isTrue);
 
-    test('Current version 1.0.6 vs old version 1.0.5', () {
-      const current = '1.0.6';
-      final latest = extractVersion('v1.0.5');
-      expect(compareVersions(current, latest), 1); // 1.0.6 > 1.0.5
-    });
+      await prefs.setString('last_notified_version', '3.8.3');
+      expect(await UpdateService().shouldShowRedDot(), isFalse);
 
-    test('Various version comparisons', () {
-      expect(compareVersions('1.0.5', '1.0.6'), -1);
-      expect(compareVersions('1.0.5', '1.1.0'), -1);
-      expect(compareVersions('1.0.5', '2.0.0'), -1);
-      expect(compareVersions('1.0.6', '1.0.5'), 1);
-      expect(compareVersions('1.1.0', '1.0.5'), 1);
-      expect(compareVersions('2.0.0', '1.0.5'), 1);
-      expect(compareVersions('1.0.5', '1.0.5'), 0);
+      setCurrentVersion('3.8.4');
+      expect(await UpdateService().shouldShowRedDot(), isFalse);
     });
   });
 }

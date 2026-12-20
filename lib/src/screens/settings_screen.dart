@@ -22,6 +22,7 @@ import '../providers/floating_lyric_provider.dart';
 import '../services/audio_transcode_service.dart';
 import '../services/cache_service.dart';
 import '../services/translation_service.dart';
+import '../services/translation_cache_store.dart';
 import '../utils/snackbar_util.dart';
 import '../utils/ui_tokens.dart';
 import '../widgets/scrollable_appbar.dart';
@@ -669,6 +670,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final currentSize = await CacheService.getCacheSize();
     final formattedSize = _cacheSize; // 使用已缓存的格式化字符串
     int currentLimit = await CacheService.getCacheSizeLimit();
+    var translationLimitMB = TranslationCacheLimits.defaultMB;
+    var translationSizeBytes = 0;
+    try {
+      await TranslationCacheStore.instance.enforceLimit();
+      translationLimitMB = await TranslationCacheStore.instance.getLimitMB();
+      translationSizeBytes = await TranslationCacheStore.instance.getSizeBytes();
+    } catch (_) {
+      // The cache dialog should still open if the translation cache database
+      // cannot be read.
+    }
 
     if (!mounted) return;
 
@@ -937,6 +948,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 ),
                                 const SizedBox(height: 16),
 
+                                // 翻译缓存大小上限设置
+                                _TranslationCacheLimitSection(
+                                  initialLimitMB: translationLimitMB,
+                                  initialSizeBytes: translationSizeBytes,
+                                ),
+                                const SizedBox(height: 16),
+
                                 // 说明文本
                                 Container(
                                   padding: const EdgeInsets.all(12),
@@ -1087,6 +1105,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         ),
                         const SizedBox(height: 16),
 
+                        // 翻译缓存大小上限设置
+                        _TranslationCacheLimitSection(
+                          initialLimitMB: translationLimitMB,
+                          initialSizeBytes: translationSizeBytes,
+                        ),
+                        const SizedBox(height: 16),
+
                         // 说明文本
                         Container(
                           padding: const EdgeInsets.all(12),
@@ -1151,6 +1176,130 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
         );
       },
+    );
+  }
+}
+
+/// Slider for the translation cache size limit (up to 1 GiB).
+class _TranslationCacheLimitSection extends StatefulWidget {
+  const _TranslationCacheLimitSection({
+    required this.initialLimitMB,
+    required this.initialSizeBytes,
+  });
+
+  final int initialLimitMB;
+  final int initialSizeBytes;
+
+  @override
+  State<_TranslationCacheLimitSection> createState() =>
+      _TranslationCacheLimitSectionState();
+}
+
+class _TranslationCacheLimitSectionState
+    extends State<_TranslationCacheLimitSection> {
+  late int _limitMB;
+  late int _sizeBytes;
+
+  @override
+  void initState() {
+    super.initState();
+    _limitMB = TranslationCacheLimits.normalize(widget.initialLimitMB);
+    _sizeBytes = widget.initialSizeBytes;
+  }
+
+  String _formatLimit(int mb) => mb < 1024
+      ? '${mb}MB'
+      : '${(mb / 1024).toStringAsFixed(1)}GB';
+
+  Future<void> _onLimitChangeEnd(double value) async {
+    final previousLimit = _limitMB;
+    final limit = TranslationCacheLimits.normalize(value.round());
+    setState(() => _limitMB = limit);
+    try {
+      await TranslationCacheStore.instance.setLimitMB(limit);
+      final size = await TranslationCacheStore.instance.getSizeBytes();
+      if (!mounted) return;
+      setState(() {
+        _limitMB = limit;
+        _sizeBytes = size;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _limitMB = previousLimit);
+      SnackBarUtil.showError(
+        context,
+        S.of(context).operationFailedWithError(e.toString()),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    final limitBytes = _limitMB * 1024 * 1024;
+    final usage = limitBytes > 0
+        ? (_sizeBytes / limitBytes).clamp(0.0, 1.0)
+        : 0.0;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          s.translationCacheSizeLimit,
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+        ),
+        const SizedBox(height: 8),
+        LinearProgressIndicator(
+          value: usage,
+          backgroundColor: Colors.grey[300],
+          valueColor: AlwaysStoppedAnimation<Color>(
+            _sizeBytes > limitBytes
+                ? Colors.red
+                : Theme.of(context).colorScheme.primary,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          s.currentTranslationCacheSize(
+            CacheService.formatBytes(_sizeBytes),
+          ),
+          style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+        ),
+        const SizedBox(height: 8),
+        Slider(
+          value: _limitMB
+              .clamp(
+                TranslationCacheLimits.minMB,
+                TranslationCacheLimits.maxMB,
+              )
+              .toDouble(),
+          min: TranslationCacheLimits.minMB.toDouble(),
+          max: TranslationCacheLimits.maxMB.toDouble(),
+          divisions: (TranslationCacheLimits.maxMB -
+                  TranslationCacheLimits.minMB) ~/
+              TranslationCacheLimits.stepMB,
+          label: _formatLimit(_limitMB),
+          onChanged: (value) {
+            setState(() {
+              _limitMB = TranslationCacheLimits.normalize(value.round());
+            });
+          },
+          onChangeEnd: _onLimitChangeEnd,
+        ),
+        Text(
+          s.translationCacheLimitLabelMB(_limitMB),
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: Theme.of(context).colorScheme.primary,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          s.translationCacheLimitHint,
+          style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+        ),
+      ],
     );
   }
 }

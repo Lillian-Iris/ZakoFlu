@@ -13,6 +13,7 @@ import '../widgets/playlist_edit_dialog.dart';
 import '../widgets/playlist_metadata_section.dart';
 import '../widgets/scrollable_appbar.dart';
 import '../utils/snackbar_util.dart';
+import '../utils/playlist_display_name.dart';
 import '../screens/work_detail_screen.dart';
 import '../widgets/privacy_blur_cover.dart';
 import '../widgets/enhanced_work_card.dart';
@@ -82,7 +83,9 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
       content: Text(
         isOwner
             ? S.of(context).deletePlaylistConfirm
-            : S.of(context).unfavoritePlaylistConfirm(playlist.displayName),
+            : S.of(context).unfavoritePlaylistConfirm(
+                playlist.localizedDisplayName(S.of(context)),
+              ),
       ),
       confirmLabel: isOwner ? S.of(context).delete : S.of(context).unfavorite,
       variant: ConfirmationDialogVariant.danger,
@@ -132,7 +135,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
   }
 
   /// 显示编辑对话框
-  void _showEditDialog(metadata) {
+  void _showEditDialog(Playlist metadata) {
     // 检查权限：只有作者才能编辑
     final authState = ref.read(authProvider);
     final currentUserName = authState.currentUser?.name ?? '';
@@ -146,7 +149,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
     showDialog(
       context: context,
       builder: (dialogContext) => PlaylistEditDialog(
-        initialName: metadata.displayName,
+        initialName: metadata.localizedDisplayName(S.of(context)),
         initialPrivacy: metadata.privacy,
         initialDescription: metadata.description,
         onSave: (draft) {

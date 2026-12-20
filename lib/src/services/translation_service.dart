@@ -8,6 +8,7 @@ import 'youdao_translator.dart';
 import 'microsoft_translator.dart';
 import 'llm_translator.dart';
 import 'log_service.dart';
+import 'translation_cache_store.dart';
 import '../providers/settings_provider.dart';
 
 final _log = LogService.instance;
@@ -15,11 +16,20 @@ final _log = LogService.instance;
 class TranslationService {
   static final TranslationService _instance = TranslationService._internal();
   factory TranslationService() => _instance;
-  TranslationService._internal() : _customTranslate = null;
+  TranslationService._internal()
+      : _customTranslate = null,
+        _testCache = null;
 
   @visibleForTesting
-  TranslationService.forTesting(this._customTranslate);
+  TranslationService.forTesting(
+    this._customTranslate, {
+    TranslationCacheStore? cacheStore,
+  }) : _testCache = cacheStore ?? MemoryTranslationCacheStore();
   final Future<String> Function(String text)? _customTranslate;
+  final TranslationCacheStore? _testCache;
+
+  TranslationCacheStore get _cache =>
+      _testCache ?? TranslationCacheStore.instance;
 
   final GoogleTranslator _googleTranslator = GoogleTranslator();
   final YoudaoTranslator _youdaoTranslator = YoudaoTranslator();
@@ -416,13 +426,9 @@ class TranslationService {
   /// 获取缓存的翻译
   Future<String?> _getCachedTranslation(String key) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final cached = prefs.getString(key);
-      if (cached != null) {
-        final data = json.decode(cached);
-        // 翻译缓存永久保留，直到用户手动清除。
-        return data['translation'] as String;
-      }
+      // 翻译缓存永久保留，直到用户手动清除或超过缓存大小上限。
+      final cached = await _cache.get(key);
+      return cached?.translation;
     } catch (e) {
       _log.captureOutput('Cache read error: $e');
     }
@@ -436,13 +442,11 @@ class TranslationService {
     String translation,
   ) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final data = json.encode({
-        'text': text,
-        'translation': translation,
-        'timestamp': DateTime.now().millisecondsSinceEpoch,
-      });
-      await prefs.setString(key, data);
+      await _cache.put(
+        key: key,
+        text: text,
+        translation: translation,
+      );
     } catch (e) {
       _log.captureOutput('Cache write error: $e');
     }
@@ -452,13 +456,7 @@ class TranslationService {
   Future<void> clearCache() async {
     _cacheEpoch++;
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final keys = prefs.getKeys();
-      for (final key in keys) {
-        if (key.startsWith(_cachePrefix)) {
-          await prefs.remove(key);
-        }
-      }
+      await _cache.clear();
     } catch (e) {
       _log.captureOutput('Cache clear error: $e');
     }
@@ -482,20 +480,6 @@ class TranslationService {
       final settingsIdentity = _settingsIdentity(prefs);
       final keysToRemove = <String>{};
 
-      for (final key in prefs.getKeys()) {
-        if (!key.startsWith(_cachePrefix)) continue;
-        final raw = prefs.getString(key);
-        if (raw == null) continue;
-        try {
-          final data = json.decode(raw);
-          if (data is Map &&
-              data['text'] is String &&
-              targets.contains(data['text'])) {
-            keysToRemove.add(key);
-          }
-        } catch (_) {}
-      }
-
       for (final text in targets) {
         final identity = jsonEncode([
           settingsIdentity,
@@ -507,9 +491,10 @@ class TranslationService {
         );
       }
 
-      for (final key in keysToRemove) {
-        await prefs.remove(key);
-      }
+      // 新条目记录原文，可直接按原文删除；旧条目没有原文元数据时，
+      // 再按当前设置重算出的缓存键删除。
+      await _cache.removeBySourceTexts(targets);
+      await _cache.removeKeys(keysToRemove);
     } catch (e) {
       _log.captureOutput('Cache remove error: $e');
     }

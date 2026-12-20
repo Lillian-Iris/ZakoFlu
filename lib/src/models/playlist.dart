@@ -130,16 +130,6 @@ class Playlist extends Equatable {
     return name.startsWith('__SYS_PLAYLIST_');
   }
 
-  /// 获取系统播放列表的显示名称
-  String get displayName {
-    if (name == '__SYS_PLAYLIST_MARKED') {
-      return '我标记的';
-    } else if (name == '__SYS_PLAYLIST_LIKED') {
-      return '我喜欢的';
-    }
-    return name;
-  }
-
   @override
   List<Object?> get props => [
         id,

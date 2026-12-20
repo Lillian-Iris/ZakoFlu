@@ -514,7 +514,7 @@ class SRu extends S {
 
   @override
   String currentCache(String size) {
-    return 'Текущий кеш: $size';
+    return 'Кэш произведений: $size';
   }
 
   @override
@@ -1456,7 +1456,7 @@ class SRu extends S {
   String get preferredFormat => 'Предпочтительный формат';
 
   @override
-  String get cacheSizeLimit => 'Лимит кеша';
+  String get cacheSizeLimit => 'Ограничение размера кэша произведений';
 
   @override
   String get llmApiUrl => 'API URL';
@@ -1587,13 +1587,13 @@ class SRu extends S {
   String get noBlockedItems => 'Нет заблокированных элементов';
 
   @override
-  String get clearCache => 'Очистить кеш';
+  String get clearCache => 'Очистить кэш произведений';
 
   @override
-  String get clearCacheConfirm => 'Очистить весь кеш?';
+  String get clearCacheConfirm => 'Очистить весь кэш произведений?';
 
   @override
-  String get cacheCleared => 'Кеш очищен';
+  String get cacheCleared => 'Кэш произведений очищен';
 
   @override
   String get imagePreview => 'Просмотр изображения';
@@ -1724,11 +1724,11 @@ class SRu extends S {
   String get aboutSubtitle => 'Проверка обновлений, лицензии и др.';
 
   @override
-  String get currentCacheSize => 'Текущий размер кэша';
+  String get currentCacheSize => 'Текущий размер кэша произведений';
 
   @override
   String cacheLimitLabelMB(int size) {
-    return 'Лимит: $sizeМБ';
+    return 'Лимит кэша произведений: $sizeМБ';
   }
 
   @override
@@ -1739,18 +1739,18 @@ class SRu extends S {
 
   @override
   String get autoCleanDescription =>
-      '• Кэш автоматически очищается при превышении лимита\n• Удаление до 80% от лимита\n• Используется стратегия LRU (наименее используемые)';
+      '• Кэш произведений автоматически очищается при превышении лимита\n• Удаление до 80% от лимита\n• Используется стратегия LRU (наименее используемые)';
 
   @override
   String get autoCleanDescriptionShort =>
-      '• Кэш автоматически очищается при превышении лимита\n• Удаление до 80% от лимита';
+      '• Кэш произведений автоматически очищается при превышении лимита\n• Удаление до 80% от лимита';
 
   @override
   String get confirmClear => 'Подтвердить очистку';
 
   @override
   String get confirmClearCacheMessage =>
-      'Вы уверены, что хотите очистить весь кэш? Это действие нельзя отменить.';
+      'Вы уверены, что хотите очистить весь кэш произведений? Это действие нельзя отменить.';
 
   @override
   String clearCacheFailedWithError(String error) {
@@ -3719,6 +3719,23 @@ class SRu extends S {
 
   @override
   String get translationCacheCleared => 'Кэш переводов очищен';
+
+  @override
+  String currentTranslationCacheSize(String size) {
+    return 'Текущий кэш переводов: $size';
+  }
+
+  @override
+  String get translationCacheSizeLimit => 'Ограничение размера кэша переводов';
+
+  @override
+  String translationCacheLimitLabelMB(int size) {
+    return 'Лимит: $sizeМБ';
+  }
+
+  @override
+  String get translationCacheLimitHint =>
+      'При превышении лимита самые старые переводы удаляются автоматически (максимум 1 ГБ).';
 
   @override
   String get clearWorkTranslation => 'Очистить перевод';

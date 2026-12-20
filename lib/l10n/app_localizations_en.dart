@@ -511,7 +511,7 @@ class SEn extends S {
 
   @override
   String currentCache(String size) {
-    return 'Current cache: $size';
+    return 'Work cache: $size';
   }
 
   @override
@@ -1453,7 +1453,7 @@ class SEn extends S {
   String get preferredFormat => 'Preferred Format';
 
   @override
-  String get cacheSizeLimit => 'Cache Size Limit';
+  String get cacheSizeLimit => 'Work Cache Size Limit';
 
   @override
   String get llmApiUrl => 'API URL';
@@ -1582,13 +1582,14 @@ class SEn extends S {
   String get noBlockedItems => 'No blocked items';
 
   @override
-  String get clearCache => 'Clear Cache';
+  String get clearCache => 'Clear Work Cache';
 
   @override
-  String get clearCacheConfirm => 'Are you sure you want to clear all cache?';
+  String get clearCacheConfirm =>
+      'Are you sure you want to clear all work cache?';
 
   @override
-  String get cacheCleared => 'Cache cleared';
+  String get cacheCleared => 'Work cache cleared';
 
   @override
   String get imagePreview => 'Image Preview';
@@ -1720,11 +1721,11 @@ class SEn extends S {
   String get aboutSubtitle => 'Check updates, licenses, etc.';
 
   @override
-  String get currentCacheSize => 'Current Cache Size';
+  String get currentCacheSize => 'Current Work Cache Size';
 
   @override
   String cacheLimitLabelMB(int size) {
-    return 'Limit: ${size}MB';
+    return 'Work cache limit: ${size}MB';
   }
 
   @override
@@ -1735,18 +1736,18 @@ class SEn extends S {
 
   @override
   String get autoCleanDescription =>
-      '• Cache is auto-cleaned when exceeding the limit\n• Deletes until cache drops to 80% of limit\n• Uses Least Recently Used (LRU) strategy';
+      '• Work cache is auto-cleaned when exceeding the limit\n• Deletes until work cache drops to 80% of limit\n• Uses Least Recently Used (LRU) strategy';
 
   @override
   String get autoCleanDescriptionShort =>
-      '• Cache is auto-cleaned when exceeding the limit\n• Deletes until cache drops to 80% of limit';
+      '• Work cache is auto-cleaned when exceeding the limit\n• Deletes until work cache drops to 80% of limit';
 
   @override
   String get confirmClear => 'Confirm Clear';
 
   @override
   String get confirmClearCacheMessage =>
-      'Are you sure you want to clear all cache? This action cannot be undone.';
+      'Are you sure you want to clear all work cache? This action cannot be undone.';
 
   @override
   String clearCacheFailedWithError(String error) {
@@ -3696,6 +3697,23 @@ class SEn extends S {
 
   @override
   String get translationCacheCleared => 'Translation cache cleared';
+
+  @override
+  String currentTranslationCacheSize(String size) {
+    return 'Current translation cache: $size';
+  }
+
+  @override
+  String get translationCacheSizeLimit => 'Translation Cache Size Limit';
+
+  @override
+  String translationCacheLimitLabelMB(int size) {
+    return 'Limit: ${size}MB';
+  }
+
+  @override
+  String get translationCacheLimitHint =>
+      'Oldest translations are removed automatically when the cache exceeds its limit (max 1GB).';
 
   @override
   String get clearWorkTranslation => 'Clear translation';

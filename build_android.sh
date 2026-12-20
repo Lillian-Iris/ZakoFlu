@@ -20,7 +20,7 @@ if [ -f android/local.properties ]; then
 fi
 
 cd android
-./gradlew assembleRelease -Ptarget-platform=android-arm64
+./gradlew assembleRelease -Ptarget-platform=android-arm64 -Ptree-shake-icons=true
 cd ..
 
 OUT="build/app/outputs/flutter-apk/app-release.apk"

@@ -498,7 +498,7 @@ class SJa extends S {
 
   @override
   String currentCache(String size) {
-    return '現在のキャッシュ: $size';
+    return '作品キャッシュ: $size';
   }
 
   @override
@@ -1416,7 +1416,7 @@ class SJa extends S {
   String get preferredFormat => '優先フォーマット';
 
   @override
-  String get cacheSizeLimit => 'キャッシュサイズ上限';
+  String get cacheSizeLimit => '作品キャッシュサイズ上限';
 
   @override
   String get llmApiUrl => 'API URL';
@@ -1545,13 +1545,13 @@ class SJa extends S {
   String get noBlockedItems => 'ブロック項目はありません';
 
   @override
-  String get clearCache => 'キャッシュをクリア';
+  String get clearCache => '作品キャッシュを削除';
 
   @override
-  String get clearCacheConfirm => 'すべてのキャッシュをクリアしますか？';
+  String get clearCacheConfirm => 'すべての作品キャッシュを削除しますか？';
 
   @override
-  String get cacheCleared => 'キャッシュをクリアしました';
+  String get cacheCleared => '作品キャッシュを削除しました';
 
   @override
   String get imagePreview => '画像プレビュー';
@@ -1682,11 +1682,11 @@ class SJa extends S {
   String get aboutSubtitle => '更新確認、ライセンスなど';
 
   @override
-  String get currentCacheSize => '現在のキャッシュサイズ';
+  String get currentCacheSize => '現在の作品キャッシュサイズ';
 
   @override
   String cacheLimitLabelMB(int size) {
-    return '上限: ${size}MB';
+    return '作品キャッシュ上限: ${size}MB';
   }
 
   @override
@@ -1697,17 +1697,17 @@ class SJa extends S {
 
   @override
   String get autoCleanDescription =>
-      '• キャッシュが上限を超えると自動的にクリーニングされます\n• 上限の80%まで削除します\n• LRU（最も使われていないもの）方式で削除';
+      '• 作品キャッシュが上限を超えると自動的にクリーニングされます\n• 作品キャッシュが上限の80%まで削除されます\n• LRU（最も使われていないもの）方式で削除';
 
   @override
   String get autoCleanDescriptionShort =>
-      '• キャッシュが上限を超えると自動的にクリーニングされます\n• 上限の80%まで削除します';
+      '• 作品キャッシュが上限を超えると自動的にクリーニングされます\n• 作品キャッシュが上限の80%まで削除されます';
 
   @override
   String get confirmClear => 'クリアを確認';
 
   @override
-  String get confirmClearCacheMessage => 'すべてのキャッシュをクリアしますか？この操作は取り消せません。';
+  String get confirmClearCacheMessage => 'すべての作品キャッシュを削除しますか？この操作は取り消せません。';
 
   @override
   String clearCacheFailedWithError(String error) {
@@ -3595,6 +3595,23 @@ class SJa extends S {
 
   @override
   String get translationCacheCleared => '翻訳キャッシュをクリアしました';
+
+  @override
+  String currentTranslationCacheSize(String size) {
+    return '現在の翻訳キャッシュ: $size';
+  }
+
+  @override
+  String get translationCacheSizeLimit => '翻訳キャッシュサイズ上限';
+
+  @override
+  String translationCacheLimitLabelMB(int size) {
+    return '上限: ${size}MB';
+  }
+
+  @override
+  String get translationCacheLimitHint =>
+      '翻訳キャッシュが上限を超えると、古い翻訳から自動的に削除されます（最大 1GB）。';
 
   @override
   String get clearWorkTranslation => '翻訳をクリア';

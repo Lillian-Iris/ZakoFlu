@@ -5,6 +5,7 @@ import '../models/playlist.dart';
 import '../../l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
 import '../services/storage_service.dart';
+import '../utils/playlist_display_name.dart';
 import 'privacy_blur_cover.dart';
 
 class PlaylistCard extends ConsumerWidget {
@@ -87,7 +88,7 @@ class PlaylistCard extends ConsumerWidget {
                     children: [
                       // 标题
                       Text(
-                        playlist.displayName,
+                        playlist.localizedDisplayName(S.of(context)),
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w600,
                           height: 1.2,

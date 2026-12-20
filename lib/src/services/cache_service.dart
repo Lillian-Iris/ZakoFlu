@@ -1210,6 +1210,9 @@ class CacheService {
     final size = await getCacheSize();
     return _formatBytes(size);
   }
+
+  /// Public byte formatter for cache management UI.
+  static String formatBytes(int bytes) => _formatBytes(bytes);
 }
 
 class _AudioCacheDownload {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../models/playlist.dart';
+import '../utils/playlist_display_name.dart';
 
 class PlaylistMetadataSection extends StatelessWidget {
   const PlaylistMetadataSection({
@@ -49,7 +50,7 @@ class PlaylistMetadataSection extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      metadata.displayName,
+                      metadata.localizedDisplayName(S.of(context)),
                       style:
                           Theme.of(context).textTheme.headlineSmall?.copyWith(
                                 fontWeight: FontWeight.w600,

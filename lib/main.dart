@@ -266,11 +266,6 @@ void main(List<String> args) async {
   // Initialize account database
   await AccountDatabase.instance.database;
 
-  // 启动时检查并清理缓存（如果超过上限）
-  CacheService.checkAndCleanCache(force: true).catchError((e) {
-    LogService.instance.captureOutput('[Cache] 启动时检查缓存失�? $e');
-  });
-
   // 只读取缓存的任务列表，避免大量本地文件时阻塞首帧；
   // 完整的磁盘同步放到首帧渲染后在后台执行。
   await DownloadService.instance.initialize(syncDisk: false);
@@ -280,7 +275,7 @@ void main(List<String> args) async {
     SystemChrome.setSystemUIOverlayStyle(transparentSystemBarsStyle);
   }
 
-  // 允许横竖屏旋�?
+  // 允许横竖屏旋转
   SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
@@ -334,6 +329,15 @@ class _KikoeruAppState extends ConsumerState<KikoeruApp>
       // Reconcile downloaded files with disk after the first frame so large
       // local libraries do not delay entering the app.
       unawaited(DownloadService.instance.syncDownloadedFiles());
+
+      // Check and clean the work cache after the first frame instead of
+      // competing with startup. The normal (non-forced) call is throttled by
+      // CacheService, so this does not rescan the disk on every launch.
+      unawaited(
+        CacheService.checkAndCleanCache().catchError((Object e) {
+          LogService.instance.captureOutput('[Cache] 启动时检查缓存失败: $e');
+        }),
+      );
     });
   }
 
@@ -417,7 +421,7 @@ class _KikoeruAppState extends ConsumerState<KikoeruApp>
 
     return DynamicColorBuilder(
       builder: (ColorScheme? lightDynamic, ColorScheme? darkDynamic) {
-        // 根据用户设置决定是否使用动态颜�?
+        // 根据用户设置决定是否使用动态颜色
         final ColorScheme? lightScheme =
             themeSettings.colorSchemeType == ColorSchemeType.dynamic
                 ? lightDynamic
@@ -463,7 +467,7 @@ class _KikoeruAppState extends ConsumerState<KikoeruApp>
     final authState = ref.watch(authProvider);
 
     // 如果有用户信息（包括离线模式），显示主页
-    // 这样用户可以访问本地下载的内�?
+    // 这样用户可以访问本地下载的内容
     if (authState.currentUser != null) {
       return const MainScreen();
     } else {

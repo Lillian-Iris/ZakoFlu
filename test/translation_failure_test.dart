@@ -1,23 +1,29 @@
 import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kikoeru_flutter/src/services/translation_cache_store.dart';
 import 'package:kikoeru_flutter/src/services/translation_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUp(
-    () => SharedPreferences.setMockInitialValues({
+  late MemoryTranslationCacheStore store;
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({
       'translation_source': 'llm',
       'locale_language': 'zh',
-    }),
-  );
+    });
+    store = MemoryTranslationCacheStore();
+    TranslationCacheStore.setInstanceForTesting(store);
+  });
+
+  tearDown(() {
+    TranslationCacheStore.resetInstanceForTesting();
+  });
+
   test('missing key fails without caching a message', () async {
     await expectLater(TranslationService().translate('abc'), throwsStateError);
-    final prefs = await SharedPreferences.getInstance();
-    expect(
-      prefs.getKeys().where((key) => key.startsWith('translation_cache_')),
-      isEmpty,
-    );
+    expect(await store.getEntryCount(), 0);
   });
   test(
     'invalid result, 429 and timeout are retried, successful result is isolated by model',

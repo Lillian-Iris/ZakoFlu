@@ -63,12 +63,13 @@ jobs:
       - name: Get Dependencies
         run: flutter pub get
 
-      - name: Test subtitle library path compatibility
-        # The migration suite injects all five native path policies and also
-        # exercises SQLite, ZIP import and the runner's actual filesystem.
-        # Keep this separate from compilation so data regressions stop builds.
+      - name: Static analysis and tests
+        # Network translation tests are skipped by default; run them locally
+        # with RUN_NETWORK_TESTS=1. This includes the subtitle path migration
+        # suite (SQLite, ZIP import and the runner's filesystem).
         run: |
-          flutter test --no-pub test/subtitle_path_migration_test.dart test/subtitle_storage_path_policy_test.dart test/subtitle_upgrade_regression_test.dart test/subtitle_library_export_test.dart test/subtitle_library_tree_test.dart test/subtitle_matching_test.dart test/lyric_local_file_test.dart
+          dart analyze lib test
+          flutter test --no-pub
           python3 -m unittest discover -s tools -p 'test_audit_subtitle_backup.py'
 
       - name: Build Android APK

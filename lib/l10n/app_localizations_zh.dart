@@ -494,7 +494,7 @@ class SZh extends S {
 
   @override
   String currentCache(String size) {
-    return '当前缓存: $size';
+    return '作品缓存: $size';
   }
 
   @override
@@ -1409,7 +1409,7 @@ class SZh extends S {
   String get preferredFormat => '偏好格式';
 
   @override
-  String get cacheSizeLimit => '缓存大小限制';
+  String get cacheSizeLimit => '作品缓存大小限制';
 
   @override
   String get llmApiUrl => 'API 地址';
@@ -1538,13 +1538,13 @@ class SZh extends S {
   String get noBlockedItems => '暂无屏蔽项目';
 
   @override
-  String get clearCache => '清除缓存';
+  String get clearCache => '清除作品缓存';
 
   @override
-  String get clearCacheConfirm => '确定要清除所有缓存吗？';
+  String get clearCacheConfirm => '确定要清除所有作品缓存吗？';
 
   @override
-  String get cacheCleared => '缓存已清除';
+  String get cacheCleared => '作品缓存已清除';
 
   @override
   String get imagePreview => '图片预览';
@@ -1675,11 +1675,11 @@ class SZh extends S {
   String get aboutSubtitle => '检查更新、许可证等';
 
   @override
-  String get currentCacheSize => '当前缓存大小';
+  String get currentCacheSize => '当前作品缓存大小';
 
   @override
   String cacheLimitLabelMB(int size) {
-    return '上限: ${size}MB';
+    return '作品缓存上限: ${size}MB';
   }
 
   @override
@@ -1690,17 +1690,17 @@ class SZh extends S {
 
   @override
   String get autoCleanDescription =>
-      '• 当缓存超过上限时，会自动执行清理\n• 删除直到缓存降低到上限的80%\n• 按最近最少使用(LRU)策略删除';
+      '• 当作品缓存超过上限时，会自动执行清理\n• 删除直到作品缓存降低到上限的80%\n• 按最近最少使用(LRU)策略删除';
 
   @override
   String get autoCleanDescriptionShort =>
-      '• 当缓存超过上限时，会自动执行清理\n• 删除直到缓存降低到上限的80%';
+      '• 当作品缓存超过上限时，会自动执行清理\n• 删除直到作品缓存降低到上限的80%';
 
   @override
   String get confirmClear => '确认清除';
 
   @override
-  String get confirmClearCacheMessage => '确定要清除所有缓存吗？此操作无法撤销。';
+  String get confirmClearCacheMessage => '确定要清除所有作品缓存吗？此操作无法撤销。';
 
   @override
   String clearCacheFailedWithError(String error) {
@@ -3576,6 +3576,22 @@ class SZh extends S {
   String get translationCacheCleared => '翻译缓存已清除';
 
   @override
+  String currentTranslationCacheSize(String size) {
+    return '当前翻译缓存: $size';
+  }
+
+  @override
+  String get translationCacheSizeLimit => '翻译缓存大小上限';
+
+  @override
+  String translationCacheLimitLabelMB(int size) {
+    return '上限: ${size}MB';
+  }
+
+  @override
+  String get translationCacheLimitHint => '翻译缓存超过上限时会自动删除最早的译文（最多 1GB）。';
+
+  @override
   String get clearWorkTranslation => '清除翻译';
 
   @override
@@ -4257,7 +4273,7 @@ class SZhHant extends SZh {
 
   @override
   String currentCache(String size) {
-    return '目前快取: $size';
+    return '作品快取: $size';
   }
 
   @override
@@ -5172,7 +5188,7 @@ class SZhHant extends SZh {
   String get preferredFormat => '偏好格式';
 
   @override
-  String get cacheSizeLimit => '快取大小限制';
+  String get cacheSizeLimit => '作品快取大小限制';
 
   @override
   String get llmApiUrl => 'API 位址';
@@ -5301,13 +5317,13 @@ class SZhHant extends SZh {
   String get noBlockedItems => '暫無封鎖項目';
 
   @override
-  String get clearCache => '清除快取';
+  String get clearCache => '清除作品快取';
 
   @override
-  String get clearCacheConfirm => '確定要清除所有快取嗎？';
+  String get clearCacheConfirm => '確定要清除所有作品快取嗎？';
 
   @override
-  String get cacheCleared => '快取已清除';
+  String get cacheCleared => '作品快取已清除';
 
   @override
   String get imagePreview => '圖片預覽';
@@ -5438,11 +5454,11 @@ class SZhHant extends SZh {
   String get aboutSubtitle => '檢查更新、授權等';
 
   @override
-  String get currentCacheSize => '目前快取大小';
+  String get currentCacheSize => '目前作品快取大小';
 
   @override
   String cacheLimitLabelMB(int size) {
-    return '上限: ${size}MB';
+    return '作品快取上限: ${size}MB';
   }
 
   @override
@@ -5453,17 +5469,17 @@ class SZhHant extends SZh {
 
   @override
   String get autoCleanDescription =>
-      '• 當快取超過上限時，會自動執行清理\n• 刪除直到快取降低到上限的80%\n• 按最近最少使用(LRU)策略刪除';
+      '• 當作品快取超過上限時，會自動執行清理\n• 刪除直到作品快取降低到上限的80%\n• 按最近最少使用(LRU)策略刪除';
 
   @override
   String get autoCleanDescriptionShort =>
-      '• 當快取超過上限時，會自動執行清理\n• 刪除直到快取降低到上限的80%';
+      '• 當作品快取超過上限時，會自動執行清理\n• 刪除直到作品快取降低到上限的80%';
 
   @override
   String get confirmClear => '確認清除';
 
   @override
-  String get confirmClearCacheMessage => '確定要清除所有快取嗎？此操作無法撤銷。';
+  String get confirmClearCacheMessage => '確定要清除所有作品快取嗎？此操作無法復原。';
 
   @override
   String clearCacheFailedWithError(String error) {
@@ -7337,6 +7353,22 @@ class SZhHant extends SZh {
 
   @override
   String get translationCacheCleared => '翻譯快取已清除';
+
+  @override
+  String currentTranslationCacheSize(String size) {
+    return '目前翻譯快取: $size';
+  }
+
+  @override
+  String get translationCacheSizeLimit => '翻譯快取大小上限';
+
+  @override
+  String translationCacheLimitLabelMB(int size) {
+    return '上限: ${size}MB';
+  }
+
+  @override
+  String get translationCacheLimitHint => '翻譯快取超過上限時會自動刪除最早的譯文（最多 1GB）。';
 
   @override
   String get clearWorkTranslation => '清除翻譯';

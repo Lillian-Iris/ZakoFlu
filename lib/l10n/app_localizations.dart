@@ -1029,7 +1029,7 @@ abstract class S {
   /// No description provided for @currentCache.
   ///
   /// In en, this message translates to:
-  /// **'Current cache: {size}'**
+  /// **'Work cache: {size}'**
   String currentCache(String size);
 
   /// No description provided for @themeSettings.
@@ -2739,7 +2739,7 @@ abstract class S {
   /// No description provided for @cacheSizeLimit.
   ///
   /// In en, this message translates to:
-  /// **'Cache Size Limit'**
+  /// **'Work Cache Size Limit'**
   String get cacheSizeLimit;
 
   /// No description provided for @llmApiUrl.
@@ -2997,19 +2997,19 @@ abstract class S {
   /// No description provided for @clearCache.
   ///
   /// In en, this message translates to:
-  /// **'Clear Cache'**
+  /// **'Clear Work Cache'**
   String get clearCache;
 
   /// No description provided for @clearCacheConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Are you sure you want to clear all cache?'**
+  /// **'Are you sure you want to clear all work cache?'**
   String get clearCacheConfirm;
 
   /// No description provided for @cacheCleared.
   ///
   /// In en, this message translates to:
-  /// **'Cache cleared'**
+  /// **'Work cache cleared'**
   String get cacheCleared;
 
   /// No description provided for @imagePreview.
@@ -3255,13 +3255,13 @@ abstract class S {
   /// No description provided for @currentCacheSize.
   ///
   /// In en, this message translates to:
-  /// **'Current Cache Size'**
+  /// **'Current Work Cache Size'**
   String get currentCacheSize;
 
   /// No description provided for @cacheLimitLabelMB.
   ///
   /// In en, this message translates to:
-  /// **'Limit: {size}MB'**
+  /// **'Work cache limit: {size}MB'**
   String cacheLimitLabelMB(int size);
 
   /// No description provided for @cacheUsagePercent.
@@ -3279,13 +3279,13 @@ abstract class S {
   /// No description provided for @autoCleanDescription.
   ///
   /// In en, this message translates to:
-  /// **'• Cache is auto-cleaned when exceeding the limit\n• Deletes until cache drops to 80% of limit\n• Uses Least Recently Used (LRU) strategy'**
+  /// **'• Work cache is auto-cleaned when exceeding the limit\n• Deletes until work cache drops to 80% of limit\n• Uses Least Recently Used (LRU) strategy'**
   String get autoCleanDescription;
 
   /// No description provided for @autoCleanDescriptionShort.
   ///
   /// In en, this message translates to:
-  /// **'• Cache is auto-cleaned when exceeding the limit\n• Deletes until cache drops to 80% of limit'**
+  /// **'• Work cache is auto-cleaned when exceeding the limit\n• Deletes until work cache drops to 80% of limit'**
   String get autoCleanDescriptionShort;
 
   /// No description provided for @confirmClear.
@@ -3297,7 +3297,7 @@ abstract class S {
   /// No description provided for @confirmClearCacheMessage.
   ///
   /// In en, this message translates to:
-  /// **'Are you sure you want to clear all cache? This action cannot be undone.'**
+  /// **'Are you sure you want to clear all work cache? This action cannot be undone.'**
   String get confirmClearCacheMessage;
 
   /// No description provided for @clearCacheFailedWithError.
@@ -6575,6 +6575,30 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Translation cache cleared'**
   String get translationCacheCleared;
+
+  /// No description provided for @currentTranslationCacheSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Current translation cache: {size}'**
+  String currentTranslationCacheSize(String size);
+
+  /// No description provided for @translationCacheSizeLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation Cache Size Limit'**
+  String get translationCacheSizeLimit;
+
+  /// No description provided for @translationCacheLimitLabelMB.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit: {size}MB'**
+  String translationCacheLimitLabelMB(int size);
+
+  /// No description provided for @translationCacheLimitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest translations are removed automatically when the cache exceeds its limit (max 1GB).'**
+  String get translationCacheLimitHint;
 
   /// No description provided for @clearWorkTranslation.
   ///

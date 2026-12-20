@@ -120,3 +120,8 @@ logs
 .fvm/
 # Local Android build outputs
 ZakoFlu-*.apk
+ZakoFlu-*.tar.gz
+
+# Local scratch data and backups
+.tmp/
+.backup/

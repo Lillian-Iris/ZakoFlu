@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kikoeru_flutter/src/services/youdao_translator.dart';
@@ -5,6 +7,13 @@ import 'package:kikoeru_flutter/src/services/microsoft_translator.dart';
 import 'package:translator/translator.dart';
 
 void main() {
+  // These tests call public translation services over the network. Keep the
+  // default test run deterministic and opt in explicitly with:
+  //   RUN_NETWORK_TESTS=1 flutter test test/translation_test.dart
+  final runNetworkTests = Platform.environment['RUN_NETWORK_TESTS'] == '1';
+  const networkSkipReason =
+      'Requires network access. Set RUN_NETWORK_TESTS=1 to run.';
+
   group('Translation Sources Availability Test', () {
     // 测试有道翻译源
     test('Youdao Translator should translate "Hello" to Chinese', () async {
@@ -25,7 +34,7 @@ void main() {
       expect(result, isNot(equals(sourceText)));
       // 验证包含常见的翻译结果
       expect(result, anyOf(contains('你好'), contains('您好'), contains('喂')));
-    });
+    }, skip: runNetworkTests ? null : networkSkipReason);
 
     // 测试微软翻译源
     test('Microsoft Translator should translate "Hello" to Chinese', () async {
@@ -44,7 +53,7 @@ void main() {
       expect(result, isNotEmpty);
       expect(result, isNot(equals(sourceText)));
       expect(result, anyOf(contains('你好'), contains('您好')));
-    });
+    }, skip: runNetworkTests ? null : networkSkipReason);
 
     // 测试 Google 翻译源
     test('Google Translator should translate "Hello" to Chinese', () async {
@@ -73,6 +82,6 @@ void main() {
         // 这里选择抛出异常让测试失败，以便用户知道不可用。
         rethrow;
       }
-    });
+    }, skip: runNetworkTests ? null : networkSkipReason);
   });
 }
