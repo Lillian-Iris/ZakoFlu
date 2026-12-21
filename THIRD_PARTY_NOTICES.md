@@ -6,6 +6,8 @@ Meteor-Sage / pa-jesusf and contributors. ZakoFlu is an independent fork and
 is not affiliated with or endorsed by the upstream authors. Modifications
 began on 2026-12-19; see [NOTICE](NOTICE).
 
+ZakoFlu is maintained by Lillian-Iris and contributors.
+
 The release packages bundle or depend on the following third-party components.
 The full license texts for native components are included under
 `assets/licenses/` and shown in **Settings → About → Third-party licenses**.

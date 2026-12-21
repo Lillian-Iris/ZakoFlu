@@ -19,6 +19,15 @@ class AppLinks {
 
   static const String upstreamAuthor = 'Meteor-Sage / pa-jesusf';
 
+  static const String zakofluMaintainer = 'Lillian-Iris';
+
+  static const String zakofluMaintainerUrl = 'https://github.com/Lillian-Iris';
+
+  static const String kikoeruRepositoryUrl =
+      'https://github.com/Number178/kikoeru-express';
+
+  static const String asmrOneUrl = 'https://www.asmr.one';
+
   /// Test-only override for [repositoryUrl]; production builds use the
   /// compile-time value.
   @visibleForTesting

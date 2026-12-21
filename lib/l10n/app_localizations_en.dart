@@ -584,6 +584,27 @@ class SEn extends S {
   String get author => 'Author';
 
   @override
+  String get creditsTitle => 'Authors & Projects';
+
+  @override
+  String get zakofluMaintainer => 'ZakoFlu maintainer';
+
+  @override
+  String get upstreamKikofluAuthors => 'Upstream KikoFlu authors';
+
+  @override
+  String get kikoeruBackendAuthors => 'Kikoeru backend authors';
+
+  @override
+  String get asmrOneService => 'asmr.one online service';
+
+  @override
+  String get thirdPartyComponentAuthors => 'Third-party component authors';
+
+  @override
+  String get andContributors => 'and contributors';
+
+  @override
   String get projectRepo => 'Project Repository';
 
   @override
@@ -3914,5 +3935,5 @@ class SEn extends S {
 
   @override
   String get thirdPartyLicensesSubtitle =>
-      'FFmpeg, libFLAC, mpv and Flutter packages';
+      'FFmpeg, libFLAC, mpv, PDFium and other native libraries, plus Flutter packages';
 }

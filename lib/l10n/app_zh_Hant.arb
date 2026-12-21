@@ -198,6 +198,13 @@
   "currentVersion": "目前版本：{version}",
   "checkUpdate": "檢查更新",
   "author": "作者",
+  "creditsTitle": "作者與專案",
+  "zakofluMaintainer": "ZakoFlu 維護者",
+  "upstreamKikofluAuthors": "上游 KikoFlu 作者",
+  "kikoeruBackendAuthors": "Kikoeru 後端作者",
+  "asmrOneService": "asmr.one 線上服務",
+  "thirdPartyComponentAuthors": "第三方元件作者",
+  "andContributors": "及貢獻者",
   "projectRepo": "專案倉庫",
   "openSourceLicense": "開源協議",
   "cannotOpenLink": "無法開啟連結",
@@ -1270,5 +1277,5 @@
   "transcodeNoWavFiles": "沒有可轉碼的 WAV 檔案",
   "transcodeTargetFormat": "目標格式",
   "thirdPartyLicenses": "第三方開源授權",
-  "thirdPartyLicensesSubtitle": "FFmpeg、libFLAC、mpv 及 Flutter 相依套件"
+  "thirdPartyLicensesSubtitle": "FFmpeg、libFLAC、mpv、PDFium 等原生函式庫及 Flutter 相依套件"
 }

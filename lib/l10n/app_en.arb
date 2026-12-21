@@ -243,6 +243,13 @@
   },
   "checkUpdate": "Check for Updates",
   "author": "Author",
+  "creditsTitle": "Authors & Projects",
+  "zakofluMaintainer": "ZakoFlu maintainer",
+  "upstreamKikofluAuthors": "Upstream KikoFlu authors",
+  "kikoeruBackendAuthors": "Kikoeru backend authors",
+  "asmrOneService": "asmr.one online service",
+  "thirdPartyComponentAuthors": "Third-party component authors",
+  "andContributors": "and contributors",
   "projectRepo": "Project Repository",
   "openSourceLicense": "Open Source License",
   "cannotOpenLink": "Cannot open link",
@@ -1580,5 +1587,5 @@
   "transcodeNoWavFiles": "No WAV files to transcode",
   "transcodeTargetFormat": "Target format",
   "thirdPartyLicenses": "Third-party licenses",
-  "thirdPartyLicensesSubtitle": "FFmpeg, libFLAC, mpv and Flutter packages"
+  "thirdPartyLicensesSubtitle": "FFmpeg, libFLAC, mpv, PDFium and other native libraries, plus Flutter packages"
 }

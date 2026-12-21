@@ -570,6 +570,27 @@ class SJa extends S {
   String get author => '作者';
 
   @override
+  String get creditsTitle => '作者とプロジェクト';
+
+  @override
+  String get zakofluMaintainer => 'ZakoFlu メンテナー';
+
+  @override
+  String get upstreamKikofluAuthors => '上流 KikoFlu 作者';
+
+  @override
+  String get kikoeruBackendAuthors => 'Kikoeru バックエンド作者';
+
+  @override
+  String get asmrOneService => 'asmr.one オンラインサービス';
+
+  @override
+  String get thirdPartyComponentAuthors => 'サードパーティコンポーネント作者';
+
+  @override
+  String get andContributors => 'および貢献者';
+
+  @override
   String get projectRepo => 'プロジェクトリポジトリ';
 
   @override
@@ -3803,5 +3824,6 @@ class SJa extends S {
   String get thirdPartyLicenses => 'サードパーティライセンス';
 
   @override
-  String get thirdPartyLicensesSubtitle => 'FFmpeg、libFLAC、mpv、Flutter パッケージ';
+  String get thirdPartyLicensesSubtitle =>
+      'FFmpeg、libFLAC、mpv、PDFium などのネイティブライブラリと Flutter パッケージ';
 }

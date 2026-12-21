@@ -125,17 +125,23 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                     title: Text(
                       S.of(context).newVersionFound,
                       style: TextStyle(
-                        color:
-                            Theme.of(context).colorScheme.onSecondaryContainer,
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.onSecondaryContainer,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     subtitle: Text(
-                      S.of(context).newVersionAvailable(
-                          updateInfo.latestVersion, updateInfo.currentVersion),
+                      S
+                          .of(context)
+                          .newVersionAvailable(
+                            updateInfo.latestVersion,
+                            updateInfo.currentVersion,
+                          ),
                       style: TextStyle(
-                        color:
-                            Theme.of(context).colorScheme.onSecondaryContainer,
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.onSecondaryContainer,
                       ),
                     ),
                     trailing: Icon(
@@ -167,14 +173,61 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              SettingsSectionCard(
-                child: SettingsListTile(
-                  icon: Icons.person_outline,
-                  iconColor: primaryColor,
-                  title: S.of(context).author,
-                  subtitle:
-                      '${AppLinks.upstreamAuthor} · ZakoFlu contributors',
+              Padding(
+                padding: const EdgeInsets.only(left: 4, right: 4, bottom: 8),
+                child: Text(
+                  S.of(context).creditsTitle,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: primaryColor,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
+              ),
+              SettingsSectionList(
+                children: [
+                  SettingsListTile(
+                    icon: Icons.person_outline,
+                    iconColor: primaryColor,
+                    title: S.of(context).zakofluMaintainer,
+                    subtitle:
+                        '${AppLinks.zakofluMaintainer} ${S.of(context).andContributors}',
+                    trailing: const Icon(Icons.open_in_new),
+                    onTap: () => _openUrl(AppLinks.zakofluMaintainerUrl),
+                  ),
+                  SettingsListTile(
+                    icon: Icons.history_edu_outlined,
+                    iconColor: primaryColor,
+                    title: S.of(context).upstreamKikofluAuthors,
+                    subtitle:
+                        '${AppLinks.upstreamAuthor} ${S.of(context).andContributors}',
+                    trailing: const Icon(Icons.open_in_new),
+                    onTap: () => _openUrl(AppLinks.upstreamRepositoryUrl),
+                  ),
+                  SettingsListTile(
+                    icon: Icons.dns_outlined,
+                    iconColor: primaryColor,
+                    title: S.of(context).kikoeruBackendAuthors,
+                    subtitle: 'Number178 ${S.of(context).andContributors}',
+                    trailing: const Icon(Icons.open_in_new),
+                    onTap: () => _openUrl(AppLinks.kikoeruRepositoryUrl),
+                  ),
+                  SettingsListTile(
+                    icon: Icons.public,
+                    iconColor: primaryColor,
+                    title: S.of(context).asmrOneService,
+                    subtitle: 'asmr.one',
+                    trailing: const Icon(Icons.open_in_new),
+                    onTap: () => _openUrl(AppLinks.asmrOneUrl),
+                  ),
+                  SettingsListTile(
+                    icon: Icons.description_outlined,
+                    iconColor: primaryColor,
+                    title: S.of(context).thirdPartyComponentAuthors,
+                    subtitle: S.of(context).thirdPartyLicensesSubtitle,
+                    trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                    onTap: () => _showThirdPartyLicenses(versionLabel),
+                  ),
+                ],
               ),
               const SizedBox(height: 16),
               SettingsSectionCard(
@@ -196,17 +249,6 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                   subtitle: 'GPL-3.0 · LICENSE',
                   trailing: const Icon(Icons.arrow_forward_ios),
                   onTap: () => _showLicenseDialog(data.license),
-                ),
-              ),
-              const SizedBox(height: 16),
-              SettingsSectionCard(
-                child: SettingsListTile(
-                  icon: Icons.description_outlined,
-                  iconColor: primaryColor,
-                  title: S.of(context).thirdPartyLicenses,
-                  subtitle: S.of(context).thirdPartyLicensesSubtitle,
-                  trailing: const Icon(Icons.arrow_forward_ios),
-                  onTap: () => _showThirdPartyLicenses(versionLabel),
                 ),
               ),
             ],
@@ -239,9 +281,9 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
         mode: LaunchMode.externalApplication,
       );
       if (!launched && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(S.of(context).cannotOpenLink)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(S.of(context).cannotOpenLink)));
       }
     } catch (error) {
       if (!mounted) return;
@@ -266,8 +308,9 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
         ref.read(updateInfoProvider.notifier).state = updateInfo;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content:
-                Text(S.of(context).foundNewVersion(updateInfo.latestVersion)),
+            content: Text(
+              S.of(context).foundNewVersion(updateInfo.latestVersion),
+            ),
             action: SnackBarAction(
               label: S.of(context).view,
               onPressed: () => _openUrl(updateInfo.releaseUrl),
@@ -281,9 +324,9 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
       }
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(S.of(context).checkUpdateFailed)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(S.of(context).checkUpdateFailed)));
     } finally {
       if (mounted) {
         ref.read(isCheckingUpdateProvider.notifier).state = false;
@@ -299,9 +342,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
           title: Text(S.of(context).openSourceLicense),
           content: SizedBox(
             width: double.maxFinite,
-            child: SingleChildScrollView(
-              child: SelectableText(license),
-            ),
+            child: SingleChildScrollView(child: SelectableText(license)),
           ),
           actions: [
             TextButton(

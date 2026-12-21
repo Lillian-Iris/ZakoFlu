@@ -565,6 +565,27 @@ class SZh extends S {
   String get author => '作者';
 
   @override
+  String get creditsTitle => '作者与项目';
+
+  @override
+  String get zakofluMaintainer => 'ZakoFlu 维护者';
+
+  @override
+  String get upstreamKikofluAuthors => '上游 KikoFlu 作者';
+
+  @override
+  String get kikoeruBackendAuthors => 'Kikoeru 后端作者';
+
+  @override
+  String get asmrOneService => 'asmr.one 在线服务';
+
+  @override
+  String get thirdPartyComponentAuthors => '第三方组件作者';
+
+  @override
+  String get andContributors => '及贡献者';
+
+  @override
   String get projectRepo => '项目仓库';
 
   @override
@@ -3779,7 +3800,8 @@ class SZh extends S {
   String get thirdPartyLicenses => '第三方开源许可';
 
   @override
-  String get thirdPartyLicensesSubtitle => 'FFmpeg、libFLAC、mpv 及 Flutter 依赖';
+  String get thirdPartyLicensesSubtitle =>
+      'FFmpeg、libFLAC、mpv、PDFium 等原生库及 Flutter 依赖';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4341,6 +4363,27 @@ class SZhHant extends SZh {
 
   @override
   String get author => '作者';
+
+  @override
+  String get creditsTitle => '作者與專案';
+
+  @override
+  String get zakofluMaintainer => 'ZakoFlu 維護者';
+
+  @override
+  String get upstreamKikofluAuthors => '上游 KikoFlu 作者';
+
+  @override
+  String get kikoeruBackendAuthors => 'Kikoeru 後端作者';
+
+  @override
+  String get asmrOneService => 'asmr.one 線上服務';
+
+  @override
+  String get thirdPartyComponentAuthors => '第三方元件作者';
+
+  @override
+  String get andContributors => '及貢獻者';
 
   @override
   String get projectRepo => '專案倉庫';
@@ -7557,5 +7600,6 @@ class SZhHant extends SZh {
   String get thirdPartyLicenses => '第三方開源授權';
 
   @override
-  String get thirdPartyLicensesSubtitle => 'FFmpeg、libFLAC、mpv 及 Flutter 相依套件';
+  String get thirdPartyLicensesSubtitle =>
+      'FFmpeg、libFLAC、mpv、PDFium 等原生函式庫及 Flutter 相依套件';
 }

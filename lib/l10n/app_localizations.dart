@@ -1158,6 +1158,48 @@ abstract class S {
   /// **'Author'**
   String get author;
 
+  /// No description provided for @creditsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Authors & Projects'**
+  String get creditsTitle;
+
+  /// No description provided for @zakofluMaintainer.
+  ///
+  /// In en, this message translates to:
+  /// **'ZakoFlu maintainer'**
+  String get zakofluMaintainer;
+
+  /// No description provided for @upstreamKikofluAuthors.
+  ///
+  /// In en, this message translates to:
+  /// **'Upstream KikoFlu authors'**
+  String get upstreamKikofluAuthors;
+
+  /// No description provided for @kikoeruBackendAuthors.
+  ///
+  /// In en, this message translates to:
+  /// **'Kikoeru backend authors'**
+  String get kikoeruBackendAuthors;
+
+  /// No description provided for @asmrOneService.
+  ///
+  /// In en, this message translates to:
+  /// **'asmr.one online service'**
+  String get asmrOneService;
+
+  /// No description provided for @thirdPartyComponentAuthors.
+  ///
+  /// In en, this message translates to:
+  /// **'Third-party component authors'**
+  String get thirdPartyComponentAuthors;
+
+  /// No description provided for @andContributors.
+  ///
+  /// In en, this message translates to:
+  /// **'and contributors'**
+  String get andContributors;
+
   /// No description provided for @projectRepo.
   ///
   /// In en, this message translates to:
@@ -6963,7 +7005,7 @@ abstract class S {
   /// No description provided for @thirdPartyLicensesSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'FFmpeg, libFLAC, mpv and Flutter packages'**
+  /// **'FFmpeg, libFLAC, mpv, PDFium and other native libraries, plus Flutter packages'**
   String get thirdPartyLicensesSubtitle;
 }
 

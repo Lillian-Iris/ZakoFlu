@@ -7,7 +7,7 @@
   
   A cross-platform doujin voice client. Supports self-hosted Kikoeru servers and online services.
 
-> **ZakoFlu** is an independent fork based on [pa-jesusf/KikoFlu](https://github.com/pa-jesusf/KikoFlu) 3.8.2, continuing under GPL-3.0 with original attribution. Modified since 2026-12-19; see [NOTICE](NOTICE).
+> **ZakoFlu** is an independent fork based on [pa-jesusf/KikoFlu](https://github.com/pa-jesusf/KikoFlu) 3.8.2, continuing under GPL-3.0 with original attribution. Maintained by [Lillian-Iris](https://github.com/Lillian-Iris). Modified since 2026-12-19; see [NOTICE](NOTICE).
 > Changes since upstream: in-place WAV transcoding (auto/manual), Range-resumable downloads and Android/Linux-only maintenance.
 
   [![Flutter](https://img.shields.io/badge/Flutter-3.0+-02569B?logo=flutter)](https://flutter.dev)

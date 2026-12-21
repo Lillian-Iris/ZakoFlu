@@ -587,6 +587,27 @@ class SRu extends S {
   String get author => 'Автор';
 
   @override
+  String get creditsTitle => 'Авторы и проекты';
+
+  @override
+  String get zakofluMaintainer => 'Сопровождающий ZakoFlu';
+
+  @override
+  String get upstreamKikofluAuthors => 'Авторы KikoFlu';
+
+  @override
+  String get kikoeruBackendAuthors => 'Авторы сервера Kikoeru';
+
+  @override
+  String get asmrOneService => 'Онлайн-сервис asmr.one';
+
+  @override
+  String get thirdPartyComponentAuthors => 'Авторы сторонних компонентов';
+
+  @override
+  String get andContributors => 'и участники';
+
+  @override
   String get projectRepo => 'Репозиторий проекта';
 
   @override
@@ -3936,5 +3957,5 @@ class SRu extends S {
 
   @override
   String get thirdPartyLicensesSubtitle =>
-      'FFmpeg, libFLAC, mpv и пакеты Flutter';
+      'FFmpeg, libFLAC, mpv, PDFium и другие нативные библиотеки, а также пакеты Flutter';
 }

@@ -198,6 +198,13 @@
   "currentVersion": "現在のバージョン: {version}",
   "checkUpdate": "アップデートを確認",
   "author": "作者",
+  "creditsTitle": "作者とプロジェクト",
+  "zakofluMaintainer": "ZakoFlu メンテナー",
+  "upstreamKikofluAuthors": "上流 KikoFlu 作者",
+  "kikoeruBackendAuthors": "Kikoeru バックエンド作者",
+  "asmrOneService": "asmr.one オンラインサービス",
+  "thirdPartyComponentAuthors": "サードパーティコンポーネント作者",
+  "andContributors": "および貢献者",
   "projectRepo": "プロジェクトリポジトリ",
   "openSourceLicense": "オープンソースライセンス",
   "cannotOpenLink": "リンクを開けません",
@@ -1270,5 +1277,5 @@
   "transcodeNoWavFiles": "変換できる WAV ファイルがありません",
   "transcodeTargetFormat": "出力形式",
   "thirdPartyLicenses": "サードパーティライセンス",
-  "thirdPartyLicensesSubtitle": "FFmpeg、libFLAC、mpv、Flutter パッケージ"
+  "thirdPartyLicensesSubtitle": "FFmpeg、libFLAC、mpv、PDFium などのネイティブライブラリと Flutter パッケージ"
 }

@@ -198,6 +198,13 @@
   "currentVersion": "Текущая версия: {version}",
   "checkUpdate": "Проверить обновления",
   "author": "Автор",
+  "creditsTitle": "Авторы и проекты",
+  "zakofluMaintainer": "Сопровождающий ZakoFlu",
+  "upstreamKikofluAuthors": "Авторы KikoFlu",
+  "kikoeruBackendAuthors": "Авторы сервера Kikoeru",
+  "asmrOneService": "Онлайн-сервис asmr.one",
+  "thirdPartyComponentAuthors": "Авторы сторонних компонентов",
+  "andContributors": "и участники",
   "projectRepo": "Репозиторий проекта",
   "openSourceLicense": "Лицензия открытого ПО",
   "cannotOpenLink": "Не удаётся открыть ссылку",
@@ -1270,5 +1277,5 @@
   "transcodeNoWavFiles": "Нет WAV-файлов для преобразования",
   "transcodeTargetFormat": "Целевой формат",
   "thirdPartyLicenses": "Лицензии сторонних компонентов",
-  "thirdPartyLicensesSubtitle": "FFmpeg, libFLAC, mpv и пакеты Flutter"
+  "thirdPartyLicensesSubtitle": "FFmpeg, libFLAC, mpv, PDFium и другие нативные библиотеки, а также пакеты Flutter"
 }
