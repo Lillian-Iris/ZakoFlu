@@ -109,7 +109,7 @@ flutter pub get
 | Android（arm64-v8a / API 37） | `./build_android.sh` |
 | Linux | `flutter build linux --release` |
 
-Linux のビルドには `clang cmake ninja-build pkg-config libgtk-3-dev libmpv-dev libsqlite3-dev` が必要です。実行時にはシステムの libmpv（Ubuntu/Debian では通常 `libmpv1` または `libmpv2`）と SQLite ランタイムが必要です。ZakoFlu の Linux パッケージは **libmpv を同梱しません**。
+Linux のビルドには `clang cmake ninja-build pkg-config libgtk-3-dev libjson-glib-dev libmpv-dev libsqlite3-dev` が必要です。実行時にはシステムの libmpv（Ubuntu/Debian では通常 `libmpv1` または `libmpv2`）と SQLite ランタイムが必要です。ZakoFlu の Linux パッケージは **libmpv を同梱しません**。
 
 ---
 
