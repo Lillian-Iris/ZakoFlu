@@ -21,7 +21,7 @@ class AccountDatabase {
     if (Platform.isLinux) {
       // For desktop platforms, use application documents directory
       final appDocDir = await getApplicationDocumentsDirectory();
-      dbPath = join(appDocDir.path, 'KikoFlu');
+      dbPath = join(appDocDir.path, 'ZakoFlu');
       // Create directory if it doesn't exist
       await Directory(dbPath).create(recursive: true);
     } else {

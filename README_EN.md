@@ -111,6 +111,8 @@ flutter pub get
 
 Linux builds require `clang cmake ninja-build patchelf pkg-config libgtk-3-dev libjson-glib-dev libmpv-dev libsqlite3-dev`; at runtime the system must provide libmpv (usually `libmpv1` or `libmpv2` on Ubuntu/Debian) and the SQLite runtime library. The ZakoFlu Linux archive **does not bundle libmpv**.
 
+On Linux, ZakoFlu uses its own locations: config `~/.local/share/com.zakoflu.app`, cache `~/.cache/com.zakoflu.app`, data `$XDG_DOCUMENTS_DIR/ZakoFlu` (usually `~/Documents/ZakoFlu`), and floating lyrics log `~/.local/share/ZakoFlu/logs`. It does not read or migrate the upstream `com.meteor.kikoflu` / `KikoFlu` directories.
+
 ---
 
 ## Related Projects

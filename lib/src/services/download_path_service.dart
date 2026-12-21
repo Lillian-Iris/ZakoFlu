@@ -28,7 +28,7 @@ class DownloadPathService {
   /// 获取默认下载路径
   static Future<Directory> _getDefaultDownloadDirectory() async {
     final appDir = await getApplicationDocumentsDirectory();
-    final downloadDir = Directory(p.join(appDir.path, 'downloads'));
+    final downloadDir = Directory(p.join(appDir.path, 'ZakoFlu', 'downloads'));
     if (!await downloadDir.exists()) {
       await downloadDir.create(recursive: true);
     }

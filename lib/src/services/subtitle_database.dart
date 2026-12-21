@@ -76,7 +76,7 @@ class SubtitleDatabase {
     if (Platform.isLinux) {
       directory = p.join(
         (await getApplicationDocumentsDirectory()).path,
-        'KikoFlu',
+        'ZakoFlu',
       );
       await Directory(directory).create(recursive: true);
     } else {

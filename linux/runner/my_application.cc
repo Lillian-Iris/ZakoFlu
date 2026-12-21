@@ -36,13 +36,13 @@ static void apply_application_icon(GtkWindow* window) {
   g_autofree gchar* icon_path = application_icon_path();
   if (icon_path == nullptr ||
       !g_file_test(icon_path, G_FILE_TEST_IS_REGULAR)) {
-    g_warning("KikoFlu application icon is not available in the bundle");
+    g_warning("ZakoFlu application icon is not available in the bundle");
     return;
   }
 
   g_autoptr(GError) error = nullptr;
   if (!gtk_window_set_icon_from_file(window, icon_path, &error)) {
-    g_warning("Unable to set KikoFlu application icon: %s",
+    g_warning("Unable to set ZakoFlu application icon: %s",
               error == nullptr ? "unknown error" : error->message);
     return;
   }

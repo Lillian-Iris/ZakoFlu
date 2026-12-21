@@ -21,7 +21,7 @@ class HistoryDatabase {
     final String dbPath;
     if (Platform.isLinux) {
       final appDocDir = await getApplicationDocumentsDirectory();
-      dbPath = join(appDocDir.path, 'KikoFlu');
+      dbPath = join(appDocDir.path, 'ZakoFlu');
       await Directory(dbPath).create(recursive: true);
     } else {
       dbPath = await getDatabasesPath();

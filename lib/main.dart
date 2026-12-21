@@ -257,7 +257,7 @@ void main(List<String> args) async {
     });
 
     final appDocDir = await getApplicationDocumentsDirectory();
-    await Hive.initFlutter(p.join(appDocDir.path, 'KikoFlu'));
+    await Hive.initFlutter(p.join(appDocDir.path, 'ZakoFlu'));
   } else {
     await Hive.initFlutter();
   }

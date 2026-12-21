@@ -286,7 +286,7 @@ class SqliteTranslationCacheStore extends TranslationCacheStore {
     String databaseDir;
     if (Platform.isLinux) {
       final appDocDir = await getApplicationDocumentsDirectory();
-      databaseDir = p.join(appDocDir.path, 'KikoFlu');
+      databaseDir = p.join(appDocDir.path, 'ZakoFlu');
       await Directory(databaseDir).create(recursive: true);
     } else {
       databaseDir = await getDatabasesPath();
