@@ -23,7 +23,6 @@ jobs:
       version: ${{ steps.version.outputs.version }}
       build: ${{ steps.version.outputs.build }}
       tag: ${{ steps.version.outputs.tag }}
-      suffix: ${{ steps.version.outputs.suffix }}
     steps:
       - name: Normalize and validate version
         id: version
@@ -41,7 +40,6 @@ jobs:
           fi
 
           tag="v${version}"
-          suffix="${version//./}"
           build="$(( GITHUB_RUN_NUMBER + 1000 ))"
 
           if gh release view "$tag" >/dev/null 2>&1; then
@@ -57,8 +55,7 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "build=$build" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "suffix=$suffix" >> "$GITHUB_OUTPUT"
-          echo "Building release $tag+$build with filename suffix $suffix"
+          echo "Building release $tag+$build"
 
   quality:
     name: Static Analysis and Tests
@@ -155,10 +152,10 @@ jobs:
           flutter build apk --release --target-platform android-arm64 \
             --dart-define=ZAKOFLU_REPO_URL=https://github.com/${{ github.repository }}
           mv build/app/outputs/flutter-apk/app-release.apk \
-            "dist/ZakoFlu-android-arm64_${{ needs.prepare.outputs.suffix }}.apk"
+            "dist/ZakoFlu-${{ needs.prepare.outputs.version }}-android-arm64.apk"
 
       - name: Verify Bundled License Notices
-        run: tools/verify_license_bundle.sh "dist/ZakoFlu-android-arm64_${{ needs.prepare.outputs.suffix }}.apk"
+        run: tools/verify_license_bundle.sh "dist/ZakoFlu-${{ needs.prepare.outputs.version }}-android-arm64.apk"
 
       - name: Verify Android Package Compatibility
         env:
@@ -181,7 +178,7 @@ jobs:
           build_tools_dir="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
           aapt="$build_tools_dir/aapt"
           apksigner="$build_tools_dir/apksigner"
-          apk="dist/ZakoFlu-android-arm64_${{ needs.prepare.outputs.suffix }}.apk"
+          apk="dist/ZakoFlu-${{ needs.prepare.outputs.version }}-android-arm64.apk"
 
           for tool in "$aapt" "$apksigner"; do
             if [ ! -x "$tool" ]; then
@@ -284,7 +281,7 @@ jobs:
           cp LICENSE NOTICE THIRD_PARTY_NOTICES.md build/linux/x64/release/bundle/
           tools/verify_license_bundle.sh build/linux/x64/release/bundle
           (cd build/linux/x64/release/bundle && tar -czf \
-            "$GITHUB_WORKSPACE/dist/ZakoFlu-linux-x64_${{ needs.prepare.outputs.suffix }}.tar.gz" .)
+            "$GITHUB_WORKSPACE/dist/ZakoFlu-${{ needs.prepare.outputs.version }}-linux-x64.tar.gz" .)
 
       - name: Upload Linux Artifact
         uses: actions/upload-artifact@v6
@@ -320,8 +317,8 @@ jobs:
           set -euo pipefail
 
           expected=(
-            "ZakoFlu-android-arm64_${{ needs.prepare.outputs.suffix }}.apk"
-            "ZakoFlu-linux-x64_${{ needs.prepare.outputs.suffix }}.tar.gz"
+            "ZakoFlu-${{ needs.prepare.outputs.version }}-android-arm64.apk"
+            "ZakoFlu-${{ needs.prepare.outputs.version }}-linux-x64.tar.gz"
           )
 
           assets=()
