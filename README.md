@@ -5,11 +5,7 @@
 
   [English](README_EN.md) | [日本語](README_JA.md) | 简体中文
   
-  一个跨平台同人音声客户端，支持连接 Kikoeru 自建服务器或在线服务
-
-> **ZakoFlu** 是基于 [pa-jesusf/KikoFlu](https://github.com/pa-jesusf/KikoFlu) 3.8.2 改名并继续维护的分支，保留 GPL-3.0 协议与原作者署名；由 [Lillian-Iris](https://github.com/Lillian-Iris) 维护，自 2026-12-19 起修改，详见 [NOTICE](NOTICE)。
-> 当前相对上游新增：下载后自动原地转码（WAV → FLAC / ALAC / AAC，保持文件名与 `.wav` 后缀不变，通过作品目录内 `.zakoflu_transcode.json` 标记实际编码）与手动转码（单曲 / 整作品）；Android 的 FLAC 编码使用内置 libFLAC 1.5.0 多线程加速（压缩等级 5），重复转码会依据标记和实际内容跳过已完成文件，并兼容后缀为 `.wav` 但实际为 AAC 等编码的音频；下载和转码完成后会做可播放性校验（WAV 检查 RIFF/data 长度、FLAC 完整解码校验 MD5、AAC/ALAC 用 ffprobe 检查），损坏的下载会被删除并标记失败，可重试重新下载。
-> 下载新增 Range 断点续传（`.downloading` part + 点号 sidecar，支持大小校验）、失败退避重试与 403/404/410 链接自动刷新。
+  一个面向 Android 与 Linux 的同人音声客户端，支持连接 Kikoeru 自建服务器或在线服务
 
   [![Flutter](https://img.shields.io/badge/Flutter-3.0+-02569B?logo=flutter)](https://flutter.dev)
   [![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20Linux-lightgrey)](#)
@@ -17,6 +13,15 @@
 
 
 </div>
+
+> **ZakoFlu** 是基于 [pa-jesusf/KikoFlu](https://github.com/pa-jesusf/KikoFlu) 的独立分支，保留 [GPL-3.0](LICENSE) 协议与原作者署名，由 [Lillian-Iris](https://github.com/Lillian-Iris) 维护。
+>
+> 本分支在自用需求基础上增加了一些功能，尚未经过广泛测试，不保证稳定性与兼容性；请自行评估风险，重要数据请提前备份。修改记录见 [NOTICE](NOTICE)。
+>
+> 相对上游的主要改动：
+>
+> - 下载后自动原地转码（WAV → FLAC / ALAC / AAC，保持 `.wav` 文件名与后缀不变，通过作品目录内的 `.zakoflu_transcode.json` 标记实际编码）；Android 的 FLAC 编码使用 libFLAC 多线程加速；下载和转码完成后会进行可播放性校验。
+> - 下载支持 Range 断点续传（`.downloading` part 文件 + 以点号开头的 `.<文件名>.downloading.json` sidecar，带大小校验）、失败退避重试与 403/404/410 链接自动刷新。
 
 <div align="center">
   <img src="screenshots/8.png" width="900" alt="ZakoFlu 截图">
@@ -30,11 +35,11 @@
 - 倍速播放
 - 单曲循环、列表循环、随机播放
 - 全局音频增益（支持衰减与增强）
-- 音频触感反馈(Beta)：移动端根据声音特征控制设备振动
+- 音频触感反馈（Beta）：移动端根据声音特征控制设备振动
 - 多媒体支持：音频、视频、文本、图片、PDF 等
-- 支持整个作品或选择性下载，并发下载管理
+- 支持整部作品或选择性下载，并支持并发下载管理
 - 离线下载搜索与排序
-- 本地导入作品元数据识别
+- 支持本地导入作品的元数据识别
 
 ### 📝 字幕系统
 - 自动字幕加载
@@ -44,7 +49,7 @@
 - 播放器内翻译当前播放字幕，完成后立即显示并保存
 - 歌词/字幕全屏显示
 - 字幕库（SQLite 索引，快速检索）
-- 支持保存目录修改，跨硬盘拷贝
+- 支持修改保存目录与跨硬盘拷贝
 
 ### 🎨 界面
 - 支持 Android 与 Linux
@@ -88,7 +93,7 @@
 
 前往 [Releases](../../releases/latest) 下载最新版本。
 
-支持平台：Android（仅 arm64-v8a，targetSdk 37 / Android 17；包名 `com.zakoflu.app`，可与原版共存）、Linux（x64）
+支持平台：Android 7.0+（仅 arm64-v8a，targetSdk 37 / Android 17；包名 `com.zakoflu.app`，可与原版共存）、Linux（x64）。
 
 
 ## 源码构建
@@ -108,9 +113,11 @@ flutter pub get
 | 平台 | 命令 |
 |------|------|
 | Android（仅 arm64-v8a / Android 17） | `./build_android.sh`（内部调用 `android/gradlew assembleRelease -Ptarget-platform=android-arm64`，包名 `com.zakoflu.app`） |
-| Linux | `flutter build linux --release` |
+| Linux | `./build_linux.sh`（推荐；会自动修补 FFmpeg 共享库 RPATH、附带许可文件并打包） |
 
 Linux 构建需要 `clang cmake ninja-build patchelf pkg-config libgtk-3-dev libjson-glib-dev libmpv-dev libsqlite3-dev`；运行时需要系统提供 libmpv（Ubuntu/Debian 通常为 `libmpv1` 或 `libmpv2`）和 SQLite 运行库。ZakoFlu 的 Linux 包**不捆绑 libmpv**。
+
+Linux 建议使用 `./build_linux.sh`；直接执行 `flutter build linux --release` 不会自动为 FFmpeg 共享库补 `$ORIGIN` RPATH，运行时可能无法加载 FFmpeg Kit。
 
 Linux 端使用 ZakoFlu 自己的位置：配置目录 `~/.local/share/com.zakoflu.app`，缓存 `~/.cache/com.zakoflu.app`，数据目录 `$XDG_DOCUMENTS_DIR/ZakoFlu`（通常是 `~/文档/ZakoFlu` 或 `~/Documents/ZakoFlu`），悬浮歌词日志 `~/.local/share/ZakoFlu/logs`。不会读取或迁移上游的 `com.meteor.kikoflu` / `KikoFlu` 目录。
 
