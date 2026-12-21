@@ -14,14 +14,14 @@
 
 </div>
 
-> **ZakoFlu** 是基于 [pa-jesusf/KikoFlu](https://github.com/pa-jesusf/KikoFlu) 的独立分支，保留 [GPL-3.0](LICENSE) 协议与原作者署名，由 [Lillian-Iris](https://github.com/Lillian-Iris) 维护。
+> **ZakoFlu** 是基于 [pa-jesusf/KikoFlu](https://github.com/pa-jesusf/KikoFlu) 的独立分支，保留 [GPL-3.0](LICENSE) 协议与原作者署名。
 >
 > 本分支在自用需求基础上增加了一些功能，尚未经过广泛测试，不保证稳定性与兼容性；请自行评估风险，重要数据请提前备份。修改记录见 [NOTICE](NOTICE)。
 >
 > 相对上游的主要改动：
 >
 > - 下载后自动原地转码（WAV → FLAC / ALAC / AAC，保持 `.wav` 文件名与后缀不变，通过作品目录内的 `.zakoflu_transcode.json` 标记实际编码）；Android 的 FLAC 编码使用 libFLAC 多线程加速；下载和转码完成后会进行可播放性校验。
-> - 下载支持 Range 断点续传（`.downloading` part 文件 + 以点号开头的 `.<文件名>.downloading.json` sidecar，带大小校验）、失败退避重试与 403/404/410 链接自动刷新。
+> - 下载支持 Range 断点续传、失败退避重试与 403/404/410 链接自动刷新。
 
 <div align="center">
   <img src="screenshots/8.png" width="900" alt="ZakoFlu 截图">
