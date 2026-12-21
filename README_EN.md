@@ -109,7 +109,7 @@ flutter pub get
 | Android (arm64-v8a / API 37) | `./build_android.sh` |
 | Linux | `flutter build linux --release` |
 
-Linux builds require `clang cmake ninja-build pkg-config libgtk-3-dev libjson-glib-dev libmpv-dev libsqlite3-dev`; at runtime the system must provide libmpv (usually `libmpv1` or `libmpv2` on Ubuntu/Debian) and the SQLite runtime library. The ZakoFlu Linux archive **does not bundle libmpv**.
+Linux builds require `clang cmake ninja-build patchelf pkg-config libgtk-3-dev libjson-glib-dev libmpv-dev libsqlite3-dev`; at runtime the system must provide libmpv (usually `libmpv1` or `libmpv2` on Ubuntu/Debian) and the SQLite runtime library. The ZakoFlu Linux archive **does not bundle libmpv**.
 
 ---
 

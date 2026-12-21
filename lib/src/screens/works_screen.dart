@@ -58,6 +58,7 @@ class _WorksScreenState extends ConsumerState<WorksScreen>
     super.initState();
     // 只在首次加载时获取数据，如果已有数据则不重新加载
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       final worksState = ref.read(worksProvider);
       if (worksState.works.isEmpty) {
         ref.read(worksProvider.notifier).loadWorks(refresh: true);

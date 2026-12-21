@@ -126,3 +126,12 @@ if(NOT CMAKE_BUILD_TYPE MATCHES "Debug")
   install(FILES "${AOT_LIBRARY}" DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
     COMPONENT Runtime)
 endif()
+
+# The ffmpeg_kit plugin resolves libffmpegkit.so with dlopen(); give the plugin
+# an $ORIGIN RUNPATH so it can load the bundled library from bundle/lib/.
+if(TARGET ffmpeg_kit_flutter_new_min_plugin)
+  set_target_properties(ffmpeg_kit_flutter_new_min_plugin PROPERTIES
+    BUILD_RPATH "$ORIGIN"
+    INSTALL_RPATH "$ORIGIN"
+  )
+endif()
