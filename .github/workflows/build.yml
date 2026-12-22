@@ -38,7 +38,7 @@ jobs:
           version="${BASH_REMATCH[1]}"
           build="${BASH_REMATCH[2]}"
 
-          tag="v${version}"
+          tag="v${version}(${build})"
 
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "::error::Release $tag already exists. Bump the version in pubspec.yaml."
@@ -145,10 +145,10 @@ jobs:
           flutter build apk --release --target-platform android-arm64 \
             --dart-define=ZAKOFLU_REPO_URL=https://github.com/${{ github.repository }}
           mv build/app/outputs/flutter-apk/app-release.apk \
-            "dist/ZakoFlu-${{ needs.prepare.outputs.version }}-android-arm64.apk"
+            "dist/ZakoFlu-${{ needs.prepare.outputs.version }}+${{ needs.prepare.outputs.build }}-android-arm64.apk"
 
       - name: Verify Bundled License Notices
-        run: tools/verify_license_bundle.sh "dist/ZakoFlu-${{ needs.prepare.outputs.version }}-android-arm64.apk"
+        run: tools/verify_license_bundle.sh "dist/ZakoFlu-${{ needs.prepare.outputs.version }}+${{ needs.prepare.outputs.build }}-android-arm64.apk"
 
       - name: Verify Android Package Compatibility
         env:
@@ -171,7 +171,7 @@ jobs:
           build_tools_dir="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
           aapt="$build_tools_dir/aapt"
           apksigner="$build_tools_dir/apksigner"
-          apk="dist/ZakoFlu-${{ needs.prepare.outputs.version }}-android-arm64.apk"
+          apk="dist/ZakoFlu-${{ needs.prepare.outputs.version }}+${{ needs.prepare.outputs.build }}-android-arm64.apk"
 
           for tool in "$aapt" "$apksigner"; do
             if [ ! -x "$tool" ]; then
@@ -269,7 +269,7 @@ jobs:
           cp LICENSE NOTICE THIRD_PARTY_NOTICES.md build/linux/x64/release/bundle/
           tools/verify_license_bundle.sh build/linux/x64/release/bundle
           (cd build/linux/x64/release/bundle && tar -czf \
-            "$GITHUB_WORKSPACE/dist/ZakoFlu-${{ needs.prepare.outputs.version }}-linux-x64.tar.gz" .)
+            "$GITHUB_WORKSPACE/dist/ZakoFlu-${{ needs.prepare.outputs.version }}+${{ needs.prepare.outputs.build }}-linux-x64.tar.gz" .)
 
       - name: Upload Linux Artifact
         uses: actions/upload-artifact@v6
@@ -305,8 +305,8 @@ jobs:
           set -euo pipefail
 
           expected=(
-            "ZakoFlu-${{ needs.prepare.outputs.version }}-android-arm64.apk"
-            "ZakoFlu-${{ needs.prepare.outputs.version }}-linux-x64.tar.gz"
+            "ZakoFlu-${{ needs.prepare.outputs.version }}+${{ needs.prepare.outputs.build }}-android-arm64.apk"
+            "ZakoFlu-${{ needs.prepare.outputs.version }}+${{ needs.prepare.outputs.build }}-linux-x64.tar.gz"
           )
 
           assets=()

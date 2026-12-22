@@ -135,8 +135,8 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                       S
                           .of(context)
                           .newVersionAvailable(
-                            updateInfo.latestVersion,
-                            updateInfo.currentVersion,
+                            updateInfo.latestLabel,
+                            updateInfo.currentLabel,
                           ),
                       style: TextStyle(
                         color: Theme.of(
@@ -309,7 +309,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              S.of(context).foundNewVersion(updateInfo.latestVersion),
+              S.of(context).foundNewVersion(updateInfo.latestLabel),
             ),
             action: SnackBarAction(
               label: S.of(context).view,

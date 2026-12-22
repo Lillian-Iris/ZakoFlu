@@ -22,6 +22,7 @@ class UpdateService {
       // Get current version
       final packageInfo = await PackageInfo.fromPlatform();
       final currentVersion = packageInfo.version;
+      final currentBuild = int.tryParse(packageInfo.buildNumber);
 
       final githubApiUrl = AppLinks.latestReleaseApiUrl;
       if (githubApiUrl == null) {
@@ -37,14 +38,24 @@ class UpdateService {
         // Skip if checked within last hour
         if (now - lastCheckTime < 3600000) {
           final lastCheckedVersion = prefs.getString(_keyLastCheckedVersion);
-          if (lastCheckedVersion != null &&
-              compareVersions(currentVersion, lastCheckedVersion) < 0) {
-            return UpdateInfo(
-              latestVersion: lastCheckedVersion,
-              currentVersion: currentVersion,
-              releaseUrl: AppLinks.releasesUrl,
-              hasNewVersion: true,
-            );
+          if (lastCheckedVersion != null) {
+            final cached = parseReleaseTag(lastCheckedVersion);
+            if (compareVersionBuild(
+                  currentVersion,
+                  currentBuild,
+                  cached.version,
+                  cached.build,
+                ) <
+                0) {
+              return UpdateInfo(
+                latestVersion: cached.version,
+                latestBuild: cached.build,
+                currentVersion: currentVersion,
+                currentBuild: currentBuild,
+                releaseUrl: AppLinks.releasesUrl,
+                hasNewVersion: true,
+              );
+            }
           }
           return null;
         }
@@ -66,7 +77,9 @@ class UpdateService {
         final data = response.data;
         final tagName = data['tag_name'] as String? ?? '';
 
-        final latestVersion = extractVersionFromTag(tagName);
+        final latest = parseReleaseTag(tagName);
+        final latestVersion = latest.version;
+        final latestBuild = latest.build;
 
         if (latestVersion.isEmpty) {
           return null;
@@ -74,17 +87,27 @@ class UpdateService {
 
         // Save check time and version
         final prefs = await SharedPreferences.getInstance();
-        await prefs.setString(_keyLastCheckedVersion, latestVersion);
+        await prefs.setString(
+          _keyLastCheckedVersion,
+          _cacheVersionLabel(latestVersion, latestBuild),
+        );
         await prefs.setInt(
             _keyLastCheckTime, DateTime.now().millisecondsSinceEpoch);
 
         // Compare versions
-        final hasNewVersion =
-            compareVersions(currentVersion, latestVersion) < 0;
+        final hasNewVersion = compareVersionBuild(
+              currentVersion,
+              currentBuild,
+              latestVersion,
+              latestBuild,
+            ) <
+            0;
 
         return UpdateInfo(
           latestVersion: latestVersion,
+          latestBuild: latestBuild,
           currentVersion: currentVersion,
+          currentBuild: currentBuild,
           releaseUrl: AppLinks.releasesUrl,
           hasNewVersion: hasNewVersion,
         );
@@ -111,9 +134,17 @@ class UpdateService {
       // Get current version
       final packageInfo = await PackageInfo.fromPlatform();
       final currentVersion = packageInfo.version;
+      final currentBuild = int.tryParse(packageInfo.buildNumber);
+      final cached = parseReleaseTag(lastCheckedVersion);
 
       // Show red dot if there's a new version and it hasn't been notified
-      return compareVersions(currentVersion, lastCheckedVersion) < 0 &&
+      return compareVersionBuild(
+                currentVersion,
+                currentBuild,
+                cached.version,
+                cached.build,
+              ) <
+              0 &&
           lastCheckedVersion != lastNotifiedVersion;
     } catch (e) {
       return false;
@@ -133,16 +164,55 @@ class UpdateService {
     }
   }
 
+  /// Parses a release tag into its version name and optional build number.
+  ///
+  /// Supported forms: 'v3.8.2(1003)', 'v3.8.2+1003', 'v3.8.2', '3.8.2'.
+  @visibleForTesting
+  static ({String version, int? build}) parseReleaseTag(String tagName) {
+    var value = tagName.trim();
+    if (value.startsWith('v')) value = value.substring(1);
+    int? build;
+    final parenthesized = RegExp(r'\((\d+)\)$').firstMatch(value);
+    if (parenthesized != null) {
+      build = int.parse(parenthesized.group(1)!);
+      value = value.substring(0, parenthesized.start).trim();
+    }
+    final plus = RegExp(r'\+(\d+)$').firstMatch(value);
+    if (plus != null) {
+      build ??= int.parse(plus.group(1)!);
+      value = value.substring(0, plus.start).trim();
+    }
+    return (version: value, build: build);
+  }
+
   /// Extract a version from a release tag.
   ///
   /// Examples: 'v1.0.6' -> '1.0.6', 'v1.0.6(1024)' -> '1.0.6',
   /// '1.0.6' -> '1.0.6'.
   @visibleForTesting
-  static String extractVersionFromTag(String tagName) {
-    return tagName
-        .replaceFirst('v', '')
-        .replaceFirst(RegExp(r'\(.*\)'), '')
-        .trim();
+  static String extractVersionFromTag(String tagName) =>
+      parseReleaseTag(tagName).version;
+
+  @visibleForTesting
+  static int? extractBuildFromTag(String tagName) =>
+      parseReleaseTag(tagName).build;
+
+  /// Compares version names first, then build numbers when both are present.
+  @visibleForTesting
+  static int compareVersionBuild(
+    String version1,
+    int? build1,
+    String version2,
+    int? build2,
+  ) {
+    final versionComparison = compareVersions(version1, version2);
+    if (versionComparison != 0) return versionComparison;
+    if (build1 == null || build2 == null) return 0;
+    return build1.compareTo(build2);
+  }
+
+  static String _cacheVersionLabel(String version, int? build) {
+    return build == null ? version : '$version($build)';
   }
 
   /// Compare two version strings.
@@ -182,19 +252,29 @@ class UpdateService {
 /// Information about available updates
 class UpdateInfo {
   final String latestVersion;
+  final int? latestBuild;
   final String currentVersion;
+  final int? currentBuild;
   final String releaseUrl;
   final bool hasNewVersion;
 
   const UpdateInfo({
     required this.latestVersion,
+    this.latestBuild,
     required this.currentVersion,
+    this.currentBuild,
     required this.releaseUrl,
     required this.hasNewVersion,
   });
 
+  String get latestLabel =>
+      latestBuild == null ? latestVersion : '$latestVersion ($latestBuild)';
+
+  String get currentLabel =>
+      currentBuild == null ? currentVersion : '$currentVersion ($currentBuild)';
+
   @override
   String toString() {
-    return 'UpdateInfo(latest: $latestVersion, current: $currentVersion, hasNew: $hasNewVersion)';
+    return 'UpdateInfo(latest: $latestLabel, current: $currentLabel, hasNew: $hasNewVersion)';
   }
 }
