@@ -5,11 +5,15 @@
 #include <FLAC/stream_encoder.h>
 
 #include <algorithm>
+#include <atomic>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <memory>
+#include <mutex>
 #include <string>
 #include <sys/types.h>
+#include <unordered_map>
 #include <vector>
 
 #define TAG "ZakoFlac"
@@ -25,6 +29,44 @@ constexpr int kResultUnsupported = 1;
 constexpr int kResultEncodeFailed = 2;
 constexpr int kMaxThreads = 8;
 constexpr size_t kChunkFrames = 16384;
+
+// Per-encode progress tracked by input frames consumed. Tokens are generated
+// by Dart, so concurrent encodes (for example automatic transcoding after a
+// download while a manual batch runs) never share progress.
+struct EncodeProgress {
+    std::atomic<uint64_t> processedFrames{0};
+    std::atomic<uint64_t> totalFrames{0};
+};
+
+std::mutex g_progressMutex;
+std::unordered_map<jlong, std::shared_ptr<EncodeProgress>> g_progressRegistry;
+
+std::shared_ptr<EncodeProgress> registerProgress(jlong token) {
+    if (token == 0) return nullptr;
+    auto progress = std::make_shared<EncodeProgress>();
+    std::lock_guard<std::mutex> lock(g_progressMutex);
+    g_progressRegistry[token] = progress;
+    return progress;
+}
+
+void unregisterProgress(jlong token) {
+    if (token == 0) return;
+    std::lock_guard<std::mutex> lock(g_progressMutex);
+    g_progressRegistry.erase(token);
+}
+
+double lookupProgress(jlong token) {
+    std::lock_guard<std::mutex> lock(g_progressMutex);
+    const auto it = g_progressRegistry.find(token);
+    if (it == g_progressRegistry.end()) return -1.0;
+    const auto& progress = it->second;
+    const uint64_t total = progress->totalFrames.load();
+    if (total == 0) return 0.0;
+    const uint64_t processed = progress->processedFrames.load();
+    return std::clamp(
+        static_cast<double>(processed) / static_cast<double>(total),
+        0.0, 1.0);
+}
 
 inline uint16_t rd16(const uint8_t* p) {
     return static_cast<uint16_t>(p[0]) | (static_cast<uint16_t>(p[1]) << 8);
@@ -255,7 +297,8 @@ int verifyFlacFile(const char* path) {
 int encodeWavToFlac(const char* inputPath,
                     const char* outputPath,
                     int compressionLevel,
-                    int requestedThreads) {
+                    int requestedThreads,
+                    const std::shared_ptr<EncodeProgress>& progress) {
     WavInfo info;
     if (!parseWavPcmHeader(inputPath, info)) {
         LOGW("unsupported/ non-PCM WAV input, falling back: %s", inputPath);
@@ -292,6 +335,7 @@ int encodeWavToFlac(const char* inputPath,
     const int bits = info.bitsPerSample;
     const int channels = info.channels;
     const uint64_t totalFrames = info.dataBytes / static_cast<uint64_t>(info.blockAlign);
+    if (progress) progress->totalFrames.store(totalFrames);
     const int level = std::clamp(compressionLevel, 0, 12);
     const uint32_t threads = static_cast<uint32_t>(
         std::clamp(requestedThreads, 1, kMaxThreads));
@@ -356,6 +400,7 @@ int encodeWavToFlac(const char* inputPath,
             break;
         }
         framesRemaining -= frames;
+        if (progress) progress->processedFrames.fetch_add(frames);
     }
 
     const bool finished = FLAC__stream_encoder_finish(encoder);
@@ -396,13 +441,25 @@ Java_com_meteor_kikoeruflutter_FlacEncoder_nativeEncodeWavToFlac(
     jstring inputPath,
     jstring outputPath,
     jint compressionLevel,
-    jint threads) {
+    jint threads,
+    jlong progressToken) {
     const std::string input = jstringToUtf8(env, inputPath);
     const std::string output = jstringToUtf8(env, outputPath);
     if (input.empty() || output.empty()) return kResultEncodeFailed;
-    return encodeWavToFlac(input.c_str(), output.c_str(),
-                           static_cast<int>(compressionLevel),
-                           static_cast<int>(threads));
+    const auto progress = registerProgress(progressToken);
+    const int result = encodeWavToFlac(input.c_str(), output.c_str(),
+                                       static_cast<int>(compressionLevel),
+                                       static_cast<int>(threads), progress);
+    unregisterProgress(progressToken);
+    return result;
+}
+
+JNIEXPORT jdouble JNICALL
+Java_com_meteor_kikoeruflutter_FlacEncoder_nativeGetEncodeProgress(
+    JNIEnv* /*env*/,
+    jobject /*thiz*/,
+    jlong progressToken) {
+    return static_cast<jdouble>(lookupProgress(progressToken));
 }
 
 JNIEXPORT jint JNICALL

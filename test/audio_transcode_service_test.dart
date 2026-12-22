@@ -51,6 +51,67 @@ void main() {
     );
   });
 
+  group('transcode progress parsing', () {
+    test('parseFfmpegProgressLine reads out_time fields', () {
+      expect(
+        AudioTranscodeService.parseFfmpegProgressLine('out_time_us=30000000'),
+        30000,
+      );
+      expect(
+        AudioTranscodeService.parseFfmpegProgressLine('out_time_ms=1234567'),
+        1234,
+      );
+      expect(
+        AudioTranscodeService.parseFfmpegProgressLine(
+          'out_time=00:01:02.345000',
+        ),
+        62345,
+      );
+      expect(
+        AudioTranscodeService.parseFfmpegProgressLine('progress=continue'),
+        isNull,
+      );
+      expect(
+        AudioTranscodeService.parseFfmpegProgressLine('out_time_us=N/A'),
+        isNull,
+      );
+    });
+
+    test('parseFfmpegDurationMs reads ffmpeg stderr duration', () {
+      expect(
+        AudioTranscodeService.parseFfmpegDurationMs(
+          '  Duration: 00:01:02.34, start: 0.000000, bitrate: 1411 kb/s',
+        ),
+        62340,
+      );
+      expect(
+        AudioTranscodeService.parseFfmpegDurationMs('Duration: N/A'),
+        isNull,
+      );
+    });
+
+    test('parseFlacPercents reads all flac CLI progress values in order', () {
+      expect(
+        AudioTranscodeService.parseFlacPercents(
+          'x.wav: 28% complete, ratio=0.087',
+        ),
+        [28],
+      );
+      expect(
+        AudioTranscodeService.parseFlacPercents(
+          'x.wav: 28% complete, ratio=0.087\b\b58% complete, ratio=0.087',
+        ),
+        [28, 58],
+      );
+      expect(
+        AudioTranscodeService.parseFlacPercents(
+          'x.wav: wrote 100 bytes, ratio=0.5',
+        ),
+        isEmpty,
+      );
+    });
+  });
+
   test('listWavRelativePaths finds nested WAV files and skips dot files',
       () async {
     final workDir = await Directory.systemTemp.createTemp('zakoflu_scan_');
@@ -140,14 +201,21 @@ void main() {
     ]);
     expect(generated.exitCode, 0, reason: generated.stderr.toString());
     final originalSize = await track.length();
+    final progressValues = <double>[];
 
     final result = await service.transcodeFileInPlace(
       workDir: workDir,
       relativePath: '01.wav',
       filePath: track.path,
       format: TranscodeFormat.flac,
+      onProgress: progressValues.add,
     );
     expect(result.success, isTrue, reason: result.detail);
+    expect(progressValues, isNotEmpty);
+    expect(progressValues.last, 1.0);
+    for (var i = 1; i < progressValues.length; i++) {
+      expect(progressValues[i], greaterThanOrEqualTo(progressValues[i - 1]));
+    }
     expect(p.basename(track.path), '01.wav');
     expect(await track.exists(), isTrue);
     final convertedSize = await track.length();

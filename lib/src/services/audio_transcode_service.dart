@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -161,6 +162,67 @@ class AudioTranscodeService {
     }
   }
 
+  /// Parses one line of `ffmpeg -progress pipe:1` output into the elapsed
+  /// output time in milliseconds. Returns null for unrelated lines.
+  static int? parseFfmpegProgressLine(String line) {
+    final trimmed = line.trim();
+    const usPrefix = 'out_time_us=';
+    const msPrefix = 'out_time_ms=';
+    const timePrefix = 'out_time=';
+    if (trimmed.startsWith(usPrefix)) {
+      final value = int.tryParse(trimmed.substring(usPrefix.length));
+      return value == null || value < 0 ? null : value ~/ 1000;
+    }
+    if (trimmed.startsWith(msPrefix)) {
+      // ffmpeg historically reports microseconds in out_time_ms as well.
+      final value = int.tryParse(trimmed.substring(msPrefix.length));
+      return value == null || value < 0 ? null : value ~/ 1000;
+    }
+    if (trimmed.startsWith(timePrefix)) {
+      final match = RegExp(r'^(\d+):(\d{2}):(\d{2})(?:\.(\d+))?$')
+          .firstMatch(trimmed.substring(timePrefix.length));
+      if (match == null) return null;
+      final hours = int.parse(match.group(1)!);
+      final minutes = int.parse(match.group(2)!);
+      final seconds = int.parse(match.group(3)!);
+      final fraction = match.group(4);
+      var millis = 0;
+      if (fraction != null && fraction.isNotEmpty) {
+        millis = int.parse('${fraction}000'.substring(0, 3));
+      }
+      return ((hours * 3600 + minutes * 60 + seconds) * 1000) + millis;
+    }
+    return null;
+  }
+
+  /// Parses the `Duration: HH:MM:SS.xx` field from ffmpeg stderr into
+  /// milliseconds. Returns null when the field is absent or unset (`N/A`).
+  static int? parseFfmpegDurationMs(String text) {
+    final match = RegExp(r'Duration:\s*(\d+):(\d{2}):(\d{2})(?:\.(\d+))?')
+        .firstMatch(text);
+    if (match == null) return null;
+    final hours = int.parse(match.group(1)!);
+    final minutes = int.parse(match.group(2)!);
+    final seconds = int.parse(match.group(3)!);
+    final fraction = match.group(4);
+    var millis = 0;
+    if (fraction != null && fraction.isNotEmpty) {
+      millis = int.parse('${fraction}000'.substring(0, 3));
+    }
+    return ((hours * 3600 + minutes * 60 + seconds) * 1000) + millis;
+  }
+
+  /// Returns every `NN% complete` percentage printed by the flac CLI in
+  /// [text], in order of appearance.
+  static List<int> parseFlacPercents(String text) {
+    final percents = <int>[];
+    for (final match in RegExp(r'(\d{1,3})%\s*complete').allMatches(text)) {
+      final value = int.tryParse(match.group(1)!);
+      if (value != null) percents.add(value);
+    }
+    return percents;
+  }
+
   /// Lists work-relative paths of all WAV files under [workDir].
   Future<List<String>> listWavRelativePaths(Directory workDir) async {
     final result = <String>[];
@@ -320,6 +382,12 @@ class AudioTranscodeService {
       );
     }
 
+    final probe = await _integrity.probeAudio(filePath);
+    final durationSeconds = probe?.duration;
+    final durationMs = durationSeconds != null && durationSeconds > 0
+        ? (durationSeconds * 1000).round()
+        : null;
+
     final stamp = DateTime.now().microsecondsSinceEpoch;
     final extension = format == TranscodeFormat.flac ? 'flac' : 'm4a';
     final tempPath = p.join(
@@ -334,6 +402,7 @@ class AudioTranscodeService {
         output: tempPath,
         format: format,
         inputLength: originalSize,
+        durationMs: durationMs,
         sourceCodec: sourceCodec,
         onProgress: onProgress,
       );
@@ -359,6 +428,10 @@ class AudioTranscodeService {
           originalSize: originalSize,
         );
       }
+
+      // Encoding itself is done; the verification below has no finer progress
+      // to report, so mark the file complete before it runs.
+      onProgress?.call(1.0);
 
       final outputVerify = await _integrity.verifyFile(tempPath);
       if (!outputVerify.success) {
@@ -466,6 +539,7 @@ class AudioTranscodeService {
     required String output,
     required TranscodeFormat format,
     required int inputLength,
+    required int? durationMs,
     required String? sourceCodec,
     void Function(double progress)? onProgress,
   }) async {
@@ -474,7 +548,6 @@ class AudioTranscodeService {
         final nativeError = await _encodeAndroidLibFlac(
           input: input,
           output: output,
-          inputLength: inputLength,
           onProgress: onProgress,
         );
         if (nativeError == null) return null;
@@ -487,6 +560,7 @@ class AudioTranscodeService {
         final flacError = await _encodeDesktopFlac(
           input: input,
           output: output,
+          onProgress: onProgress,
         );
         if (flacError == null) return null;
         await _deleteQuietly(File(output));
@@ -502,6 +576,7 @@ class AudioTranscodeService {
         output: output,
         format: format,
         inputLength: inputLength,
+        durationMs: durationMs,
         onProgress: onProgress,
       );
     }
@@ -509,6 +584,7 @@ class AudioTranscodeService {
       input: input,
       output: output,
       format: format,
+      durationMs: durationMs,
       onProgress: onProgress,
     );
   }
@@ -516,20 +592,30 @@ class AudioTranscodeService {
   Future<String?> _encodeAndroidLibFlac({
     required String input,
     required String output,
-    required int inputLength,
     void Function(double progress)? onProgress,
   }) async {
+    final progressToken = DateTime.now().microsecondsSinceEpoch;
     Timer? progressTimer;
-    if (onProgress != null && inputLength > 0) {
-      progressTimer = Timer.periodic(const Duration(milliseconds: 200), (_) {
+    var pollInFlight = false;
+    if (onProgress != null) {
+      progressTimer = Timer.periodic(const Duration(milliseconds: 200), (_) async {
+        if (pollInFlight) return;
+        pollInFlight = true;
         try {
-          final outputFile = File(output);
-          if (!outputFile.existsSync()) return;
-          final length = outputFile.lengthSync();
-          if (length > 0) {
-            onProgress((length / inputLength).clamp(0.0, 1.0));
+          final value = await _flacChannel.invokeMethod<num>(
+            'getEncodeProgress',
+            {'token': progressToken},
+          );
+          final progress = value?.toDouble() ?? -1;
+          if (progress >= 0) {
+            onProgress(progress.clamp(0.0, 1.0));
           }
-        } catch (_) {}
+        } catch (_) {
+          // Progress polling is best-effort; encode completion still reports
+          // 100% from the caller.
+        } finally {
+          pollInFlight = false;
+        }
       });
     }
     try {
@@ -539,6 +625,7 @@ class AudioTranscodeService {
         'output': output,
         'compressionLevel': flacCompressionLevel,
         'threads': threads,
+        'token': progressToken,
       });
       final outputFile = File(output);
       if (result == 0 &&
@@ -574,11 +661,11 @@ class AudioTranscodeService {
   Future<String?> _encodeDesktopFlac({
     required String input,
     required String output,
+    void Function(double progress)? onProgress,
   }) async {
     try {
       final threads = math.max(1, math.min(4, Platform.numberOfProcessors));
       final args = [
-        '-s',
         '-f',
         '-$flacCompressionLevel',
         '-j',
@@ -591,9 +678,22 @@ class AudioTranscodeService {
       final process = await Process.start('flac', args);
       final stderrBuffer = StringBuffer();
       final stdoutDone = process.stdout.drain<void>();
+      var progressTail = '';
+      var lastReportedPercent = -1;
       final stderrDone = process.stderr
           .transform(const SystemEncoding().decoder)
-          .listen(stderrBuffer.write)
+          .listen((chunk) {
+            stderrBuffer.write(chunk);
+            if (onProgress == null) return;
+            final text = progressTail + chunk;
+            for (final percent in parseFlacPercents(text)) {
+              if (percent == lastReportedPercent) continue;
+              lastReportedPercent = percent;
+              onProgress((percent / 100).clamp(0.0, 1.0));
+            }
+            progressTail =
+                text.length > 64 ? text.substring(text.length - 64) : text;
+          })
           .asFuture<void>();
       final exitCode = await process.exitCode;
       await stdoutDone;
@@ -636,12 +736,16 @@ class AudioTranscodeService {
     required String input,
     required String output,
     required TranscodeFormat format,
+    int? durationMs,
     void Function(double progress)? onProgress,
   }) async {
     try {
       final args = [
         '-hide_banner',
         '-nostdin',
+        '-nostats',
+        '-progress',
+        'pipe:1',
         ...buildFfmpegArgs(format, input, output),
       ];
       _log.info(
@@ -653,7 +757,20 @@ class AudioTranscodeService {
         args,
       );
       final stderrBuffer = StringBuffer();
-      final stdoutDone = process.stdout.drain<void>();
+      var totalMs = durationMs;
+      final stdoutDone = process.stdout
+          .transform(const SystemEncoding().decoder)
+          .transform(const LineSplitter())
+          .listen((line) {
+            if (onProgress == null) return;
+            final total =
+                totalMs ?? parseFfmpegDurationMs(stderrBuffer.toString());
+            if (total == null || total <= 0) return;
+            totalMs = total;
+            final elapsedMs = parseFfmpegProgressLine(line);
+            if (elapsedMs == null) return;
+            onProgress((elapsedMs / total).clamp(0.0, 1.0));
+          }).asFuture<void>();
       final stderrDone = process.stderr
           .transform(const SystemEncoding().decoder)
           .listen(stderrBuffer.write)
@@ -693,6 +810,7 @@ class AudioTranscodeService {
     required String output,
     required TranscodeFormat format,
     required int inputLength,
+    int? durationMs,
     void Function(double progress)? onProgress,
   }) async {
     try {
@@ -708,7 +826,15 @@ class AudioTranscodeService {
         },
         (log) {},
         (statistics) {
-          if (onProgress == null || inputLength <= 0) return;
+          if (onProgress == null) return;
+          if (durationMs != null && durationMs > 0) {
+            final elapsedMs = statistics.getTime();
+            if (elapsedMs > 0) {
+              onProgress((elapsedMs / durationMs).clamp(0.0, 1.0));
+            }
+            return;
+          }
+          if (inputLength <= 0) return;
           final size = statistics.getSize();
           if (size > 0) {
             onProgress((size / inputLength).clamp(0.0, 1.0));
