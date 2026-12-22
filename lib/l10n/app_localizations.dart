@@ -6960,6 +6960,18 @@ abstract class S {
   /// **'Transcoding…'**
   String get transcodeInProgress;
 
+  /// No description provided for @transcodeCancelling.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelling…'**
+  String get transcodeCancelling;
+
+  /// No description provided for @transcodeCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcoding cancelled'**
+  String get transcodeCancelled;
+
   /// No description provided for @transcodeCompleted.
   ///
   /// In en, this message translates to:

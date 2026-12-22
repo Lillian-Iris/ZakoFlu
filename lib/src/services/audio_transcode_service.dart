@@ -25,6 +25,47 @@ enum TranscodeError {
   outputVerificationFailed,
   replaceFailed,
   markerFailed,
+  cancelled,
+}
+
+/// Cooperative cancellation for a manual transcode batch.
+///
+/// Encoders register listeners that abort their process / native session;
+/// [isCancelled] is also checked between pipeline stages.
+class TranscodeCancelToken {
+  bool _cancelled = false;
+  final List<void Function()> _listeners = [];
+
+  bool get isCancelled => _cancelled;
+
+  void cancel() {
+    if (_cancelled) return;
+    _cancelled = true;
+    final listeners = List<void Function()>.of(_listeners);
+    _listeners.clear();
+    for (final listener in listeners) {
+      try {
+        listener();
+      } catch (_) {
+        // Abort callbacks are best-effort; the pipeline checks isCancelled at
+        // the next safe point.
+      }
+    }
+  }
+
+  void addListener(void Function() listener) {
+    if (_cancelled) {
+      try {
+        listener();
+      } catch (_) {}
+      return;
+    }
+    _listeners.add(listener);
+  }
+
+  void removeListener(void Function() listener) {
+    _listeners.remove(listener);
+  }
 }
 
 class TranscodeResult {
@@ -79,14 +120,16 @@ class TranscodeBatchSummary {
     required this.successCount,
     required this.failureCount,
     this.lastError,
+    this.cancelled = false,
   });
 
   final int total;
   final int successCount;
   final int failureCount;
   final String? lastError;
+  final bool cancelled;
 
-  bool get allSucceeded => failureCount == 0;
+  bool get allSucceeded => !cancelled && failureCount == 0;
 }
 
 /// Converts downloaded WAV files in place, keeping the original file name and
@@ -98,7 +141,7 @@ class TranscodeBatchSummary {
 /// 2. replace the original file atomically (backup -> rename -> delete backup);
 /// 3. record the real codec and converted size in the work marker file.
 ///
-/// Failure at any step leaves the original WAV untouched.
+/// Failure or cancellation at any step leaves the original WAV untouched.
 class AudioTranscodeService {
   AudioTranscodeService._();
 
@@ -265,7 +308,11 @@ class AudioTranscodeService {
     required String filePath,
     required TranscodeFormat format,
     void Function(double progress)? onProgress,
+    TranscodeCancelToken? cancelToken,
   }) async {
+    if (cancelToken?.isCancelled ?? false) {
+      return TranscodeResult.failure(TranscodeError.cancelled);
+    }
     if (format == TranscodeFormat.none) {
       return TranscodeResult.failure(TranscodeError.unsupportedFormat);
     }
@@ -290,6 +337,12 @@ class AudioTranscodeService {
       );
     }
 
+    TranscodeResult cancelledResult() => TranscodeResult.failure(
+          TranscodeError.cancelled,
+          originalSize: originalSize,
+          format: format,
+        );
+
     final normalizedRelativePath =
         TranscodeMarkerService.normalizeRelativePath(relativePath);
     final existingMarker =
@@ -309,10 +362,13 @@ class AudioTranscodeService {
       );
     }
 
+    if (cancelToken?.isCancelled ?? false) return cancelledResult();
+
     // Some files have a .wav suffix but actually contain AAC/ALAC/FLAC/MP4
     // data. Detect the real content so we neither feed non-PCM input to
     // libFLAC nor re-encode a file that is already in the target codec.
     final sourceCodec = await _integrity.detectAudioCodec(filePath);
+    if (cancelToken?.isCancelled ?? false) return cancelledResult();
     if (_matchesTargetCodec(sourceCodec, format)) {
       final verify = await _integrity.verifyFile(filePath);
       if (!verify.success) {
@@ -327,6 +383,7 @@ class AudioTranscodeService {
           format: format,
         );
       }
+      if (cancelToken?.isCancelled ?? false) return cancelledResult();
       _log.info(
         '[Transcode] 跳过已是目标编码的文件: $relativePath '
         '检测编码=${sourceCodec ?? 'unknown'} 目标=${format.displayName}',
@@ -374,6 +431,7 @@ class AudioTranscodeService {
         format: format,
       );
     }
+    if (cancelToken?.isCancelled ?? false) return cancelledResult();
 
     if (!await isAvailable()) {
       return TranscodeResult.failure(
@@ -387,6 +445,7 @@ class AudioTranscodeService {
     final durationMs = durationSeconds != null && durationSeconds > 0
         ? (durationSeconds * 1000).round()
         : null;
+    if (cancelToken?.isCancelled ?? false) return cancelledResult();
 
     final stamp = DateTime.now().microsecondsSinceEpoch;
     final extension = format == TranscodeFormat.flac ? 'flac' : 'm4a';
@@ -405,7 +464,14 @@ class AudioTranscodeService {
         durationMs: durationMs,
         sourceCodec: sourceCodec,
         onProgress: onProgress,
+        cancelToken: cancelToken,
       );
+
+      if (cancelToken?.isCancelled ?? false) {
+        await _deleteQuietly(tempFile);
+        _log.info('[Transcode] 已取消转码: $relativePath', tag: 'Transcode');
+        return cancelledResult();
+      }
 
       if (encodeError != null) {
         await _deleteQuietly(tempFile);
@@ -429,11 +495,20 @@ class AudioTranscodeService {
         );
       }
 
+      if (cancelToken?.isCancelled ?? false) {
+        await _deleteQuietly(tempFile);
+        return cancelledResult();
+      }
+
       // Encoding itself is done; the verification below has no finer progress
       // to report, so mark the file complete before it runs.
       onProgress?.call(1.0);
 
       final outputVerify = await _integrity.verifyFile(tempPath);
+      if (cancelToken?.isCancelled ?? false) {
+        await _deleteQuietly(tempFile);
+        return cancelledResult();
+      }
       if (!outputVerify.success) {
         await _deleteQuietly(tempFile);
         _log.error(
@@ -450,6 +525,10 @@ class AudioTranscodeService {
       }
 
       // Replace the original in place: keep the exact same file path / suffix.
+      if (cancelToken?.isCancelled ?? false) {
+        await _deleteQuietly(tempFile);
+        return cancelledResult();
+      }
       final backup = File(
         p.join(source.parent.path, '.zakoflu_orig_$stamp.bak'),
       );
@@ -485,6 +564,15 @@ class AudioTranscodeService {
           detail: 'replaced file missing',
           originalSize: originalSize,
         );
+      }
+
+      if (cancelToken?.isCancelled ?? false) {
+        await _restoreOriginal(backup, source);
+        _log.info(
+          '[Transcode] 取消转码，已恢复原文件: $relativePath',
+          tag: 'Transcode',
+        );
+        return cancelledResult();
       }
 
       final convertedSize = await replaced.length();
@@ -525,6 +613,9 @@ class AudioTranscodeService {
       );
     } catch (e) {
       await _deleteQuietly(tempFile);
+      if (cancelToken?.isCancelled ?? false) {
+        return cancelledResult();
+      }
       _log.error('[Transcode] 转码异常: $filePath: $e', tag: 'Transcode');
       return TranscodeResult.failure(
         TranscodeError.encodeFailed,
@@ -542,15 +633,19 @@ class AudioTranscodeService {
     required int? durationMs,
     required String? sourceCodec,
     void Function(double progress)? onProgress,
+    TranscodeCancelToken? cancelToken,
   }) async {
+    if (cancelToken?.isCancelled ?? false) return 'cancelled';
     if (format == TranscodeFormat.flac && _isPcmSourceCodec(sourceCodec)) {
       if (Platform.isAndroid) {
         final nativeError = await _encodeAndroidLibFlac(
           input: input,
           output: output,
           onProgress: onProgress,
+          cancelToken: cancelToken,
         );
         if (nativeError == null) return null;
+        if (cancelToken?.isCancelled ?? false) return 'cancelled';
         await _deleteQuietly(File(output));
         _log.warning(
           '[Transcode] libFLAC 失败，回退 ffmpeg-kit: $input: $nativeError',
@@ -561,8 +656,10 @@ class AudioTranscodeService {
           input: input,
           output: output,
           onProgress: onProgress,
+          cancelToken: cancelToken,
         );
         if (flacError == null) return null;
+        if (cancelToken?.isCancelled ?? false) return 'cancelled';
         await _deleteQuietly(File(output));
         _log.warning(
           '[Transcode] flac CLI 失败，回退 ffmpeg: $input: $flacError',
@@ -570,6 +667,7 @@ class AudioTranscodeService {
         );
       }
     }
+    if (cancelToken?.isCancelled ?? false) return 'cancelled';
     if (Platform.isAndroid) {
       return _encodeAndroid(
         input: input,
@@ -578,6 +676,7 @@ class AudioTranscodeService {
         inputLength: inputLength,
         durationMs: durationMs,
         onProgress: onProgress,
+        cancelToken: cancelToken,
       );
     }
     return _encodeDesktop(
@@ -586,6 +685,7 @@ class AudioTranscodeService {
       format: format,
       durationMs: durationMs,
       onProgress: onProgress,
+      cancelToken: cancelToken,
     );
   }
 
@@ -593,8 +693,10 @@ class AudioTranscodeService {
     required String input,
     required String output,
     void Function(double progress)? onProgress,
+    TranscodeCancelToken? cancelToken,
   }) async {
     final progressToken = DateTime.now().microsecondsSinceEpoch;
+    if (cancelToken?.isCancelled ?? false) return 'libFLAC cancelled';
     Timer? progressTimer;
     var pollInFlight = false;
     if (onProgress != null) {
@@ -618,6 +720,14 @@ class AudioTranscodeService {
         }
       });
     }
+    void abort() {
+      unawaited(
+        _flacChannel
+            .invokeMethod<void>('cancelEncode', {'token': progressToken})
+            .catchError((_) {}),
+      );
+    }
+    cancelToken?.addListener(abort);
     try {
       final threads = math.max(1, math.min(4, Platform.numberOfProcessors));
       final result = await _flacChannel.invokeMethod<int>('encodeFlac', {
@@ -627,6 +737,9 @@ class AudioTranscodeService {
         'threads': threads,
         'token': progressToken,
       });
+      if (result == 3 || (cancelToken?.isCancelled ?? false)) {
+        return 'libFLAC cancelled';
+      }
       final outputFile = File(output);
       if (result == 0 &&
           await outputFile.exists() &&
@@ -641,6 +754,7 @@ class AudioTranscodeService {
     } catch (e) {
       return '$e';
     } finally {
+      cancelToken?.removeListener(abort);
       progressTimer?.cancel();
     }
   }
@@ -662,8 +776,10 @@ class AudioTranscodeService {
     required String input,
     required String output,
     void Function(double progress)? onProgress,
+    TranscodeCancelToken? cancelToken,
   }) async {
     try {
+      if (cancelToken?.isCancelled ?? false) return 'cancelled';
       final threads = math.max(1, math.min(4, Platform.numberOfProcessors));
       final args = [
         '-f',
@@ -676,40 +792,51 @@ class AudioTranscodeService {
       ];
       _log.info('[Transcode] flac ${args.join(' ')}', tag: 'Transcode');
       final process = await Process.start('flac', args);
-      final stderrBuffer = StringBuffer();
-      final stdoutDone = process.stdout.drain<void>();
-      var progressTail = '';
-      var lastReportedPercent = -1;
-      final stderrDone = process.stderr
-          .transform(const SystemEncoding().decoder)
-          .listen((chunk) {
-            stderrBuffer.write(chunk);
-            if (onProgress == null) return;
-            final text = progressTail + chunk;
-            for (final percent in parseFlacPercents(text)) {
-              if (percent == lastReportedPercent) continue;
-              lastReportedPercent = percent;
-              onProgress((percent / 100).clamp(0.0, 1.0));
-            }
-            progressTail =
-                text.length > 64 ? text.substring(text.length - 64) : text;
-          })
-          .asFuture<void>();
-      final exitCode = await process.exitCode;
-      await stdoutDone;
-      try {
-        await stderrDone;
-      } catch (_) {}
-      final outputFile = File(output);
-      if (exitCode == 0 &&
-          await outputFile.exists() &&
-          await outputFile.length() > 0) {
-        return null;
+      void abort() {
+        try {
+          process.kill();
+        } catch (_) {}
       }
-      final stderrText = stderrBuffer.toString().trim();
-      return stderrText.isEmpty
-          ? 'flac exited with code $exitCode'
-          : stderrText;
+      cancelToken?.addListener(abort);
+      try {
+        final stderrBuffer = StringBuffer();
+        final stdoutDone = process.stdout.drain<void>();
+        var progressTail = '';
+        var lastReportedPercent = -1;
+        final stderrDone = process.stderr
+            .transform(const SystemEncoding().decoder)
+            .listen((chunk) {
+              stderrBuffer.write(chunk);
+              if (onProgress == null) return;
+              final text = progressTail + chunk;
+              for (final percent in parseFlacPercents(text)) {
+                if (percent == lastReportedPercent) continue;
+                lastReportedPercent = percent;
+                onProgress((percent / 100).clamp(0.0, 1.0));
+              }
+              progressTail =
+                  text.length > 64 ? text.substring(text.length - 64) : text;
+            })
+            .asFuture<void>();
+        final exitCode = await process.exitCode;
+        await stdoutDone;
+        try {
+          await stderrDone;
+        } catch (_) {}
+        if (cancelToken?.isCancelled ?? false) return 'cancelled';
+        final outputFile = File(output);
+        if (exitCode == 0 &&
+            await outputFile.exists() &&
+            await outputFile.length() > 0) {
+          return null;
+        }
+        final stderrText = stderrBuffer.toString().trim();
+        return stderrText.isEmpty
+            ? 'flac exited with code $exitCode'
+            : stderrText;
+      } finally {
+        cancelToken?.removeListener(abort);
+      }
     } on ProcessException catch (e) {
       return 'flac not found: ${e.message}';
     } catch (e) {
@@ -738,8 +865,10 @@ class AudioTranscodeService {
     required TranscodeFormat format,
     int? durationMs,
     void Function(double progress)? onProgress,
+    TranscodeCancelToken? cancelToken,
   }) async {
     try {
+      if (cancelToken?.isCancelled ?? false) return 'cancelled';
       final args = [
         '-hide_banner',
         '-nostdin',
@@ -756,48 +885,59 @@ class AudioTranscodeService {
         'ffmpeg',
         args,
       );
-      final stderrBuffer = StringBuffer();
-      var totalMs = durationMs;
-      final stdoutDone = process.stdout
-          .transform(const SystemEncoding().decoder)
-          .transform(const LineSplitter())
-          .listen((line) {
-            if (onProgress == null) return;
-            final total =
-                totalMs ?? parseFfmpegDurationMs(stderrBuffer.toString());
-            if (total == null || total <= 0) return;
-            totalMs = total;
-            final elapsedMs = parseFfmpegProgressLine(line);
-            if (elapsedMs == null) return;
-            onProgress((elapsedMs / total).clamp(0.0, 1.0));
-          }).asFuture<void>();
-      final stderrDone = process.stderr
-          .transform(const SystemEncoding().decoder)
-          .listen(stderrBuffer.write)
-          .asFuture<void>();
-      final exitCode = await process.exitCode;
-      await stdoutDone;
+      void abort() {
+        try {
+          process.kill();
+        } catch (_) {}
+      }
+      cancelToken?.addListener(abort);
       try {
-        await stderrDone;
-      } catch (_) {
-        // Ignore stderr decoding issues; exit code still decides success.
+        final stderrBuffer = StringBuffer();
+        var totalMs = durationMs;
+        final stdoutDone = process.stdout
+            .transform(const SystemEncoding().decoder)
+            .transform(const LineSplitter())
+            .listen((line) {
+              if (onProgress == null) return;
+              final total =
+                  totalMs ?? parseFfmpegDurationMs(stderrBuffer.toString());
+              if (total == null || total <= 0) return;
+              totalMs = total;
+              final elapsedMs = parseFfmpegProgressLine(line);
+              if (elapsedMs == null) return;
+              onProgress((elapsedMs / total).clamp(0.0, 1.0));
+            }).asFuture<void>();
+        final stderrDone = process.stderr
+            .transform(const SystemEncoding().decoder)
+            .listen(stderrBuffer.write)
+            .asFuture<void>();
+        final exitCode = await process.exitCode;
+        await stdoutDone;
+        try {
+          await stderrDone;
+        } catch (_) {
+          // Ignore stderr decoding issues; exit code still decides success.
+        }
+        if (cancelToken?.isCancelled ?? false) return 'cancelled';
+        final outputFile = File(output);
+        if (exitCode == 0 &&
+            await outputFile.exists() &&
+            await outputFile.length() > 0) {
+          return null;
+        }
+        final lines = stderrBuffer
+            .toString()
+            .trim()
+            .split('\n')
+            .where((line) => line.trim().isNotEmpty)
+            .toList();
+        final tail = lines.length > 8
+            ? lines.sublist(lines.length - 8).join('\n')
+            : lines.join('\n');
+        return tail.isEmpty ? 'ffmpeg exited with code $exitCode' : tail;
+      } finally {
+        cancelToken?.removeListener(abort);
       }
-      final outputFile = File(output);
-      if (exitCode == 0 &&
-          await outputFile.exists() &&
-          await outputFile.length() > 0) {
-        return null;
-      }
-      final lines = stderrBuffer
-          .toString()
-          .trim()
-          .split('\n')
-          .where((line) => line.trim().isNotEmpty)
-          .toList();
-      final tail = lines.length > 8
-          ? lines.sublist(lines.length - 8).join('\n')
-          : lines.join('\n');
-      return tail.isEmpty ? 'ffmpeg exited with code $exitCode' : tail;
     } on ProcessException catch (e) {
       return 'ffmpeg not found: ${e.message}';
     } catch (e) {
@@ -812,14 +952,16 @@ class AudioTranscodeService {
     required int inputLength,
     int? durationMs,
     void Function(double progress)? onProgress,
+    TranscodeCancelToken? cancelToken,
   }) async {
     try {
+      if (cancelToken?.isCancelled ?? false) return 'cancelled';
       final command = buildFfmpegArgs(format, input, output)
           .map(_quotePath)
           .join(' ');
       _log.info('[Transcode] ffmpeg-kit $command', tag: 'Transcode');
       final completer = Completer<Session>();
-      FFmpegKit.executeAsync(
+      final sessionFuture = FFmpegKit.executeAsync(
         command,
         (session) {
           if (!completer.isCompleted) completer.complete(session);
@@ -841,16 +983,30 @@ class AudioTranscodeService {
           }
         },
       );
-      final session = await completer.future;
-      final returnCode = await session.getReturnCode();
-      final outputFile = File(output);
-      if (ReturnCode.isSuccess(returnCode) &&
-          await outputFile.exists() &&
-          await outputFile.length() > 0) {
-        return null;
+      void abort() {
+        unawaited(
+          sessionFuture
+              .then((session) => session.cancel())
+              .catchError((_) {}),
+        );
       }
-      return 'ffmpeg-kit failed (return code: $returnCode)';
+      cancelToken?.addListener(abort);
+      try {
+        final session = await completer.future;
+        final returnCode = await session.getReturnCode();
+        if (cancelToken?.isCancelled ?? false) return 'cancelled';
+        final outputFile = File(output);
+        if (ReturnCode.isSuccess(returnCode) &&
+            await outputFile.exists() &&
+            await outputFile.length() > 0) {
+          return null;
+        }
+        return 'ffmpeg-kit failed (return code: $returnCode)';
+      } finally {
+        cancelToken?.removeListener(abort);
+      }
     } catch (e) {
+      if (cancelToken?.isCancelled ?? false) return 'cancelled';
       return '$e';
     }
   }

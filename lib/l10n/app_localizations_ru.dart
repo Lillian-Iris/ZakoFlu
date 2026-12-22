@@ -3934,6 +3934,12 @@ class SRu extends S {
   String get transcodeInProgress => 'Преобразование…';
 
   @override
+  String get transcodeCancelling => 'Отмена…';
+
+  @override
+  String get transcodeCancelled => 'Преобразование отменено';
+
+  @override
   String get transcodeCompleted => 'Преобразование завершено';
 
   @override

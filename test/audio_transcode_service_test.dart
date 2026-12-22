@@ -112,6 +112,119 @@ void main() {
     });
   });
 
+  group('transcode cancellation', () {
+    test('cancel token notifies listeners once', () {
+      final token = TranscodeCancelToken();
+      var calls = 0;
+      token.addListener(() => calls++);
+
+      expect(token.isCancelled, isFalse);
+      token.cancel();
+      token.cancel();
+
+      expect(token.isCancelled, isTrue);
+      expect(calls, 1);
+    });
+
+    test('pre-cancelled token leaves the source untouched', () async {
+      final workDir = await Directory.systemTemp.createTemp('zakoflu_cancel_');
+      addTearDown(() async {
+        if (await workDir.exists()) await workDir.delete(recursive: true);
+      });
+      final track = File(p.join(workDir.path, '01.wav'));
+      final originalBytes = [1, 2, 3, 4];
+      await track.writeAsBytes(originalBytes);
+      final token = TranscodeCancelToken()..cancel();
+
+      final result = await AudioTranscodeService.instance.transcodeFileInPlace(
+        workDir: workDir,
+        relativePath: '01.wav',
+        filePath: track.path,
+        format: TranscodeFormat.flac,
+        cancelToken: token,
+      );
+
+      expect(result.success, isFalse);
+      expect(result.error, TranscodeError.cancelled);
+      expect(await track.readAsBytes(), originalBytes);
+      final leftovers = await workDir
+          .list()
+          .map((entity) => p.basename(entity.path))
+          .toList();
+      expect(
+        leftovers.where((name) =>
+            name.startsWith('.zakoflu_tmp_') ||
+            name.startsWith('.zakoflu_orig_')),
+        isEmpty,
+      );
+    });
+
+    test('cancelling during encoding restores the original WAV', () async {
+      final service = AudioTranscodeService.instance;
+      if (!Platform.isLinux) return;
+      if (!await service.isAvailable()) return;
+
+      final workDir =
+          await Directory.systemTemp.createTemp('zakoflu_cancel_encode_');
+      addTearDown(() async {
+        if (await workDir.exists()) await workDir.delete(recursive: true);
+      });
+      final track = File(p.join(workDir.path, 'long.wav'));
+      final generated = await Process.run('ffmpeg', [
+        '-hide_banner',
+        '-loglevel',
+        'error',
+        '-f',
+        'lavfi',
+        '-i',
+        'anoisesrc=color=pink:duration=600:sample_rate=48000',
+        '-ac',
+        '2',
+        '-c:a',
+        'pcm_u8',
+        track.path,
+      ]);
+      expect(generated.exitCode, 0, reason: generated.stderr.toString());
+      final originalLength = await track.length();
+
+      final token = TranscodeCancelToken();
+      var cancelRequested = false;
+      final result = await service.transcodeFileInPlace(
+        workDir: workDir,
+        relativePath: 'long.wav',
+        filePath: track.path,
+        format: TranscodeFormat.flac,
+        cancelToken: token,
+        onProgress: (progress) {
+          if (!cancelRequested && progress > 0) {
+            cancelRequested = true;
+            token.cancel();
+          }
+        },
+      );
+
+      expect(cancelRequested, isTrue);
+      expect(result.success, isFalse);
+      expect(result.error, TranscodeError.cancelled);
+      expect(await track.length(), originalLength);
+      final header = await track.openRead(0, 4).first;
+      expect(String.fromCharCodes(header), 'RIFF');
+      final marker =
+          await TranscodeMarkerService.instance.entryFor(workDir, 'long.wav');
+      expect(marker, isNull);
+      final leftovers = await workDir
+          .list()
+          .map((entity) => p.basename(entity.path))
+          .toList();
+      expect(
+        leftovers.where((name) =>
+            name.startsWith('.zakoflu_tmp_') ||
+            name.startsWith('.zakoflu_orig_')),
+        isEmpty,
+      );
+    });
+  });
+
   test('listWavRelativePaths finds nested WAV files and skips dot files',
       () async {
     final workDir = await Directory.systemTemp.createTemp('zakoflu_scan_');

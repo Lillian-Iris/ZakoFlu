@@ -17,6 +17,7 @@ import java.util.concurrent.Executors
  *    (0 = success, 1 = unsupported input/fallback to ffmpeg, other = error)
  *    An optional progress token tracks consumed input frames for getEncodeProgress.
  *  - getEncodeProgress(token) -> 0.0..1.0 while encoding, -1.0 when unknown
+ *  - cancelEncode(token) -> requests cancellation of the matching encode
  *  - verifyFlac(path) -> result code
  *    (0 = valid, 1 = not a native FLAC stream, 2 = decode/MD5 failure)
  */
@@ -45,6 +46,8 @@ object FlacEncoder {
     ): Int
 
     private external fun nativeGetEncodeProgress(progressToken: Long): Double
+
+    private external fun nativeCancelEncode(progressToken: Long)
 
     private external fun nativeVerifyFlac(path: String): Int
 
@@ -94,6 +97,17 @@ object FlacEncoder {
                         Log.e(TAG, "nativeGetEncodeProgress failed", t)
                         result.success(-1.0)
                     }
+                }
+                "cancelEncode" -> {
+                    val token = (call.argument<Number>("token") ?: 0L).toLong()
+                    if (nativeLoaded) {
+                        try {
+                            nativeCancelEncode(token)
+                        } catch (t: Throwable) {
+                            Log.e(TAG, "nativeCancelEncode failed", t)
+                        }
+                    }
+                    result.success(null)
                 }
                 "verifyFlac" -> {
                     val path = call.argument<String>("path")

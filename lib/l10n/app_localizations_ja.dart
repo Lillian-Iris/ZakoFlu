@@ -3803,6 +3803,12 @@ class SJa extends S {
   String get transcodeInProgress => '変換中…';
 
   @override
+  String get transcodeCancelling => 'キャンセル中…';
+
+  @override
+  String get transcodeCancelled => '変換をキャンセルしました';
+
+  @override
   String get transcodeCompleted => '変換が完了しました';
 
   @override

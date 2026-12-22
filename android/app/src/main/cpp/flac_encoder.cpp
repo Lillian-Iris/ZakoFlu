@@ -14,6 +14,7 @@
 #include <string>
 #include <sys/types.h>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 #define TAG "ZakoFlac"
@@ -27,6 +28,7 @@ namespace {
 constexpr int kResultOk = 0;
 constexpr int kResultUnsupported = 1;
 constexpr int kResultEncodeFailed = 2;
+constexpr int kResultCancelled = 3;
 constexpr int kMaxThreads = 8;
 constexpr size_t kChunkFrames = 16384;
 
@@ -36,15 +38,21 @@ constexpr size_t kChunkFrames = 16384;
 struct EncodeProgress {
     std::atomic<uint64_t> processedFrames{0};
     std::atomic<uint64_t> totalFrames{0};
+    std::atomic<bool> cancelled{false};
 };
 
 std::mutex g_progressMutex;
 std::unordered_map<jlong, std::shared_ptr<EncodeProgress>> g_progressRegistry;
+// Cancels that arrive before the native encode registered its token.
+std::unordered_set<jlong> g_cancelRequestedTokens;
 
 std::shared_ptr<EncodeProgress> registerProgress(jlong token) {
     if (token == 0) return nullptr;
     auto progress = std::make_shared<EncodeProgress>();
     std::lock_guard<std::mutex> lock(g_progressMutex);
+    if (g_cancelRequestedTokens.erase(token) > 0) {
+        progress->cancelled.store(true);
+    }
     g_progressRegistry[token] = progress;
     return progress;
 }
@@ -53,6 +61,18 @@ void unregisterProgress(jlong token) {
     if (token == 0) return;
     std::lock_guard<std::mutex> lock(g_progressMutex);
     g_progressRegistry.erase(token);
+    g_cancelRequestedTokens.erase(token);
+}
+
+void cancelProgress(jlong token) {
+    if (token == 0) return;
+    std::lock_guard<std::mutex> lock(g_progressMutex);
+    const auto it = g_progressRegistry.find(token);
+    if (it != g_progressRegistry.end()) {
+        it->second->cancelled.store(true);
+    } else {
+        g_cancelRequestedTokens.insert(token);
+    }
 }
 
 double lookupProgress(jlong token) {
@@ -378,8 +398,13 @@ int encodeWavToFlac(const char* inputPath,
     std::vector<FLAC__int32> pcm(kChunkFrames * static_cast<size_t>(channels));
     uint64_t framesRemaining = totalFrames;
     bool encoded = true;
+    bool cancelled = false;
 
     while (framesRemaining > 0 && encoded) {
+        if (progress && progress->cancelled.load()) {
+            cancelled = true;
+            break;
+        }
         const size_t frames =
             static_cast<size_t>(std::min<uint64_t>(kChunkFrames, framesRemaining));
         const size_t bytes = frames * static_cast<size_t>(info.blockAlign);
@@ -408,6 +433,11 @@ int encodeWavToFlac(const char* inputPath,
     fclose(input);
     // FLAC__stream_encoder_finish() owns and closes the FILE* passed to
     // FLAC__stream_encoder_init_FILE(); closing it here again fails with EBADF.
+    if (cancelled) {
+        std::remove(outputPath);
+        LOGI("libFLAC encode cancelled: %s", outputPath);
+        return kResultCancelled;
+    }
     if (!encoded || !finished) {
         std::remove(outputPath);
         LOGE("libFLAC encode failed (encoded=%d finished=%d)",
@@ -460,6 +490,14 @@ Java_com_meteor_kikoeruflutter_FlacEncoder_nativeGetEncodeProgress(
     jobject /*thiz*/,
     jlong progressToken) {
     return static_cast<jdouble>(lookupProgress(progressToken));
+}
+
+JNIEXPORT void JNICALL
+Java_com_meteor_kikoeruflutter_FlacEncoder_nativeCancelEncode(
+    JNIEnv* /*env*/,
+    jobject /*thiz*/,
+    jlong progressToken) {
+    cancelProgress(progressToken);
 }
 
 JNIEXPORT jint JNICALL

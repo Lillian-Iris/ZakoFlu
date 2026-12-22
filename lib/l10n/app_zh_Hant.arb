@@ -1270,6 +1270,8 @@
   "transcodeAction": "轉碼",
   "transcodeWorkWav": "轉碼本作品的 WAV",
   "transcodeInProgress": "正在轉碼…",
+  "transcodeCancelling": "正在取消…",
+  "transcodeCancelled": "已取消轉碼",
   "transcodeCompleted": "轉碼完成",
   "transcodeFailed": "轉碼失敗",
   "transcodeUnsupportedPlatform": "目前平台不支援轉碼",

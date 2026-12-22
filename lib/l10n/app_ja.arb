@@ -1270,6 +1270,8 @@
   "transcodeAction": "変換",
   "transcodeWorkWav": "この作品の WAV を変換",
   "transcodeInProgress": "変換中…",
+  "transcodeCancelling": "キャンセル中…",
+  "transcodeCancelled": "変換をキャンセルしました",
   "transcodeCompleted": "変換が完了しました",
   "transcodeFailed": "変換に失敗しました",
   "transcodeUnsupportedPlatform": "このプラットフォームでは変換できません",

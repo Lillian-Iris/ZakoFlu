@@ -1270,6 +1270,8 @@
   "transcodeAction": "Преобразовать",
   "transcodeWorkWav": "Преобразовать WAV этого произведения",
   "transcodeInProgress": "Преобразование…",
+  "transcodeCancelling": "Отмена…",
+  "transcodeCancelled": "Преобразование отменено",
   "transcodeCompleted": "Преобразование завершено",
   "transcodeFailed": "Ошибка преобразования",
   "transcodeUnsupportedPlatform": "Преобразование не поддерживается на этой платформе",

@@ -17,44 +17,72 @@ Future<TranscodeFormat?> showTranscodeFormatPickerDialog(
       : TranscodeFormat.flac;
   return showDialog<TranscodeFormat>(
     context: context,
-    builder: (dialogContext) {
-      final dialogL10n = S.of(dialogContext);
-      return AlertDialog(
-        title: Text(dialogL10n.transcodeSelectFormat),
-        contentPadding: const EdgeInsets.symmetric(vertical: 8),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final format in TranscodeFormat.targets)
-              SimpleDialogOption(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
-                onPressed: () => Navigator.of(dialogContext).pop(format),
-                child: Row(
-                  children: [
-                    Icon(
-                      format == selected
-                          ? Icons.radio_button_checked
-                          : Icons.radio_button_unchecked,
-                      size: 20,
-                      color: Theme.of(dialogContext).colorScheme.primary,
-                    ),
-                    const SizedBox(width: 12),
-                    Text(format.displayName),
-                  ],
-                ),
+    builder: (_) => _TranscodeFormatPickerDialog(initial: selected),
+  );
+}
+
+class _TranscodeFormatPickerDialog extends StatefulWidget {
+  const _TranscodeFormatPickerDialog({required this.initial});
+
+  final TranscodeFormat initial;
+
+  @override
+  State<_TranscodeFormatPickerDialog> createState() =>
+      _TranscodeFormatPickerDialogState();
+}
+
+class _TranscodeFormatPickerDialogState
+    extends State<_TranscodeFormatPickerDialog> {
+  late TranscodeFormat _selected = widget.initial;
+
+  @override
+  Widget build(BuildContext context) {
+    final dialogL10n = S.of(context);
+    return AlertDialog(
+      title: Text(dialogL10n.transcodeSelectFormat),
+      contentPadding: const EdgeInsets.symmetric(vertical: 8),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final format in TranscodeFormat.targets)
+            SimpleDialogOption(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+              onPressed: () => setState(() => _selected = format),
+              child: Row(
+                children: [
+                  Icon(
+                    format == _selected
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_unchecked,
+                    size: 20,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                  const SizedBox(width: 12),
+                  Text(format.displayName),
+                ],
               ),
+            ),
+        ],
+      ),
+      actionsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+      actions: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(_selected),
+              child: Text(dialogL10n.confirm),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(dialogL10n.cancel),
+            ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(dialogL10n.cancel),
-          ),
-        ],
-      );
-    },
-  );
+      ],
+    );
+  }
 }
 
 /// Runs an in-place transcoding batch inside a modal progress dialog and
@@ -101,6 +129,8 @@ class _TranscodeProgressDialogState extends State<TranscodeProgressDialog> {
   String? _lastError;
   String? _currentFile;
   double? _progress;
+  final TranscodeCancelToken _cancelToken = TranscodeCancelToken();
+  bool _cancelling = false;
 
   @override
   void initState() {
@@ -114,7 +144,7 @@ class _TranscodeProgressDialogState extends State<TranscodeProgressDialog> {
 
     final total = widget.relativePaths.length;
     for (var index = 0; index < total; index++) {
-      if (!mounted) return;
+      if (!mounted || _cancelToken.isCancelled) break;
       final relativePath = widget.relativePaths[index];
       setState(() {
         _currentFile = relativePath;
@@ -129,19 +159,25 @@ class _TranscodeProgressDialogState extends State<TranscodeProgressDialog> {
         relativePath: relativePath,
         filePath: filePath,
         format: widget.format,
+        cancelToken: _cancelToken,
         onProgress: (progress) {
           if (!mounted) return;
           setState(() => _progress = progress);
         },
       );
-      if (result.success) {
-        _successCount++;
-      } else {
-        _failureCount++;
-        _lastError = result.detail ?? result.error?.name;
+      final wasCancelled =
+          _cancelToken.isCancelled || result.error == TranscodeError.cancelled;
+      if (!wasCancelled) {
+        if (result.success) {
+          _successCount++;
+        } else {
+          _failureCount++;
+          _lastError = result.detail ?? result.error?.name;
+        }
+        _completed = index + 1;
+        if (mounted) setState(() {});
       }
-      _completed = index + 1;
-      if (mounted) setState(() {});
+      if (wasCancelled) break;
     }
 
     if (!mounted) return;
@@ -151,8 +187,21 @@ class _TranscodeProgressDialogState extends State<TranscodeProgressDialog> {
         successCount: _successCount,
         failureCount: _failureCount,
         lastError: _lastError,
+        cancelled: _cancelToken.isCancelled,
       ),
     );
+  }
+
+  void _requestCancel() {
+    if (_cancelling) return;
+    setState(() => _cancelling = true);
+    _cancelToken.cancel();
+  }
+
+  @override
+  void dispose() {
+    _cancelToken.cancel();
+    super.dispose();
   }
 
   @override
@@ -181,6 +230,14 @@ class _TranscodeProgressDialogState extends State<TranscodeProgressDialog> {
             LinearProgressIndicator(value: _progress),
           ],
         ),
+        actions: [
+          TextButton(
+            onPressed: _cancelling ? null : _requestCancel,
+            child: Text(
+              _cancelling ? l10n.transcodeCancelling : l10n.cancel,
+            ),
+          ),
+        ],
       ),
     );
   }

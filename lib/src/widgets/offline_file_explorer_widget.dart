@@ -618,7 +618,9 @@ class _OfflineFileExplorerWidgetState
     ref.read(transcodeRevisionProvider.notifier).state++;
     await _loadLocalFiles();
     if (!mounted) return;
-    if (summary.allSucceeded) {
+    if (summary.cancelled) {
+      SnackBarUtil.showInfo(context, l10n.transcodeCancelled);
+    } else if (summary.allSucceeded) {
       SnackBarUtil.showSuccess(
         context,
         '${l10n.transcodeCompleted} (${format.displayName})',
@@ -744,9 +746,7 @@ class _OfflineFileExplorerWidgetState
       onTranscode: AudioTranscodeService.instance.isPlatformSupported
           ? (item, parentPath) => _transcodeFile(item, parentPath)
           : null,
-      transcodedFormatLabel: marker == null
-          ? null
-          : '${S.of(context).transcodedBadge} ${marker.format.displayName}',
+      isTranscoded: marker != null,
       onLoadSubtitle: (item, _) => _loadLyricManually(item),
       onDelete: (item, parentPath) => _deleteFile(item, parentPath),
     );

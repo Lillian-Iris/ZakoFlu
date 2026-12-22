@@ -1580,6 +1580,8 @@
   "transcodeAction": "Transcode",
   "transcodeWorkWav": "Transcode WAV files in this work",
   "transcodeInProgress": "Transcoding…",
+  "transcodeCancelling": "Cancelling…",
+  "transcodeCancelled": "Transcoding cancelled",
   "transcodeCompleted": "Transcoding completed",
   "transcodeFailed": "Transcoding failed",
   "transcodeUnsupportedPlatform": "Transcoding is not supported on this platform",

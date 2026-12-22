@@ -3912,6 +3912,12 @@ class SEn extends S {
   String get transcodeInProgress => 'Transcoding…';
 
   @override
+  String get transcodeCancelling => 'Cancelling…';
+
+  @override
+  String get transcodeCancelled => 'Transcoding cancelled';
+
+  @override
   String get transcodeCompleted => 'Transcoding completed';
 
   @override

@@ -1313,6 +1313,8 @@
   "transcodeAction": "转码",
   "transcodeWorkWav": "转码本作品的 WAV",
   "transcodeInProgress": "正在转码…",
+  "transcodeCancelling": "正在取消…",
+  "transcodeCancelled": "已取消转码",
   "transcodeCompleted": "转码完成",
   "transcodeFailed": "转码失败",
   "transcodeUnsupportedPlatform": "当前平台不支持转码",

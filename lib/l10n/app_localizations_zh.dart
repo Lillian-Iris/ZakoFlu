@@ -3779,6 +3779,12 @@ class SZh extends S {
   String get transcodeInProgress => '正在转码…';
 
   @override
+  String get transcodeCancelling => '正在取消…';
+
+  @override
+  String get transcodeCancelled => '已取消转码';
+
+  @override
   String get transcodeCompleted => '转码完成';
 
   @override
@@ -7577,6 +7583,12 @@ class SZhHant extends SZh {
 
   @override
   String get transcodeInProgress => '正在轉碼…';
+
+  @override
+  String get transcodeCancelling => '正在取消…';
+
+  @override
+  String get transcodeCancelled => '已取消轉碼';
 
   @override
   String get transcodeCompleted => '轉碼完成';

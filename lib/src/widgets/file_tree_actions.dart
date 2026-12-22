@@ -18,7 +18,7 @@ class FileTreeActions extends StatelessWidget {
     this.onPreviewPdf,
     this.onDelete,
     this.onTranscode,
-    this.transcodedFormatLabel,
+    this.isTranscoded = false,
     this.showPlaybackActions = true,
     this.showPreviewActions = true,
     this.showDeleteAction = false,
@@ -34,8 +34,8 @@ class FileTreeActions extends StatelessWidget {
   final FileTreeActionHandler? onDelete;
   final FileTreeActionHandler? onTranscode;
 
-  /// Non-null when the file was transcoded in place; holds e.g. "Transcoded FLAC".
-  final String? transcodedFormatLabel;
+  /// Hides the per-file transcode action once the file is already transcoded.
+  final bool isTranscoded;
   final bool showPlaybackActions;
   final bool showPreviewActions;
   final bool showDeleteAction;
@@ -68,18 +68,14 @@ class FileTreeActions extends StatelessWidget {
           tooltip: S.of(context).preview,
           iconSize: 20,
         ),
-      if (onTranscode != null && _isWavAudio(item, entry.originalTitle))
+      if (onTranscode != null &&
+          _isWavAudio(item, entry.originalTitle) &&
+          !isTranscoded)
         IconButton(
           onPressed: () => onTranscode?.call(item, entry.parentPath),
-          icon: Icon(
-            transcodedFormatLabel != null
-                ? Icons.check_circle_outline
-                : Icons.graphic_eq,
-          ),
-          color: transcodedFormatLabel != null
-              ? Colors.amber.shade700
-              : Colors.teal,
-          tooltip: transcodedFormatLabel ?? S.of(context).transcodeAction,
+          icon: const Icon(Icons.graphic_eq),
+          color: Colors.teal,
+          tooltip: S.of(context).transcodeAction,
           iconSize: 20,
         ),
       if (showDeleteAction && onDelete != null)

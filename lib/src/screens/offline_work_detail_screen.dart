@@ -231,7 +231,9 @@ class _OfflineWorkDetailScreenState
     if (summary == null || !mounted) return;
 
     ref.read(transcodeRevisionProvider.notifier).state++;
-    if (summary.allSucceeded) {
+    if (summary.cancelled) {
+      SnackBarUtil.showInfo(context, l10n.transcodeCancelled);
+    } else if (summary.allSucceeded) {
       SnackBarUtil.showSuccess(
         context,
         '${l10n.transcodeCompleted} (${format.displayName})',

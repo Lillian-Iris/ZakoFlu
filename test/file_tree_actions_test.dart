@@ -128,5 +128,59 @@ void main() {
       await tester.tap(find.byIcon(Icons.delete_outline));
       expect(deletedTitle, 'archive.zip');
     });
+
+    testWidgets('renders transcode action for WAV files', (tester) async {
+      var transcoded = false;
+
+      await tester.pumpWidget(
+        _testApp(
+          FileTreeActions(
+            entry: _entry(
+              item: {
+                'type': 'audio',
+                'title': 'track01.wav',
+                'hash': 'audio',
+              },
+            ),
+            showPlaybackActions: false,
+            showPreviewActions: false,
+            onTranscode: (_, __) {
+              transcoded = true;
+            },
+          ),
+        ),
+      );
+
+      expect(find.byIcon(Icons.graphic_eq), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.graphic_eq));
+      expect(transcoded, isTrue);
+    });
+
+    testWidgets('hides transcode action for already transcoded WAV files',
+        (tester) async {
+      await tester.pumpWidget(
+        _testApp(
+          FileTreeActions(
+            entry: _entry(
+              item: {
+                'type': 'audio',
+                'title': 'track01.wav',
+                'hash': 'audio',
+              },
+            ),
+            showPlaybackActions: false,
+            showPreviewActions: false,
+            showDeleteAction: true,
+            onTranscode: (_, __) {},
+            onDelete: (_, __) {},
+            isTranscoded: true,
+          ),
+        ),
+      );
+
+      expect(find.byIcon(Icons.graphic_eq), findsNothing);
+      expect(find.byIcon(Icons.check_circle_outline), findsNothing);
+      expect(find.byIcon(Icons.delete_outline), findsOneWidget);
+    });
   });
 }
