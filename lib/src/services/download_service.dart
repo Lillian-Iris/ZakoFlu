@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 import '../models/download_task.dart';
 import '../models/transcode_format.dart';
 import '../utils/file_icon_utils.dart';
+import '../utils/transcode_size_display.dart';
 import 'audio_integrity_service.dart';
 import 'audio_transcode_service.dart';
 import 'cache_service.dart';
@@ -915,6 +916,9 @@ class DownloadService {
         relativePath: baseTask.fileName,
         filePath: filePath,
         format: format,
+        originalSizeHint: TranscodeSizeDisplay.originalSizesFromWorkMetadata(
+          baseTask.workMetadata,
+        )[DownloadFilePathService.normalizeRelativePath(baseTask.fileName)],
       );
       final after = findCurrent() ?? current;
       if (result.success) {

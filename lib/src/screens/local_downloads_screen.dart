@@ -12,10 +12,13 @@ import '../models/work.dart';
 import '../services/download_service.dart';
 import '../services/log_service.dart';
 import '../services/storage_service.dart';
+import '../services/transcode_marker_service.dart';
 import '../utils/string_utils.dart';
+import '../utils/transcode_size_display.dart';
 import '../utils/snackbar_util.dart';
 import '../utils/scroll_optimization.dart';
 import '../providers/auth_provider.dart';
+import '../providers/transcode_provider.dart';
 import '../widgets/sort_dialog.dart';
 import 'offline_work_detail_screen.dart';
 import '../widgets/privacy_blur_cover.dart';
@@ -60,6 +63,8 @@ class _LocalDownloadsScreenState extends ConsumerState<LocalDownloadsScreen>
   // 排序相关
   SortOrder _sortOrder = SortOrder.downloadDate;
   SortDirection _sortDirection = SortDirection.desc;
+  final Map<String, Future<Map<String, TranscodeMarkerEntry>>>
+      _transcodeMarkerCache = {};
 
   void _showSnackBarSafe(SnackBar snackBar) {
     if (!mounted) return;
@@ -258,7 +263,8 @@ class _LocalDownloadsScreenState extends ConsumerState<LocalDownloadsScreen>
 
   // 删除选中的作品
   Future<void> _deleteSelectedWorks(
-      Map<int, List<DownloadTask>> groupedTasks) async {
+    Map<int, List<DownloadTask>> groupedTasks,
+  ) async {
     if (_selectedWorkIds.isEmpty) return;
 
     final l10n = S.of(context);
@@ -309,17 +315,13 @@ class _LocalDownloadsScreenState extends ConsumerState<LocalDownloadsScreen>
             if (errorMessage != null && successCount > 0) {
               _showSnackBarSafe(
                 SnackBar(
-                    content:
-                        Text(l10n.deletedNOfTotal(successCount, totalCount))),
+                  content: Text(l10n.deletedNOfTotal(successCount, totalCount)),
+                ),
               );
             } else if (errorMessage != null) {
-              _showSnackBarSafe(
-                SnackBar(content: Text(errorMessage)),
-              );
+              _showSnackBarSafe(SnackBar(content: Text(errorMessage)));
             } else {
-              _showSnackBarSafe(
-                SnackBar(content: Text(l10n.deleted)),
-              );
+              _showSnackBarSafe(SnackBar(content: Text(l10n.deleted)));
             }
           }
         });
@@ -345,10 +347,7 @@ class _LocalDownloadsScreenState extends ConsumerState<LocalDownloadsScreen>
         title: S.of(context).sortOptions,
         currentOption: _sortOrder,
         currentDirection: _sortDirection,
-        availableOptions: const [
-          SortOrder.downloadDate,
-          SortOrder.workId,
-        ],
+        availableOptions: const [SortOrder.downloadDate, SortOrder.workId],
         onSort: (option, direction) {
           setState(() {
             _sortOrder = option;
@@ -375,7 +374,8 @@ class _LocalDownloadsScreenState extends ConsumerState<LocalDownloadsScreen>
 
   // 过滤作品（根据搜索关键词）
   Map<int, List<DownloadTask>> _filterTasks(
-      Map<int, List<DownloadTask>> groupedTasks) {
+    Map<int, List<DownloadTask>> groupedTasks,
+  ) {
     if (_searchQuery.isEmpty) return groupedTasks;
 
     final query = _searchQuery.toLowerCase();
@@ -428,8 +428,9 @@ class _LocalDownloadsScreenState extends ConsumerState<LocalDownloadsScreen>
 
   void _openWorkDetail(int workId, DownloadTask task) async {
     _log.captureOutput(
-        '[LocalDownloads] 打开作品详情: workId=$workId, task=${task.id}, '
-        'file=${task.fileName}, hasMetadata=${task.workMetadata != null}');
+      '[LocalDownloads] 打开作品详情: workId=$workId, task=${task.id}, '
+      'file=${task.fileName}, hasMetadata=${task.workMetadata != null}',
+    );
 
     final loadedMetadata = task.workMetadata ??
         await DownloadService.instance.getWorkMetadata(workId);
@@ -465,8 +466,10 @@ class _LocalDownloadsScreenState extends ConsumerState<LocalDownloadsScreen>
         workId,
         metadata: metadata,
       );
-      final localCoverPath =
-          DownloadService.instance.localCoverPathForMetadata(workDir, metadata);
+      final localCoverPath = DownloadService.instance.localCoverPathForMetadata(
+        workDir,
+        metadata,
+      );
 
       if (mounted) {
         Navigator.of(context).push(
@@ -508,8 +511,9 @@ class _LocalDownloadsScreenState extends ConsumerState<LocalDownloadsScreen>
     if (value == null) return null;
 
     if (value is Map) {
-      return value
-          .map((key, val) => MapEntry(key.toString(), _deepSanitize(val)));
+      return value.map(
+        (key, val) => MapEntry(key.toString(), _deepSanitize(val)),
+      );
     }
 
     if (value is List) {
@@ -539,6 +543,7 @@ class _LocalDownloadsScreenState extends ConsumerState<LocalDownloadsScreen>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    final transcodeRevision = ref.watch(transcodeRevisionProvider);
 
     return StreamBuilder<List<DownloadTask>>(
       stream: DownloadService.instance.taskStateStream,
@@ -635,6 +640,7 @@ class _LocalDownloadsScreenState extends ConsumerState<LocalDownloadsScreen>
                     workTasks: workTasks,
                     firstTask: _preferredMetadataTask(workTasks),
                     isSelected: _selectedWorkIds.contains(workId),
+                    transcodeRevision: transcodeRevision,
                   );
                 },
               ),
@@ -824,11 +830,41 @@ class _LocalDownloadsScreenState extends ConsumerState<LocalDownloadsScreen>
     return tasks.first;
   }
 
+  Future<Map<String, TranscodeMarkerEntry>> _loadTranscodeMarkers({
+    required int workId,
+    required DownloadTask task,
+    required List<DownloadTask> tasks,
+    required int revision,
+  }) {
+    final localDirName = task.workMetadata?['localWorkDirName']?.toString();
+    final taskSignature =
+        tasks.map((item) => '${item.id}:${item.totalBytes ?? 0}').join('|');
+    final key = '$workId:$revision:${localDirName ?? ''}:$taskSignature';
+    return _transcodeMarkerCache.putIfAbsent(key, () async {
+      try {
+        final workDir = await DownloadService.instance.getWorkDirectory(
+          workId,
+          metadata: task.workMetadata,
+        );
+        if (!await workDir.exists()) {
+          return const <String, TranscodeMarkerEntry>{};
+        }
+        return await TranscodeMarkerService.instance.readValidatedEntries(
+          workDir,
+        );
+      } catch (_) {
+        // Size display must never block the downloaded-work card.
+        return const <String, TranscodeMarkerEntry>{};
+      }
+    });
+  }
+
   Widget _buildWorkCard({
     required int workId,
     required List<DownloadTask> workTasks,
     required DownloadTask firstTask,
     required bool isSelected,
+    required int transcodeRevision,
   }) {
     final authState = ref.watch(authProvider);
     final host = authState.host ?? '';
@@ -836,6 +872,12 @@ class _LocalDownloadsScreenState extends ConsumerState<LocalDownloadsScreen>
     final totalSize = workTasks.fold<int>(
       0,
       (sum, task) => sum + (task.totalBytes ?? 0),
+    );
+    final markersFuture = _loadTranscodeMarkers(
+      workId: workId,
+      task: firstTask,
+      tasks: workTasks,
+      revision: transcodeRevision,
     );
 
     Work? work;
@@ -858,10 +900,7 @@ class _LocalDownloadsScreenState extends ConsumerState<LocalDownloadsScreen>
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: isSelected
-            ? BorderSide(
-                color: Theme.of(context).colorScheme.primary,
-                width: 2,
-              )
+            ? BorderSide(color: Theme.of(context).colorScheme.primary, width: 2)
             : BorderSide.none,
       ),
       child: InkWell(
@@ -937,9 +976,9 @@ class _LocalDownloadsScreenState extends ConsumerState<LocalDownloadsScreen>
                               Icon(
                                 Icons.mic,
                                 size: 12,
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onSurfaceVariant,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
                               ),
                               const SizedBox(width: 4),
                               Expanded(
@@ -949,9 +988,9 @@ class _LocalDownloadsScreenState extends ConsumerState<LocalDownloadsScreen>
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     fontSize: 11,
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onSurfaceVariant,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onSurfaceVariant,
                                   ),
                                 ),
                               ),
@@ -981,20 +1020,39 @@ class _LocalDownloadsScreenState extends ConsumerState<LocalDownloadsScreen>
                           Icon(
                             Icons.storage,
                             size: 12,
-                            color:
-                                Theme.of(context).colorScheme.onSurfaceVariant,
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurfaceVariant,
                           ),
                           const SizedBox(width: 4),
                           Flexible(
-                            child: Text(
-                              formatBytes(totalSize),
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onSurfaceVariant,
-                              ),
-                              overflow: TextOverflow.ellipsis,
+                            child: FutureBuilder<
+                                Map<String, TranscodeMarkerEntry>>(
+                              future: markersFuture,
+                              builder: (context, markerSnapshot) {
+                                final markers = markerSnapshot.data;
+                                final display = markers == null
+                                    ? TranscodeSizeDisplay(
+                                        originalBytes: totalSize,
+                                        currentBytes: totalSize,
+                                      )
+                                    : TranscodeSizeDisplay.forTasks(
+                                        tasks: workTasks,
+                                        markers: markers,
+                                        workMetadata: firstTask.workMetadata,
+                                      );
+                                return Text(
+                                  display.compactLabel(formatBytes),
+                                  maxLines: 1,
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onSurfaceVariant,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                );
+                              },
                             ),
                           ),
                         ],

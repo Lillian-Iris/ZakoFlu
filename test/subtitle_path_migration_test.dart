@@ -478,6 +478,24 @@ void main() {
   );
 
   test(
+    'explicit replacement updates the same name and keeps one record',
+    () async {
+      final first = await storage.saveBytes('name.lrc', [1]);
+      final replaced = await storage.saveBytes('name.lrc', [
+        2,
+        3,
+        4,
+      ], replaceExisting: true);
+      final records = await library.getFilesByCategory('已保存');
+      expect(records, hasLength(1));
+      expect(records.single.relativePath, '已保存/name.lrc');
+      expect(records.single.fileSize, 3);
+      expect(replaced, first);
+      expect(await storage.readBytes(first), [2, 3, 4]);
+    },
+  );
+
+  test(
     'mixed parent spellings with disjoint children keep both references',
     () async {
       await file('é/old.lrc', 'one', id: 8);

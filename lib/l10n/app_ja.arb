@@ -1277,6 +1277,7 @@
   "transcodeUnsupportedPlatform": "このプラットフォームでは変換できません",
   "transcodedBadge": "変換済み",
   "transcodeNoWavFiles": "変換できる WAV ファイルがありません",
+  "transcodeAllTranscoded": "すべての WAV ファイルは変換済みです",
   "transcodeTargetFormat": "出力形式",
   "thirdPartyLicenses": "サードパーティライセンス",
   "thirdPartyLicensesSubtitle": "FFmpeg、libFLAC、mpv、PDFium などのネイティブライブラリと Flutter パッケージ"

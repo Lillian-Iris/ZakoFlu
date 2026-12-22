@@ -112,6 +112,21 @@ void main() {
       final preview = LocalFileUrl.pathFromUrl(Uri.file(reserved).toString())!;
       expect(await SubtitleLibraryService.readSubtitleBytes(preview), [6]);
 
+      final firstSave = await SubtitleLibraryService.saveSubtitleBytes(
+        'repeat.lrc',
+        [8],
+      );
+      final secondSave = await SubtitleLibraryService.saveSubtitleBytes(
+        'repeat.lrc',
+        [9, 10],
+      );
+      expect(secondSave, firstSave);
+      expect(await File(secondSave).readAsBytes(), [9, 10]);
+      final repeatedRows = (await database.getAllFiles()).where(
+        (row) => row['relative_path'] == '已保存/repeat.lrc',
+      );
+      expect(repeatedRows, hasLength(1));
+
       final count = await database.getFileCount();
       await File(reserved).delete();
       await Directory(reserved).create();
@@ -190,8 +205,9 @@ void main() {
         isFalse,
       );
       await File(p.join(offline.path, '123456', 'track.mp3')).writeAsBytes([1]);
-      await File(p.join(offline.path, '123456', 'work_metadata.json'))
-          .writeAsString('{"id":123456,"title":"work","children":[]}');
+      await File(
+        p.join(offline.path, '123456', 'work_metadata.json'),
+      ).writeAsString('{"id":123456,"title":"work","children":[]}');
       await offline.rename(downloads.path);
       await service.reloadMetadataFromDisk();
       expect(service.tasks.single.id, task.id);

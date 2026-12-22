@@ -31,8 +31,8 @@ class AudioPlayerService {
       _instance ??= AudioPlayerService._();
 
   AudioPlayerService._()
-      : _shuffleRandom = math.Random(),
-        _playbackSessionStore = FilePlaybackSessionStore() {
+    : _shuffleRandom = math.Random(),
+      _playbackSessionStore = FilePlaybackSessionStore() {
     if (Platform.isAndroid) {
       _androidLoudnessEnhancer = AndroidLoudnessEnhancer();
       _player = AudioPlayer(
@@ -51,9 +51,11 @@ class AudioPlayerService {
     List<AudioTrack> queue = const [],
     math.Random? shuffleRandom,
     PlaybackSessionStore? sessionStore,
-  })  : _shuffleRandom = shuffleRandom ?? math.Random(),
-        _playbackSessionStore = sessionStore ?? MemoryPlaybackSessionStore() {
+    BaseAudioHandler? audioHandler,
+  }) : _shuffleRandom = shuffleRandom ?? math.Random(),
+       _playbackSessionStore = sessionStore ?? MemoryPlaybackSessionStore() {
     _player = player;
+    _audioHandler = audioHandler;
     _queue.addAll(queue);
     _setupPlayerListeners();
   }
@@ -63,7 +65,7 @@ class AudioPlayerService {
   final AudioHapticsService _hapticsService = AudioHapticsService.instance;
   final List<AudioTrack> _queue = [];
   int _currentIndex = 0;
-  AudioHandler? _audioHandler;
+  BaseAudioHandler? _audioHandler;
   PlaybackRepeatMode _repeatMode = PlaybackRepeatMode.off;
   final List<int> _shuffleOrder = [];
   final math.Random _shuffleRandom;
@@ -216,7 +218,6 @@ class AudioPlayerService {
       // Update audio service playback state
       _updatePlaybackState();
     });
-
   }
 
   // Update audio service playback state for system controls
@@ -239,7 +240,7 @@ class AudioPlayerService {
               }[processingState] ??
               AudioProcessingState.idle;
 
-    (_audioHandler as _AudioPlayerHandler).playbackState.add(
+    _audioHandler!.playbackState.add(
       PlaybackState(
         controls: [
           MediaControl.skipToPrevious,
@@ -260,7 +261,6 @@ class AudioPlayerService {
         queueIndex: _currentIndex >= 0 ? _currentIndex : null,
       ),
     );
-
   }
 
   // 历史卡需要先异步获取目录和解析地址，这期间还没有开始加载音源。
@@ -268,7 +268,8 @@ class AudioPlayerService {
     final history = ++_historyRequest;
     final load = _loadGeneration;
     final pause = _pauseGeneration;
-    return () => history == _historyRequest &&
+    return () =>
+        history == _historyRequest &&
         load == _loadGeneration &&
         pause == _pauseGeneration;
   }
@@ -335,9 +336,7 @@ class AudioPlayerService {
     _currentTrackController.add(null);
     await stop();
     if (request != _loadGeneration) return;
-    if (_audioHandler case final _AudioPlayerHandler handler) {
-      handler.mediaItem.add(null);
-    }
+    _audioHandler?.mediaItem.add(null);
     await _clearPlaybackSession();
   }
 
@@ -368,7 +367,6 @@ class AudioPlayerService {
     // Set switching flag and update state to buffering immediately
     _isSwitchingTrack = true;
     _updatePlaybackState();
-
 
     try {
       // 清理上一首歌创建的临时文件
@@ -541,7 +539,7 @@ class AudioPlayerService {
     }
 
     if (request != _loadGeneration) return;
-    (_audioHandler as _AudioPlayerHandler).mediaItem.add(
+    _audioHandler?.mediaItem.add(
       MediaItem(
         id: track.id,
         album: track.album ?? '',
@@ -1143,6 +1141,7 @@ class AudioPlayerService {
 
   Future<void> setSpeed(double speed) async {
     await _player.setSpeed(speed.clamp(0.5, 2.0));
+    _updatePlaybackState();
   }
 
   // Privacy mode settings
@@ -1348,10 +1347,7 @@ class AudioPlayerService {
     try {
       await _player.setFilePath(cachePath);
       if (request != _loadGeneration) return false;
-      await _prepareHapticsForDownloadedFile(
-        track,
-        downloadPath: cachePath,
-      );
+      await _prepareHapticsForDownloadedFile(track, downloadPath: cachePath);
       _log.captureOutput('[Audio] 使用缓存文件播放: ${track.title}');
       return true;
     } catch (error) {

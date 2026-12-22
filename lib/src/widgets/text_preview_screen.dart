@@ -249,10 +249,25 @@ class _TextPreviewScreenState extends State<TextPreviewScreen> {
 
   String? _getCurrentContent() {
     if (_showTranslation && _translatedContent != null) {
-      return _isEditMode ? _translatedTextController.text : _translatedContent;
-    } else {
-      return _isEditMode ? _textController.text : _content;
+      return _translatedTextController.text;
     }
+    return _textController.text;
+  }
+
+  void _toggleEditMode() {
+    final leavingEditMode = _isEditMode;
+    setState(() {
+      if (leavingEditMode) {
+        // Preview and save both read the committed strings, not the controller,
+        // so publish edits before leaving the editor.
+        _content = _textController.text;
+        if (_translatedContent != null) {
+          _translatedContent = _translatedTextController.text;
+        }
+      }
+      _isEditMode = !_isEditMode;
+    });
+    _refreshSearchResults();
   }
 
   void _openSearch() {
@@ -560,7 +575,8 @@ class _TextPreviewScreenState extends State<TextPreviewScreen> {
         });
       } else {
         throw Exception(
-            'HTTP ${response.statusCode}: ${response.statusMessage}');
+          'HTTP ${response.statusCode}: ${response.statusMessage}',
+        );
       }
     } catch (e) {
       if (!mounted) return;
@@ -639,15 +655,11 @@ class _TextPreviewScreenState extends State<TextPreviewScreen> {
             IconButton(
               icon: Icon(
                 _isEditMode ? Icons.visibility : Icons.edit,
-                color:
-                    _isEditMode ? Theme.of(context).colorScheme.primary : null,
+                color: _isEditMode
+                    ? Theme.of(context).colorScheme.primary
+                    : null,
               ),
-              onPressed: () {
-                setState(() {
-                  _isEditMode = !_isEditMode;
-                });
-                _refreshSearchResults();
-              },
+              onPressed: _toggleEditMode,
               tooltip: _isEditMode
                   ? S.of(context).previewMode
                   : S.of(context).editMode,

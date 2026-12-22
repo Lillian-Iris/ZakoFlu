@@ -175,6 +175,18 @@ class SubtitleDatabase {
     );
   }
 
+  /// Refresh a saved file's metadata while keeping its row identity.
+  Future<void> replaceFile(SubtitleFileRecord record) async {
+    final db = await database;
+    final updated = await db.update(
+      'subtitle_files',
+      record.toMap(),
+      where: 'relative_path = ?',
+      whereArgs: [record.relativePath],
+    );
+    if (updated == 0) await insertFile(record);
+  }
+
   // The BINARY range covers precisely "directory/" and its descendants.
   // '/' is immediately followed by '0' in UTF-8. LIKE would interpret % and _.
   static const descendants = 'relative_path >= ? AND relative_path < ?';

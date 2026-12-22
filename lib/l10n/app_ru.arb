@@ -1277,6 +1277,7 @@
   "transcodeUnsupportedPlatform": "Преобразование не поддерживается на этой платформе",
   "transcodedBadge": "Преобразовано",
   "transcodeNoWavFiles": "Нет WAV-файлов для преобразования",
+  "transcodeAllTranscoded": "Все WAV-файлы уже преобразованы",
   "transcodeTargetFormat": "Целевой формат",
   "thirdPartyLicenses": "Лицензии сторонних компонентов",
   "thirdPartyLicensesSubtitle": "FFmpeg, libFLAC, mpv, PDFium и другие нативные библиотеки, а также пакеты Flutter"

@@ -3800,6 +3800,9 @@ class SZh extends S {
   String get transcodeNoWavFiles => '没有可转码的 WAV 文件';
 
   @override
+  String get transcodeAllTranscoded => '所有 WAV 文件均已转码';
+
+  @override
   String get transcodeTargetFormat => '目标格式';
 
   @override
@@ -7604,6 +7607,9 @@ class SZhHant extends SZh {
 
   @override
   String get transcodeNoWavFiles => '沒有可轉碼的 WAV 檔案';
+
+  @override
+  String get transcodeAllTranscoded => '所有 WAV 檔案皆已轉碼';
 
   @override
   String get transcodeTargetFormat => '目標格式';

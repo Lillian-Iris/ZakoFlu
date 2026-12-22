@@ -15,9 +15,11 @@ import '../providers/auth_provider.dart';
 import '../providers/transcode_provider.dart';
 import '../providers/work_detail_display_provider.dart';
 import '../services/audio_transcode_service.dart';
+import '../services/transcode_marker_service.dart';
 import '../services/translation_service.dart';
 import '../services/download_service.dart';
 import '../utils/system_ui_style.dart';
+import '../utils/transcode_size_display.dart';
 import '../utils/snackbar_util.dart';
 import '../widgets/scrollable_appbar.dart';
 import '../widgets/offline_file_explorer_widget.dart';
@@ -84,8 +86,10 @@ class _OfflineWorkDetailScreenState
 
     try {
       final translationService = TranslationService();
-      final translated =
-          await translationService.translate(work.title, sourceLang: 'ja');
+      final translated = await translationService.translate(
+        work.title,
+        sourceLang: 'ja',
+      );
 
       if (mounted) {
         setState(() {
@@ -101,7 +105,9 @@ class _OfflineWorkDetailScreenState
         });
 
         SnackBarUtil.showError(
-            context, S.of(context).translationFailed(e.toString()));
+          context,
+          S.of(context).translationFailed(e.toString()),
+        );
       }
     }
   }
@@ -176,7 +182,8 @@ class _OfflineWorkDetailScreenState
           await archive.copy(savePath);
           if (mounted) {
             SnackBarUtil.showSuccess(
-              context, l10n.exportSuccess(savePath),
+              context,
+              l10n.exportSuccess(savePath),
               duration: const Duration(seconds: 3),
             );
           }
@@ -207,11 +214,21 @@ class _OfflineWorkDetailScreenState
       return;
     }
 
-    final files = await AudioTranscodeService.instance
-        .listWavRelativePaths(workDir);
+    final files = await AudioTranscodeService.instance.listWavRelativePaths(
+      workDir,
+    );
     if (!mounted) return;
     if (files.isEmpty) {
       SnackBarUtil.showInfo(context, l10n.transcodeNoWavFiles);
+      return;
+    }
+
+    final markers = await TranscodeMarkerService.instance.readValidatedEntries(
+      workDir,
+    );
+    if (!mounted) return;
+    if (TranscodeMarkerService.coversAll(files, markers)) {
+      SnackBarUtil.showInfo(context, l10n.transcodeAllTranscoded);
       return;
     }
 
@@ -227,6 +244,9 @@ class _OfflineWorkDetailScreenState
       workDir: workDir,
       relativePaths: files,
       format: format,
+      originalSizes: TranscodeSizeDisplay.originalSizesFromFileTree(
+        widget.fileTree,
+      ),
     );
     if (summary == null || !mounted) return;
 
@@ -255,9 +275,7 @@ class _OfflineWorkDetailScreenState
       fit: BoxFit.contain,
       placeholder: (context, url) => Container(
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        child: const Center(
-          child: CircularProgressIndicator(),
-        ),
+        child: const Center(child: CircularProgressIndicator()),
       ),
       errorWidget: (context, url, error) => Container(
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
@@ -293,7 +311,9 @@ class _OfflineWorkDetailScreenState
             ],
             title: GestureDetector(
               onLongPress: () => _copyToClipboard(
-                  widget.work.displayId, S.of(context).workIdLabel),
+                widget.work.displayId,
+                S.of(context).workIdLabel,
+              ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -308,7 +328,9 @@ class _OfflineWorkDetailScreenState
                     const SizedBox(width: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 6, vertical: 2),
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.orange.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(4),
@@ -317,8 +339,11 @@ class _OfflineWorkDetailScreenState
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.offline_bolt,
-                              size: 12, color: Colors.orange),
+                          const Icon(
+                            Icons.offline_bolt,
+                            size: 12,
+                            color: Colors.orange,
+                          ),
                           const SizedBox(width: 2),
                           Text(
                             S.of(context).offlineBadge,
@@ -372,17 +397,12 @@ class _OfflineWorkDetailScreenState
             showTranslation: _showTranslation,
             isTranslating: _isTranslating,
             onTranslate: _translateTitle,
-            onCopy: (title) => _copyToClipboard(
-              title,
-              S.of(context).titleLabel,
-            ),
+            onCopy: (title) =>
+                _copyToClipboard(title, S.of(context).titleLabel),
           ),
           const SizedBox(height: 16),
 
-          WorkCreatorChipsSection(
-            work: work,
-            onCopy: _copyToClipboard,
-          ),
+          WorkCreatorChipsSection(work: work, onCopy: _copyToClipboard),
 
           WorkTagChipsSection(
             tags: work.tags,
@@ -422,11 +442,7 @@ class _OfflineWorkDetailScreenState
               MaterialPageRoute(
                 builder: (context) => ImageGalleryScreen(
                   images: [
-                    {
-                      'url': coverUrl,
-                      'title': work.title,
-                      'hash': '',
-                    },
+                    {'url': coverUrl, 'title': work.title, 'hash': ''},
                   ],
                   initialIndex: 0,
                 ),

@@ -3956,6 +3956,9 @@ class SRu extends S {
   String get transcodeNoWavFiles => 'Нет WAV-файлов для преобразования';
 
   @override
+  String get transcodeAllTranscoded => 'Все WAV-файлы уже преобразованы';
+
+  @override
   String get transcodeTargetFormat => 'Целевой формат';
 
   @override

@@ -394,18 +394,28 @@ class SubtitleLibraryStorage {
     String fileName,
     List<int> bytes, {
     bool Function()? stillCurrent,
-  }) => writeBytes('已保存', fileName, bytes, stillCurrent: stillCurrent);
+    bool replaceExisting = false,
+  }) => writeBytes(
+    '已保存',
+    fileName,
+    bytes,
+    stillCurrent: stillCurrent,
+    replaceExisting: replaceExisting,
+  );
 
   Future<String> writeBytes(
     String parent,
     String fileName,
     List<int> bytes, {
     bool Function()? stillCurrent,
+    bool replaceExisting = false,
   }) => access(() async {
     if (stillCurrent != null && !stillCurrent()) {
       throw const SubtitleWriteCancelled();
     }
-    final relative = await availableName(parent, fileName);
+    final relative = replaceExisting
+        ? await _replaceTarget(parent, fileName)
+        : await availableName(parent, fileName);
     await validateAncestors(relative);
     final wasDirty = await database.getMeta('path_dirty') == '1';
     await database.setMeta('path_dirty', '1');
@@ -419,12 +429,35 @@ class SubtitleLibraryStorage {
       }
       // No await between final ownership/existence checks and publication.
       final destination = absolute(relative);
-      if (fs.typeSync(destination, followLinks: false) !=
-          FileSystemEntityType.notFound) {
+      final targetType = fs.typeSync(destination, followLinks: false);
+      final replacing =
+          replaceExisting && targetType == FileSystemEntityType.file;
+      if (targetType != FileSystemEntityType.notFound && !replacing) {
         throw const SubtitleStoragePathException('目标已被占用');
       }
-      temp.renameSync(destination);
-      await indexFile(relative, displayName: fileName);
+      if (replacing) {
+        try {
+          // POSIX rename replaces the old file atomically. Windows needs the
+          // old name out of the way first; restore it if publication fails.
+          temp.renameSync(destination);
+        } on FileSystemException {
+          final backup = fs.file(fs.path.join(staging.path, 'previous'));
+          await fs.file(destination).rename(backup.path);
+          try {
+            temp.renameSync(destination);
+          } catch (_) {
+            if (fs.typeSync(destination, followLinks: false) ==
+                FileSystemEntityType.notFound) {
+              await fs.file(backup.path).rename(destination);
+            }
+            rethrow;
+          }
+        }
+        await indexFile(relative, displayName: fileName, replace: true);
+      } else {
+        temp.renameSync(destination);
+        await indexFile(relative, displayName: fileName);
+      }
       if (!wasDirty) await database.setMeta('path_dirty', '0');
       return destination;
     } finally {
@@ -433,19 +466,36 @@ class SubtitleLibraryStorage {
     }
   });
 
-  Future<void> indexFile(String relative, {String? displayName}) async {
+  /// Explicit saves replace the same canonical name instead of piling up
+  /// timestamp-like copies. Imports still use [availableName] and keep all.
+  Future<String> _replaceTarget(String parent, String fileName) async {
+    final normalized = policy.normalizeComponent(fileName, sanitize: true);
+    final candidate = parent.isEmpty ? normalized : '$parent/$normalized';
+    final existing = await existingFile(candidate);
+    if (existing != null) return _relative(existing);
+    return availableName(parent, fileName);
+  }
+
+  Future<void> indexFile(
+    String relative, {
+    String? displayName,
+    bool replace = false,
+  }) async {
     final stat = await fs.file(absolute(relative)).stat();
     final parts = relative.split('/');
-    await database.insertFile(
-      SubtitleFileRecord(
-        fileName: displayName ?? parts.last,
-        relativePath: relative,
-        category: parts.length > 1 ? parts.first : '',
-        workId: SubtitleDatabase.workId(relative),
-        fileSize: stat.size,
-        modifiedAt: stat.modified.toIso8601String(),
-      ),
+    final record = SubtitleFileRecord(
+      fileName: displayName ?? parts.last,
+      relativePath: relative,
+      category: parts.length > 1 ? parts.first : '',
+      workId: SubtitleDatabase.workId(relative),
+      fileSize: stat.size,
+      modifiedAt: stat.modified.toIso8601String(),
     );
+    if (replace) {
+      await database.replaceFile(record);
+    } else {
+      await database.insertFile(record);
+    }
   }
 
   Future<String> copyFile(File source, String parent, {String? name}) async {

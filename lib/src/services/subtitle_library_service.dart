@@ -97,8 +97,14 @@ class SubtitleLibraryService {
     String name,
     List<int> bytes, {
     bool Function()? stillCurrent,
+    bool replaceExisting = true,
   }) => withStorage((s) async {
-    final path = await s.saveBytes(name, bytes, stillCurrent: stillCurrent);
+    final path = await s.saveBytes(
+      name,
+      bytes,
+      stillCurrent: stillCurrent,
+      replaceExisting: replaceExisting,
+    );
     _cacheUpdateController.add(null);
     return path;
   });

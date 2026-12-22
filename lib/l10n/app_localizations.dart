@@ -7002,6 +7002,12 @@ abstract class S {
   /// **'No WAV files to transcode'**
   String get transcodeNoWavFiles;
 
+  /// No description provided for @transcodeAllTranscoded.
+  ///
+  /// In en, this message translates to:
+  /// **'All WAV files are already transcoded'**
+  String get transcodeAllTranscoded;
+
   /// No description provided for @transcodeTargetFormat.
   ///
   /// In en, this message translates to:

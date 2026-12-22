@@ -93,17 +93,20 @@ class TranscodeProgressDialog extends StatefulWidget {
     required this.workDir,
     required this.relativePaths,
     required this.format,
+    this.originalSizes = const {},
   });
 
   final Directory workDir;
   final List<String> relativePaths;
   final TranscodeFormat format;
+  final Map<String, int> originalSizes;
 
   static Future<TranscodeBatchSummary?> show(
     BuildContext context, {
     required Directory workDir,
     required List<String> relativePaths,
     required TranscodeFormat format,
+    Map<String, int> originalSizes = const {},
   }) {
     return showDialog<TranscodeBatchSummary>(
       context: context,
@@ -112,6 +115,7 @@ class TranscodeProgressDialog extends StatefulWidget {
         workDir: workDir,
         relativePaths: relativePaths,
         format: format,
+        originalSizes: originalSizes,
       ),
     );
   }
@@ -159,6 +163,8 @@ class _TranscodeProgressDialogState extends State<TranscodeProgressDialog> {
         relativePath: relativePath,
         filePath: filePath,
         format: widget.format,
+        originalSizeHint: widget.originalSizes[
+            DownloadFilePathService.normalizeRelativePath(relativePath)],
         cancelToken: _cancelToken,
         onProgress: (progress) {
           if (!mounted) return;

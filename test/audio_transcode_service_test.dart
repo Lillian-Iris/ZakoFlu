@@ -416,6 +416,20 @@ void main() {
     expect(aacEntry!.format, TranscodeFormat.aac);
     expect(aacEntry.size, originalBytes.length);
 
+    // Metadata supplied by the caller repairs the marker's original size.
+    const originalWavSize = 123456;
+    final repaired = await service.transcodeFileInPlace(
+      workDir: workDir,
+      relativePath: 'aac_track.wav',
+      filePath: track.path,
+      format: TranscodeFormat.aac,
+      originalSizeHint: originalWavSize,
+    );
+    expect(repaired.success, isTrue, reason: repaired.detail);
+    final repairedEntry = await TranscodeMarkerService.instance
+        .entryFor(workDir, 'aac_track.wav');
+    expect(repairedEntry!.originalSize, originalWavSize);
+
     // Target FLAC: decode the AAC content via ffmpeg (not libFLAC WAV path).
     final converted = await service.transcodeFileInPlace(
       workDir: workDir,
@@ -430,6 +444,7 @@ void main() {
         .entryFor(workDir, 'aac_track.wav');
     expect(flacEntry, isNotNull);
     expect(flacEntry!.format, TranscodeFormat.flac);
+    expect(flacEntry.originalSize, originalWavSize);
   });
 
   test('truncated WAV source is rejected and left untouched', () async {

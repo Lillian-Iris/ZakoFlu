@@ -3824,6 +3824,9 @@ class SJa extends S {
   String get transcodeNoWavFiles => '変換できる WAV ファイルがありません';
 
   @override
+  String get transcodeAllTranscoded => 'すべての WAV ファイルは変換済みです';
+
+  @override
   String get transcodeTargetFormat => '出力形式';
 
   @override

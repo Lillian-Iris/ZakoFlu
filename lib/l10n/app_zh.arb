@@ -1320,6 +1320,7 @@
   "transcodeUnsupportedPlatform": "当前平台不支持转码",
   "transcodedBadge": "已转码",
   "transcodeNoWavFiles": "没有可转码的 WAV 文件",
+  "transcodeAllTranscoded": "所有 WAV 文件均已转码",
   "transcodeTargetFormat": "目标格式",
   "thirdPartyLicenses": "第三方开源许可",
   "thirdPartyLicensesSubtitle": "FFmpeg、libFLAC、mpv、PDFium 等原生库及 Flutter 依赖"

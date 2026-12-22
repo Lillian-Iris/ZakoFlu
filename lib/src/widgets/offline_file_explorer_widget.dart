@@ -28,6 +28,7 @@ import '../providers/lyric_provider.dart';
 import '../providers/settings_provider.dart';
 import '../providers/transcode_provider.dart';
 import '../utils/file_tree_utils.dart';
+import '../utils/transcode_size_display.dart';
 import '../utils/snackbar_util.dart';
 import 'file_tree_actions.dart';
 import 'file_tree_view.dart';
@@ -71,6 +72,7 @@ class _OfflineFileExplorerWidgetState
   final Set<String> _expandedFolders = {}; // 记录展开的文件夹路径
   final Set<String> _audioWithLibrarySubtitles = {}; // 存储在字幕库中有匹配字幕的音频文件名
   Map<String, TranscodeMarkerEntry> _transcodeEntries = const {};
+  Map<String, int> _metadataOriginalSizes = const {};
   bool _isLoading = true;
   String? _errorMessage;
   String? _mainFolderPath; // 主文件夹路径
@@ -103,8 +105,9 @@ class _OfflineFileExplorerWidgetState
 
   final VideoFileOpener _videoFileOpener = VideoFileOpener();
   final SubtitleMatchLoader _subtitleMatchLoader = const SubtitleMatchLoader();
-  final FileExplorerTapResolver _tapResolver =
-      const FileExplorerTapResolver(videoBeforeAudio: false);
+  final FileExplorerTapResolver _tapResolver = const FileExplorerTapResolver(
+    videoBeforeAudio: false,
+  );
   final AudioPlaybackPlanBuilder _audioPlaybackPlanBuilder =
       const AudioPlaybackPlanBuilder();
   final FileNameTranslationController _translationController =
@@ -116,6 +119,9 @@ class _OfflineFileExplorerWidgetState
   void initState() {
     super.initState();
     _fileListController = ref.read(fileListControllerProvider.notifier);
+    _metadataOriginalSizes = TranscodeSizeDisplay.originalSizesFromFileTree(
+      widget.fileTree,
+    );
     _loadLocalFiles();
   }
 
@@ -172,8 +178,8 @@ class _OfflineFileExplorerWidgetState
       );
       if (!_isCurrentLoad(generation)) return;
 
-      final transcodeEntries = await TranscodeMarkerService.instance
-          .readValidatedEntries(workDir);
+      final transcodeEntries =
+          await TranscodeMarkerService.instance.readValidatedEntries(workDir);
       if (!_isCurrentLoad(generation)) return;
 
       _workDirPath = workDir.path;
@@ -219,7 +225,8 @@ class _OfflineFileExplorerWidgetState
         ..addAll(matches);
 
       _log.captureOutput(
-          '[OfflineFileExplorer] 字幕库匹配: ${_audioWithLibrarySubtitles.length} 个音频文件有字幕');
+        '[OfflineFileExplorer] 字幕库匹配: ${_audioWithLibrarySubtitles.length} 个音频文件有字幕',
+      );
     } catch (e) {
       _log.captureOutput('[OfflineFileExplorer] 检查字幕库失败: $e');
     }
@@ -243,7 +250,8 @@ class _OfflineFileExplorerWidgetState
     _expandedFolders.addAll(mainFolder.expandedPaths);
     if (mainFolder.path.isNotEmpty) {
       _log.captureOutput(
-          '[OfflineFileExplorer] 识别到主文件夹 $_mainFolderPath (音频:${mainFolder.audioCount}, 文本:${mainFolder.textCount})');
+        '[OfflineFileExplorer] 识别到主文件夹 $_mainFolderPath (音频:${mainFolder.audioCount}, 文本:${mainFolder.textCount})',
+      );
     }
   }
 
@@ -378,10 +386,9 @@ class _OfflineFileExplorerWidgetState
       subtitleTitle: title,
       currentAudioTitle: currentTrack?.title,
       loadSubtitle: (file, {required workId}) {
-        return ref.read(lyricControllerProvider.notifier).loadLyricManually(
-              file,
-              workId: workId,
-            );
+        return ref
+            .read(lyricControllerProvider.notifier)
+            .loadLyricManually(file, workId: workId);
       },
       isMounted: () => mounted,
     );
@@ -438,10 +445,7 @@ class _OfflineFileExplorerWidgetState
     await _previewDocumentFile(file, isPdf: true);
   }
 
-  Future<void> _previewDocumentFile(
-    dynamic file, {
-    required bool isPdf,
-  }) async {
+  Future<void> _previewDocumentFile(dynamic file, {required bool isPdf}) async {
     final l10n = S.of(context);
     final result = await _previewResolver.resolveOfflineDocumentTarget(
       file: file,
@@ -573,8 +577,7 @@ class _OfflineFileExplorerWidgetState
   Future<void> _reloadTranscodeMarkers() async {
     final path = _workDirPath;
     if (path == null || !mounted) return;
-    final entries =
-        await TranscodeMarkerService.instance.readValidatedEntries(
+    final entries = await TranscodeMarkerService.instance.readValidatedEntries(
       Directory(path),
     );
     if (!mounted) return;
@@ -595,8 +598,9 @@ class _OfflineFileExplorerWidgetState
       parentPath,
     );
     if (!relativePath.toLowerCase().endsWith('.wav')) return;
-    final normalized =
-        TranscodeMarkerService.normalizeRelativePath(relativePath);
+    final normalized = TranscodeMarkerService.normalizeRelativePath(
+      relativePath,
+    );
     final existing = _transcodeEntries[normalized];
     final initialFormat = existing != null && existing.format.isEnabled
         ? existing.format
@@ -612,6 +616,7 @@ class _OfflineFileExplorerWidgetState
       workDir: Directory(workDirPath),
       relativePaths: [normalized],
       format: format,
+      originalSizes: _metadataOriginalSizes,
     );
     if (summary == null || !mounted) return;
 
@@ -672,6 +677,7 @@ class _OfflineFileExplorerWidgetState
       ),
     );
     final marker = _transcodeEntries[relativePath];
+    final metadataBytes = _metadataOriginalSizes[relativePath];
 
     return FutureBuilder<int?>(
       future: _fileSizeResolver.resolveOffline(
@@ -681,9 +687,12 @@ class _OfflineFileExplorerWidgetState
         workDirPath: _workDirPath,
       ),
       builder: (context, snapshot) {
-        final fileSize = snapshot.hasData
-            ? FileSizeResolver.formatBytes(snapshot.data)
-            : '';
+        final sizeDisplay = TranscodeSizeDisplay.forFile(
+          metadataBytes: metadataBytes,
+          resolvedBytes: snapshot.data,
+          marker: marker,
+        );
+        final fileSize = sizeDisplay.label(FileSizeResolver.formatBytes);
         if (fileSize.isEmpty && marker == null) {
           return const SizedBox.shrink();
         }
@@ -693,17 +702,12 @@ class _OfflineFileExplorerWidgetState
             if (fileSize.isNotEmpty)
               Text(
                 fileSize,
-                style: TextStyle(
-                  fontSize: 11,
-                  color: Colors.grey[600],
-                ),
+                style: TextStyle(fontSize: 11, color: Colors.grey[600]),
               ),
-            if (fileSize.isNotEmpty && marker != null)
-              const SizedBox(width: 8),
+            if (fileSize.isNotEmpty && marker != null) const SizedBox(width: 8),
             if (marker != null)
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                 decoration: BoxDecoration(
                   color: Colors.amber.withValues(alpha: 0.16),
                   borderRadius: BorderRadius.circular(4),
@@ -736,7 +740,8 @@ class _OfflineFileExplorerWidgetState
               entry.parentPath,
             ),
           );
-    final marker = relativePath == null ? null : _transcodeEntries[relativePath];
+    final marker =
+        relativePath == null ? null : _transcodeEntries[relativePath];
 
     return FileTreeActions(
       entry: entry,
@@ -826,7 +831,9 @@ class _OfflineFileExplorerWidgetState
         return;
       case FileExplorerTapAction.unsupported:
         SnackBarUtil.showInfo(
-            context, S.of(context).unsupportedFileType(title));
+          context,
+          S.of(context).unsupportedFileType(title),
+        );
     }
   }
 
@@ -852,9 +859,8 @@ class _OfflineFileExplorerWidgetState
         showDialog(
           context: context,
           barrierDismissible: false,
-          builder: (context) => const Center(
-            child: CircularProgressIndicator(),
-          ),
+          builder: (context) =>
+              const Center(child: CircularProgressIndicator()),
         );
       }
 

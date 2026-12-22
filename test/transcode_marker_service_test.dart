@@ -39,34 +39,38 @@ void main() {
     );
   });
 
-  test('markTranscoded writes validated entry and keeps original file name',
-      () async {
-    final track = await writeTrack('disc1/01.wav', 64);
-    await TranscodeMarkerService.instance.markTranscoded(
-      workDir,
-      relativePath: 'disc1/01.wav',
-      format: TranscodeFormat.flac,
-      size: 64,
-      originalSize: 128,
-    );
+  test(
+    'markTranscoded writes validated entry and keeps original file name',
+    () async {
+      final track = await writeTrack('disc1/01.wav', 64);
+      await TranscodeMarkerService.instance.markTranscoded(
+        workDir,
+        relativePath: 'disc1/01.wav',
+        format: TranscodeFormat.flac,
+        size: 64,
+        originalSize: 128,
+      );
 
-    final markerFile = TranscodeMarkerService.instance.markerFile(workDir);
-    expect(await markerFile.exists(), isTrue);
-    final decoded =
-        jsonDecode(await markerFile.readAsString()) as Map<String, dynamic>;
-    expect(decoded['version'], 1);
-    final entries = decoded['entries'] as Map<String, dynamic>;
-    expect(entries.keys, contains('disc1/01.wav'));
-    expect((entries['disc1/01.wav'] as Map)['codec'], 'flac');
+      final markerFile = TranscodeMarkerService.instance.markerFile(workDir);
+      expect(await markerFile.exists(), isTrue);
+      final decoded =
+          jsonDecode(await markerFile.readAsString()) as Map<String, dynamic>;
+      expect(decoded['version'], 1);
+      final entries = decoded['entries'] as Map<String, dynamic>;
+      expect(entries.keys, contains('disc1/01.wav'));
+      expect((entries['disc1/01.wav'] as Map)['codec'], 'flac');
 
-    final entry = await TranscodeMarkerService.instance
-        .entryFor(workDir, 'disc1/01.wav');
-    expect(entry, isNotNull);
-    expect(entry!.format, TranscodeFormat.flac);
-    expect(entry.size, 64);
-    expect(await track.exists(), isTrue);
-    expect(p.basename(track.path), '01.wav');
-  });
+      final entry = await TranscodeMarkerService.instance.entryFor(
+        workDir,
+        'disc1/01.wav',
+      );
+      expect(entry, isNotNull);
+      expect(entry!.format, TranscodeFormat.flac);
+      expect(entry.size, 64);
+      expect(await track.exists(), isTrue);
+      expect(p.basename(track.path), '01.wav');
+    },
+  );
 
   test('stale marker entry is ignored when file size changes', () async {
     final track = await writeTrack('01.wav', 64);
@@ -83,8 +87,9 @@ void main() {
 
     // Simulate the file being replaced externally.
     await track.writeAsBytes(List<int>.filled(96, 2));
-    final entries = await TranscodeMarkerService.instance
-        .readValidatedEntries(workDir);
+    final entries = await TranscodeMarkerService.instance.readValidatedEntries(
+      workDir,
+    );
     expect(entries, isEmpty);
     expect(
       await TranscodeMarkerService.instance.entryFor(workDir, '01.wav'),
@@ -122,6 +127,46 @@ void main() {
     for (var i = 0; i < 20; i++) {
       expect(entries['f$i.wav']?.size, i + 1);
     }
+  });
+
+  test('coversAll requires a validated marker for every requested WAV', () {
+    final entry = TranscodeMarkerEntry(
+      codec: 'flac',
+      size: 64,
+      convertedAt: DateTime(2024),
+    );
+    final markers = {'a.wav': entry, 'disc/b.wav': entry};
+
+    expect(
+      TranscodeMarkerService.coversAll(['a.wav', 'disc\\b.wav'], markers),
+      isTrue,
+    );
+    expect(
+      TranscodeMarkerService.coversAll(['a.wav', 'disc/missing.wav'], markers),
+      isFalse,
+    );
+  });
+
+  test('carriedOriginalSize survives a second conversion of the same file', () {
+    final marker = TranscodeMarkerEntry(
+      codec: 'aac',
+      size: 50,
+      originalSize: 500,
+      convertedAt: DateTime(2024),
+    );
+
+    expect(
+      TranscodeMarkerService.carriedOriginalSize(marker, sourceSize: 50),
+      500,
+    );
+    expect(
+      TranscodeMarkerService.carriedOriginalSize(marker, sourceSize: 500),
+      isNull,
+    );
+    expect(
+      TranscodeMarkerService.carriedOriginalSize(null, sourceSize: 50),
+      isNull,
+    );
   });
 
   test('offline scanner does not list marker or temp files', () async {

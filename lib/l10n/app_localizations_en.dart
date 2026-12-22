@@ -3934,6 +3934,9 @@ class SEn extends S {
   String get transcodeNoWavFiles => 'No WAV files to transcode';
 
   @override
+  String get transcodeAllTranscoded => 'All WAV files are already transcoded';
+
+  @override
   String get transcodeTargetFormat => 'Target format';
 
   @override

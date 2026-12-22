@@ -22,7 +22,8 @@ class TranscodeMarkerEntry {
   /// File size after conversion. Used to detect a modified / replaced file.
   final int size;
 
-  /// File size before conversion, for statistics only.
+  /// Best known original file size, preserved across re-conversions when a
+  /// matching marker already exists.
   final int? originalSize;
 
   final DateTime convertedAt;
@@ -30,11 +31,11 @@ class TranscodeMarkerEntry {
   TranscodeFormat get format => TranscodeFormat.fromValue(codec);
 
   Map<String, dynamic> toJson() => {
-        'codec': codec,
-        'size': size,
-        if (originalSize != null) 'originalSize': originalSize,
-        'convertedAt': convertedAt.toIso8601String(),
-      };
+    'codec': codec,
+    'size': size,
+    if (originalSize != null) 'originalSize': originalSize,
+    'convertedAt': convertedAt.toIso8601String(),
+  };
 
   static TranscodeMarkerEntry? fromJson(dynamic json) {
     if (json is! Map) return null;
@@ -97,6 +98,26 @@ class TranscodeMarkerService {
     return normalized;
   }
 
+  /// Whether every requested WAV has a marker whose recorded size still
+  /// matches the file on disk.
+  static bool coversAll(
+    Iterable<String> relativePaths,
+    Map<String, TranscodeMarkerEntry> markers,
+  ) => relativePaths.every(
+    (relativePath) => markers.containsKey(normalizeRelativePath(relativePath)),
+  );
+
+  /// Keeps the original WAV size when a file that already has a matching
+  /// marker is converted again (for example AAC -> FLAC). A stale marker for
+  /// a different file must not donate its original size.
+  static int? carriedOriginalSize(
+    TranscodeMarkerEntry? existing, {
+    required int sourceSize,
+  }) {
+    if (existing == null || existing.size != sourceSize) return null;
+    return existing.originalSize;
+  }
+
   /// Reads raw entries (without validating against the disk file).
   Future<Map<String, TranscodeMarkerEntry>> read(Directory workDir) async {
     final file = markerFile(workDir);
@@ -128,9 +149,7 @@ class TranscodeMarkerService {
     if (raw.isEmpty) return raw;
     final result = <String, TranscodeMarkerEntry>{};
     for (final entry in raw.entries) {
-      final file = File(
-        p.joinAll([workDir.path, ...entry.key.split('/')]),
-      );
+      final file = File(p.joinAll([workDir.path, ...entry.key.split('/')]));
       try {
         if (!await file.exists()) continue;
         if (await file.length() != entry.value.size) continue;

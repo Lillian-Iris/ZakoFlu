@@ -1587,6 +1587,7 @@
   "transcodeUnsupportedPlatform": "Transcoding is not supported on this platform",
   "transcodedBadge": "Transcoded",
   "transcodeNoWavFiles": "No WAV files to transcode",
+  "transcodeAllTranscoded": "All WAV files are already transcoded",
   "transcodeTargetFormat": "Target format",
   "thirdPartyLicenses": "Third-party licenses",
   "thirdPartyLicensesSubtitle": "FFmpeg, libFLAC, mpv, PDFium and other native libraries, plus Flutter packages"

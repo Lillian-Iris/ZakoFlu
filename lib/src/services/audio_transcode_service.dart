@@ -309,6 +309,7 @@ class AudioTranscodeService {
     required TranscodeFormat format,
     void Function(double progress)? onProgress,
     TranscodeCancelToken? cancelToken,
+    int? originalSizeHint,
   }) async {
     if (cancelToken?.isCancelled ?? false) {
       return TranscodeResult.failure(TranscodeError.cancelled);
@@ -347,6 +348,17 @@ class AudioTranscodeService {
         TranscodeMarkerService.normalizeRelativePath(relativePath);
     final existingMarker =
         (await TranscodeMarkerService.instance.read(workDir))[normalizedRelativePath];
+    final carriedOriginalSize =
+        TranscodeMarkerService.carriedOriginalSize(
+          existingMarker,
+          sourceSize: originalSize,
+        );
+    // Work metadata is authoritative. If the caller has it, use it both for
+    // the new marker and to repair a marker spoilt by an older conversion.
+    final knownOriginalSize =
+        originalSizeHint != null && originalSizeHint > 0
+        ? originalSizeHint
+        : carriedOriginalSize;
     if (existingMarker != null &&
         existingMarker.format == format &&
         existingMarker.size == originalSize) {
@@ -354,10 +366,27 @@ class AudioTranscodeService {
         '[Transcode] 跳过已转码文件（标记匹配）: $relativePath (${format.displayName})',
         tag: 'Transcode',
       );
+      if (knownOriginalSize != null &&
+          knownOriginalSize != existingMarker.originalSize) {
+        try {
+          await TranscodeMarkerService.instance.markTranscoded(
+            workDir,
+            relativePath: relativePath,
+            format: format,
+            size: originalSize,
+            originalSize: knownOriginalSize,
+          );
+        } catch (e) {
+          _log.warning(
+            '[Transcode] 修正标记原始大小失败: $relativePath ($e)',
+            tag: 'Transcode',
+          );
+        }
+      }
       onProgress?.call(1.0);
       return TranscodeResult.ok(
         convertedSize: originalSize,
-        originalSize: existingMarker.originalSize ?? originalSize,
+        originalSize: knownOriginalSize ?? existingMarker.originalSize ?? originalSize,
         format: format,
       );
     }
@@ -395,7 +424,7 @@ class AudioTranscodeService {
           relativePath: relativePath,
           format: format,
           size: originalSize,
-          originalSize: existingMarker?.originalSize,
+          originalSize: knownOriginalSize,
         );
       } catch (e) {
         _log.error(
@@ -413,7 +442,7 @@ class AudioTranscodeService {
       onProgress?.call(1.0);
       return TranscodeResult.ok(
         convertedSize: originalSize,
-        originalSize: existingMarker?.originalSize ?? originalSize,
+        originalSize: knownOriginalSize ?? originalSize,
         format: format,
       );
     }
@@ -584,7 +613,7 @@ class AudioTranscodeService {
           relativePath: relativePath,
           format: format,
           size: convertedSize,
-          originalSize: originalSize,
+          originalSize: knownOriginalSize ?? originalSize,
         );
       } catch (e) {
         _log.error(
@@ -608,7 +637,7 @@ class AudioTranscodeService {
       );
       return TranscodeResult.ok(
         convertedSize: convertedSize,
-        originalSize: originalSize,
+        originalSize: knownOriginalSize ?? originalSize,
         format: format,
       );
     } catch (e) {
