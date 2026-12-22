@@ -29,6 +29,7 @@ cp LICENSE NOTICE THIRD_PARTY_NOTICES.md "$BUILD_DIR/"
 tools/verify_license_bundle.sh "$BUILD_DIR"
 
 # Create tar.gz package
-VERSION=$(grep 'version:' pubspec.yaml | head -1 | awk '{print $2}')
+VERSION_RAW=$(grep '^version:' pubspec.yaml | head -1 | awk '{print $2}')
+VERSION="${VERSION_RAW%%+*}"
 tar -czf "ZakoFlu-${VERSION}-linux-x64.tar.gz" -C "$BUILD_DIR" .
 echo "Package created: ZakoFlu-${VERSION}-linux-x64.tar.gz"

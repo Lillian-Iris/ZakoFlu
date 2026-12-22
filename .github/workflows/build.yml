@@ -3,10 +3,6 @@ name: Build and Release
 on:
   workflow_dispatch:
     inputs:
-      version:
-        description: 'Release version, for example 3.8.1 or v3.8.1'
-        required: true
-        type: string
       release_notes:
         description: 'Release notes in Markdown'
         required: true
@@ -24,31 +20,33 @@ jobs:
       build: ${{ steps.version.outputs.build }}
       tag: ${{ steps.version.outputs.tag }}
     steps:
-      - name: Normalize and validate version
+      - uses: actions/checkout@v6
+
+      - name: Read and validate version from pubspec.yaml
         id: version
         env:
-          INPUT_VERSION: ${{ inputs.version }}
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
 
-          version="${INPUT_VERSION#v}"
-          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::Version must use MAJOR.MINOR.PATCH, for example 3.8.1."
+          raw="$(sed -n 's/^version:[[:space:]]*//p' pubspec.yaml | head -n 1 | tr -d '[:space:]')"
+          if [[ ! "$raw" =~ ^([0-9]+\.[0-9]+\.[0-9]+)\+([0-9]+)$ ]]; then
+            echo "::error::pubspec.yaml version must use MAJOR.MINOR.PATCH+BUILD, got: $raw"
             exit 1
           fi
+          version="${BASH_REMATCH[1]}"
+          build="${BASH_REMATCH[2]}"
 
           tag="v${version}"
-          build="$(( GITHUB_RUN_NUMBER + 1000 ))"
 
           if gh release view "$tag" >/dev/null 2>&1; then
-            echo "::error::Release $tag already exists. Choose a new version."
+            echo "::error::Release $tag already exists. Bump the version in pubspec.yaml."
             exit 1
           fi
 
           if gh api "repos/${GH_REPO}/git/ref/tags/${tag}" >/dev/null 2>&1; then
-            echo "::error::Git tag $tag already exists. Choose a new version."
+            echo "::error::Git tag $tag already exists. Bump the version in pubspec.yaml."
             exit 1
           fi
 
@@ -92,11 +90,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-
-      - name: Set Application Version
-        run: |
-          sed -i.bak -E 's/^version: .*/version: ${{ needs.prepare.outputs.version }}+${{ needs.prepare.outputs.build }}/' pubspec.yaml
-          rm pubspec.yaml.bak
 
       - name: Prepare Android Signing
         id: android_signing
@@ -237,11 +230,6 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v6
-
-      - name: Set Application Version
-        run: |
-          sed -i.bak -E 's/^version: .*/version: ${{ needs.prepare.outputs.version }}+${{ needs.prepare.outputs.build }}/' pubspec.yaml
-          rm pubspec.yaml.bak
 
       - name: Install Linux Dependencies
         run: |
