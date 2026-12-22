@@ -16,7 +16,7 @@
 
 > **ZakoFlu** is an independent fork based on [pa-jesusf/KikoFlu](https://github.com/pa-jesusf/KikoFlu), retaining [GPL-3.0](LICENSE) and the original author attribution.
 >
-> This branch adds some features for personal use. It has not been widely tested, and stability and compatibility are not guaranteed; please assess the risks yourself and back up important data. See [NOTICE](NOTICE) for the modification record.
+> This branch adds some features for personal use. It has not been widely tested, and stability and compatibility are not guaranteed; please assess the risks yourself and back up important data.
 >
 > Main changes relative to upstream:
 >
