@@ -1,9 +1,8 @@
-import 'package:charset/charset.dart' show shiftJis;
+import 'package:charset/charset.dart' show gbk, shiftJis;
 import 'dart:convert';
 import 'dart:typed_data';
 import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gbk_codec/gbk_codec.dart';
 import 'package:kikoeru_flutter/src/services/subtitle_storage_path_policy.dart';
 import 'package:kikoeru_flutter/src/services/subtitle_zip_names.dart';
 
@@ -110,19 +109,19 @@ void main() {
       SubtitleZipNames.decode([0x82, ...ascii.encode('.lrc')], 0, []),
       'é.lrc',
     );
-    final gbk = gbk_bytes.encode('中文.lrc');
+    final rawGbk = gbk.encode('中文.lrc');
     expect(
       SubtitleZipNames.decode(
-        gbk,
+        rawGbk,
         0,
         [],
         legacy: SubtitleZipLegacyEncoding.gbk,
       ),
       '中文.lrc',
     );
-    expect(SubtitleZipNames.decode(gbk, 0, []), isNot('中文.lrc'));
+    expect(SubtitleZipNames.decode(rawGbk, 0, []), isNot('中文.lrc'));
     expect(
-      () => SubtitleZipNames.decode(gbk, 0x800, []),
+      () => SubtitleZipNames.decode(rawGbk, 0x800, []),
       throwsFormatException,
     );
     final raw = ascii.encode('old.lrc');

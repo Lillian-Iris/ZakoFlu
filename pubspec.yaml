@@ -73,7 +73,6 @@ dependencies:
   saver_gallery: ^4.0.1
   file_picker: ^8.0.0+1
   archive: ^3.6.1
-  gbk_codec: ^0.4.0
   charset: ^2.0.1
   # Cross-platform NFC/NFD normalization for subtitle storage paths.
   unorm_dart: ^0.3.2

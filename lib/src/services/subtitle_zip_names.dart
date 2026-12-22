@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'package:archive/archive_io.dart';
 import 'package:charset/charset.dart';
-import 'package:gbk_codec/gbk_codec.dart';
 import 'subtitle_storage_path_policy.dart';
 
 // archive 3.x decodes the local header before a caller can inspect bit 11.
@@ -51,8 +50,8 @@ class SubtitleZipNames {
         if (legacy == SubtitleZipLegacyEncoding.gbk ||
             legacy == SubtitleZipLegacyEncoding.shiftJis) {
           final japanese = legacy == SubtitleZipLegacyEncoding.shiftJis;
-          name = japanese ? shiftJis.decode(raw) : gbk_bytes.decode(raw);
-          final encoded = japanese ? shiftJis.encode(name) : gbk_bytes.encode(name);
+          name = japanese ? shiftJis.decode(raw) : gbk.decode(raw);
+          final encoded = japanese ? shiftJis.encode(name) : gbk.encode(name);
           if (encoded.length != raw.length ||
               List.generate(
                 raw.length,

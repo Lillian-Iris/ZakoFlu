@@ -4,7 +4,6 @@ import 'package:charset/charset.dart';
 import 'package:file/file.dart' as f;
 import 'package:file/memory.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gbk_codec/gbk_codec.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:kikoeru_flutter/src/services/subtitle_database.dart';
 import 'package:kikoeru_flutter/src/services/subtitle_library_migrator.dart';
@@ -168,7 +167,7 @@ void main() {
   );
 
   test('explicit GBK must decode a name that is also valid UTF8 as GBK', () {
-    final raw = gbk_bytes.encode('漏.lrc');
+    final raw = gbk.encode('漏.lrc');
     expect(raw, [0xc2, 0xa9, 0x2e, 0x6c, 0x72, 0x63]);
     expect(
       SubtitleZipNames.decode(
@@ -178,6 +177,41 @@ void main() {
         legacy: SubtitleZipLegacyEncoding.gbk,
       ),
       '漏.lrc',
+    );
+  });
+
+  test('explicit GBK rejects malformed byte sequences', () {
+    expect(
+      () => SubtitleZipNames.decode(
+        [0x81],
+        0,
+        [],
+        legacy: SubtitleZipLegacyEncoding.gbk,
+      ),
+      throwsFormatException,
+    );
+    expect(
+      () => SubtitleZipNames.decode(
+        [0x81, 0x30, 0x2e, 0x6c, 0x72, 0x63],
+        0,
+        [],
+        legacy: SubtitleZipLegacyEncoding.gbk,
+      ),
+      throwsFormatException,
+    );
+  });
+
+  test('explicit GBK decodes symbols missing from the old table', () {
+    final raw = gbk.encode('€.lrc');
+    expect(raw, [0xa2, 0xe3, 0x2e, 0x6c, 0x72, 0x63]);
+    expect(
+      SubtitleZipNames.decode(
+        raw,
+        0,
+        [],
+        legacy: SubtitleZipLegacyEncoding.gbk,
+      ),
+      '€.lrc',
     );
   });
 
