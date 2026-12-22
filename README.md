@@ -14,7 +14,7 @@
 
 </div>
 
-> **ZakoFlu** 是基于 [pa-jesusf/KikoFlu](https://github.com/pa-jesusf/KikoFlu) 的独立分支，保留 [GPL-3.0](LICENSE) 协议与原作者署名。
+> **ZakoFlu** 是基于 [pa-jesusf/KikoFlu](https://github.com/pa-jesusf/KikoFlu) 的分支。
 >
 > 本分支在自用需求基础上增加了一些功能，尚未经过广泛测试，不保证稳定性与兼容性；请自行评估风险，重要数据请提前备份。
 >
