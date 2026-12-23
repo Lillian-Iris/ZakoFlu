@@ -62,6 +62,12 @@ Additional corresponding source and build information:
   (commit `76f7d049c62f`).
 - FFmpeg Kit Linux release: https://github.com/sk3llo/ffmpeg_kit_flutter/releases/tag/9.1.1-audio
 - FFmpeg 9.1: https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz
+- FFmpeg Kit audio bundled libraries: the exact upstream versions, source
+  repositories and commits for libopus, libogg, libvorbis, LAME, libilbc,
+  libiconv, OpenCORE-AMR, shine, SoX Resampler, Speex, TwoLAME, VisualOn
+  AMR-WB, cpu_features and LLVM libc++ are reproduced in
+  `assets/licenses/ffmpeg-kit-audio-NOTICE.txt`, together with their license
+  files.
 - PDFium: https://pdfium.googlesource.com/pdfium/
 - PdfiumAndroid: https://github.com/barteksc/PdfiumAndroid
 - AndroidPdfViewer: https://github.com/DImuthuUpe/AndroidPdfViewer
@@ -74,3 +80,12 @@ When distributing binaries, publish the matching source tag/commit and keep
 `LICENSE`, `NOTICE`, `THIRD_PARTY_NOTICES.md`, `third_party/*/LICENSE` and
 `assets/licenses/` available. The Linux archive includes `LICENSE`, `NOTICE`
 and `THIRD_PARTY_NOTICES.md` at its root.
+
+## LGPL correspondence
+
+FFmpeg, FFmpeg Kit and the LGPL-licensed libraries compiled into the FFmpeg Kit
+audio binaries are shipped as replaceable shared libraries. The corresponding
+source revisions, license files and upstream build scripts are identified in
+`assets/licenses/ffmpeg-kit-audio-NOTICE.txt` and the source links above.
+Distributors must keep those source locations available with the binaries so
+recipients can rebuild or relink the LGPL components.
