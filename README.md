@@ -117,7 +117,7 @@ flutter pub get
 
 Linux 构建需要 `clang cmake ninja-build pkg-config libgtk-3-dev libjson-glib-dev libmpv-dev libsqlite3-dev`；运行时需要系统提供 libmpv（Ubuntu/Debian 通常为 `libmpv1` 或 `libmpv2`）和 SQLite 运行库。ZakoFlu 的 Linux 包**不捆绑 libmpv**。Linux 端转码还依赖系统的 `ffmpeg`（Opus 编码需要带 libopus 的版本；FLAC 会优先调用 `flac` 命令，缺失时回退 `ffmpeg`）。标准构建产物位于 `build/linux/x64/release/bundle/`。
 
-Linux 端使用 ZakoFlu 自己的位置：配置目录 `~/.local/share/com.zakoflu.app`，缓存 `~/.cache/com.zakoflu.app`，数据目录 `$XDG_DOCUMENTS_DIR/ZakoFlu`（通常是 `~/文档/ZakoFlu` 或 `~/Documents/ZakoFlu`），悬浮歌词日志 `~/.local/share/com.zakoflu.app/logs`。不会读取或迁移上游的 `com.meteor.kikoflu` / `KikoFlu` 目录。
+Linux 端使用 ZakoFlu 自己的位置：配置目录 `~/.local/share/com.zakoflu.app`，缓存 `~/.cache/com.zakoflu.app`，数据目录 `$XDG_DOCUMENTS_DIR/ZakoFlu`（通常是 `~/文档/ZakoFlu` 或 `~/Documents/ZakoFlu`），悬浮歌词日志 `~/.local/share/com.zakoflu.app/floating_lyric_linux.log`。不会读取或迁移上游的 `com.meteor.kikoflu` / `KikoFlu` 目录。
 
 ---
 

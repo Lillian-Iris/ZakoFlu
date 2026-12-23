@@ -52,7 +52,8 @@ void main() {
     expect(pluginSource, contains('destroyWindow'));
     expect(pluginSource, contains('hideWindow'));
     expect(pluginSource, contains('floating_lyric_linux.log'));
-    expect(pluginSource, contains('"com.zakoflu.app", "logs"'));
+    expect(pluginSource, contains('"com.zakoflu.app"'));
+    expect(pluginSource, isNot(contains('"com.zakoflu.app", "logs"')));
     expect(pluginSource, contains('fsync'));
     expect(widgetSource, contains("'configureWindow'"));
     expect(widgetSource, contains("'setIgnoreMouseEvents'"));

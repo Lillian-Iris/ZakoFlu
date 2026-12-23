@@ -117,7 +117,7 @@ flutter pub get
 
 Linux のビルドには `clang cmake ninja-build pkg-config libgtk-3-dev libjson-glib-dev libmpv-dev libsqlite3-dev` が必要です。実行時にはシステムの libmpv（Ubuntu/Debian では通常 `libmpv1` または `libmpv2`）と SQLite ランタイムが必要です。ZakoFlu の Linux パッケージは **libmpv を同梱しません**。Linux での変換にはシステムの `ffmpeg` も必要です（Opus には libopus を含むビルドが必要で、FLAC は `flac` コマンドを優先し、ない場合は `ffmpeg` にフォールバックします）。標準ビルドの出力は `build/linux/x64/release/bundle/` です。
 
-Linux では ZakoFlu 独自の場所を使用します：設定 `~/.local/share/com.zakoflu.app`、キャッシュ `~/.cache/com.zakoflu.app`、データ `$XDG_DOCUMENTS_DIR/ZakoFlu`（通常は `~/Documents/ZakoFlu`）、フローティング歌詞ログ `~/.local/share/com.zakoflu.app/logs`。上流の `com.meteor.kikoflu` / `KikoFlu` ディレクトリは読み込まず、移行しません。
+Linux では ZakoFlu 独自の場所を使用します：設定 `~/.local/share/com.zakoflu.app`、キャッシュ `~/.cache/com.zakoflu.app`、データ `$XDG_DOCUMENTS_DIR/ZakoFlu`（通常は `~/Documents/ZakoFlu`）、フローティング歌詞ログ `~/.local/share/com.zakoflu.app/floating_lyric_linux.log`。上流の `com.meteor.kikoflu` / `KikoFlu` ディレクトリは読み込まず、移行しません。
 
 ---
 
