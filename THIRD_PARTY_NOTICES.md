@@ -20,8 +20,9 @@ that generated `NOTICES` asset.
 
 | Component | Version / source | License | Notes |
 |-----------|------------------|---------|-------|
-| FFmpeg Kit Minimal (`ffmpeg_kit_flutter_new_min`) | 3.7.2; Android `com.antonkarpenko:ffmpeg-kit-min:2.2.3`; Linux `ffmpeg-kit-linux-x86_64-min-8.1.2` — https://github.com/sk3llo/ffmpeg_kit_flutter | LGPL-3.0-or-later | Android transcoding and Linux media tooling; binaries dynamically link FFmpeg shared libraries. Full text: `assets/licenses/ffmpeg-kit-NOTICE.txt`. |
-| FFmpeg (libavcodec, libavformat, libavfilter, libavutil, libswresample, libswscale, libavdevice) | 8.1.2 — https://ffmpeg.org/releases/ffmpeg-8.1.2.tar.xz | LGPL-3.0-or-later | Shipped as shared libraries inside the Android package and Linux archive; can be replaced. Source is available from the FFmpeg release archive and the FFmpeg Kit build scripts. |
+| FFmpeg Kit Audio (`ffmpeg_kit_flutter_new_audio`) | 4.0.1; Android `com.antonkarpenko:ffmpeg-kit-audio:3.0.1`; Linux `ffmpeg-kit-linux-x86_64-audio-9.1.1` — https://github.com/sk3llo/ffmpeg_kit_flutter | LGPL-3.0-or-later | Android/Linux media probing and audio transcoding (including Opus via libopus); binaries dynamically link FFmpeg shared libraries. Full text: `assets/licenses/ffmpeg-kit-NOTICE.txt`. |
+| FFmpeg (libavcodec, libavformat, libavfilter, libavutil, libswresample, libswscale, libavdevice) | 9.1 — https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz | LGPL-3.0-or-later | Shipped as shared libraries inside the Android package and Linux archive; can be replaced. Source is available from the FFmpeg release archive and the FFmpeg Kit build scripts. |
+| FFmpeg Kit audio bundled codec libraries | Android: libopus 1.6.1, libogg 1.3.6, libvorbis 1.3.7, LAME 3.100, libilbc 3.0.4, OpenCORE-AMR 0.1.6, shine 3.1.1, SoX Resampler 0.1.3, Speex 1.2.1, TwoLAME 0.4.0, VisualOn AMR-WB 0.1.3, GNU libiconv 1.19.1, cpu_features 0.11.0, LLVM libc++. Linux: the distribution equivalents (libopus0 1.3.1, libogg0 1.3.5, libvorbis0a 1.3.7, libmp3lame0 3.100, libshine3 3.1.1, libsoxr0 0.1.3, libspeex1 1.2~rc1, libtwolame0 0.4.0, libvo-amrwbenc0 0.1.3, libopencore-amrnb0 0.1.5, libilbc 3.0.4, libgomp1 12.3.0) — https://github.com/sk3llo/ffmpeg_kit_flutter | BSD-3-Clause; LGPL-2.0/2.1/3.0-or-later; Apache-2.0; Apache-2.0 WITH LLVM-exception | Compiled into the Android/Linux FFmpeg Kit audio binaries. Full notice and license texts: `assets/licenses/ffmpeg-kit-audio-NOTICE.txt`. Exact source revisions are listed in that file's upstream NOTICE sections. |
 | libFLAC | 1.5.0 — https://xiph.org/flac/ | BSD-3-Clause | Vendored under `android/app/src/main/cpp/third_party/flac` and linked into `libflac_encoder.so` for multithreaded FLAC encoding on Android. Corresponding source is in this repository. Full text: `assets/licenses/libFLAC-COPYING.Xiph.txt`. |
 | PDFium / PdfiumAndroid / AndroidPdfViewer / FreeType / libpng | via `flutter_pdfview` 1.4.3 and `io.github.oothp:android-pdf-viewer:3.2.0-beta05` — https://pdfium.googlesource.com/pdfium/ · https://github.com/barteksc/PdfiumAndroid · https://github.com/DImuthuUpe/AndroidPdfViewer | PDFium BSD-3-Clause; PdfiumAndroid and AndroidPdfViewer Apache-2.0; FreeType FTL or GPL-2.0-or-later; libpng License | Android PDF viewer native libraries (`libjniPdfium.so`, `libmodpdfium.so`, `libmodft2.so`, `libmodpng.so`). Full texts: `assets/licenses/pdfium-NOTICE.txt`. |
 | AndroidX DataStore (`libdatastore_shared_counter.so`) | AndroidX — https://android.googlesource.com/platform/frameworks/support/+/androidx-main/datastore/ | Apache-2.0 | Android only; used by the shared_preferences plugin. Full text: `assets/licenses/androidx-datastore-NOTICE.txt`. |
@@ -55,11 +56,12 @@ Additional corresponding source and build information:
 
 - libFLAC: vendored in this repository under
   `android/app/src/main/cpp/third_party/flac`.
-- FFmpeg Kit 3.7.2: https://github.com/sk3llo/ffmpeg_kit_flutter
-  (Android `com.antonkarpenko:ffmpeg-kit-min:2.2.3`; Linux 8.1.2-min).
-- FFmpeg Kit Android source: https://github.com/sk3llo/ffmpeg_kit_flutter_android/tree/min
-- FFmpeg Kit Linux release: https://github.com/sk3llo/ffmpeg_kit_flutter/releases/tag/8.1.2-min
-- FFmpeg 8.1.2: https://ffmpeg.org/releases/ffmpeg-8.1.2.tar.xz
+- FFmpeg Kit 4.0.1: https://github.com/sk3llo/ffmpeg_kit_flutter
+  (Android `com.antonkarpenko:ffmpeg-kit-audio:3.0.1`; Linux 9.1.1-audio).
+- FFmpeg Kit / FFmpegKitNext source: https://github.com/sk3llo/ffmpeg-kit/tree/android-apple-9.1.1
+  (commit `76f7d049c62f`).
+- FFmpeg Kit Linux release: https://github.com/sk3llo/ffmpeg_kit_flutter/releases/tag/9.1.1-audio
+- FFmpeg 9.1: https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz
 - PDFium: https://pdfium.googlesource.com/pdfium/
 - PdfiumAndroid: https://github.com/barteksc/PdfiumAndroid
 - AndroidPdfViewer: https://github.com/DImuthuUpe/AndroidPdfViewer

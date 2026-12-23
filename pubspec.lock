@@ -338,14 +338,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.1.4"
-  ffmpeg_kit_flutter_new_min:
+  ffmpeg_kit_flutter_new_audio:
     dependency: "direct main"
     description:
-      name: ffmpeg_kit_flutter_new_min
-      sha256: "37beafe03cd07f2596634cd339e74b1644144d865bb6355fd402378c86027dd4"
+      name: ffmpeg_kit_flutter_new_audio
+      sha256: "6f3b9bfe759bdfa709ef3b423c9fd5ed642c2e9bd632cb29eca5bbae8564856c"
       url: "https://pub.dev"
     source: hosted
-    version: "3.7.2"
+    version: "4.0.1"
   ffmpeg_kit_flutter_platform_interface:
     dependency: transitive
     description:

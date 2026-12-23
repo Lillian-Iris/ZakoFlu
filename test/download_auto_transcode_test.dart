@@ -8,6 +8,7 @@ import 'package:kikoeru_flutter/src/models/transcode_format.dart';
 import 'package:kikoeru_flutter/src/services/audio_transcode_service.dart';
 import 'package:kikoeru_flutter/src/services/download_service.dart';
 import 'package:kikoeru_flutter/src/services/app_state_storage.dart';
+import 'package:kikoeru_flutter/src/services/pending_transcode_store.dart';
 import 'package:kikoeru_flutter/src/services/storage_service.dart';
 import 'package:kikoeru_flutter/src/services/transcode_marker_service.dart';
 import 'package:path/path.dart' as p;
@@ -124,5 +125,9 @@ void main() {
     expect(marker!.format, TranscodeFormat.flac);
     expect(marker.size, bytes.length);
     expect(marker.originalSize, wav.length);
+    expect(
+      await PendingTranscodeStore.instance.loadPendingBatches(),
+      isEmpty,
+    );
   }, timeout: const Timeout(Duration(seconds: 30)));
 }

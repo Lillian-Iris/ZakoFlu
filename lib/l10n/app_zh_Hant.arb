@@ -1279,6 +1279,11 @@
   "transcodeNoWavFiles": "沒有可轉碼的 WAV 檔案",
   "transcodeAllTranscoded": "所有 WAV 檔案皆已轉碼",
   "transcodeTargetFormat": "目標格式",
+  "transcodeResumeTitle": "恢復轉碼任務",
+  "transcodeResumeMessage": "偵測到上次有 {count} 個檔案未完成轉碼（{formats}），是否繼續？",
+  "transcodeResumeContinue": "繼續轉碼",
+  "transcodeResumeDiscard": "丟棄任務",
+  "transcodeOverallProgress": "總進度",
   "thirdPartyLicenses": "第三方開源授權",
   "thirdPartyLicensesSubtitle": "FFmpeg、libFLAC、mpv、PDFium 等原生函式庫及 Flutter 相依套件"
 }

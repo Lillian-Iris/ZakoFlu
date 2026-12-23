@@ -53,6 +53,8 @@ void _registerBundledThirdPartyLicenses() {
     for (final (package, asset) in const [
       ('ZakoFlu modification notice', 'assets/licenses/zakoflu-NOTICE.txt'),
       ('FFmpeg Kit / FFmpeg', 'assets/licenses/ffmpeg-kit-NOTICE.txt'),
+      ('FFmpeg Kit audio / third-party audio codecs',
+          'assets/licenses/ffmpeg-kit-audio-NOTICE.txt'),
       ('libFLAC', 'assets/licenses/libFLAC-COPYING.Xiph.txt'),
       ('PDFium / AndroidPdfViewer / FreeType / libpng',
           'assets/licenses/pdfium-NOTICE.txt'),

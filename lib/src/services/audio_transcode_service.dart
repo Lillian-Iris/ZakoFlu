@@ -3,9 +3,9 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:ffmpeg_kit_flutter_new_min/ffmpeg_kit.dart';
-import 'package:ffmpeg_kit_flutter_new_min/return_code.dart';
-import 'package:ffmpeg_kit_flutter_new_min/session.dart';
+import 'package:ffmpeg_kit_flutter_new_audio/ffmpeg_kit.dart';
+import 'package:ffmpeg_kit_flutter_new_audio/return_code.dart';
+import 'package:ffmpeg_kit_flutter_new_audio/session.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 
@@ -132,6 +132,56 @@ class TranscodeBatchSummary {
   bool get allSucceeded => !cancelled && failureCount == 0;
 }
 
+class _SemaphoreWaiter {
+  final Completer<bool> completer = Completer<bool>();
+}
+
+/// Cancellable FIFO semaphore used to keep encoder concurrency predictable
+/// across manual batches and automatic post-download transcodes.
+class _AsyncSemaphore {
+  _AsyncSemaphore(this.maxConcurrent);
+
+  final int maxConcurrent;
+  int _active = 0;
+  final List<_SemaphoreWaiter> _waiters = [];
+
+  /// Returns true when a slot was acquired. Returns false when [cancelToken]
+  /// was cancelled before or while waiting for a slot.
+  Future<bool> acquire(TranscodeCancelToken? cancelToken) async {
+    if (cancelToken?.isCancelled ?? false) return false;
+    if (_active < maxConcurrent) {
+      _active++;
+      return true;
+    }
+    final waiter = _SemaphoreWaiter();
+    _waiters.add(waiter);
+    void onCancel() {
+      if (!_waiters.remove(waiter)) return;
+      if (!waiter.completer.isCompleted) waiter.completer.complete(false);
+    }
+    cancelToken?.addListener(onCancel);
+    final granted = await waiter.completer.future;
+    cancelToken?.removeListener(onCancel);
+    if (!granted) return false;
+    if (cancelToken?.isCancelled ?? false) {
+      release();
+      return false;
+    }
+    return true;
+  }
+
+  void release() {
+    while (_waiters.isNotEmpty) {
+      final waiter = _waiters.removeAt(0);
+      if (!waiter.completer.isCompleted) {
+        waiter.completer.complete(true);
+        return;
+      }
+    }
+    if (_active > 0) _active--;
+  }
+}
+
 /// Converts downloaded WAV files in place, keeping the original file name and
 /// `.wav` suffix unchanged.
 ///
@@ -150,8 +200,27 @@ class AudioTranscodeService {
   final LogService _log = LogService.instance;
   final AudioIntegrityService _integrity = AudioIntegrityService.instance;
   static const int flacCompressionLevel = 5;
+  static const int flacConcurrency = 1;
+  static const int otherFormatConcurrency = 4;
   static const MethodChannel _flacChannel =
       MethodChannel('com.meteor.kikoeruflutter/flac_encoder');
+  final _AsyncSemaphore _flacEncodeSlots =
+      _AsyncSemaphore(flacConcurrency);
+  final _AsyncSemaphore _otherEncodeSlots =
+      _AsyncSemaphore(otherFormatConcurrency);
+
+  /// FLAC encoding already uses multiple threads per file, so only one file
+  /// runs at a time. Opus/AAC encoders are single-threaded, so up to four
+  /// files are encoded together.
+  static int maxConcurrentForFormat(TranscodeFormat format) =>
+      format == TranscodeFormat.flac
+          ? flacConcurrency
+          : otherFormatConcurrency;
+
+  _AsyncSemaphore _encodeSlotsFor(TranscodeFormat format) =>
+      format == TranscodeFormat.flac
+          ? _flacEncodeSlots
+          : _otherEncodeSlots;
 
   /// Android (ffmpeg-kit / ExoPlayer) and Linux desktop (ffmpeg / mpv) sniff
   /// the container from file content.
@@ -197,7 +266,21 @@ class AudioTranscodeService {
           output,
         ];
       case TranscodeFormat.alac:
+        // Legacy target: kept only for reading/marking old conversions.
         return ['-i', input, '-c:a', 'alac', '-f', 'mp4', '-y', output];
+      case TranscodeFormat.opus:
+        return [
+          '-i',
+          input,
+          '-c:a',
+          'libopus',
+          '-b:a',
+          '192k',
+          '-f',
+          'ogg',
+          '-y',
+          output,
+        ];
       case TranscodeFormat.aac:
         return ['-i', input, '-c:a', 'aac', '-b:a', '256k', '-y', output];
       case TranscodeFormat.none:
@@ -315,22 +398,27 @@ class AudioTranscodeService {
       return TranscodeResult.failure(TranscodeError.cancelled);
     }
     if (format == TranscodeFormat.none) {
+      _log.warning('[Transcode] 不支持的目标格式: ${format.value}', tag: 'Transcode');
       return TranscodeResult.failure(TranscodeError.unsupportedFormat);
     }
     if (!isPlatformSupported) {
+      _log.warning('[Transcode] 当前平台不支持转码', tag: 'Transcode');
       return TranscodeResult.failure(TranscodeError.unsupportedPlatform);
     }
     if (!filePath.toLowerCase().endsWith('.wav')) {
+      _log.warning('[Transcode] 不是 .wav 文件: $relativePath', tag: 'Transcode');
       return TranscodeResult.failure(TranscodeError.notWavFile);
     }
 
     final source = File(filePath);
     if (!await source.exists()) {
+      _log.warning('[Transcode] 文件不存在: $relativePath', tag: 'Transcode');
       return TranscodeResult.failure(TranscodeError.fileNotFound);
     }
 
     final originalSize = await source.length();
     if (originalSize <= 0) {
+      _log.warning('[Transcode] 源文件为空: $relativePath', tag: 'Transcode');
       return TranscodeResult.failure(
         TranscodeError.encodeFailed,
         detail: 'empty source file',
@@ -343,6 +431,17 @@ class AudioTranscodeService {
           originalSize: originalSize,
           format: format,
         );
+    var lastProgress = -1.0;
+    void reportProgress(double value) {
+      final clamped = value.clamp(0.0, 1.0);
+      if (clamped < lastProgress) return;
+      lastProgress = clamped;
+      onProgress?.call(clamped);
+    }
+    _log.info(
+      '[Transcode] 开始处理: $relativePath -> ${format.displayName}',
+      tag: 'Transcode',
+    );
 
     final normalizedRelativePath =
         TranscodeMarkerService.normalizeRelativePath(relativePath);
@@ -383,7 +482,7 @@ class AudioTranscodeService {
           );
         }
       }
-      onProgress?.call(1.0);
+      reportProgress(1.0);
       return TranscodeResult.ok(
         convertedSize: originalSize,
         originalSize: knownOriginalSize ?? existingMarker.originalSize ?? originalSize,
@@ -393,7 +492,7 @@ class AudioTranscodeService {
 
     if (cancelToken?.isCancelled ?? false) return cancelledResult();
 
-    // Some files have a .wav suffix but actually contain AAC/ALAC/FLAC/MP4
+    // Some files have a .wav suffix but actually contain AAC/Opus/FLAC/MP4
     // data. Detect the real content so we neither feed non-PCM input to
     // libFLAC nor re-encode a file that is already in the target codec.
     final sourceCodec = await _integrity.detectAudioCodec(filePath);
@@ -439,7 +538,7 @@ class AudioTranscodeService {
           format: format,
         );
       }
-      onProgress?.call(1.0);
+      reportProgress(1.0);
       return TranscodeResult.ok(
         convertedSize: originalSize,
         originalSize: knownOriginalSize ?? originalSize,
@@ -477,7 +576,13 @@ class AudioTranscodeService {
     if (cancelToken?.isCancelled ?? false) return cancelledResult();
 
     final stamp = DateTime.now().microsecondsSinceEpoch;
-    final extension = format == TranscodeFormat.flac ? 'flac' : 'm4a';
+    final extension = switch (format) {
+      TranscodeFormat.flac => 'flac',
+      TranscodeFormat.alac => 'm4a',
+      TranscodeFormat.opus => 'opus',
+      TranscodeFormat.aac => 'm4a',
+      TranscodeFormat.none => 'tmp',
+    };
     final tempPath = p.join(
       source.parent.path,
       '.zakoflu_tmp_${stamp}_$extension',
@@ -489,10 +594,9 @@ class AudioTranscodeService {
         input: filePath,
         output: tempPath,
         format: format,
-        inputLength: originalSize,
         durationMs: durationMs,
         sourceCodec: sourceCodec,
-        onProgress: onProgress,
+        onProgress: reportProgress,
         cancelToken: cancelToken,
       );
 
@@ -531,7 +635,7 @@ class AudioTranscodeService {
 
       // Encoding itself is done; the verification below has no finer progress
       // to report, so mark the file complete before it runs.
-      onProgress?.call(1.0);
+      reportProgress(1.0);
 
       final outputVerify = await _integrity.verifyFile(tempPath);
       if (cancelToken?.isCancelled ?? false) {
@@ -629,7 +733,7 @@ class AudioTranscodeService {
         );
       }
 
-      onProgress?.call(1.0);
+      reportProgress(1.0);
       _log.info(
         '[Transcode] 转码完成: $relativePath WAV($originalSize B) -> '
         '${format.displayName}($convertedSize B)，文件名保持不变',
@@ -658,7 +762,32 @@ class AudioTranscodeService {
     required String input,
     required String output,
     required TranscodeFormat format,
-    required int inputLength,
+    required int? durationMs,
+    required String? sourceCodec,
+    void Function(double progress)? onProgress,
+    TranscodeCancelToken? cancelToken,
+  }) async {
+    final slots = _encodeSlotsFor(format);
+    if (!await slots.acquire(cancelToken)) return 'cancelled';
+    try {
+      return await _encodeWithBestBackendUnlocked(
+        input: input,
+        output: output,
+        format: format,
+        durationMs: durationMs,
+        sourceCodec: sourceCodec,
+        onProgress: onProgress,
+        cancelToken: cancelToken,
+      );
+    } finally {
+      slots.release();
+    }
+  }
+
+  Future<String?> _encodeWithBestBackendUnlocked({
+    required String input,
+    required String output,
+    required TranscodeFormat format,
     required int? durationMs,
     required String? sourceCodec,
     void Function(double progress)? onProgress,
@@ -702,7 +831,6 @@ class AudioTranscodeService {
         input: input,
         output: output,
         format: format,
-        inputLength: inputLength,
         durationMs: durationMs,
         onProgress: onProgress,
         cancelToken: cancelToken,
@@ -883,6 +1011,7 @@ class AudioTranscodeService {
     return switch (format) {
       TranscodeFormat.flac => codec == 'flac',
       TranscodeFormat.alac => codec == 'alac',
+      TranscodeFormat.opus => codec == 'opus',
       TranscodeFormat.aac => codec == 'aac',
       TranscodeFormat.none => false,
     };
@@ -978,7 +1107,6 @@ class AudioTranscodeService {
     required String input,
     required String output,
     required TranscodeFormat format,
-    required int inputLength,
     int? durationMs,
     void Function(double progress)? onProgress,
     TranscodeCancelToken? cancelToken,
@@ -1003,12 +1131,6 @@ class AudioTranscodeService {
             if (elapsedMs > 0) {
               onProgress((elapsedMs / durationMs).clamp(0.0, 1.0));
             }
-            return;
-          }
-          if (inputLength <= 0) return;
-          final size = statistics.getSize();
-          if (size > 0) {
-            onProgress((size / inputLength).clamp(0.0, 1.0));
           }
         },
       );

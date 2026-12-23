@@ -3940,6 +3940,23 @@ class SEn extends S {
   String get transcodeTargetFormat => 'Target format';
 
   @override
+  String get transcodeResumeTitle => 'Resume transcoding';
+
+  @override
+  String transcodeResumeMessage(int count, String formats) {
+    return 'Found $count unfinished file(s) from the previous run ($formats). Continue?';
+  }
+
+  @override
+  String get transcodeResumeContinue => 'Continue transcoding';
+
+  @override
+  String get transcodeResumeDiscard => 'Discard tasks';
+
+  @override
+  String get transcodeOverallProgress => 'Overall progress';
+
+  @override
   String get thirdPartyLicenses => 'Third-party licenses';
 
   @override

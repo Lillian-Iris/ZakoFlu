@@ -16,7 +16,7 @@ class TranscodeMarkerEntry {
     required this.convertedAt,
   });
 
-  /// Actual codec of the file content (flac / alac / aac).
+  /// Actual codec of the file content (flac / opus / aac).
   final String codec;
 
   /// File size after conversion. Used to detect a modified / replaced file.

@@ -3962,6 +3962,23 @@ class SRu extends S {
   String get transcodeTargetFormat => 'Целевой формат';
 
   @override
+  String get transcodeResumeTitle => 'Возобновить транскодирование';
+
+  @override
+  String transcodeResumeMessage(int count, String formats) {
+    return 'Обнаружено незавершённых файлов: $count ($formats). Продолжить?';
+  }
+
+  @override
+  String get transcodeResumeContinue => 'Продолжить';
+
+  @override
+  String get transcodeResumeDiscard => 'Отбросить задачи';
+
+  @override
+  String get transcodeOverallProgress => 'Общий прогресс';
+
+  @override
   String get thirdPartyLicenses => 'Лицензии сторонних компонентов';
 
   @override

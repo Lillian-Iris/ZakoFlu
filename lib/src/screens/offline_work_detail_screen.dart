@@ -15,7 +15,6 @@ import '../providers/auth_provider.dart';
 import '../providers/transcode_provider.dart';
 import '../providers/work_detail_display_provider.dart';
 import '../services/audio_transcode_service.dart';
-import '../services/transcode_marker_service.dart';
 import '../services/translation_service.dart';
 import '../services/download_service.dart';
 import '../utils/system_ui_style.dart';
@@ -220,15 +219,6 @@ class _OfflineWorkDetailScreenState
     if (!mounted) return;
     if (files.isEmpty) {
       SnackBarUtil.showInfo(context, l10n.transcodeNoWavFiles);
-      return;
-    }
-
-    final markers = await TranscodeMarkerService.instance.readValidatedEntries(
-      workDir,
-    );
-    if (!mounted) return;
-    if (TranscodeMarkerService.coversAll(files, markers)) {
-      SnackBarUtil.showInfo(context, l10n.transcodeAllTranscoded);
       return;
     }
 

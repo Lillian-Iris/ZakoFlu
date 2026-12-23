@@ -7,7 +7,7 @@ import '../services/storage_service.dart';
 class TranscodeAfterDownloadNotifier extends StateNotifier<TranscodeFormat> {
   TranscodeAfterDownloadNotifier()
       : super(
-          TranscodeFormat.fromValue(
+          TranscodeFormat.fromPreferenceValue(
             StorageService.getString(TranscodeFormat.preferenceKey),
           ),
         ) {
@@ -20,7 +20,7 @@ class TranscodeAfterDownloadNotifier extends StateNotifier<TranscodeFormat> {
     try {
       final prefs = await StorageService.getPrefs();
       if (_changedLocally) return;
-      state = TranscodeFormat.fromValue(
+      state = TranscodeFormat.fromPreferenceValue(
         prefs.getString(TranscodeFormat.preferenceKey),
       );
     } catch (_) {

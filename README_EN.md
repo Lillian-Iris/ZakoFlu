@@ -20,7 +20,7 @@
 >
 > Main changes relative to upstream:
 >
-> - Automatic in-place transcoding after download (WAV → FLAC / ALAC / AAC; keeps the `.wav` filename and extension unchanged, and marks the actual encoding in `.zakoflu_transcode.json` inside the work directory); Android FLAC encoding uses multithreaded libFLAC acceleration; playability checks are performed after download and transcoding.
+> - Automatic in-place transcoding after download (WAV → FLAC / Opus 192 kbps / AAC 256 kbps; keeps the `.wav` filename and extension unchanged, and records the actual encoding in a marker file inside the work directory); Android FLAC encoding uses multithreaded libFLAC acceleration and Opus uses libopus; FLAC processes one file at a time while Opus/AAC process up to four files in parallel; playability checks are performed after download and transcoding.
 > - Downloads support Range-based resumption, retry with backoff, and automatic link refresh on 403/404/410.
 
 <div align="center">
@@ -113,13 +113,11 @@ flutter pub get
 | Platform | Command |
 |----------|---------|
 | Android (arm64-v8a only / Android 17) | `./build_android.sh` (internally runs `android/gradlew assembleRelease -Ptarget-platform=android-arm64`, package `com.zakoflu.app`) |
-| Linux | `./build_linux.sh` (recommended; automatically patches FFmpeg shared-library RPATH, includes license files, and creates the archive) |
+| Linux | `flutter build linux --release` (standard build); `./build_linux.sh` (optional, copies license files and creates the tar.gz after the build) |
 
-Linux builds require `clang cmake ninja-build patchelf pkg-config libgtk-3-dev libjson-glib-dev libmpv-dev libsqlite3-dev`; at runtime the system must provide libmpv (usually `libmpv1` or `libmpv2` on Ubuntu/Debian) and the SQLite runtime library. The ZakoFlu Linux archive **does not bundle libmpv**.
+Linux builds require `clang cmake ninja-build pkg-config libgtk-3-dev libjson-glib-dev libmpv-dev libsqlite3-dev`; at runtime the system must provide libmpv (usually `libmpv1` or `libmpv2` on Ubuntu/Debian) and the SQLite runtime library. The ZakoFlu Linux archive **does not bundle libmpv**. Transcoding on Linux also requires the system `ffmpeg` (Opus needs a build with libopus; FLAC prefers the `flac` command and falls back to `ffmpeg`). The standard build output is in `build/linux/x64/release/bundle/`.
 
-On Linux, `./build_linux.sh` is recommended. Running `flutter build linux --release` directly does not add the `$ORIGIN` RPATH to the bundled FFmpeg shared libraries, so FFmpeg Kit may fail to load at runtime.
-
-On Linux, ZakoFlu uses its own locations: config `~/.local/share/com.zakoflu.app`, cache `~/.cache/com.zakoflu.app`, data `$XDG_DOCUMENTS_DIR/ZakoFlu` (usually `~/Documents/ZakoFlu`), and floating lyrics log `~/.local/share/ZakoFlu/logs`. It does not read or migrate the upstream `com.meteor.kikoflu` / `KikoFlu` directories.
+On Linux, ZakoFlu uses its own locations: config `~/.local/share/com.zakoflu.app`, cache `~/.cache/com.zakoflu.app`, data `$XDG_DOCUMENTS_DIR/ZakoFlu` (usually `~/Documents/ZakoFlu`), and floating lyrics log `~/.local/share/com.zakoflu.app/logs`. It does not read or migrate the upstream `com.meteor.kikoflu` / `KikoFlu` directories.
 
 ---
 

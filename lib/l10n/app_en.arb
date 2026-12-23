@@ -1589,6 +1589,21 @@
   "transcodeNoWavFiles": "No WAV files to transcode",
   "transcodeAllTranscoded": "All WAV files are already transcoded",
   "transcodeTargetFormat": "Target format",
+  "transcodeResumeTitle": "Resume transcoding",
+  "transcodeResumeMessage": "Found {count} unfinished file(s) from the previous run ({formats}). Continue?",
+  "@transcodeResumeMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "formats": {
+        "type": "String"
+      }
+    }
+  },
+  "transcodeResumeContinue": "Continue transcoding",
+  "transcodeResumeDiscard": "Discard tasks",
+  "transcodeOverallProgress": "Overall progress",
   "thirdPartyLicenses": "Third-party licenses",
   "thirdPartyLicensesSubtitle": "FFmpeg, libFLAC, mpv, PDFium and other native libraries, plus Flutter packages"
 }

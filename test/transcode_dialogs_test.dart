@@ -45,7 +45,7 @@ void main() {
     );
 
     expect(find.text('Select target format'), findsOneWidget);
-    await tester.tap(find.text('ALAC'));
+    await tester.tap(find.text('Opus 192kbps'));
     await tester.pumpAndSettle();
 
     expect(find.text('Select target format'), findsOneWidget);
@@ -54,7 +54,7 @@ void main() {
     await tester.tap(find.text('Confirm'));
     await tester.pumpAndSettle();
 
-    expect(result, TranscodeFormat.alac);
+    expect(result, TranscodeFormat.opus);
     expect(find.text('Select target format'), findsNothing);
   });
 
@@ -98,7 +98,7 @@ void main() {
 
     final confirm = tester.getCenter(find.text('Confirm'));
     final cancel = tester.getCenter(find.text('Cancel'));
-    final option = tester.getCenter(find.text('FLAC'));
+    final option = tester.getCenter(find.text('FLAC level 5'));
 
     expect(confirm.dx, lessThan(cancel.dx));
     expect(confirm.dy, greaterThan(option.dy));

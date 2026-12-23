@@ -3830,6 +3830,23 @@ class SJa extends S {
   String get transcodeTargetFormat => '出力形式';
 
   @override
+  String get transcodeResumeTitle => '変換タスクを再開';
+
+  @override
+  String transcodeResumeMessage(int count, String formats) {
+    return '前回未完了の変換ファイルが $count 件あります（$formats）。続行しますか？';
+  }
+
+  @override
+  String get transcodeResumeContinue => '変換を続行';
+
+  @override
+  String get transcodeResumeDiscard => 'タスクを破棄';
+
+  @override
+  String get transcodeOverallProgress => '全体の進捗';
+
+  @override
   String get thirdPartyLicenses => 'サードパーティライセンス';
 
   @override

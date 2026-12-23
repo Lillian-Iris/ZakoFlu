@@ -102,7 +102,7 @@ void main() {
     await TranscodeMarkerService.instance.markTranscoded(
       workDir,
       relativePath: '01.wav',
-      format: TranscodeFormat.alac,
+      format: TranscodeFormat.opus,
       size: 16,
     );
     final markerFile = TranscodeMarkerService.instance.markerFile(workDir);
@@ -186,5 +186,26 @@ void main() {
     expect(titles, contains('01.wav'));
     expect(titles, isNot(contains(TranscodeMarkerService.markerFileName)));
     expect(titles.any((t) => t.startsWith('.zakoflu')), isFalse);
+  });
+
+  test('legacy ALAC markers and preferences are still understood', () async {
+    await writeTrack('old.wav', 32);
+    await TranscodeMarkerService.instance.markTranscoded(
+      workDir,
+      relativePath: 'old.wav',
+      format: TranscodeFormat.alac,
+      size: 32,
+    );
+
+    final entry =
+        await TranscodeMarkerService.instance.entryFor(workDir, 'old.wav');
+    expect(entry?.codec, 'alac');
+    expect(entry?.format, TranscodeFormat.alac);
+    expect(TranscodeFormat.targets, isNot(contains(TranscodeFormat.alac)));
+    expect(
+      TranscodeFormat.fromPreferenceValue('alac'),
+      TranscodeFormat.flac,
+    );
+    expect(TranscodeFormat.fromPreferenceValue('opus'), TranscodeFormat.opus);
   });
 }

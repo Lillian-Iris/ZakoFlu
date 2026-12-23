@@ -20,7 +20,7 @@
 >
 > 相对上游的主要改动：
 >
-> - 下载后自动原地转码（WAV → FLAC / ALAC / AAC，保持 `.wav` 文件名与后缀不变，通过作品目录内的 `.zakoflu_transcode.json` 标记实际编码）；Android 的 FLAC 编码使用 libFLAC 多线程加速；下载和转码完成后会进行可播放性校验。
+> - 下载后自动原地转码（WAV → FLAC / Opus 192kbps / AAC 256kbps，保持 `.wav` 文件名与后缀不变，通过作品目录内的文件标记实际编码）；Android 的 FLAC 编码使用 libFLAC 多线程加速，Opus 使用 libopus；FLAC 每次只处理一个文件，Opus/AAC 最多 4 个文件并行；下载和转码完成后会进行可播放性校验。
 > - 下载支持 Range 断点续传、失败退避重试与 403/404/410 链接自动刷新。
 
 <div align="center">
@@ -113,13 +113,11 @@ flutter pub get
 | 平台 | 命令 |
 |------|------|
 | Android（仅 arm64-v8a / Android 17） | `./build_android.sh`（内部调用 `android/gradlew assembleRelease -Ptarget-platform=android-arm64`，包名 `com.zakoflu.app`） |
-| Linux | `./build_linux.sh`（推荐；会自动修补 FFmpeg 共享库 RPATH、附带许可文件并打包） |
+| Linux | `flutter build linux --release`（标准构建）；`./build_linux.sh`（可选，在构建后复制许可证并打包 tar.gz） |
 
-Linux 构建需要 `clang cmake ninja-build patchelf pkg-config libgtk-3-dev libjson-glib-dev libmpv-dev libsqlite3-dev`；运行时需要系统提供 libmpv（Ubuntu/Debian 通常为 `libmpv1` 或 `libmpv2`）和 SQLite 运行库。ZakoFlu 的 Linux 包**不捆绑 libmpv**。
+Linux 构建需要 `clang cmake ninja-build pkg-config libgtk-3-dev libjson-glib-dev libmpv-dev libsqlite3-dev`；运行时需要系统提供 libmpv（Ubuntu/Debian 通常为 `libmpv1` 或 `libmpv2`）和 SQLite 运行库。ZakoFlu 的 Linux 包**不捆绑 libmpv**。Linux 端转码还依赖系统的 `ffmpeg`（Opus 编码需要带 libopus 的版本；FLAC 会优先调用 `flac` 命令，缺失时回退 `ffmpeg`）。标准构建产物位于 `build/linux/x64/release/bundle/`。
 
-Linux 建议使用 `./build_linux.sh`；直接执行 `flutter build linux --release` 不会自动为 FFmpeg 共享库补 `$ORIGIN` RPATH，运行时可能无法加载 FFmpeg Kit。
-
-Linux 端使用 ZakoFlu 自己的位置：配置目录 `~/.local/share/com.zakoflu.app`，缓存 `~/.cache/com.zakoflu.app`，数据目录 `$XDG_DOCUMENTS_DIR/ZakoFlu`（通常是 `~/文档/ZakoFlu` 或 `~/Documents/ZakoFlu`），悬浮歌词日志 `~/.local/share/ZakoFlu/logs`。不会读取或迁移上游的 `com.meteor.kikoflu` / `KikoFlu` 目录。
+Linux 端使用 ZakoFlu 自己的位置：配置目录 `~/.local/share/com.zakoflu.app`，缓存 `~/.cache/com.zakoflu.app`，数据目录 `$XDG_DOCUMENTS_DIR/ZakoFlu`（通常是 `~/文档/ZakoFlu` 或 `~/Documents/ZakoFlu`），悬浮歌词日志 `~/.local/share/com.zakoflu.app/logs`。不会读取或迁移上游的 `com.meteor.kikoflu` / `KikoFlu` 目录。
 
 ---
 

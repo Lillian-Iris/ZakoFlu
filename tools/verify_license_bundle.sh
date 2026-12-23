@@ -13,6 +13,7 @@ LICENSE_ASSETS=(
   LICENSE
   assets/licenses/zakoflu-NOTICE.txt
   assets/licenses/ffmpeg-kit-NOTICE.txt
+  assets/licenses/ffmpeg-kit-audio-NOTICE.txt
   assets/licenses/libFLAC-COPYING.Xiph.txt
   assets/licenses/pdfium-NOTICE.txt
   assets/licenses/androidx-datastore-NOTICE.txt

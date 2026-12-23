@@ -20,7 +20,7 @@
 >
 > 上流からの主な変更：
 >
-> - ダウンロード後に自動でインプレース変換（WAV → FLAC / ALAC / AAC）。`.wav` のファイル名と拡張子はそのまま維持し、実際のエンコード方式を作業ディレクトリ内の `.zakoflu_transcode.json` に記録します。Android の FLAC エンコードには libFLAC のマルチスレッド処理を使用しています。ダウンロードおよび変換後に再生可能性の検証を行います。
+> - ダウンロード後に自動でインプレース変換（WAV → FLAC / Opus 192kbps / AAC 256kbps）。`.wav` のファイル名と拡張子はそのまま維持し、実際のエンコード方式を作業ディレクトリ内のファイルに記録します。Android の FLAC エンコードには libFLAC のマルチスレッド処理、Opus には libopus を使用しています。FLAC は 1 ファイルずつ、Opus/AAC は最大 4 ファイルを並行して処理します。ダウンロードおよび変換後に再生可能性の検証を行います。
 > - ダウンロードは Range によるレジューム、失敗時のバックオフ再試行、403/404/410 時のリンク自動更新に対応しています。
 
 <div align="center">
@@ -113,13 +113,11 @@ flutter pub get
 | プラットフォーム | コマンド |
 |------------------|---------|
 | Android（arm64-v8a のみ / Android 17） | `./build_android.sh`（内部で `android/gradlew assembleRelease -Ptarget-platform=android-arm64` を実行、パッケージ名 `com.zakoflu.app`） |
-| Linux | `./build_linux.sh`（推奨；FFmpeg 共有ライブラリの RPATH を自動修正し、ライセンスファイルを同梱してアーカイブを作成） |
+| Linux | `flutter build linux --release`（標準ビルド）；`./build_linux.sh`（任意、ビルド後にライセンスファイルを同梱して tar.gz を作成） |
 
-Linux のビルドには `clang cmake ninja-build patchelf pkg-config libgtk-3-dev libjson-glib-dev libmpv-dev libsqlite3-dev` が必要です。実行時にはシステムの libmpv（Ubuntu/Debian では通常 `libmpv1` または `libmpv2`）と SQLite ランタイムが必要です。ZakoFlu の Linux パッケージは **libmpv を同梱しません**。
+Linux のビルドには `clang cmake ninja-build pkg-config libgtk-3-dev libjson-glib-dev libmpv-dev libsqlite3-dev` が必要です。実行時にはシステムの libmpv（Ubuntu/Debian では通常 `libmpv1` または `libmpv2`）と SQLite ランタイムが必要です。ZakoFlu の Linux パッケージは **libmpv を同梱しません**。Linux での変換にはシステムの `ffmpeg` も必要です（Opus には libopus を含むビルドが必要で、FLAC は `flac` コマンドを優先し、ない場合は `ffmpeg` にフォールバックします）。標準ビルドの出力は `build/linux/x64/release/bundle/` です。
 
-Linux では `./build_linux.sh` の使用を推奨します。`flutter build linux --release` を直接実行しても、同梱する FFmpeg 共有ライブラリに `$ORIGIN` RPATH が自動で付与されないため、実行時に FFmpeg Kit を読み込めない場合があります。
-
-Linux では ZakoFlu 独自の場所を使用します：設定 `~/.local/share/com.zakoflu.app`、キャッシュ `~/.cache/com.zakoflu.app`、データ `$XDG_DOCUMENTS_DIR/ZakoFlu`（通常は `~/Documents/ZakoFlu`）、フローティング歌詞ログ `~/.local/share/ZakoFlu/logs`。上流の `com.meteor.kikoflu` / `KikoFlu` ディレクトリは読み込まず、移行しません。
+Linux では ZakoFlu 独自の場所を使用します：設定 `~/.local/share/com.zakoflu.app`、キャッシュ `~/.cache/com.zakoflu.app`、データ `$XDG_DOCUMENTS_DIR/ZakoFlu`（通常は `~/Documents/ZakoFlu`）、フローティング歌詞ログ `~/.local/share/com.zakoflu.app/logs`。上流の `com.meteor.kikoflu` / `KikoFlu` ディレクトリは読み込まず、移行しません。
 
 ---
 

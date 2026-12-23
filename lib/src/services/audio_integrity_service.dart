@@ -3,10 +3,10 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:ffmpeg_kit_flutter_new_min/ffmpeg_kit.dart';
-import 'package:ffmpeg_kit_flutter_new_min/ffprobe_kit.dart';
-import 'package:ffmpeg_kit_flutter_new_min/return_code.dart';
-import 'package:ffmpeg_kit_flutter_new_min/session.dart';
+import 'package:ffmpeg_kit_flutter_new_audio/ffmpeg_kit.dart';
+import 'package:ffmpeg_kit_flutter_new_audio/ffprobe_kit.dart';
+import 'package:ffmpeg_kit_flutter_new_audio/return_code.dart';
+import 'package:ffmpeg_kit_flutter_new_audio/session.dart';
 import 'package:flutter/services.dart';
 
 import 'log_service.dart';
@@ -55,7 +55,7 @@ class _WavStructure {
 /// Checks are intentionally tiered:
 /// - PCM WAV: validate RIFF/fmt/data chunk lengths without decoding audio.
 /// - FLAC: decode the whole stream with libFLAC and verify the STREAMINFO MD5.
-/// - AAC/ALAC/other containers: ffprobe header/stream check.
+/// - AAC/Opus/other containers: ffprobe header/stream check.
 class AudioIntegrityService {
   AudioIntegrityService._();
 

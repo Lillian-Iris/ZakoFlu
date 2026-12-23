@@ -74,6 +74,9 @@ class AppTheme {
         locale ?? WidgetsBinding.instance.platformDispatcher.locale,
       ),
       pageTransitionsTheme: _pageTransitionsTheme,
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        borderRadius: BorderRadius.all(Radius.circular(4)),
+      ),
       appBarTheme: AppBarTheme(
         centerTitle: true,
         elevation: 0,
@@ -127,6 +130,9 @@ class AppTheme {
         locale ?? WidgetsBinding.instance.platformDispatcher.locale,
       ),
       pageTransitionsTheme: _pageTransitionsTheme,
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        borderRadius: BorderRadius.all(Radius.circular(4)),
+      ),
       appBarTheme: AppBarTheme(
         centerTitle: true,
         elevation: 0,

@@ -20,6 +20,9 @@ class DownloadTask extends Equatable {
   final String? hash;
   final int? totalBytes;
   final int downloadedBytes;
+  /// Progress of the in-place transcode while [status] is
+  /// [DownloadStatus.converting], from 0.0 to 1.0.
+  final double? transcodeProgress;
   final DownloadStatus status;
   final String? error;
   final DateTime createdAt;
@@ -36,6 +39,7 @@ class DownloadTask extends Equatable {
     this.hash,
     this.totalBytes,
     this.downloadedBytes = 0,
+    this.transcodeProgress,
     this.status = DownloadStatus.pending,
     this.error,
     required this.createdAt,
@@ -69,6 +73,8 @@ class DownloadTask extends Equatable {
     String? hash,
     int? totalBytes,
     int? downloadedBytes,
+    double? transcodeProgress,
+    bool clearTranscodeProgress = false,
     DownloadStatus? status,
     String? error,
     DateTime? createdAt,
@@ -86,6 +92,9 @@ class DownloadTask extends Equatable {
       hash: hash ?? this.hash,
       totalBytes: totalBytes ?? this.totalBytes,
       downloadedBytes: downloadedBytes ?? this.downloadedBytes,
+      transcodeProgress: clearTranscodeProgress
+          ? null
+          : (transcodeProgress ?? this.transcodeProgress),
       status: status ?? this.status,
       error: clearError ? null : (error ?? this.error),
       createdAt: createdAt ?? this.createdAt,
@@ -152,6 +161,7 @@ class DownloadTask extends Equatable {
         hash,
         totalBytes,
         downloadedBytes,
+        transcodeProgress,
         status,
         error,
         createdAt,

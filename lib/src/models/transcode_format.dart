@@ -7,7 +7,10 @@
 enum TranscodeFormat {
   none('none', 'WAV'),
   flac('flac', 'FLAC'),
+  /// Legacy format: no longer offered for new conversions, but kept so old
+  /// markers (`.zakoflu_transcode.json`) and UI badges keep their real codec.
   alac('alac', 'ALAC'),
+  opus('opus', 'Opus'),
   aac('aac', 'AAC');
 
   const TranscodeFormat(this.value, this.displayName);
@@ -24,7 +27,7 @@ enum TranscodeFormat {
   /// Formats offered for manual / automatic conversion (excludes none).
   static const List<TranscodeFormat> targets = [
     TranscodeFormat.flac,
-    TranscodeFormat.alac,
+    TranscodeFormat.opus,
     TranscodeFormat.aac,
   ];
 
@@ -35,5 +38,13 @@ enum TranscodeFormat {
       if (format.value == value) return format;
     }
     return TranscodeFormat.none;
+  }
+
+  /// Reads the persisted auto-transcode preference. Preferences written by
+  /// older versions may still say `alac`; that format is no longer offered, so
+  /// fall back to the closest lossless target instead of silently keeping it.
+  static TranscodeFormat fromPreferenceValue(String? value) {
+    final format = fromValue(value);
+    return format == TranscodeFormat.alac ? TranscodeFormat.flac : format;
   }
 }

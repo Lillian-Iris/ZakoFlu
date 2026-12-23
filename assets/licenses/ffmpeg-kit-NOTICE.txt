@@ -2,23 +2,31 @@ FFmpeg Kit / FFmpeg
 ===================
 
 Components:
-- ffmpeg_kit_flutter_new_min 3.7.2 (Flutter plugin, LGPL-3.0)
-- com.antonkarpenko:ffmpeg-kit-min:2.2.3 (Android binaries, FFmpeg 8.1.2,
+- ffmpeg_kit_flutter_new_audio 4.0.1 (Flutter plugin, LGPL-3.0)
+- com.antonkarpenko:ffmpeg-kit-audio:3.0.1 (Android binaries, FFmpeg 9.1,
   LGPL-3.0-or-later)
-- ffmpeg-kit-linux-x86_64-min-8.1.2 (Linux binaries, FFmpeg 8.1.2,
+- ffmpeg-kit-linux-x86_64-audio-9.1.1 (Linux binaries, FFmpeg 9.1,
   LGPL-3.0-or-later)
-- FFmpeg 8.1.2 libraries (libavcodec, libavformat, libavfilter, libavutil,
+- FFmpeg 9.1 libraries (libavcodec, libavformat, libavfilter, libavutil,
   libswresample, libswscale, libavdevice; LGPL-3.0-or-later)
 
-The Android/desktop binaries bundled with ZakoFlu report
+The "audio" variant additionally bundles audio codec libraries such as
+libopus, libogg, libvorbis, LAME and Speex. Their notices and license texts
+are in assets/licenses/ffmpeg-kit-audio-NOTICE.txt.
+
+The Android/Linux binaries bundled with ZakoFlu report
 "LGPL version 3 or later". The libraries are dynamically linked and may be
 replaced in the application package.
 
 Source code:
-- ffmpeg-kit fork 3.7.2: https://github.com/sk3llo/ffmpeg_kit_flutter
-- Android native package source: https://github.com/sk3llo/ffmpeg_kit_flutter_android/tree/min
-- Linux native release 8.1.2-min: https://github.com/sk3llo/ffmpeg_kit_flutter/releases/tag/8.1.2-min
-- FFmpeg 8.1.2: https://ffmpeg.org/releases/ffmpeg-8.1.2.tar.xz
+- ffmpeg-kit fork 4.0.1: https://github.com/sk3llo/ffmpeg_kit_flutter
+- Android native package: com.antonkarpenko:ffmpeg-kit-audio:3.0.1
+  (build scripts and wrapper source:
+  https://github.com/sk3llo/ffmpeg-kit/tree/android-apple-9.1.1,
+  commit 76f7d049c62f)
+- Linux native release 9.1.1-audio:
+  https://github.com/sk3llo/ffmpeg_kit_flutter/releases/tag/9.1.1-audio
+- FFmpeg 9.1: https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz
 
 This component is distributed under the GNU Lesser General Public License
 version 3 (or later). Full license text follows.

@@ -276,10 +276,16 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
         children: [
           if (task.status == DownloadStatus.converting) ...[
             const SizedBox(height: 4),
-            const LinearProgressIndicator(),
+            LinearProgressIndicator(
+              value: task.transcodeProgress,
+              borderRadius: BorderRadius.circular(4),
+            ),
             const SizedBox(height: 4),
             Text(
-              S.of(context).transcodeInProgress,
+              task.transcodeProgress == null
+                  ? S.of(context).transcodeInProgress
+                  : '${S.of(context).transcodeInProgress} '
+                      '${(task.transcodeProgress! * 100).toStringAsFixed(1)}%',
               style: const TextStyle(fontSize: 11),
             ),
           ] else if (task.totalBytes != null && task.totalBytes! > 0) ...[
@@ -287,6 +293,7 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
             LinearProgressIndicator(
               value: task.progress,
               backgroundColor: Colors.grey[300],
+              borderRadius: BorderRadius.circular(4),
             ),
             const SizedBox(height: 4),
             Text(

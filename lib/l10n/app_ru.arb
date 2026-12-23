@@ -1279,6 +1279,11 @@
   "transcodeNoWavFiles": "Нет WAV-файлов для преобразования",
   "transcodeAllTranscoded": "Все WAV-файлы уже преобразованы",
   "transcodeTargetFormat": "Целевой формат",
+  "transcodeResumeTitle": "Возобновить транскодирование",
+  "transcodeResumeMessage": "Обнаружено незавершённых файлов: {count} ({formats}). Продолжить?",
+  "transcodeResumeContinue": "Продолжить",
+  "transcodeResumeDiscard": "Отбросить задачи",
+  "transcodeOverallProgress": "Общий прогресс",
   "thirdPartyLicenses": "Лицензии сторонних компонентов",
   "thirdPartyLicensesSubtitle": "FFmpeg, libFLAC, mpv, PDFium и другие нативные библиотеки, а также пакеты Flutter"
 }

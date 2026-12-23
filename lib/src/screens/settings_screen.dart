@@ -24,6 +24,7 @@ import '../services/cache_service.dart';
 import '../services/translation_service.dart';
 import '../services/translation_cache_store.dart';
 import '../utils/snackbar_util.dart';
+import '../utils/transcode_format_label.dart';
 import '../utils/ui_tokens.dart';
 import '../widgets/scrollable_appbar.dart';
 import '../widgets/download_fab.dart';
@@ -342,7 +343,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ? S.of(context).transcodeUnsupportedPlatform
                 : format.isEnabled
                     ? '${S.of(context).transcodeTargetFormat}: '
-                        '${format.displayName}'
+                        '${transcodeFormatOptionLabel(S.of(context), format)}'
                     : S.of(context).transcodeKeepWav;
             return SettingsNavigationTile(
               icon: Icons.graphic_eq,
@@ -388,7 +389,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             for (final format in TranscodeFormat.targets)
               RadioOption<TranscodeFormat>(
                 value: format,
-                title: Text(format.displayName),
+                title: Text(transcodeFormatOptionLabel(l10n, format)),
               ),
           ],
           onChanged: (value) {

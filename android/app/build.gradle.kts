@@ -113,6 +113,14 @@ android {
             // ffmpeg-kit's native libraries must be extracted from the APK;
             // loading them directly can raise "Bad JNI version" on some devices.
             useLegacyPackaging = true
+            // ffmpeg-kit-audio and pdfium both ship libc++_shared.so. Keep
+            // one copy per ABI instead of failing the merge.
+            pickFirsts += listOf(
+                "lib/armeabi-v7a/libc++_shared.so",
+                "lib/arm64-v8a/libc++_shared.so",
+                "lib/x86/libc++_shared.so",
+                "lib/x86_64/libc++_shared.so",
+            )
         }
     }
 }

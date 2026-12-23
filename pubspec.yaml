@@ -3,7 +3,7 @@ description: A cross-platform Flutter app for browsing and playing Kikoeru serve
 
 publish_to: 'none'
 
-version: 3.8.2+1004
+version: 3.8.2+1005
 
 environment:
   sdk: '>=3.12.1 <4.0.0'
@@ -43,8 +43,9 @@ dependencies:
       ref: e0ce7e02a0759cf8aea997655351804517f2442d
       path: audio_service
   flutter_pdfview: ^1.3.2
-  # In-place WAV transcoding on Android (WAV -> FLAC / ALAC / AAC)
-  ffmpeg_kit_flutter_new_min: ^3.1.0
+  # In-place WAV transcoding (WAV -> FLAC / Opus / AAC) and media probing.
+  # The audio variant bundles libopus for Opus encoding and ships FFmpeg 9.1.
+  ffmpeg_kit_flutter_new_audio: ^4.0.1
   
   # Local Storage
   shared_preferences: ^2.2.2

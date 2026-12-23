@@ -3806,6 +3806,23 @@ class SZh extends S {
   String get transcodeTargetFormat => '目标格式';
 
   @override
+  String get transcodeResumeTitle => '恢复转码任务';
+
+  @override
+  String transcodeResumeMessage(int count, String formats) {
+    return '检测到上次有 $count 个文件未完成转码（$formats），是否继续？';
+  }
+
+  @override
+  String get transcodeResumeContinue => '继续转码';
+
+  @override
+  String get transcodeResumeDiscard => '丢弃任务';
+
+  @override
+  String get transcodeOverallProgress => '总进度';
+
+  @override
   String get thirdPartyLicenses => '第三方开源许可';
 
   @override
@@ -7613,6 +7630,23 @@ class SZhHant extends SZh {
 
   @override
   String get transcodeTargetFormat => '目標格式';
+
+  @override
+  String get transcodeResumeTitle => '恢復轉碼任務';
+
+  @override
+  String transcodeResumeMessage(int count, String formats) {
+    return '偵測到上次有 $count 個檔案未完成轉碼（$formats），是否繼續？';
+  }
+
+  @override
+  String get transcodeResumeContinue => '繼續轉碼';
+
+  @override
+  String get transcodeResumeDiscard => '丟棄任務';
+
+  @override
+  String get transcodeOverallProgress => '總進度';
 
   @override
   String get thirdPartyLicenses => '第三方開源授權';

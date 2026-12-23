@@ -27,6 +27,25 @@ void main() {
     );
     expect(
       AudioTranscodeService.buildFfmpegArgs(
+        TranscodeFormat.opus,
+        'in.wav',
+        'out.opus',
+      ),
+      [
+        '-i',
+        'in.wav',
+        '-c:a',
+        'libopus',
+        '-b:a',
+        '192k',
+        '-f',
+        'ogg',
+        '-y',
+        'out.opus',
+      ],
+    );
+    expect(
+      AudioTranscodeService.buildFfmpegArgs(
         TranscodeFormat.alac,
         'in.wav',
         'out.m4a',
@@ -48,6 +67,21 @@ void main() {
         'out.wav',
       ),
       isEmpty,
+    );
+  });
+
+  test('FLAC runs one file at a time; Opus and AAC allow four', () {
+    expect(
+      AudioTranscodeService.maxConcurrentForFormat(TranscodeFormat.flac),
+      1,
+    );
+    expect(
+      AudioTranscodeService.maxConcurrentForFormat(TranscodeFormat.opus),
+      4,
+    );
+    expect(
+      AudioTranscodeService.maxConcurrentForFormat(TranscodeFormat.aac),
+      4,
     );
   });
 
@@ -365,6 +399,63 @@ void main() {
     expect(skipped.success, isTrue, reason: skipped.detail);
     expect(skipped.convertedSize, convertedSize);
     expect(await track.length(), convertedSize);
+  });
+
+  test('transcodeFileInPlace produces Ogg Opus content and records marker',
+      () async {
+    final service = AudioTranscodeService.instance;
+    if (!service.isPlatformSupported) return;
+    if (!await service.isAvailable()) return;
+
+    final workDir = await Directory.systemTemp.createTemp('zakoflu_opus_e2e_');
+    addTearDown(() async {
+      if (await workDir.exists()) await workDir.delete(recursive: true);
+    });
+    final track = File(p.join(workDir.path, '02.wav'));
+    final generated = await Process.run('ffmpeg', [
+      '-hide_banner',
+      '-loglevel',
+      'error',
+      '-f',
+      'lavfi',
+      '-i',
+      'sine=frequency=440:duration=1',
+      '-ar',
+      '48000',
+      '-ac',
+      '2',
+      track.path,
+    ]);
+    expect(generated.exitCode, 0, reason: generated.stderr.toString());
+    final originalSize = await track.length();
+
+    final result = await service.transcodeFileInPlace(
+      workDir: workDir,
+      relativePath: '02.wav',
+      filePath: track.path,
+      format: TranscodeFormat.opus,
+    );
+    expect(result.success, isTrue, reason: result.detail);
+    expect(p.basename(track.path), '02.wav');
+    expect(await track.exists(), isTrue);
+
+    final bytes = await track.readAsBytes();
+    expect(String.fromCharCodes(bytes.take(4)), 'OggS');
+    expect(
+      String.fromCharCodes(bytes.take(128).toList()).contains('OpusHead'),
+      isTrue,
+    );
+    final convertedSize = bytes.length;
+    expect(convertedSize, lessThan(originalSize));
+
+    final entry = await TranscodeMarkerService.instance.entryFor(
+      workDir,
+      '02.wav',
+    );
+    expect(entry, isNotNull);
+    expect(entry!.format, TranscodeFormat.opus);
+    expect(entry.size, convertedSize);
+    expect(entry.originalSize, originalSize);
   });
 
   test('AAC data with a .wav suffix is detected and handled', () async {

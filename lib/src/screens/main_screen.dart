@@ -1,14 +1,23 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:real_liquid_glass/real_liquid_glass.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../models/pending_transcode.dart';
 import '../providers/audio_provider.dart';
 import '../providers/update_provider.dart';
 import '../providers/auth_provider.dart';
+import '../providers/transcode_provider.dart';
 import '../widgets/main_bottom_navigation_bar.dart';
 import '../widgets/mini_player.dart';
 import '../widgets/liquid_glass_layout.dart';
+import '../widgets/transcode_dialogs.dart';
+import '../services/download_service.dart';
+import '../services/log_service.dart';
+import '../services/pending_transcode_store.dart';
 import 'works_screen.dart';
 import 'search_screen.dart';
 import 'my_screen.dart';
@@ -23,6 +32,8 @@ class MainScreen extends ConsumerStatefulWidget {
 }
 
 class _MainScreenState extends ConsumerState<MainScreen> {
+  static bool _resumePromptChecked = false;
+
   int _currentIndex = 0;
   static const int _settingsTabIndex = 3;
 
@@ -44,6 +55,152 @@ class _MainScreenState extends ConsumerState<MainScreen> {
       MyScreen(key: PageStorageKey('my_screen')),
       SettingsScreen(key: PageStorageKey('settings_screen')),
     ];
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(_promptPendingTranscodes());
+    });
+  }
+
+  Future<void> _promptPendingTranscodes() async {
+    if (_resumePromptChecked) return;
+    _resumePromptChecked = true;
+
+    final List<PendingTranscodeBatch> pending;
+    try {
+      pending = await PendingTranscodeStore.instance.loadPendingBatches();
+    } catch (e) {
+      LogService.instance.error(
+        '[Transcode] 读取待恢复任务失败: $e',
+        tag: 'Transcode',
+      );
+      return;
+    }
+    if (!mounted || pending.isEmpty) return;
+
+    final totalFiles = pending.fold<int>(
+      0,
+      (sum, batch) => sum + batch.remainingCount,
+    );
+    final formats = pending
+        .map((batch) => batch.format.displayName)
+        .toSet()
+        .join(', ');
+    LogService.instance.info(
+      '[Transcode] 检测到上次未完成的转码任务: $totalFiles 个文件 ($formats)',
+      tag: 'Transcode',
+    );
+
+    final l10n = S.of(context);
+    final shouldResume = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => PopScope(
+        canPop: false,
+        child: AlertDialog(
+          title: Text(l10n.transcodeResumeTitle),
+          content: Text(l10n.transcodeResumeMessage(totalFiles, formats)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l10n.transcodeResumeDiscard),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(l10n.transcodeResumeContinue),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || shouldResume == null) return;
+
+    if (shouldResume) {
+      LogService.instance.info(
+        '[Transcode] 用户选择继续转码: $totalFiles 个文件',
+        tag: 'Transcode',
+      );
+      await _resumePendingTranscodes(pending);
+    } else {
+      LogService.instance.info(
+        '[Transcode] 用户选择丢弃待恢复任务: $totalFiles 个文件',
+        tag: 'Transcode',
+      );
+      try {
+        await PendingTranscodeStore.instance.removeBatches(
+          pending.map((batch) => batch.id),
+        );
+      } catch (e) {
+        LogService.instance.warning(
+          '[Transcode] 清除待恢复任务失败: $e',
+          tag: 'Transcode',
+        );
+      }
+    }
+  }
+
+  Future<void> _resumePendingTranscodes(
+    List<PendingTranscodeBatch> batches,
+  ) async {
+    final autoBatches = batches
+        .where((batch) => batch.source == PendingTranscodeSource.auto)
+        .toList();
+    if (autoBatches.isNotEmpty) {
+      LogService.instance.info(
+        '[Transcode] 开始恢复自动转码: ${autoBatches.length} 个任务',
+        tag: 'Transcode',
+      );
+      unawaited(
+        DownloadService.instance
+            .resumePendingTranscodes(autoBatches)
+            .catchError((Object e) {
+          LogService.instance.error(
+            '[Transcode] 恢复自动转码异常: $e',
+            tag: 'Transcode',
+          );
+        }),
+      );
+    }
+
+    final manualBatches = batches
+        .where((batch) => batch.source == PendingTranscodeSource.manual)
+        .toList();
+    for (final batch in manualBatches) {
+      if (!mounted) return;
+      final remaining =
+          batch.entries.where((entry) => !entry.isCompleted).toList();
+      if (remaining.isEmpty) {
+        await PendingTranscodeStore.instance.removeBatch(batch.id);
+        continue;
+      }
+      LogService.instance.info(
+        '[Transcode] 恢复手动批量转码: 剩余 ${remaining.length}/'
+        '${batch.entries.length} 个文件 -> ${batch.format.displayName}',
+        tag: 'Transcode',
+      );
+      final originalSizes = <String, int>{
+        for (final entry in remaining)
+          if (entry.originalSize != null)
+            entry.relativePath: entry.originalSize!,
+      };
+      final summary = await TranscodeProgressDialog.show(
+        context,
+        workDir: Directory(batch.workDir),
+        relativePaths: [
+          for (final entry in remaining) entry.relativePath,
+        ],
+        format: batch.format,
+        originalSizes: originalSizes,
+        resumeBatchId: batch.id,
+      );
+      if (!mounted) return;
+      ref.read(transcodeRevisionProvider.notifier).state++;
+      if (summary?.cancelled ?? false) {
+        LogService.instance.info(
+          '[Transcode] 已取消恢复，其余待恢复任务保留到下次启动',
+          tag: 'Transcode',
+        );
+        break;
+      }
+    }
   }
 
   @override

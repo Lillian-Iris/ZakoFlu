@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 import 'package:path/path.dart' as p;
 
 import '../models/download_task.dart';
+import '../models/pending_transcode.dart';
 import '../models/transcode_format.dart';
 import '../utils/file_icon_utils.dart';
 import '../utils/transcode_size_display.dart';
@@ -20,6 +21,7 @@ import 'download_task_storage.dart';
 import 'local_work_metadata_service.dart';
 import 'resumable_downloader.dart';
 import 'log_service.dart';
+import 'pending_transcode_store.dart';
 import 'transcode_marker_service.dart';
 
 final _log = LogService.instance;
@@ -875,7 +877,7 @@ class DownloadService {
   bool _shouldAutoTranscode(String filePath) {
     if (!filePath.toLowerCase().endsWith('.wav')) return false;
     if (!AudioTranscodeService.instance.isPlatformSupported) return false;
-    final format = TranscodeFormat.fromValue(
+    final format = TranscodeFormat.fromPreferenceValue(
       StorageService.getString(TranscodeFormat.preferenceKey),
     );
     return format.isEnabled;
@@ -888,6 +890,8 @@ class DownloadService {
     required DownloadTask baseTask,
     required String workDir,
     required String filePath,
+    TranscodeFormat? formatOverride,
+    String? pendingBatchId,
   }) async {
     DownloadTask? findCurrent() => _tasks.cast<DownloadTask?>().firstWhere(
           (candidate) => candidate?.id == baseTask.id,
@@ -895,15 +899,45 @@ class DownloadService {
         );
 
     var current = findCurrent() ?? baseTask;
-    final format = TranscodeFormat.fromValue(
-      StorageService.getString(TranscodeFormat.preferenceKey),
-    );
+    final format = formatOverride ??
+        TranscodeFormat.fromPreferenceValue(
+          StorageService.getString(TranscodeFormat.preferenceKey),
+        );
     var verified = false;
     if (format.isEnabled &&
         filePath.toLowerCase().endsWith('.wav') &&
         AudioTranscodeService.instance.isPlatformSupported) {
+      final originalSizeHint =
+          TranscodeSizeDisplay.originalSizesFromWorkMetadata(
+        baseTask.workMetadata,
+      )[DownloadFilePathService.normalizeRelativePath(baseTask.fileName)];
+      var batchId = pendingBatchId;
+      if (batchId == null) {
+        try {
+          batchId = await PendingTranscodeStore.instance.createAutoBatch(
+            workDir: workDir,
+            relativePath: baseTask.fileName,
+            format: format,
+            downloadTaskId: baseTask.id,
+            originalSize: originalSizeHint,
+          );
+          _log.info(
+            '[Transcode] 已保存待转任务: ${baseTask.fileName} -> '
+            '${format.displayName}',
+            tag: 'Transcode',
+          );
+        } catch (e) {
+          _log.warning(
+            '[Transcode] 保存待转任务失败: $e',
+            tag: 'Transcode',
+          );
+        }
+      }
       _updateTask(
-        current.copyWith(status: DownloadStatus.converting),
+        current.copyWith(
+          status: DownloadStatus.converting,
+          clearTranscodeProgress: true,
+        ),
         immediate: true,
       );
       _log.info(
@@ -916,10 +950,28 @@ class DownloadService {
         relativePath: baseTask.fileName,
         filePath: filePath,
         format: format,
-        originalSizeHint: TranscodeSizeDisplay.originalSizesFromWorkMetadata(
-          baseTask.workMetadata,
-        )[DownloadFilePathService.normalizeRelativePath(baseTask.fileName)],
+        originalSizeHint: originalSizeHint,
+        onProgress: (progress) {
+          final latest = findCurrent();
+          if (latest == null || latest.status != DownloadStatus.converting) {
+            return;
+          }
+          _updateTask(
+            latest.copyWith(transcodeProgress: progress.clamp(0.0, 1.0)),
+            progressOnly: true,
+          );
+        },
       );
+      if (batchId != null) {
+        try {
+          await PendingTranscodeStore.instance.removeBatch(batchId);
+        } catch (e) {
+          _log.warning(
+            '[Transcode] 清除待恢复任务失败: $e',
+            tag: 'Transcode',
+          );
+        }
+      }
       final after = findCurrent() ?? current;
       if (result.success) {
         final newSize = result.convertedSize;
@@ -989,9 +1041,105 @@ class DownloadService {
       status: DownloadStatus.completed,
       completedAt: current.completedAt ?? DateTime.now(),
       clearError: true,
+      clearTranscodeProgress: true,
     );
     _updateTask(completed, immediate: true);
     return completed;
+  }
+
+  /// Resumes automatic post-download transcodes persisted before the app
+  /// stopped unexpectedly. Manual batches are resumed by the startup UI.
+  Future<void> resumePendingTranscodes(
+    Iterable<PendingTranscodeBatch> batches,
+  ) async {
+    final futures = <Future<void>>[];
+    for (final batch in batches) {
+      if (batch.source != PendingTranscodeSource.auto) continue;
+      futures.add(_resumePendingAutoBatch(batch));
+    }
+    await Future.wait(futures);
+  }
+
+  Future<void> _resumePendingAutoBatch(PendingTranscodeBatch batch) async {
+    final remaining = batch.remainingEntries.toList();
+    if (remaining.isEmpty) {
+      await PendingTranscodeStore.instance.removeBatch(batch.id);
+      return;
+    }
+    final entry = remaining.first;
+    final filePath = DownloadFilePathService.localPathForRelativePath(
+      rootPath: batch.workDir,
+      relativePath: entry.relativePath,
+    );
+    if (!await File(filePath).exists()) {
+      _log.warning(
+        '[Transcode] 恢复自动转码失败，文件不存在: ${entry.relativePath}',
+        tag: 'Transcode',
+      );
+      await PendingTranscodeStore.instance.removeBatch(batch.id);
+      return;
+    }
+    final task = _tasks.cast<DownloadTask?>().firstWhere(
+          (candidate) => candidate?.id == batch.downloadTaskId,
+          orElse: () => null,
+        );
+    if (task != null) {
+      _log.info(
+        '[Transcode] 恢复自动转码: ${task.fileName} -> '
+        '${batch.format.displayName}',
+        tag: 'Transcode',
+      );
+      try {
+        await _completeDownloadedFile(
+          baseTask: task,
+          workDir: batch.workDir,
+          filePath: filePath,
+          formatOverride: batch.format,
+          pendingBatchId: batch.id,
+        );
+      } catch (e) {
+        _log.error(
+          '[Transcode] 恢复自动转码异常: ${task.fileName}: $e',
+          tag: 'Transcode',
+        );
+      }
+      return;
+    }
+    _log.info(
+      '[Transcode] 恢复自动转码（下载任务已不存在）: ${entry.relativePath} -> '
+      '${batch.format.displayName}',
+      tag: 'Transcode',
+    );
+    try {
+      final result = await AudioTranscodeService.instance.transcodeFileInPlace(
+        workDir: Directory(batch.workDir),
+        relativePath: entry.relativePath,
+        filePath: filePath,
+        format: batch.format,
+        originalSizeHint: entry.originalSize,
+      );
+      _log.info(
+        result.success
+            ? '[Transcode] 恢复自动转码完成: ${entry.relativePath}'
+            : '[Transcode] 恢复自动转码失败: ${entry.relativePath}: '
+                '${result.detail ?? result.error?.name}',
+        tag: 'Transcode',
+      );
+    } catch (e) {
+      _log.error(
+        '[Transcode] 恢复自动转码异常: ${entry.relativePath}: $e',
+        tag: 'Transcode',
+      );
+    } finally {
+      try {
+        await PendingTranscodeStore.instance.removeBatch(batch.id);
+      } catch (e) {
+        _log.warning(
+          '[Transcode] 清除待恢复任务失败: $e',
+          tag: 'Transcode',
+        );
+      }
+    }
   }
 
   /// Removes a corrupt downloaded file and its marker, then leaves the task in
@@ -1026,6 +1174,7 @@ class DownloadService {
       status: DownloadStatus.failed,
       error: '文件校验失败，已删除损坏文件，可点击重试重新下载：$detail',
       downloadedBytes: 0,
+      clearTranscodeProgress: true,
     );
     _updateTask(failed, immediate: true);
     return failed;

@@ -7014,6 +7014,36 @@ abstract class S {
   /// **'Target format'**
   String get transcodeTargetFormat;
 
+  /// No description provided for @transcodeResumeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume transcoding'**
+  String get transcodeResumeTitle;
+
+  /// No description provided for @transcodeResumeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Found {count} unfinished file(s) from the previous run ({formats}). Continue?'**
+  String transcodeResumeMessage(int count, String formats);
+
+  /// No description provided for @transcodeResumeContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue transcoding'**
+  String get transcodeResumeContinue;
+
+  /// No description provided for @transcodeResumeDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard tasks'**
+  String get transcodeResumeDiscard;
+
+  /// No description provided for @transcodeOverallProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Overall progress'**
+  String get transcodeOverallProgress;
+
   /// No description provided for @thirdPartyLicenses.
   ///
   /// In en, this message translates to:

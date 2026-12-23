@@ -1,11 +1,17 @@
+import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../models/pending_transcode.dart';
 import '../models/transcode_format.dart';
 import '../services/audio_transcode_service.dart';
 import '../services/download_file_path_service.dart';
+import '../services/log_service.dart';
+import '../services/pending_transcode_store.dart';
+import '../utils/transcode_format_label.dart';
 
 /// Lets the user pick a target transcoding format. Returns null when cancelled.
 Future<TranscodeFormat?> showTranscodeFormatPickerDialog(
@@ -59,7 +65,7 @@ class _TranscodeFormatPickerDialogState
                     color: Theme.of(context).colorScheme.primary,
                   ),
                   const SizedBox(width: 12),
-                  Text(format.displayName),
+                  Text(transcodeFormatOptionLabel(dialogL10n, format)),
                 ],
               ),
             ),
@@ -94,12 +100,14 @@ class TranscodeProgressDialog extends StatefulWidget {
     required this.relativePaths,
     required this.format,
     this.originalSizes = const {},
+    this.batchId,
   });
 
   final Directory workDir;
   final List<String> relativePaths;
   final TranscodeFormat format;
   final Map<String, int> originalSizes;
+  final String? batchId;
 
   static Future<TranscodeBatchSummary?> show(
     BuildContext context, {
@@ -107,7 +115,30 @@ class TranscodeProgressDialog extends StatefulWidget {
     required List<String> relativePaths,
     required TranscodeFormat format,
     Map<String, int> originalSizes = const {},
-  }) {
+    String? resumeBatchId,
+  }) async {
+    var batchId = resumeBatchId;
+    if (batchId == null && relativePaths.isNotEmpty) {
+      try {
+        batchId = await PendingTranscodeStore.instance.createManualBatch(
+          workDir: workDir.path,
+          format: format,
+          relativePaths: relativePaths,
+          originalSizes: originalSizes,
+        );
+        LogService.instance.info(
+          '[Transcode] 已保存待转任务: ${relativePaths.length} 个文件 -> '
+          '${format.displayName}',
+          tag: 'Transcode',
+        );
+      } catch (e) {
+        LogService.instance.warning(
+          '[Transcode] 保存待转任务失败: $e',
+          tag: 'Transcode',
+        );
+      }
+    }
+    if (!context.mounted) return null;
     return showDialog<TranscodeBatchSummary>(
       context: context,
       barrierDismissible: false,
@@ -116,6 +147,7 @@ class TranscodeProgressDialog extends StatefulWidget {
         relativePaths: relativePaths,
         format: format,
         originalSizes: originalSizes,
+        batchId: batchId,
       ),
     );
   }
@@ -131,8 +163,8 @@ class _TranscodeProgressDialogState extends State<TranscodeProgressDialog> {
   int _successCount = 0;
   int _failureCount = 0;
   String? _lastError;
-  String? _currentFile;
-  double? _progress;
+  final Map<String, double> _inFlightProgress = {};
+  double _progress = 0;
   final TranscodeCancelToken _cancelToken = TranscodeCancelToken();
   bool _cancelling = false;
 
@@ -147,45 +179,122 @@ class _TranscodeProgressDialogState extends State<TranscodeProgressDialog> {
     _started = true;
 
     final total = widget.relativePaths.length;
-    for (var index = 0; index < total; index++) {
-      if (!mounted || _cancelToken.isCancelled) break;
-      final relativePath = widget.relativePaths[index];
-      setState(() {
-        _currentFile = relativePath;
-        _progress = null;
-      });
-      final filePath = DownloadFilePathService.localPathForRelativePath(
-        rootPath: widget.workDir.path,
-        relativePath: relativePath,
-      );
-      final result = await AudioTranscodeService.instance.transcodeFileInPlace(
-        workDir: widget.workDir,
-        relativePath: relativePath,
-        filePath: filePath,
-        format: widget.format,
-        originalSizeHint: widget.originalSizes[
-            DownloadFilePathService.normalizeRelativePath(relativePath)],
-        cancelToken: _cancelToken,
-        onProgress: (progress) {
-          if (!mounted) return;
-          setState(() => _progress = progress);
-        },
-      );
-      final wasCancelled =
-          _cancelToken.isCancelled || result.error == TranscodeError.cancelled;
-      if (!wasCancelled) {
-        if (result.success) {
-          _successCount++;
-        } else {
-          _failureCount++;
-          _lastError = result.detail ?? result.error?.name;
+    final concurrency =
+        AudioTranscodeService.maxConcurrentForFormat(widget.format);
+    final batchId = widget.batchId;
+    var nextIndex = 0;
+    LogService.instance.info(
+      '[Transcode] 开始批量转码: ${widget.format.displayName}, '
+      '$total 个文件, 并发 $concurrency',
+      tag: 'Transcode',
+    );
+
+    Future<void> worker() async {
+      while (mounted && !_cancelToken.isCancelled) {
+        if (nextIndex >= total) return;
+        final relativePath = widget.relativePaths[nextIndex++];
+        if (!mounted) return;
+        setState(() {
+          _inFlightProgress[relativePath] = 0;
+          _progress = _overallProgress(total);
+        });
+        final filePath = DownloadFilePathService.localPathForRelativePath(
+          rootPath: widget.workDir.path,
+          relativePath: relativePath,
+        );
+        TranscodeResult result;
+        try {
+          result = await AudioTranscodeService.instance.transcodeFileInPlace(
+            workDir: widget.workDir,
+            relativePath: relativePath,
+            filePath: filePath,
+            format: widget.format,
+            originalSizeHint: widget.originalSizes[
+                DownloadFilePathService.normalizeRelativePath(relativePath)],
+            cancelToken: _cancelToken,
+            onProgress: (progress) {
+              if (!mounted) return;
+              if (!_inFlightProgress.containsKey(relativePath)) return;
+              final previous = _inFlightProgress[relativePath] ?? 0;
+              final next = progress.clamp(0.0, 1.0);
+              if (next <= previous) return;
+              setState(() {
+                _inFlightProgress[relativePath] = next;
+                _progress = _overallProgress(total);
+              });
+            },
+          );
+        } catch (e) {
+          // Keep the batch going even if one file hits an unexpected error.
+          result = TranscodeResult.failure(
+            TranscodeError.encodeFailed,
+            detail: '$e',
+          );
         }
-        _completed = index + 1;
-        if (mounted) setState(() {});
+        final wasCancelled =
+            _cancelToken.isCancelled || result.error == TranscodeError.cancelled;
+        if (batchId != null && !wasCancelled) {
+          try {
+            await PendingTranscodeStore.instance.updateEntryStatus(
+              batchId: batchId,
+              relativePath: relativePath,
+              status: result.success
+                  ? PendingTranscodeEntryStatus.completed
+                  : PendingTranscodeEntryStatus.failed,
+              error: result.success
+                  ? null
+                  : (result.detail ?? result.error?.name),
+            );
+          } catch (e) {
+            LogService.instance.warning(
+              '[Transcode] 更新待恢复任务状态失败: $e',
+              tag: 'Transcode',
+            );
+          }
+        }
+        if (!mounted) return;
+        setState(() {
+          _inFlightProgress.remove(relativePath);
+          if (!wasCancelled) {
+            if (result.success) {
+              _successCount++;
+            } else {
+              _failureCount++;
+              _lastError = result.detail ?? result.error?.name;
+            }
+            _completed++;
+          }
+          _progress = _overallProgress(total);
+        });
+        if (wasCancelled) return;
       }
-      if (wasCancelled) break;
     }
 
+    final workerCount = math.min(concurrency, total);
+    await Future.wait([
+      for (var i = 0; i < workerCount; i++) worker(),
+    ]);
+    if (!mounted) return;
+
+    final cancelled = _cancelToken.isCancelled;
+    if (batchId != null) {
+      try {
+        await PendingTranscodeStore.instance.removeBatch(batchId);
+      } catch (e) {
+        LogService.instance.warning(
+          '[Transcode] 清除待恢复任务失败: $e',
+          tag: 'Transcode',
+        );
+      }
+    }
+    LogService.instance.info(
+      cancelled
+          ? '[Transcode] 批量转码已取消: 成功 $_successCount, 失败 $_failureCount'
+          : '[Transcode] 批量转码完成: 总 $total, 成功 $_successCount, '
+              '失败 $_failureCount'
+              '${_lastError == null ? '' : ', 最后错误: $_lastError'}',
+      tag: 'Transcode',
+    );
     if (!mounted) return;
     Navigator.of(context).pop(
       TranscodeBatchSummary(
@@ -198,10 +307,35 @@ class _TranscodeProgressDialogState extends State<TranscodeProgressDialog> {
     );
   }
 
+  /// Batch progress: finished files count as 1, in-flight files contribute
+  /// their own encoder progress. The value only moves forward.
+  double _overallProgress(int total) {
+    if (total <= 0) return 1;
+    var value = _completed.toDouble();
+    for (final progress in _inFlightProgress.values) {
+      value += progress.clamp(0.0, 1.0);
+    }
+    final overall = value / total;
+    if (overall < _progress) return _progress;
+    return overall.clamp(0.0, 1.0);
+  }
+
   void _requestCancel() {
     if (_cancelling) return;
     setState(() => _cancelling = true);
+    LogService.instance.info('[Transcode] 用户取消批量转码', tag: 'Transcode');
     _cancelToken.cancel();
+    final batchId = widget.batchId;
+    if (batchId != null) {
+      unawaited(
+        PendingTranscodeStore.instance.removeBatch(batchId).catchError((Object e) {
+          LogService.instance.warning(
+            '[Transcode] 清除取消任务失败: $e',
+            tag: 'Transcode',
+          );
+        }),
+      );
+    }
   }
 
   @override
@@ -214,7 +348,7 @@ class _TranscodeProgressDialogState extends State<TranscodeProgressDialog> {
   Widget build(BuildContext context) {
     final l10n = S.of(context);
     final total = widget.relativePaths.length;
-    final current = _completed < total ? _completed + 1 : total;
+    final activeProgress = _inFlightProgress.entries.toList();
     return PopScope(
       canPop: false,
       child: AlertDialog(
@@ -223,17 +357,32 @@ class _TranscodeProgressDialogState extends State<TranscodeProgressDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('${widget.format.displayName} · $current / $total'),
+            Text('${widget.format.displayName} · $_completed / $total'),
             const SizedBox(height: 8),
-            if (_currentFile != null)
+            for (final entry in activeProgress) ...[
               Text(
-                _currentFile!,
-                maxLines: 2,
+                '${(entry.value * 100).toStringAsFixed(0)}%  ${entry.key}',
+                maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
+              const SizedBox(height: 4),
+              LinearProgressIndicator(
+                value: entry.value,
+                borderRadius: BorderRadius.circular(4),
+              ),
+              const SizedBox(height: 10),
+            ],
             const SizedBox(height: 16),
-            LinearProgressIndicator(value: _progress),
+            Text(
+              l10n.transcodeOverallProgress,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: 4),
+            LinearProgressIndicator(
+              value: _progress,
+              borderRadius: BorderRadius.circular(4),
+            ),
           ],
         ),
         actions: [

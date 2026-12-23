@@ -1279,6 +1279,11 @@
   "transcodeNoWavFiles": "変換できる WAV ファイルがありません",
   "transcodeAllTranscoded": "すべての WAV ファイルは変換済みです",
   "transcodeTargetFormat": "出力形式",
+  "transcodeResumeTitle": "変換タスクを再開",
+  "transcodeResumeMessage": "前回未完了の変換ファイルが {count} 件あります（{formats}）。続行しますか？",
+  "transcodeResumeContinue": "変換を続行",
+  "transcodeResumeDiscard": "タスクを破棄",
+  "transcodeOverallProgress": "全体の進捗",
   "thirdPartyLicenses": "サードパーティライセンス",
   "thirdPartyLicensesSubtitle": "FFmpeg、libFLAC、mpv、PDFium などのネイティブライブラリと Flutter パッケージ"
 }
