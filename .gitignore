@@ -126,5 +126,8 @@ ZakoFlu-*.tar.gz
 .tmp/
 .backup/
 
+# Local-only project documentation
+/docs/
+
 # Gradle build cache
 .gradle/
