@@ -99,6 +99,27 @@ void main() {
     expect((decoded['batches'] as List).single['format'], 'flac');
   });
 
+  test('a cancelled entry is removed while the rest of the batch remains',
+      () async {
+    final store = PendingTranscodeStore.instance;
+    final id = await store.createManualBatch(
+      workDir: '/tmp/work',
+      format: TranscodeFormat.opus,
+      relativePaths: ['a.wav', 'disc/b.wav'],
+    );
+
+    await store.removeEntry(batchId: id, relativePath: 'a.wav');
+    var pending = await store.loadPendingBatches();
+    expect(pending, hasLength(1));
+    expect(pending.single.entries.map((entry) => entry.relativePath), [
+      'disc/b.wav',
+    ]);
+
+    await store.removeEntry(batchId: id, relativePath: 'disc/b.wav');
+    pending = await store.loadPendingBatches();
+    expect(pending, isEmpty);
+  });
+
   test('completed-only batch is pruned on load', () async {
     final store = PendingTranscodeStore.instance;
     final id = await store.createAutoBatch(

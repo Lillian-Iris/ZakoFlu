@@ -1284,6 +1284,15 @@
   "transcodeResumeContinue": "Продолжить",
   "transcodeResumeDiscard": "Отбросить задачи",
   "transcodeOverallProgress": "Общий прогресс",
+  "transcodeActiveTasks": "Идёт преобразование",
+  "transcodeActiveTasksEmpty": "Нет задач в процессе преобразования",
+  "transcodeFailedTasks": "Неожиданные ошибки",
+  "transcodeFailedTasksEmpty": "Нет задач с ошибками",
+  "transcodeWaiting": "Ожидает преобразования",
+  "transcodeCancelTask": "Отменить преобразование",
+  "transcodeHide": "Скрыть",
+  "transcodeSourceManual": "Ручное преобразование",
+  "transcodeSourceAuto": "Автоконвертация после загрузки",
   "thirdPartyLicenses": "Лицензии сторонних компонентов",
   "thirdPartyLicensesSubtitle": "FFmpeg, libFLAC, mpv, PDFium и другие нативные библиотеки, а также пакеты Flutter"
 }

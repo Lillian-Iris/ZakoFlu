@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/transcode_format.dart';
 import '../services/storage_service.dart';
+import '../services/transcode_task_manager.dart';
 
 /// Persisted setting for automatic WAV transcoding after download.
 class TranscodeAfterDownloadNotifier extends StateNotifier<TranscodeFormat> {
@@ -48,3 +49,8 @@ final transcodeAfterDownloadProvider =
 /// Bumped after manual transcode operations so open offline views can refresh
 /// their transcode badges without reloading from scratch.
 final transcodeRevisionProvider = StateProvider<int>((ref) => 0);
+
+/// Shared task manager used by the settings page; overridable in tests.
+final transcodeTaskManagerProvider = Provider<TranscodeTaskManager>(
+  (ref) => TranscodeTaskManager.instance,
+);

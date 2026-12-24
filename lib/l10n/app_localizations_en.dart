@@ -3957,6 +3957,33 @@ class SEn extends S {
   String get transcodeOverallProgress => 'Overall progress';
 
   @override
+  String get transcodeActiveTasks => 'Transcoding now';
+
+  @override
+  String get transcodeActiveTasksEmpty => 'No tasks are being transcoded';
+
+  @override
+  String get transcodeFailedTasks => 'Unexpected failures';
+
+  @override
+  String get transcodeFailedTasksEmpty => 'No failed tasks';
+
+  @override
+  String get transcodeWaiting => 'Waiting to transcode';
+
+  @override
+  String get transcodeCancelTask => 'Cancel transcoding';
+
+  @override
+  String get transcodeHide => 'Hide';
+
+  @override
+  String get transcodeSourceManual => 'Manual transcode';
+
+  @override
+  String get transcodeSourceAuto => 'Transcode after download';
+
+  @override
   String get thirdPartyLicenses => 'Third-party licenses';
 
   @override

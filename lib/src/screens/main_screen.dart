@@ -14,10 +14,10 @@ import '../providers/transcode_provider.dart';
 import '../widgets/main_bottom_navigation_bar.dart';
 import '../widgets/mini_player.dart';
 import '../widgets/liquid_glass_layout.dart';
-import '../widgets/transcode_dialogs.dart';
 import '../services/download_service.dart';
 import '../services/log_service.dart';
 import '../services/pending_transcode_store.dart';
+import '../services/transcode_task_manager.dart';
 import 'works_screen.dart';
 import 'search_screen.dart';
 import 'my_screen.dart';
@@ -40,6 +40,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   // 使用 PageStorageBucket 来保存页面状态
   final PageStorageBucket _bucket = PageStorageBucket();
   final ValueNotifier<double> _liquidDockExtent = ValueNotifier(0);
+  StreamSubscription<void>? _transcodeCompletionSubscription;
   // Tabs are built only after their first visit. Keeping the set means a tab
   // stays mounted once opened, so scroll positions and state are preserved.
   final Set<int> _visitedTabs = {0};
@@ -55,6 +56,13 @@ class _MainScreenState extends ConsumerState<MainScreen> {
       MyScreen(key: PageStorageKey('my_screen')),
       SettingsScreen(key: PageStorageKey('settings_screen')),
     ];
+    _transcodeCompletionSubscription = TranscodeTaskManager
+        .instance
+        .completionStream
+        .listen((_) {
+      if (!mounted) return;
+      ref.read(transcodeRevisionProvider.notifier).state++;
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(_promptPendingTranscodes());
     });
@@ -181,30 +189,33 @@ class _MainScreenState extends ConsumerState<MainScreen> {
           if (entry.originalSize != null)
             entry.relativePath: entry.originalSize!,
       };
-      final summary = await TranscodeProgressDialog.show(
-        context,
-        workDir: Directory(batch.workDir),
-        relativePaths: [
-          for (final entry in remaining) entry.relativePath,
-        ],
-        format: batch.format,
-        originalSizes: originalSizes,
-        resumeBatchId: batch.id,
+      unawaited(
+        TranscodeTaskManager.instance
+            .startManualBatch(
+              workDir: Directory(batch.workDir),
+              relativePaths: [
+                for (final entry in remaining) entry.relativePath,
+              ],
+              format: batch.format,
+              originalSizes: originalSizes,
+              resumeBatchId: batch.id,
+            )
+            .then<void>(
+              (_) {},
+              onError: (Object e) {
+                LogService.instance.error(
+                  '[Transcode] 恢复手动批量转码异常: $e',
+                  tag: 'Transcode',
+                );
+              },
+            ),
       );
-      if (!mounted) return;
-      ref.read(transcodeRevisionProvider.notifier).state++;
-      if (summary?.cancelled ?? false) {
-        LogService.instance.info(
-          '[Transcode] 已取消恢复，其余待恢复任务保留到下次启动',
-          tag: 'Transcode',
-        );
-        break;
-      }
     }
   }
 
   @override
   void dispose() {
+    unawaited(_transcodeCompletionSubscription?.cancel());
     _liquidDockExtent.dispose();
     super.dispose();
   }

@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'account_management_screen.dart';
 import 'download_path_settings_screen.dart';
+import 'transcode_settings_screen.dart';
 import 'theme_settings_screen.dart';
 import 'ui_settings_screen.dart';
 import 'preferences_screen.dart';
@@ -13,7 +14,6 @@ import 'permissions_screen.dart';
 import 'privacy_mode_settings_screen.dart';
 import 'floating_lyric_style_screen.dart';
 import 'log_screen.dart';
-import '../models/transcode_format.dart';
 import '../providers/locale_provider.dart';
 import '../providers/settings_provider.dart';
 import '../providers/transcode_provider.dart';
@@ -349,7 +349,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               icon: Icons.graphic_eq,
               title: S.of(context).transcodeAfterDownload,
               subtitle: subtitle,
-              onTap: () => _showTranscodeFormatPicker(context, ref),
+              onTap: () => _openTranscodeSettings(context),
             );
           },
         ),
@@ -363,7 +363,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  void _showTranscodeFormatPicker(BuildContext context, WidgetRef ref) {
+  void _openTranscodeSettings(BuildContext context) {
     if (!AudioTranscodeService.instance.isPlatformSupported) {
       SnackBarUtil.showInfo(
         context,
@@ -371,33 +371,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       );
       return;
     }
-    final selected = ref.read(transcodeAfterDownloadProvider);
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) {
-        final l10n = S.of(dialogContext);
-        return CommonOptionDialog<TranscodeFormat>(
-          title: l10n.transcodeAfterDownload,
-          icon: Icons.graphic_eq,
-          description: l10n.transcodeAfterDownloadSubtitle,
-          value: selected,
-          options: [
-            RadioOption<TranscodeFormat>(
-              value: TranscodeFormat.none,
-              title: Text(l10n.transcodeKeepWav),
-            ),
-            for (final format in TranscodeFormat.targets)
-              RadioOption<TranscodeFormat>(
-                value: format,
-                title: Text(transcodeFormatOptionLabel(l10n, format)),
-              ),
-          ],
-          onChanged: (value) {
-            ref.read(transcodeAfterDownloadProvider.notifier).setFormat(value);
-            return true;
-          },
-        );
-      },
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => const TranscodeSettingsScreen(),
+      ),
     );
   }
 

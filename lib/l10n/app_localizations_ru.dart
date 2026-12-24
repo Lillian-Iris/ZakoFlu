@@ -3979,6 +3979,33 @@ class SRu extends S {
   String get transcodeOverallProgress => 'Общий прогресс';
 
   @override
+  String get transcodeActiveTasks => 'Идёт преобразование';
+
+  @override
+  String get transcodeActiveTasksEmpty => 'Нет задач в процессе преобразования';
+
+  @override
+  String get transcodeFailedTasks => 'Неожиданные ошибки';
+
+  @override
+  String get transcodeFailedTasksEmpty => 'Нет задач с ошибками';
+
+  @override
+  String get transcodeWaiting => 'Ожидает преобразования';
+
+  @override
+  String get transcodeCancelTask => 'Отменить преобразование';
+
+  @override
+  String get transcodeHide => 'Скрыть';
+
+  @override
+  String get transcodeSourceManual => 'Ручное преобразование';
+
+  @override
+  String get transcodeSourceAuto => 'Автоконвертация после загрузки';
+
+  @override
   String get thirdPartyLicenses => 'Лицензии сторонних компонентов';
 
   @override

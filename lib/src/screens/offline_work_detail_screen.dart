@@ -229,7 +229,7 @@ class _OfflineWorkDetailScreenState
     );
     if (format == null || !mounted) return;
 
-    final summary = await TranscodeProgressDialog.show(
+    await TranscodeProgressDialog.show(
       context,
       workDir: workDir,
       relativePaths: files,
@@ -238,23 +238,9 @@ class _OfflineWorkDetailScreenState
         widget.fileTree,
       ),
     );
-    if (summary == null || !mounted) return;
+    if (!mounted) return;
 
     ref.read(transcodeRevisionProvider.notifier).state++;
-    if (summary.cancelled) {
-      SnackBarUtil.showInfo(context, l10n.transcodeCancelled);
-    } else if (summary.allSucceeded) {
-      SnackBarUtil.showSuccess(
-        context,
-        '${l10n.transcodeCompleted} (${format.displayName})',
-      );
-    } else {
-      SnackBarUtil.showWarning(
-        context,
-        '${l10n.transcodeFailed}: ${summary.lastError ?? ''} '
-        '(${summary.successCount}/${summary.total})',
-      );
-    }
   }
 
   // 构建网络封面图片（使用缓存）

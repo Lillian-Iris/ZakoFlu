@@ -1284,6 +1284,15 @@
   "transcodeResumeContinue": "変換を続行",
   "transcodeResumeDiscard": "タスクを破棄",
   "transcodeOverallProgress": "全体の進捗",
+  "transcodeActiveTasks": "変換中のタスク",
+  "transcodeActiveTasksEmpty": "現在変換中のタスクはありません",
+  "transcodeFailedTasks": "予期しない失敗",
+  "transcodeFailedTasksEmpty": "失敗したタスクはありません",
+  "transcodeWaiting": "変換待ち",
+  "transcodeCancelTask": "変換をキャンセル",
+  "transcodeHide": "隠す",
+  "transcodeSourceManual": "手動変換",
+  "transcodeSourceAuto": "ダウンロード後に自動変換",
   "thirdPartyLicenses": "サードパーティライセンス",
   "thirdPartyLicensesSubtitle": "FFmpeg、libFLAC、mpv、PDFium などのネイティブライブラリと Flutter パッケージ"
 }

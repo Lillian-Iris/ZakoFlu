@@ -7044,6 +7044,60 @@ abstract class S {
   /// **'Overall progress'**
   String get transcodeOverallProgress;
 
+  /// No description provided for @transcodeActiveTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcoding now'**
+  String get transcodeActiveTasks;
+
+  /// No description provided for @transcodeActiveTasksEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No tasks are being transcoded'**
+  String get transcodeActiveTasksEmpty;
+
+  /// No description provided for @transcodeFailedTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Unexpected failures'**
+  String get transcodeFailedTasks;
+
+  /// No description provided for @transcodeFailedTasksEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No failed tasks'**
+  String get transcodeFailedTasksEmpty;
+
+  /// No description provided for @transcodeWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to transcode'**
+  String get transcodeWaiting;
+
+  /// No description provided for @transcodeCancelTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel transcoding'**
+  String get transcodeCancelTask;
+
+  /// No description provided for @transcodeHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get transcodeHide;
+
+  /// No description provided for @transcodeSourceManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual transcode'**
+  String get transcodeSourceManual;
+
+  /// No description provided for @transcodeSourceAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcode after download'**
+  String get transcodeSourceAuto;
+
   /// No description provided for @thirdPartyLicenses.
   ///
   /// In en, this message translates to:

@@ -23,6 +23,7 @@ import 'resumable_downloader.dart';
 import 'log_service.dart';
 import 'pending_transcode_store.dart';
 import 'transcode_marker_service.dart';
+import 'transcode_task_manager.dart';
 
 final _log = LogService.instance;
 
@@ -30,7 +31,9 @@ class DownloadService {
   static DownloadService? _instance;
   static DownloadService get instance => _instance ??= DownloadService._();
 
-  DownloadService._();
+  DownloadService._() {
+    TranscodeTaskManager.instance.onAutoTaskConverted = _onAutoTaskConverted;
+  }
 
   final Map<String, CancelToken> _cancelTokens = {};
   final Map<String, Future<void>> _runningDownloads = {};
@@ -79,6 +82,19 @@ class DownloadService {
   Stream<List<DownloadTask>> get taskStateStream =>
       _taskStateController.stream;
   List<DownloadTask> get tasks => List.unmodifiable(_tasks);
+
+  void _onAutoTaskConverted(String downloadTaskId, int newSize) {
+    final task = _tasks.cast<DownloadTask?>().firstWhere(
+          (candidate) => candidate?.id == downloadTaskId,
+          orElse: () => null,
+        );
+    if (task == null) return;
+    if (task.totalBytes == newSize && task.downloadedBytes == newSize) return;
+    _updateTask(
+      task.copyWith(totalBytes: newSize, downloadedBytes: newSize),
+      immediate: true,
+    );
+  }
 
   // 获取正在下载或等待下载的任务数量
   int get activeDownloadCount => _tasks
@@ -940,28 +956,62 @@ class DownloadService {
         ),
         immediate: true,
       );
+      final transcodeSession = TranscodeTaskManager.instance.beginAutoTask(
+        workDir: workDir,
+        relativePath: baseTask.fileName,
+        format: format,
+        downloadTaskId: baseTask.id,
+        workTitle: baseTask.workTitle,
+        originalSize: originalSizeHint,
+        pendingBatchId: batchId,
+      );
       _log.info(
         '开始自动转码: ${baseTask.fileName} -> ${format.displayName}（原地替换，文件名保持不变）',
         tag: 'Download',
       );
-      final result = await AudioTranscodeService.instance
-          .transcodeFileInPlace(
-        workDir: Directory(workDir),
-        relativePath: baseTask.fileName,
-        filePath: filePath,
-        format: format,
-        originalSizeHint: originalSizeHint,
-        onProgress: (progress) {
-          final latest = findCurrent();
-          if (latest == null || latest.status != DownloadStatus.converting) {
-            return;
-          }
-          _updateTask(
-            latest.copyWith(transcodeProgress: progress.clamp(0.0, 1.0)),
-            progressOnly: true,
-          );
-        },
-      );
+      TranscodeResult result;
+      try {
+        result = await AudioTranscodeService.instance.transcodeFileInPlace(
+          workDir: Directory(workDir),
+          relativePath: baseTask.fileName,
+          filePath: filePath,
+          format: format,
+          originalSizeHint: originalSizeHint,
+          onProgress: (progress) {
+            transcodeSession.updateProgress(progress);
+            final latest = findCurrent();
+            if (latest == null || latest.status != DownloadStatus.converting) {
+              return;
+            }
+            _updateTask(
+              latest.copyWith(transcodeProgress: progress.clamp(0.0, 1.0)),
+              progressOnly: true,
+            );
+          },
+        );
+      } catch (e) {
+        await transcodeSession.markFailed(
+          detail: '$e',
+          code: TranscodeError.encodeFailed.name,
+        );
+        rethrow;
+      }
+      if (result.success) {
+        await transcodeSession.markCompleted();
+      } else if (result.error == TranscodeError.sourceVerificationFailed) {
+        await transcodeSession.markFailed(
+          detail: result.detail,
+          code: result.error?.name,
+          recordFailure: false,
+        );
+      } else if (result.error == TranscodeError.cancelled) {
+        transcodeSession.discard();
+      } else {
+        await transcodeSession.markFailed(
+          detail: result.detail,
+          code: result.error?.name,
+        );
+      }
       if (batchId != null) {
         try {
           await PendingTranscodeStore.instance.removeBatch(batchId);
@@ -1110,6 +1160,14 @@ class DownloadService {
       '${batch.format.displayName}',
       tag: 'Transcode',
     );
+    final session = TranscodeTaskManager.instance.beginAutoTask(
+      workDir: batch.workDir,
+      relativePath: entry.relativePath,
+      format: batch.format,
+      downloadTaskId: batch.downloadTaskId ?? 'batch:${batch.id}',
+      originalSize: entry.originalSize,
+      pendingBatchId: batch.id,
+    );
     try {
       final result = await AudioTranscodeService.instance.transcodeFileInPlace(
         workDir: Directory(batch.workDir),
@@ -1117,7 +1175,18 @@ class DownloadService {
         filePath: filePath,
         format: batch.format,
         originalSizeHint: entry.originalSize,
+        onProgress: session.updateProgress,
       );
+      if (result.success) {
+        await session.markCompleted();
+      } else if (result.error == TranscodeError.cancelled) {
+        session.discard();
+      } else {
+        await session.markFailed(
+          detail: result.detail,
+          code: result.error?.name,
+        );
+      }
       _log.info(
         result.success
             ? '[Transcode] 恢复自动转码完成: ${entry.relativePath}'
@@ -1126,6 +1195,10 @@ class DownloadService {
         tag: 'Transcode',
       );
     } catch (e) {
+      await session.markFailed(
+        detail: '$e',
+        code: TranscodeError.encodeFailed.name,
+      );
       _log.error(
         '[Transcode] 恢复自动转码异常: ${entry.relativePath}: $e',
         tag: 'Transcode',

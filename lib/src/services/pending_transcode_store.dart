@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import '../models/pending_transcode.dart';
 import '../models/transcode_format.dart';
 import 'app_state_storage.dart';
+import 'download_file_path_service.dart';
 import 'log_service.dart';
 
 /// File-backed queue of interrupted transcode work.
@@ -198,6 +199,45 @@ class PendingTranscodeStore {
 
   Future<void> removeBatch(String batchId) {
     return removeBatches([batchId]);
+  }
+
+  /// Removes one cancelled entry while keeping the rest of the batch.
+  Future<void> removeEntry({
+    required String batchId,
+    required String relativePath,
+  }) {
+    final normalized = DownloadFilePathService.normalizeRelativePath(
+      relativePath,
+    );
+    return _serialize(() async {
+      final batches = await _readRaw();
+      var changed = false;
+      final updated = <PendingTranscodeBatch>[];
+      for (final batch in batches) {
+        if (batch.id != batchId) {
+          updated.add(batch);
+          continue;
+        }
+        final entries = batch.entries
+            .where(
+              (entry) =>
+                  DownloadFilePathService.normalizeRelativePath(
+                    entry.relativePath,
+                  ) !=
+                  normalized,
+            )
+            .toList();
+        if (entries.length != batch.entries.length) changed = true;
+        if (entries.isNotEmpty) {
+          updated.add(
+            batch.copyWith(entries: entries, updatedAt: DateTime.now()),
+          );
+        } else {
+          changed = true;
+        }
+      }
+      if (changed) await _write(updated);
+    });
   }
 
   Future<void> removeBatches(Iterable<String> batchIds) {

@@ -1604,6 +1604,15 @@
   "transcodeResumeContinue": "Continue transcoding",
   "transcodeResumeDiscard": "Discard tasks",
   "transcodeOverallProgress": "Overall progress",
+  "transcodeActiveTasks": "Transcoding now",
+  "transcodeActiveTasksEmpty": "No tasks are being transcoded",
+  "transcodeFailedTasks": "Unexpected failures",
+  "transcodeFailedTasksEmpty": "No failed tasks",
+  "transcodeWaiting": "Waiting to transcode",
+  "transcodeCancelTask": "Cancel transcoding",
+  "transcodeHide": "Hide",
+  "transcodeSourceManual": "Manual transcode",
+  "transcodeSourceAuto": "Transcode after download",
   "thirdPartyLicenses": "Third-party licenses",
   "thirdPartyLicensesSubtitle": "FFmpeg, libFLAC, mpv, PDFium and other native libraries, plus Flutter packages"
 }

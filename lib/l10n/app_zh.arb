@@ -1327,6 +1327,15 @@
   "transcodeResumeContinue": "继续转码",
   "transcodeResumeDiscard": "丢弃任务",
   "transcodeOverallProgress": "总进度",
+  "transcodeActiveTasks": "正在转码",
+  "transcodeActiveTasksEmpty": "暂无正在转码的任务",
+  "transcodeFailedTasks": "意外失败",
+  "transcodeFailedTasksEmpty": "暂无失败的任务",
+  "transcodeWaiting": "等待转码",
+  "transcodeCancelTask": "取消转码",
+  "transcodeHide": "隐藏",
+  "transcodeSourceManual": "手动转码",
+  "transcodeSourceAuto": "下载后自动转码",
   "thirdPartyLicenses": "第三方开源许可",
   "thirdPartyLicensesSubtitle": "FFmpeg、libFLAC、mpv、PDFium 等原生库及 Flutter 依赖"
 }

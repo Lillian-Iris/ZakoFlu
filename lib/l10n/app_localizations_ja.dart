@@ -3847,6 +3847,33 @@ class SJa extends S {
   String get transcodeOverallProgress => '全体の進捗';
 
   @override
+  String get transcodeActiveTasks => '変換中のタスク';
+
+  @override
+  String get transcodeActiveTasksEmpty => '現在変換中のタスクはありません';
+
+  @override
+  String get transcodeFailedTasks => '予期しない失敗';
+
+  @override
+  String get transcodeFailedTasksEmpty => '失敗したタスクはありません';
+
+  @override
+  String get transcodeWaiting => '変換待ち';
+
+  @override
+  String get transcodeCancelTask => '変換をキャンセル';
+
+  @override
+  String get transcodeHide => '隠す';
+
+  @override
+  String get transcodeSourceManual => '手動変換';
+
+  @override
+  String get transcodeSourceAuto => 'ダウンロード後に自動変換';
+
+  @override
   String get thirdPartyLicenses => 'サードパーティライセンス';
 
   @override

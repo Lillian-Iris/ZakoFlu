@@ -611,31 +611,17 @@ class _OfflineFileExplorerWidgetState
     );
     if (format == null || !mounted) return;
 
-    final summary = await TranscodeProgressDialog.show(
+    await TranscodeProgressDialog.show(
       context,
       workDir: Directory(workDirPath),
       relativePaths: [normalized],
       format: format,
       originalSizes: _metadataOriginalSizes,
     );
-    if (summary == null || !mounted) return;
+    if (!mounted) return;
 
     ref.read(transcodeRevisionProvider.notifier).state++;
     await _loadLocalFiles();
-    if (!mounted) return;
-    if (summary.cancelled) {
-      SnackBarUtil.showInfo(context, l10n.transcodeCancelled);
-    } else if (summary.allSucceeded) {
-      SnackBarUtil.showSuccess(
-        context,
-        '${l10n.transcodeCompleted} (${format.displayName})',
-      );
-    } else {
-      SnackBarUtil.showError(
-        context,
-        '${l10n.transcodeFailed}: ${summary.lastError ?? ''}',
-      );
-    }
   }
 
   Widget _buildFileList() {

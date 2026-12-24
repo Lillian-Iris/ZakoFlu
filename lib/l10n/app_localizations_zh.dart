@@ -3823,6 +3823,33 @@ class SZh extends S {
   String get transcodeOverallProgress => '总进度';
 
   @override
+  String get transcodeActiveTasks => '正在转码';
+
+  @override
+  String get transcodeActiveTasksEmpty => '暂无正在转码的任务';
+
+  @override
+  String get transcodeFailedTasks => '意外失败';
+
+  @override
+  String get transcodeFailedTasksEmpty => '暂无失败的任务';
+
+  @override
+  String get transcodeWaiting => '等待转码';
+
+  @override
+  String get transcodeCancelTask => '取消转码';
+
+  @override
+  String get transcodeHide => '隐藏';
+
+  @override
+  String get transcodeSourceManual => '手动转码';
+
+  @override
+  String get transcodeSourceAuto => '下载后自动转码';
+
+  @override
   String get thirdPartyLicenses => '第三方开源许可';
 
   @override
@@ -7647,6 +7674,33 @@ class SZhHant extends SZh {
 
   @override
   String get transcodeOverallProgress => '總進度';
+
+  @override
+  String get transcodeActiveTasks => '正在轉碼';
+
+  @override
+  String get transcodeActiveTasksEmpty => '暫無正在轉碼的任務';
+
+  @override
+  String get transcodeFailedTasks => '意外失敗';
+
+  @override
+  String get transcodeFailedTasksEmpty => '暫無失敗的任務';
+
+  @override
+  String get transcodeWaiting => '等待轉碼';
+
+  @override
+  String get transcodeCancelTask => '取消轉碼';
+
+  @override
+  String get transcodeHide => '隱藏';
+
+  @override
+  String get transcodeSourceManual => '手動轉碼';
+
+  @override
+  String get transcodeSourceAuto => '下載後自動轉碼';
 
   @override
   String get thirdPartyLicenses => '第三方開源授權';
