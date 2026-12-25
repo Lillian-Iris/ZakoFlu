@@ -618,10 +618,9 @@ class _OfflineFileExplorerWidgetState
       format: format,
       originalSizes: _metadataOriginalSizes,
     );
-    if (!mounted) return;
-
-    ref.read(transcodeRevisionProvider.notifier).state++;
-    await _loadLocalFiles();
+    // Markers are refreshed by the task manager completion event. Do not
+    // reload the file list here so hiding or completing the dialog keeps the
+    // current scroll position and page state.
   }
 
   Widget _buildFileList() {

@@ -238,9 +238,9 @@ class _OfflineWorkDetailScreenState
         widget.fileTree,
       ),
     );
-    if (!mounted) return;
-
-    ref.read(transcodeRevisionProvider.notifier).state++;
+    // Markers are refreshed by the task manager completion event. Do not
+    // reload the page here so hiding or completing the dialog keeps the
+    // current scroll position and page state.
   }
 
   // 构建网络封面图片（使用缓存）

@@ -46,8 +46,8 @@ final transcodeAfterDownloadProvider =
   (ref) => TranscodeAfterDownloadNotifier(),
 );
 
-/// Bumped after manual transcode operations so open offline views can refresh
-/// their transcode badges without reloading from scratch.
+/// Bumped when a transcode succeeds so open offline views can refresh their
+/// transcode badges without reloading the whole page.
 final transcodeRevisionProvider = StateProvider<int>((ref) => 0);
 
 /// Shared task manager used by the settings page; overridable in tests.
