@@ -18,6 +18,6 @@ void main() {
           'the native Media3/AudioTrack backend for every audio format.',
     );
     expect(pubspec, isNot(contains('media_kit_libs_android_audio:')));
-    expect(androidBuild, contains('val media3Version = "1.6.1"'));
+    expect(androidBuild, contains('val media3Version = "1.11.2"'));
   });
 }
