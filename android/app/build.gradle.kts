@@ -9,7 +9,7 @@ plugins {
 }
 
 val keystoreProperties = Properties()
-// Release keystore is read from ZAKOFLU_KEY_DIR or android/key.properties.
+// Release keystore is read from ZAKOFLU_KEY_DIR or the standard android/key.properties.
 val keyDirCandidates = buildList {
     System.getenv("ZAKOFLU_KEY_DIR")?.takeIf { it.isNotBlank() }?.let {
         add(file(it).resolve("key.properties"))
