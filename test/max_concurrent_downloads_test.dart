@@ -15,6 +15,18 @@ void main() {
     expect(DownloadService.defaultConcurrentDownloads, 5);
     expect(DownloadService.maxConcurrentDownloadsCap, 10);
     expect(DownloadService.minConcurrentDownloads, 1);
+    expect(DownloadService.connectionLimitForConcurrentTasks(1), 4);
+    expect(DownloadService.connectionLimitForConcurrentTasks(2), 8);
+    expect(DownloadService.connectionLimitForConcurrentTasks(3), 12);
+    expect(DownloadService.connectionLimitForConcurrentTasks(5), 20);
+    expect(DownloadService.connectionLimitForConcurrentTasks(10), 32);
+    expect(DownloadService.segmentsPerDownloadTask(1), 4);
+    expect(DownloadService.segmentsPerDownloadTask(2), 4);
+    expect(DownloadService.segmentsPerDownloadTask(5), 4);
+    expect(DownloadService.segmentsPerDownloadTask(6), 4);
+    expect(DownloadService.segmentsPerDownloadTask(8), 4);
+    expect(DownloadService.segmentsPerDownloadTask(9), 3);
+    expect(DownloadService.segmentsPerDownloadTask(10), 3);
 
     await notifier.setValue(99);
     expect(notifier.state, 10);

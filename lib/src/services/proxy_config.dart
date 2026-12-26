@@ -144,6 +144,25 @@ class ProxyConfig {
     );
   }
 
+  /// Snapshot of the resolved proxy state for background download isolates.
+  static Map<String, Object?> exportState() {
+    return {
+      'mode': mode.name,
+      'address': address,
+      'systemHttpProxy': _systemHttpProxy,
+      'systemHttpsProxy': _systemHttpsProxy,
+    };
+  }
+
+  /// Applies a snapshot previously created by [exportState] in a worker
+  /// isolate without touching platform channels or persisted preferences.
+  static void importState(Map<Object?, Object?> state) {
+    mode = _parseMode('${state['mode'] ?? ''}') ?? ProxyMode.system;
+    address = state['address'] as String? ?? '';
+    _systemHttpProxy = state['systemHttpProxy'] as String?;
+    _systemHttpsProxy = state['systemHttpsProxy'] as String?;
+  }
+
   /// 生成 dart:io findProxy 指令
   ///
   /// 返回 `DIRECT` 或 `PROXY host:port`。内网/本机地址始终直连，

@@ -19,6 +19,7 @@ import 'download_path_service.dart';
 import 'download_file_path_service.dart';
 import 'download_task_storage.dart';
 import 'local_work_metadata_service.dart';
+import 'isolated_download_runner.dart';
 import 'resumable_downloader.dart';
 import 'log_service.dart';
 import 'pending_transcode_store.dart';
@@ -56,9 +57,39 @@ class DownloadService {
   static const int maxConcurrentDownloadsCap = 10;
   static const int defaultConcurrentDownloads = 5;
   static const String maxConcurrentDownloadsKey = 'max_concurrent_downloads';
+
+  /// Global HTTP connection budget derived from the simultaneous download
+  /// count: each task may use up to four segment connections, with a floor
+  /// of four and a ceiling of thirty-two.
+  static int connectionLimitForConcurrentTasks(int concurrentTasks) {
+    final tasks = concurrentTasks.clamp(
+      minConcurrentDownloads,
+      maxConcurrentDownloadsCap,
+    );
+    return (tasks * 4).clamp(4, 32);
+  }
+
+  /// Per-task segment budget derived from the simultaneous download count.
+  /// This keeps every active task able to get connections instead of letting
+  /// the first few large downloads consume the whole global connection pool.
+  static int segmentsPerDownloadTask(int concurrentTasks) {
+    final tasks = concurrentTasks.clamp(
+      minConcurrentDownloads,
+      maxConcurrentDownloadsCap,
+    );
+    return (connectionLimitForConcurrentTasks(tasks) ~/ tasks).clamp(1, 4);
+  }
+
   int get _maxConcurrentDownloads {
-    final stored = StorageService.getInt(maxConcurrentDownloadsKey) ??
-        defaultConcurrentDownloads;
+    int stored;
+    try {
+      stored = StorageService.getInt(maxConcurrentDownloadsKey) ??
+          defaultConcurrentDownloads;
+    } catch (_) {
+      // Storage may not be initialized yet (for example during a settings
+      // change before startup completes); use the documented default.
+      stored = defaultConcurrentDownloads;
+    }
     return stored.clamp(minConcurrentDownloads, maxConcurrentDownloadsCap);
   }
 
@@ -811,7 +842,7 @@ class DownloadService {
     try {
       final part = File(ResumableDownloader.partFilePath(filePath));
       if (!await part.exists()) return;
-      final size = await part.length();
+      final size = await ResumableDownloader.downloadedBytes(filePath);
       final currentTask = _tasks.cast<DownloadTask?>().firstWhere(
             (candidate) => candidate?.id == taskId,
             orElse: () => null,
@@ -897,6 +928,54 @@ class DownloadService {
       StorageService.getString(TranscodeFormat.preferenceKey),
     );
     return format.isEnabled;
+  }
+
+  bool _isAudioDownload(String filePath) {
+    return FileIconUtils.inferFileType(p.basename(filePath)) == 'audio';
+  }
+
+  /// Verifies a downloaded file according to its real type.
+  ///
+  /// Audio files must pass [AudioIntegrityService.verifyFile] (container
+  /// structure / full decode). Non-audio resources such as subtitles, lyrics,
+  /// images, PDFs, text or video do not have an audio stream for ffprobe to
+  /// find, so they only need to exist, be non-empty and match the expected
+  /// byte size.
+  Future<AudioVerifyResult> _verifyDownloadedFile(
+    String filePath, {
+    int? expectedBytes,
+  }) async {
+    if (_isAudioDownload(filePath)) {
+      return AudioIntegrityService.instance.verifyFile(
+        filePath,
+        expectedBytes: expectedBytes,
+      );
+    }
+
+    try {
+      final file = File(filePath);
+      if (!await file.exists()) {
+        return AudioVerifyResult.fail(detail: '文件不存在');
+      }
+      final length = await file.length();
+      if (length <= 0) {
+        return AudioVerifyResult.fail(detail: '文件为空');
+      }
+      if (expectedBytes != null &&
+          expectedBytes > 0 &&
+          length != expectedBytes) {
+        return AudioVerifyResult.fail(
+          detail: '文件大小不一致：期望 $expectedBytes 字节，实际 $length 字节',
+        );
+      }
+      _log.info(
+        '[Verify] 非音频文件校验通过: $filePath ($length 字节)',
+        tag: 'Verify',
+      );
+      return AudioVerifyResult.ok(detail: '非音频文件大小校验通过');
+    } catch (e) {
+      return AudioVerifyResult.fail(detail: '校验异常：$e');
+    }
   }
 
   /// Marks a downloaded file completed and, when enabled, transcodes the WAV
@@ -1063,7 +1142,7 @@ class DownloadService {
     }
 
     if (!verified) {
-      final verify = await AudioIntegrityService.instance.verifyFile(
+      final verify = await _verifyDownloadedFile(
         filePath,
         expectedBytes: baseTask.totalBytes ?? current.totalBytes,
       );
@@ -1082,7 +1161,7 @@ class DownloadService {
       }
       _log.info(
         '下载文件校验通过: ${baseTask.fileName} '
-        '(${verify.codec ?? 'unknown'})',
+        '(${verify.codec ?? 'non-audio'})',
         tag: 'Download',
       );
     }
@@ -1323,8 +1402,10 @@ class DownloadService {
             await cachedFile.copy(filePath);
             final copiedLength = await file.length();
 
-            final cachedVerify =
-                await AudioIntegrityService.instance.verifyFile(filePath);
+            final cachedVerify = await _verifyDownloadedFile(
+              filePath,
+              expectedBytes: task.totalBytes,
+            );
             if (!cachedVerify.success) {
               _log.warning(
                 '缓存文件校验失败，改为网络下载: $cachedPath '
@@ -1421,7 +1502,7 @@ class DownloadService {
         tag: 'Download',
       );
 
-      final result = await ResumableDownloader(dio: _dio).download(
+      final result = await runIsolatedDownload(
         url: task.downloadUrl,
         filePath: filePath,
         cancelToken: cancelToken,
@@ -1442,6 +1523,7 @@ class DownloadService {
             _updateTask(current.copyWith(downloadUrl: newUrl), immediate: true);
           }
         },
+        maxSegmentsPerFile: segmentsPerDownloadTask(_maxConcurrentDownloads),
       );
 
       _log.info(
@@ -1487,7 +1569,7 @@ class DownloadService {
           try {
             final part = File(ResumableDownloader.partFilePath(filePath));
             if (await part.exists()) {
-              downloaded = await part.length();
+              downloaded = await ResumableDownloader.downloadedBytes(filePath);
             }
           } catch (_) {}
           _updateTask(
@@ -1646,6 +1728,9 @@ class DownloadService {
       token.cancel();
       _cancelTokens.remove(taskId);
     }
+    // Wait for the background download isolate to unwind before cleaning up
+    // its part file and sidecar, otherwise a late write could recreate them.
+    await _waitForRunningDownload(taskId);
 
     if (task.status == DownloadStatus.completed) {
       // 旧任务没有保存作品目录名。多个同编号目录时不能猜测要删哪一份。

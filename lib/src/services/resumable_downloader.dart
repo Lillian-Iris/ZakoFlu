@@ -1,6 +1,9 @@
 import 'dart:async';
+import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:path/path.dart' as p;
@@ -44,27 +47,158 @@ class DownloadResult {
 /// Internal signal for errors that are safe to retry (network hiccups,
 /// truncated bodies, 5xx/408/429, range restarts, refreshed URLs).
 class _RetryableDownloadException implements Exception {
-  const _RetryableDownloadException(this.message, {this.retryAfter});
+  const _RetryableDownloadException(
+    this.message, {
+    this.retryAfter,
+    this.sharedCooldown = false,
+  });
 
   final String message;
   final Duration? retryAfter;
+  final bool sharedCooldown;
 
   @override
   String toString() => message;
 }
 
+/// Internal signal used by segmented downloads to discard local progress and
+/// fall back to a fresh single-connection attempt.
+class _RestartDownloadException implements Exception {
+  const _RestartDownloadException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
+/// Global HTTP connection budget shared by all downloads.
+///
+/// The limit is derived from the user's simultaneous download setting so
+/// multi-segment downloads cannot multiply connections without bound.
+class DownloadConnectionBudget {
+  DownloadConnectionBudget(int capacity)
+      : _capacity = capacity < 1 ? 1 : capacity;
+
+  int _capacity;
+  int _inUse = 0;
+  final Queue<Completer<DownloadConnectionPermit>> _waiters = Queue();
+
+  int get capacity => _capacity;
+  int get inUse => _inUse;
+
+  void setCapacity(int capacity) {
+    _capacity = capacity < 1 ? 1 : capacity;
+    _drain();
+  }
+
+  Future<DownloadConnectionPermit> acquire({CancelToken? cancelToken}) async {
+    if (cancelToken?.isCancelled == true) {
+      throw const DownloadCancelledException();
+    }
+    if (_inUse < _capacity && _waiters.isEmpty) {
+      _inUse++;
+      return DownloadConnectionPermit._(this);
+    }
+    final completer = Completer<DownloadConnectionPermit>();
+    _waiters.add(completer);
+    cancelToken?.whenCancel.then((_) {
+      if (_waiters.remove(completer) && !completer.isCompleted) {
+        completer.completeError(const DownloadCancelledException());
+      }
+    });
+    _drain();
+    return completer.future;
+  }
+
+  void _drain() {
+    while (_inUse < _capacity && _waiters.isNotEmpty) {
+      final next = _waiters.removeFirst();
+      if (next.isCompleted) continue;
+      _inUse++;
+      next.complete(DownloadConnectionPermit._(this));
+    }
+  }
+
+  void _release() {
+    if (_inUse > 0) _inUse--;
+    _drain();
+  }
+}
+
+class DownloadConnectionPermit {
+  DownloadConnectionPermit._(this._budget);
+
+  final DownloadConnectionBudget _budget;
+  bool _released = false;
+
+  void release() {
+    if (_released) return;
+    _released = true;
+    _budget._release();
+  }
+}
+
+class _Segment {
+  _Segment({
+    required this.start,
+    required this.end,
+    this.downloaded = 0,
+  });
+
+  final int start;
+  final int end;
+  int downloaded;
+
+  int get length => end - start + 1;
+  int get remaining => length - downloaded;
+  bool get isComplete => downloaded >= length;
+
+  Map<String, dynamic> toJson() => {
+        'start': start,
+        'end': end,
+        'downloaded': downloaded,
+      };
+
+  static _Segment? fromJson(dynamic raw) {
+    if (raw is! Map) return null;
+    final start = (raw['start'] as num?)?.toInt();
+    final end = (raw['end'] as num?)?.toInt();
+    final downloaded = (raw['downloaded'] as num?)?.toInt();
+    if (start == null ||
+        end == null ||
+        downloaded == null ||
+        start < 0 ||
+        end < start ||
+        downloaded < 0 ||
+        downloaded > end - start + 1) {
+      return null;
+    }
+    return _Segment(start: start, end: end, downloaded: downloaded);
+  }
+}
+
 class _PartMeta {
-  const _PartMeta({
+  _PartMeta({
     required this.url,
     this.totalBytes,
     this.lastModified,
     this.etag,
-  });
+    List<_Segment>? segments,
+  }) : segments = segments ?? const [];
+
 
   final String url;
   final int? totalBytes;
   final String? lastModified;
   final String? etag;
+  final List<_Segment> segments;
+
+  bool get isSegmented => segments.isNotEmpty;
+  int get totalDownloaded =>
+      segments.fold<int>(0, (sum, segment) => sum + segment.downloaded);
+  bool get allSegmentsComplete =>
+      segments.isNotEmpty && segments.every((segment) => segment.isComplete);
 
   /// Only a strong ETag is safe to use as an If-Range validator here.
   ///
@@ -80,32 +214,136 @@ class _PartMeta {
   }
 
   Map<String, dynamic> toJson() => {
-        'version': 1,
+        'version': isSegmented ? 2 : 1,
         'url': url,
         'totalBytes': totalBytes,
         'lastModified': lastModified,
         'etag': etag,
+        if (isSegmented)
+          'segments': segments.map((segment) => segment.toJson()).toList(),
         'updatedAt': DateTime.now().toUtc().toIso8601String(),
       };
 
   factory _PartMeta.fromJson(Map<String, dynamic> json) {
+    List<_Segment>? segments;
+    final rawSegments = json['segments'];
+    if (rawSegments is List) {
+      segments = <_Segment>[];
+      for (final raw in rawSegments) {
+        final segment = _Segment.fromJson(raw);
+        if (segment == null) {
+          throw const FormatException('Invalid segment metadata');
+        }
+        segments.add(segment);
+      }
+    }
+    if (json['version'] == 2 && (segments == null || segments.isEmpty)) {
+      throw const FormatException('Missing segment metadata');
+    }
     return _PartMeta(
       url: json['url'] as String? ?? '',
       totalBytes: (json['totalBytes'] as num?)?.toInt(),
       lastModified: json['lastModified'] as String?,
       etag: json['etag'] as String?,
+      segments: segments,
     );
+  }
+
+  _PartMeta copyWithUrl(String newUrl) {
+    return _PartMeta(
+      url: newUrl,
+      totalBytes: totalBytes,
+      lastModified: lastModified,
+      etag: etag,
+      segments: [
+        for (final segment in segments)
+          _Segment(
+            start: segment.start,
+            end: segment.end,
+            downloaded: segment.downloaded,
+          ),
+      ],
+    );
+  }
+}
+
+class _DownloadUrlController {
+  _DownloadUrlController({
+    required String url,
+    this._refresher,
+    this._onUrlChanged,
+  }) : currentUrl = url;
+
+  String currentUrl;
+  final Future<String?> Function()? _refresher;
+  final void Function(String newUrl)? _onUrlChanged;
+  Future<String?>? _refreshFuture;
+  bool _refreshCompleted = false;
+  bool _refreshedOnce = false;
+
+  /// Returns the refreshed URL, or null when no refresh is possible.
+  Future<String?> refresh(String failedUrl) {
+    if (currentUrl != failedUrl) return Future.value(currentUrl);
+    if (_refreshFuture != null && !_refreshCompleted) return _refreshFuture!;
+    if (_refreshedOnce) return Future.value(null);
+    _refreshedOnce = true;
+    final future = _doRefresh().then((value) {
+      _refreshCompleted = true;
+      return value;
+    });
+    _refreshFuture = future;
+    return future;
+  }
+
+  Future<String?> _doRefresh() async {
+    final refresher = _refresher;
+    if (refresher == null) return null;
+    String? newUrl;
+    try {
+      newUrl = await refresher();
+    } catch (_) {
+      newUrl = null;
+    }
+    if (newUrl == null || newUrl.isEmpty || newUrl == currentUrl) return null;
+    currentUrl = newUrl;
+    _onUrlChanged?.call(newUrl);
+    return newUrl;
+  }
+}
+
+class _RetryGate {
+  DateTime? _cooldownUntil;
+
+  void extend(Duration duration) {
+    if (duration <= Duration.zero) return;
+    final until = DateTime.now().add(duration);
+    final current = _cooldownUntil;
+    if (current == null || until.isAfter(current)) _cooldownUntil = until;
+  }
+
+  Duration remaining() {
+    final until = _cooldownUntil;
+    if (until == null) return Duration.zero;
+    final diff = until.difference(DateTime.now());
+    return diff.isNegative ? Duration.zero : diff;
+  }
+}
+
+class _AsyncMutex {
+  Future<void> _tail = Future.value();
+
+  Future<T> synchronized<T>(Future<T> Function() action) {
+    final result = _tail.then((_) => action());
+    _tail = result.then<void>((_) {}, onError: (Object _, StackTrace __) {});
+    return result;
   }
 }
 
 /// Resumable HTTP file downloader built for the official asmr-200 CDN.
 ///
-/// The CDN supports `Range` (206) and `Last-Modified` but has no strong ETag,
-/// so the downloader keeps a `.downloading` part file plus a dot-prefixed
-/// sidecar JSON (`.‹name›.downloading.json`, ignored by the offline scanners).
-/// Resuming sends `Range: bytes=<part-size>-` with `If-Range: <Last-Modified>`;
-/// a 200 response (validator mismatch / server lost range support) transparently
-/// restarts from byte zero, and a 416 response completes or restarts.
+/// Large files are split into a few `Range` (206) segments that write into one
+/// `.downloading` part file at fixed offsets and share a global connection
+/// budget. Small files and old version-1 sidecars keep the single-stream path.
 ///
 /// Retries use exponential backoff (honoring Retry-After) for network errors,
 /// 408/429/5xx and truncated bodies. HTTP 403/404/410 can trigger a one-time
@@ -116,12 +354,24 @@ class ResumableDownloader {
     this.maxAttempts = 4,
     this.retryBaseDelay = const Duration(seconds: 1),
     this.retryMaxDelay = const Duration(seconds: 30),
+    this.connectionBudget,
+    this.segmentThresholdBytes = defaultSegmentThresholdBytes,
+    this.minSegmentBytes = defaultMinSegmentBytes,
+    this.maxSegmentsPerFile = defaultMaxSegmentsPerFile,
   }) : _dio = dio ?? Dio();
+
+  static const int defaultSegmentThresholdBytes = 8 * 1024 * 1024;
+  static const int defaultMinSegmentBytes = 2 * 1024 * 1024;
+  static const int defaultMaxSegmentsPerFile = 4;
 
   final Dio _dio;
   final int maxAttempts;
   final Duration retryBaseDelay;
   final Duration retryMaxDelay;
+  final DownloadConnectionBudget? connectionBudget;
+  final int segmentThresholdBytes;
+  final int minSegmentBytes;
+  final int maxSegmentsPerFile;
 
   static String partFilePath(String filePath) => '$filePath.downloading';
 
@@ -135,7 +385,23 @@ class ResumableDownloader {
   /// Removes the part file and its sidecar metadata (best-effort).
   static Future<void> cleanup(String filePath) async {
     await _deleteIfExists(File(partFilePath(filePath)));
-    await _deleteIfExists(File(metaFilePath(filePath)));
+    final metaPath = metaFilePath(filePath);
+    await _deleteIfExists(File(metaPath));
+    await _deleteIfExists(File('$metaPath.tmp'));
+  }
+
+  /// Bytes that are safely resumable for [filePath].
+  ///
+  /// Segmented downloads keep per-segment progress in the sidecar because a
+  /// sparse part file can be nearly full-sized even when only a few bytes of
+  /// each segment have arrived.
+  static Future<int> downloadedBytes(String filePath) async {
+    final meta = await _readMeta(File(metaFilePath(filePath)));
+    if (meta != null && meta.isSegmented) {
+      return meta.totalDownloaded;
+    }
+    final part = File(partFilePath(filePath));
+    return await part.exists() ? await part.length() : 0;
   }
 
   Future<DownloadResult> download({
@@ -151,11 +417,61 @@ class ResumableDownloader {
     final part = File(partFilePath(filePath));
     final metaFile = File(metaFilePath(filePath));
 
-    var currentUrl = url;
-    var refreshedOnce = false;
+    final urlController = _DownloadUrlController(
+      url: url,
+      refresher: urlRefresher,
+      onUrlChanged: onUrlChanged,
+    );
     _PartMeta? meta = await _readMeta(metaFile);
 
     var existingSize = await part.exists() ? await part.length() : 0;
+    if (meta != null && meta.isSegmented) {
+      final valid = await _isValidSegmentedMeta(
+        meta,
+        part,
+        expectedTotalBytes: expectedTotalBytes,
+      );
+      if (!valid) {
+        await cleanup(filePath);
+        existingSize = 0;
+        meta = null;
+      } else {
+        final total = meta.totalBytes!;
+        if (meta.allSegmentsComplete) {
+          if (existingSize == total) {
+            final resumedFrom = meta.totalDownloaded;
+            await _finalize(part, filePath, metaFile);
+            return DownloadResult(
+              filePath: filePath,
+              bytes: total,
+              url: urlController.currentUrl,
+              resumedFrom: resumedFrom,
+            );
+          }
+          await cleanup(filePath);
+          existingSize = 0;
+          meta = null;
+        } else {
+          try {
+            return await _runSegmented(
+              filePath: filePath,
+              part: part,
+              metaFile: metaFile,
+              meta: meta,
+              headers: headers,
+              cancelToken: cancelToken,
+              onProgress: onProgress,
+              urlController: urlController,
+            );
+          } on _RestartDownloadException {
+            await cleanup(filePath);
+            existingSize = 0;
+            meta = null;
+          }
+        }
+      }
+    }
+
     if (existingSize > 0) {
       final stale = meta == null ||
           (expectedTotalBytes != null &&
@@ -174,7 +490,7 @@ class ResumableDownloader {
             return DownloadResult(
               filePath: filePath,
               bytes: existingSize,
-              url: currentUrl,
+              url: urlController.currentUrl,
               resumedFrom: existingSize,
             );
           }
@@ -188,6 +504,29 @@ class ResumableDownloader {
     } else {
       if (meta != null) await _deleteIfExists(metaFile);
       meta = null;
+    }
+
+    if (existingSize == 0 &&
+        meta == null &&
+        expectedTotalBytes != null &&
+        expectedTotalBytes >= segmentThresholdBytes) {
+      try {
+        final segmented = await _trySegmentedFresh(
+          filePath: filePath,
+          part: part,
+          metaFile: metaFile,
+          headers: headers,
+          expectedTotalBytes: expectedTotalBytes,
+          cancelToken: cancelToken,
+          onProgress: onProgress,
+          urlController: urlController,
+        );
+        if (segmented != null) return segmented;
+      } on _RestartDownloadException {
+        await cleanup(filePath);
+        existingSize = 0;
+        meta = null;
+      }
     }
 
     String? lastFailure;
@@ -208,9 +547,12 @@ class ResumableDownloader {
         }
       }
 
+      final permit = connectionBudget == null
+          ? null
+          : await connectionBudget!.acquire(cancelToken: cancelToken);
       try {
         final response = await _dio.get<ResponseBody>(
-          currentUrl,
+          urlController.currentUrl,
           options: Options(
             responseType: ResponseType.stream,
             headers: requestHeaders,
@@ -236,7 +578,7 @@ class ResumableDownloader {
           final total = int.tryParse(respHeaders.value('content-length') ?? '') ??
               expectedTotalBytes;
           meta = _PartMeta(
-            url: currentUrl,
+            url: urlController.currentUrl,
             totalBytes: total,
             lastModified: lastModified ?? meta?.lastModified,
             etag: etag ?? meta?.etag,
@@ -260,7 +602,7 @@ class ResumableDownloader {
           return DownloadResult(
             filePath: filePath,
             bytes: received,
-            url: currentUrl,
+            url: urlController.currentUrl,
             resumedFrom: 0,
           );
         }
@@ -293,7 +635,7 @@ class ResumableDownloader {
             );
           }
           meta = _PartMeta(
-            url: currentUrl,
+            url: urlController.currentUrl,
             totalBytes: total,
             lastModified: lastModified ?? meta?.lastModified,
             etag: etag ?? meta?.etag,
@@ -318,7 +660,7 @@ class ResumableDownloader {
           return DownloadResult(
             filePath: filePath,
             bytes: newSize,
-            url: currentUrl,
+            url: urlController.currentUrl,
             resumedFrom: existingSize,
           );
         }
@@ -332,7 +674,7 @@ class ResumableDownloader {
             return DownloadResult(
               filePath: filePath,
               bytes: existingSize,
-              url: currentUrl,
+              url: urlController.currentUrl,
               resumedFrom: existingSize,
             );
           }
@@ -344,32 +686,15 @@ class ResumableDownloader {
 
         if (status == 403 || status == 404 || status == 410) {
           await _discardResponse(response);
-          if (!refreshedOnce && urlRefresher != null) {
-            refreshedOnce = true;
-            String? newUrl;
-            try {
-              newUrl = await urlRefresher();
-            } catch (_) {
-              newUrl = null;
+          final newUrl = await urlController.refresh(urlController.currentUrl);
+          if (newUrl != null) {
+            if (meta != null) {
+              meta = meta.copyWithUrl(newUrl);
+              await _writeMeta(metaFile, meta);
             }
-            if (newUrl != null &&
-                newUrl.isNotEmpty &&
-                newUrl != currentUrl) {
-              currentUrl = newUrl;
-              onUrlChanged?.call(newUrl);
-              if (meta != null) {
-                meta = _PartMeta(
-                  url: currentUrl,
-                  totalBytes: meta.totalBytes,
-                  lastModified: meta.lastModified,
-                  etag: meta.etag,
-                );
-                await _writeMeta(metaFile, meta);
-              }
-              throw _RetryableDownloadException(
-                'HTTP $status，已刷新下载链接',
-              );
-            }
+            throw _RetryableDownloadException(
+              'HTTP $status，已刷新下载链接',
+            );
           }
           throw DownloadFailedException(
             'HTTP $status：下载链接不可用',
@@ -421,10 +746,561 @@ class ResumableDownloader {
           _computeDelay(attempt, retryable.retryAfter),
           cancelToken,
         );
+      } finally {
+        permit?.release();
       }
     }
 
     throw DownloadFailedException(lastFailure ?? '下载失败');
+  }
+
+  Future<bool> _isValidSegmentedMeta(
+    _PartMeta meta,
+    File part, {
+    int? expectedTotalBytes,
+  }) async {
+    final total = meta.totalBytes;
+    if (total == null || total <= 0 || meta.segments.isEmpty) return false;
+    if (expectedTotalBytes != null &&
+        expectedTotalBytes > 0 &&
+        total != expectedTotalBytes) {
+      return false;
+    }
+    if (!await part.exists()) return false;
+    final partLength = await part.length();
+    if (partLength > total) return false;
+    var nextStart = 0;
+    for (final segment in meta.segments) {
+      if (segment.start != nextStart ||
+          segment.end < segment.start ||
+          segment.end >= total) {
+        return false;
+      }
+      if (segment.downloaded < 0 || segment.downloaded > segment.length) {
+        return false;
+      }
+      if (segment.isComplete && partLength < segment.end + 1) return false;
+      nextStart = segment.end + 1;
+    }
+    return nextStart == total;
+  }
+
+  List<_Segment> _buildSegments(int total) {
+    final maxSegments = math.max(1, maxSegmentsPerFile);
+    final minBytes = math.max(1, minSegmentBytes);
+    final bySize = math.max(1, total ~/ minBytes);
+    final count = math.min(total, math.min(maxSegments, bySize));
+    final base = total ~/ count;
+    final remainder = total % count;
+    final segments = <_Segment>[];
+    var start = 0;
+    for (var i = 0; i < count; i++) {
+      final length = base + (i < remainder ? 1 : 0);
+      if (length <= 0) continue;
+      segments.add(_Segment(start: start, end: start + length - 1));
+      start += length;
+    }
+    return segments;
+  }
+
+  Future<DownloadResult?> _trySegmentedFresh({
+    required String filePath,
+    required File part,
+    required File metaFile,
+    required Map<String, dynamic> headers,
+    required int expectedTotalBytes,
+    required CancelToken cancelToken,
+    required void Function(int downloadedBytes, int? totalBytes)? onProgress,
+    required _DownloadUrlController urlController,
+  }) async {
+    String? lastFailure;
+    for (var attempt = 0; attempt < maxAttempts; attempt++) {
+      if (cancelToken.isCancelled) {
+        throw const DownloadCancelledException();
+      }
+      final permit = connectionBudget == null
+          ? null
+          : await connectionBudget!.acquire(cancelToken: cancelToken);
+      try {
+        final requestHeaders = <String, dynamic>{
+          ...headers,
+          'Accept-Encoding': 'identity',
+          'Range': 'bytes=0-0',
+        };
+        final response = await _dio.get<ResponseBody>(
+          urlController.currentUrl,
+          options: Options(
+            responseType: ResponseType.stream,
+            headers: requestHeaders,
+            validateStatus: (status) => status != null,
+            sendTimeout: const Duration(seconds: 15),
+            receiveTimeout: const Duration(seconds: 30),
+          ),
+          cancelToken: cancelToken,
+        );
+        final status = response.statusCode ?? 0;
+        final respHeaders = response.headers;
+        final lastModified =
+            respHeaders.value(HttpHeaders.lastModifiedHeader);
+        final etagRaw = respHeaders.value(HttpHeaders.etagHeader);
+        final etag = (etagRaw != null &&
+                etagRaw.isNotEmpty &&
+                !etagRaw.startsWith('W/'))
+            ? etagRaw
+            : null;
+
+        if (status == 206) {
+          final range = _parseContentRange(
+            respHeaders.value('content-range'),
+          );
+          await _discardResponse(response);
+          final total = range?.total;
+          if (range == null ||
+              range.start != 0 ||
+              total == null ||
+              total <= 0 ||
+              total < segmentThresholdBytes) {
+            return null;
+          }
+          final segments = _buildSegments(total);
+          if (segments.length <= 1) return null;
+          final meta = _PartMeta(
+            url: urlController.currentUrl,
+            totalBytes: total,
+            lastModified: lastModified,
+            etag: etag,
+            segments: segments,
+          );
+          await _writeMeta(metaFile, meta);
+          permit?.release();
+          return await _runSegmented(
+            filePath: filePath,
+            part: part,
+            metaFile: metaFile,
+            meta: meta,
+            headers: headers,
+            cancelToken: cancelToken,
+            onProgress: onProgress,
+            urlController: urlController,
+          );
+        }
+
+        if (status == 200 || status == 416) {
+          await _discardResponse(response);
+          return null;
+        }
+
+        if (status == 403 || status == 404 || status == 410) {
+          await _discardResponse(response);
+          final newUrl = await urlController.refresh(urlController.currentUrl);
+          if (newUrl != null) {
+            throw _RetryableDownloadException(
+              'HTTP $status，已刷新下载链接',
+            );
+          }
+          throw DownloadFailedException(
+            'HTTP $status：下载链接不可用',
+            statusCode: status,
+          );
+        }
+
+        if (status == 408 || status == 429 || status >= 500) {
+          final retryAfter =
+              _parseRetryAfter(respHeaders.value('retry-after'));
+          await _discardResponse(response);
+          throw _RetryableDownloadException(
+            'HTTP $status',
+            retryAfter: retryAfter,
+            sharedCooldown: status == 429 || status >= 500,
+          );
+        }
+
+        await _discardResponse(response);
+        throw DownloadFailedException(
+          'HTTP $status',
+          statusCode: status,
+        );
+      } on _RestartDownloadException {
+        if (cancelToken.isCancelled) {
+          throw const DownloadCancelledException();
+        }
+        rethrow;
+      } on DownloadFailedException {
+        if (cancelToken.isCancelled) {
+          throw const DownloadCancelledException();
+        }
+        rethrow;
+      } on FileSystemException {
+        if (cancelToken.isCancelled) {
+          throw const DownloadCancelledException();
+        }
+        rethrow;
+      } catch (e) {
+        if (e is DownloadCancelledException) rethrow;
+        if (cancelToken.isCancelled) {
+          throw const DownloadCancelledException();
+        }
+        final retryable = _asRetryable(e);
+        if (retryable == null) {
+          throw DownloadFailedException(e.toString());
+        }
+        lastFailure = retryable.message;
+        if (attempt == maxAttempts - 1) {
+          throw DownloadFailedException(retryable.message);
+        }
+        await _delayOrCancel(
+          _computeDelay(attempt, retryable.retryAfter),
+          cancelToken,
+        );
+      } finally {
+        permit?.release();
+      }
+    }
+    throw DownloadFailedException(lastFailure ?? '下载失败');
+  }
+
+  Future<DownloadResult> _runSegmented({
+    required String filePath,
+    required File part,
+    required File metaFile,
+    required _PartMeta meta,
+    required Map<String, dynamic> headers,
+    required CancelToken cancelToken,
+    required void Function(int downloadedBytes, int? totalBytes)? onProgress,
+    required _DownloadUrlController urlController,
+  }) async {
+    final total = meta.totalBytes!;
+    final segments = meta.segments;
+    final resumedFrom = meta.totalDownloaded;
+    if (meta.allSegmentsComplete) {
+      if (await part.exists() && await part.length() == total) {
+        await _finalize(part, filePath, metaFile);
+        return DownloadResult(
+          filePath: filePath,
+          bytes: total,
+          url: urlController.currentUrl,
+          resumedFrom: resumedFrom,
+        );
+      }
+      throw const _RestartDownloadException('分片下载状态不一致');
+    }
+
+    final segmentTokens = List<CancelToken>.generate(
+      segments.length,
+      (_) => CancelToken(),
+    );
+    void cancelAllSegments() {
+      for (final token in segmentTokens) {
+        if (!token.isCancelled) token.cancel('aborted');
+      }
+    }
+
+    if (cancelToken.isCancelled) {
+      throw const DownloadCancelledException();
+    }
+    cancelToken.whenCancel.then((_) => cancelAllSegments());
+
+    final raf = await part.open(mode: FileMode.append);
+    final metaLock = _AsyncMutex();
+    final progressWatch = Stopwatch()..start();
+    var lastProgressMs = -1000;
+    var lastPersistMs = -1000;
+    var totalReceived = resumedFrom;
+    var pendingBuffered = 0;
+    final gate = _RetryGate();
+    final validator = meta.validator;
+
+    void reportProgress({bool force = false}) {
+      final nowMs = progressWatch.elapsedMilliseconds;
+      if (force || nowMs - lastProgressMs >= 120) {
+        lastProgressMs = nowMs;
+        onProgress?.call(totalReceived + pendingBuffered, total);
+      }
+    }
+
+    Future<void> persistMeta() {
+      return metaLock.synchronized(() async {
+        await _writeMeta(
+          metaFile,
+          _PartMeta(
+            url: urlController.currentUrl,
+            totalBytes: meta.totalBytes,
+            lastModified: meta.lastModified,
+            etag: meta.etag,
+            segments: segments,
+          ),
+        );
+      });
+    }
+
+    Object? firstFailure;
+    StackTrace? firstStack;
+    void recordFailure(Object error, StackTrace stackTrace) {
+      if (firstFailure == null) {
+        firstFailure = error;
+        firstStack = stackTrace;
+      }
+      cancelAllSegments();
+    }
+
+    Future<void> runSegment(int index) async {
+      final segment = segments[index];
+      final token = segmentTokens[index];
+      String? lastFailure;
+      var attempt = 0;
+      while (!segment.isComplete) {
+        if (cancelToken.isCancelled) {
+          throw const DownloadCancelledException();
+        }
+        if (token.isCancelled) {
+          throw const DownloadCancelledException();
+        }
+        try {
+          await _delayOrCancel(gate.remaining(), token);
+          final permit = connectionBudget == null
+              ? null
+              : await connectionBudget!.acquire(cancelToken: token);
+          try {
+            final requestHeaders = <String, dynamic>{
+              ...headers,
+              'Accept-Encoding': 'identity',
+              'Range': 'bytes=${segment.start + segment.downloaded}-${segment.end}',
+            };
+            if (validator != null && validator.isNotEmpty) {
+              requestHeaders['If-Range'] = validator;
+            }
+            final response = await _dio.get<ResponseBody>(
+              urlController.currentUrl,
+              options: Options(
+                responseType: ResponseType.stream,
+                headers: requestHeaders,
+                validateStatus: (status) => status != null,
+                sendTimeout: const Duration(seconds: 15),
+                receiveTimeout: const Duration(seconds: 30),
+              ),
+              cancelToken: token,
+            );
+            final status = response.statusCode ?? 0;
+            final respHeaders = response.headers;
+
+            if (status == 206) {
+              final range = _parseContentRange(
+                respHeaders.value('content-range'),
+              );
+              if (range == null ||
+                  range.start != segment.start + segment.downloaded ||
+                  range.end == null ||
+                  range.end! > segment.end) {
+                await _discardResponse(response);
+                throw const _RestartDownloadException(
+                  'range 响应与本地进度不一致',
+                );
+              }
+              if (range.total != null && range.total != total) {
+                await _discardResponse(response);
+                throw const _RestartDownloadException(
+                  '远端文件大小已变化',
+                );
+              }
+              final body = response.data;
+              if (body == null) {
+                throw const _RetryableDownloadException('响应为空');
+              }
+              const writeBufferBytes = 512 * 1024;
+              final buffer = BytesBuilder(copy: false);
+              Future<void> flushBuffer() async {
+                if (buffer.isEmpty) return;
+                final bytes = buffer.takeBytes();
+                final writeOffset = segment.start + segment.downloaded;
+                try {
+                  // Buffered synchronous writes avoid thousands of async file
+                  // worker operations while still only blocking the isolate
+                  // for a short multi-hundred-KiB write.
+                  raf.setPositionSync(writeOffset);
+                  raf.writeFromSync(bytes);
+                } catch (_) {
+                  pendingBuffered -= bytes.length;
+                  rethrow;
+                }
+                pendingBuffered -= bytes.length;
+                segment.downloaded += bytes.length;
+                totalReceived += bytes.length;
+                reportProgress();
+                final nowMs = progressWatch.elapsedMilliseconds;
+                if (nowMs - lastPersistMs >= 1000) {
+                  lastPersistMs = nowMs;
+                  await persistMeta();
+                }
+              }
+
+              try {
+                await for (final chunk in body.stream) {
+                  if (cancelToken.isCancelled || token.isCancelled) {
+                    throw const DownloadCancelledException();
+                  }
+                  if (chunk.isEmpty) continue;
+                  final remaining =
+                      segment.length - segment.downloaded - buffer.length;
+                  if (remaining <= 0) break;
+                  final allowed =
+                      chunk.length <= remaining ? chunk.length : remaining;
+                  if (allowed == chunk.length) {
+                    buffer.add(chunk);
+                  } else {
+                    buffer.add(chunk.sublist(0, allowed));
+                  }
+                  pendingBuffered += allowed;
+                  reportProgress();
+                  if (buffer.length >= writeBufferBytes ||
+                      segment.downloaded + buffer.length >= segment.length) {
+                    await flushBuffer();
+                  }
+                  if (segment.isComplete) break;
+                }
+                await flushBuffer();
+              } catch (_) {
+                try {
+                  await flushBuffer();
+                } catch (_) {}
+                rethrow;
+              }
+              if (!segment.isComplete) {
+                throw _RetryableDownloadException(
+                  '分片中断 (${segment.downloaded}/${segment.length} 字节)',
+                );
+              }
+              await persistMeta();
+              return;
+            }
+
+            if (status == 200) {
+              await _discardResponse(response);
+              throw const _RestartDownloadException(
+                '服务器不再支持 Range，改为单连接下载',
+              );
+            }
+
+            if (status == 416) {
+              await _discardResponse(response);
+              throw const _RestartDownloadException('HTTP 416，重新开始下载');
+            }
+
+            if (status == 403 || status == 404 || status == 410) {
+              await _discardResponse(response);
+              final newUrl =
+                  await urlController.refresh(urlController.currentUrl);
+              if (newUrl != null) {
+                throw _RetryableDownloadException(
+                  'HTTP $status，已刷新下载链接',
+                );
+              }
+              throw DownloadFailedException(
+                'HTTP $status：下载链接不可用',
+                statusCode: status,
+              );
+            }
+
+            if (status == 408 || status == 429 || status >= 500) {
+              final retryAfter =
+                  _parseRetryAfter(respHeaders.value('retry-after'));
+              await _discardResponse(response);
+              throw _RetryableDownloadException(
+                'HTTP $status',
+                retryAfter: retryAfter,
+                sharedCooldown: status == 429 || status >= 500,
+              );
+            }
+
+            await _discardResponse(response);
+            throw DownloadFailedException(
+              'HTTP $status',
+              statusCode: status,
+            );
+          } finally {
+            permit?.release();
+          }
+        } catch (e) {
+          if (e is DownloadCancelledException) rethrow;
+          if (cancelToken.isCancelled) {
+            throw const DownloadCancelledException();
+          }
+          if (token.isCancelled) {
+            throw const DownloadCancelledException();
+          }
+          if (e is DownloadFailedException ||
+              e is FileSystemException ||
+              e is _RestartDownloadException) {
+            if (e is FileSystemException || e is _RestartDownloadException) {
+              await persistMeta();
+            }
+            rethrow;
+          }
+          final retryable = _asRetryable(e);
+          if (retryable == null) {
+            throw DownloadFailedException(e.toString());
+          }
+          lastFailure = retryable.message;
+          await persistMeta();
+          if (attempt >= maxAttempts - 1) {
+            throw DownloadFailedException(retryable.message);
+          }
+          final delay = _computeDelay(attempt, retryable.retryAfter);
+          attempt++;
+          if (retryable.sharedCooldown) gate.extend(delay);
+          final wait = gate.remaining() > delay ? gate.remaining() : delay;
+          await _delayOrCancel(wait, token);
+        }
+      }
+      throw DownloadFailedException(lastFailure ?? '分片下载失败');
+    }
+
+    Future<void> runSafely(int index) async {
+      try {
+        await runSegment(index);
+      } on DownloadCancelledException catch (e, stackTrace) {
+        if (cancelToken.isCancelled) {
+          recordFailure(e, stackTrace);
+        }
+      } catch (e, stackTrace) {
+        recordFailure(e, stackTrace);
+      }
+    }
+
+    final tasks = <Future<void>>[
+      for (var i = 0; i < segments.length; i++)
+        if (!segments[i].isComplete) runSafely(i),
+    ];
+    try {
+      await Future.wait(tasks);
+      await raf.flush();
+    } finally {
+      await raf.close();
+    }
+
+    if (firstFailure != null || cancelToken.isCancelled) {
+      await persistMeta();
+    }
+    if (cancelToken.isCancelled) {
+      throw const DownloadCancelledException();
+    }
+    if (firstFailure != null) {
+      Error.throwWithStackTrace(firstFailure!, firstStack ?? StackTrace.current);
+    }
+    if (!segments.every((segment) => segment.isComplete)) {
+      await persistMeta();
+      throw const DownloadFailedException('分片下载不完整');
+    }
+    if (await part.length() != total) {
+      throw const _RestartDownloadException('分片文件大小不一致');
+    }
+    reportProgress(force: true);
+    await _finalize(part, filePath, metaFile);
+    return DownloadResult(
+      filePath: filePath,
+      bytes: total,
+      url: urlController.currentUrl,
+      resumedFrom: resumedFrom,
+    );
   }
 
   // ──────────────────────────────────────────────
@@ -510,11 +1386,15 @@ class ResumableDownloader {
   }
 
   static Future<void> _writeMeta(File file, _PartMeta meta) async {
+    final tmp = File('${file.path}.tmp');
     try {
       final parent = file.parent;
       if (!await parent.exists()) await parent.create(recursive: true);
-      await file.writeAsString(jsonEncode(meta.toJson()), flush: true);
-    } catch (_) {}
+      await tmp.writeAsString(jsonEncode(meta.toJson()), flush: true);
+      await tmp.rename(file.path);
+    } catch (_) {
+      await _deleteIfExists(tmp);
+    }
   }
 
   // ──────────────────────────────────────────────
