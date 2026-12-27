@@ -134,21 +134,23 @@ class KikoeruApiService {
   String? get currentToken => _token;
   String? get currentHost => _host;
 
+  String _resolveHost(String host) {
+    if (host.startsWith('http://') || host.startsWith('https://')) {
+      return host;
+    }
+    // For remote hosts, use HTTPS; for localhost, use HTTP.
+    if (host.contains('localhost') ||
+        host.startsWith('127.0.0.1') ||
+        host.startsWith('192.168.')) {
+      return 'http://$host';
+    }
+    return 'https://$host';
+  }
+
   void init(String token, String host) {
     _token = token;
     // Handle host configuration properly
-    if (host.startsWith('http://') || host.startsWith('https://')) {
-      _host = host;
-    } else {
-      // For remote hosts, use HTTPS; for localhost, use HTTP
-      if (host.contains('localhost') ||
-          host.startsWith('127.0.0.1') ||
-          host.startsWith('192.168.')) {
-        _host = 'http://$host';
-      } else {
-        _host = 'https://$host';
-      }
-    }
+    _host = _resolveHost(host);
     _dio.options.baseUrl = _host!;
 
     _logOutput(
@@ -280,55 +282,14 @@ class KikoeruApiService {
     String host,
   ) async {
     // Set up host first without token
-    if (host.startsWith('http://') || host.startsWith('https://')) {
-      _host = host;
-    } else {
-      // For remote hosts, use HTTPS; for localhost, use HTTP
-      if (host.contains('localhost') ||
-          host.startsWith('127.0.0.1') ||
-          host.startsWith('192.168.')) {
-        _host = 'http://$host';
-      } else {
-        _host = 'https://$host';
-      }
-    }
+    _host = _resolveHost(host);
     _dio.options.baseUrl = _host!;
 
-    if (_isOfficialServer) {
-      return _loginOfficial(username, password);
-    } else {
-      return _loginCustom(username, password);
-    }
+    return _login(username, password);
   }
 
-  Future<Map<String, dynamic>> _loginOfficial(
-    String username,
-    String password,
-  ) async {
+  Future<Map<String, dynamic>> _login(String username, String password) async {
     try {
-      final response = await _dio.post(
-        '/api/auth/me',
-        data: {'name': username, 'password': password},
-      );
-
-      // If login successful, extract and store token
-      if (response.data is Map && response.data['token'] != null) {
-        _token = response.data['token'];
-      }
-
-      return response.data;
-    } catch (e) {
-      throw KikoeruApiException('Login failed', e);
-    }
-  }
-
-  Future<Map<String, dynamic>> _loginCustom(
-    String username,
-    String password,
-  ) async {
-    try {
-      // Custom/Local server login logic
-      // Currently same endpoint but separated for future customization
       final response = await _dio.post(
         '/api/auth/me',
         data: {'name': username, 'password': password},
@@ -355,18 +316,7 @@ class KikoeruApiService {
     final originalToken = _token;
 
     // Set up host first without token
-    if (host.startsWith('http://') || host.startsWith('https://')) {
-      _host = host;
-    } else {
-      // For remote hosts, use HTTPS; for localhost, use HTTP
-      if (host.contains('localhost') ||
-          host.startsWith('127.0.0.1') ||
-          host.startsWith('192.168.')) {
-        _host = 'http://$host';
-      } else {
-        _host = 'https://$host';
-      }
-    }
+    _host = _resolveHost(host);
     _dio.options.baseUrl = _host!;
 
     if (_isOfficialServer) {
@@ -475,23 +425,10 @@ class KikoeruApiService {
   }
 
   Future<Map<String, dynamic>> getUserInfo() async {
-    if (_isOfficialServer) {
-      return _getUserInfoOfficial();
-    } else {
-      return _getUserInfoCustom();
-    }
+    return _getUserInfo();
   }
 
-  Future<Map<String, dynamic>> _getUserInfoOfficial() async {
-    try {
-      final response = await _dio.get('/api/auth/me');
-      return response.data;
-    } catch (e) {
-      throw KikoeruApiException('Failed to get user info', e);
-    }
-  }
-
-  Future<Map<String, dynamic>> _getUserInfoCustom() async {
+  Future<Map<String, dynamic>> _getUserInfo() async {
     try {
       final response = await _dio.get('/api/auth/me');
       return response.data;

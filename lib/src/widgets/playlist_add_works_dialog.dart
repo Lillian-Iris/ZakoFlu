@@ -4,6 +4,7 @@ import '../../l10n/app_localizations.dart';
 import '../services/work_id_parser.dart';
 import 'responsive_dialog.dart';
 import 'settings_option_dialog.dart';
+import 'dialog_close_button.dart';
 
 class PlaylistAddWorksDialog extends StatefulWidget {
   const PlaylistAddWorksDialog({super.key, required this.onAddWorks});
@@ -44,11 +45,7 @@ class _PlaylistAddWorksDialogState extends State<PlaylistAddWorksDialog> {
               ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
             ),
           ),
-          IconButton(
-            onPressed: () => Navigator.of(context).pop(),
-            icon: const Icon(Icons.close),
-            tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-          ),
+          const DialogCloseButton(),
         ],
       ),
       content: Column(

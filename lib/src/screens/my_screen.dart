@@ -8,6 +8,7 @@ import '../utils/scroll_optimization.dart';
 import '../providers/auth_provider.dart';
 import '../utils/server_utils.dart';
 import '../utils/l10n_extensions.dart';
+import '../utils/error_presentation.dart';
 import '../widgets/works_grid_view.dart';
 import '../widgets/virtualized_sliver_collection.dart';
 import '../widgets/floating_feed_toolbar.dart';
@@ -469,6 +470,13 @@ class _MyScreenState extends ConsumerState<MyScreen>
   }
 
   Widget _buildBody(MyReviewsState state, {double topPadding = 0}) {
+    final l10n = S.of(context);
+    final errorText = state.errorKind != null
+        ? userFacingErrorKind(l10n, state.errorKind!)
+        : state.error;
+    final loadMoreErrorText = state.loadMoreErrorKind != null
+        ? userFacingErrorKind(l10n, state.loadMoreErrorKind!)
+        : state.loadMoreError;
     if (state.error != null) {
       return Center(
         child: Column(
@@ -486,7 +494,7 @@ class _MyScreenState extends ConsumerState<MyScreen>
             ),
             const SizedBox(height: 8),
             Text(
-              state.error!,
+              errorText!,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
@@ -522,8 +530,8 @@ class _MyScreenState extends ConsumerState<MyScreen>
       isRefreshing: state.isLoading && state.works.isNotEmpty,
       isLoadingMore: state.isLoadingMore,
       hasMore: state.hasMore,
-      error: state.error,
-      loadMoreError: state.loadMoreError,
+      error: errorText,
+      loadMoreError: loadMoreErrorText,
       onRetry: () => ref.read(myReviewsProvider.notifier).refresh(),
       onRefresh: () => ref.read(myReviewsProvider.notifier).refresh(),
       pagination: VirtualizedPagination(

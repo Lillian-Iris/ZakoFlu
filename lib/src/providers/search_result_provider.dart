@@ -4,6 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:equatable/equatable.dart';
 
 import '../models/work.dart';
+import '../models/paged_list.dart';
+import '../utils/error_classification.dart';
+import '../utils/work_filter.dart';
 import '../services/kikoeru_api_service.dart';
 import '../providers/works_provider.dart';
 import '../models/sort_options.dart';
@@ -33,21 +36,12 @@ extension SearchLayoutTypeExtension on SearchLayoutType {
 
 // Search result state
 class SearchResultState extends Equatable {
-  final List<Work> works;
-  final List<Work> rawWorks;
-  final bool isLoading;
-  final bool isRefreshing;
-  final bool isLoadingMore;
-  final String? error;
-  final String? loadMoreError;
-  final int currentPage;
-  final int totalCount;
-  final bool hasMore;
+  final PagedList<Work> page;
   final SearchLayoutType layoutType;
   final SortOrder sortOption;
   final SortDirection sortDirection;
   final int subtitleFilter;
-  final int basePageSize; // 用户设置的基础分页大小
+  final int basePageSize;
   final String keyword;
   final Map<String, dynamic>? searchParams;
 
@@ -56,17 +50,21 @@ class SearchResultState extends Equatable {
       ? basePageSize * 2
       : basePageSize;
 
+  List<Work> get works => page.items;
+  List<Work> get rawWorks => page.rawItems;
+  bool get isLoading => page.isLoading;
+  bool get isRefreshing => page.isRefreshing;
+  bool get isLoadingMore => page.isLoadingMore;
+  String? get error => page.error;
+  UserErrorKind? get errorKind => page.errorKind;
+  String? get loadMoreError => page.loadMoreError;
+  UserErrorKind? get loadMoreErrorKind => page.loadMoreErrorKind;
+  int get currentPage => page.currentPage;
+  int get totalCount => page.totalCount;
+  bool get hasMore => page.hasMore;
+
   const SearchResultState({
-    this.works = const [],
-    this.rawWorks = const [],
-    this.isLoading = false,
-    this.isRefreshing = false,
-    this.isLoadingMore = false,
-    this.error,
-    this.loadMoreError,
-    this.currentPage = 1,
-    this.totalCount = 0,
-    this.hasMore = true,
+    this.page = const PagedList<Work>(),
     this.layoutType = SearchLayoutType.bigGrid,
     this.sortOption = SortOrder.release,
     this.sortDirection = SortDirection.desc,
@@ -77,16 +75,7 @@ class SearchResultState extends Equatable {
   });
 
   SearchResultState copyWith({
-    List<Work>? works,
-    List<Work>? rawWorks,
-    bool? isLoading,
-    bool? isRefreshing,
-    bool? isLoadingMore,
-    String? error,
-    String? loadMoreError,
-    int? currentPage,
-    int? totalCount,
-    bool? hasMore,
+    PagedList<Work>? page,
     SearchLayoutType? layoutType,
     SortOrder? sortOption,
     SortDirection? sortDirection,
@@ -96,16 +85,7 @@ class SearchResultState extends Equatable {
     Map<String, dynamic>? searchParams,
   }) {
     return SearchResultState(
-      works: works ?? this.works,
-      rawWorks: rawWorks ?? this.rawWorks,
-      isLoading: isLoading ?? this.isLoading,
-      isRefreshing: isRefreshing ?? this.isRefreshing,
-      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
-      error: error,
-      loadMoreError: loadMoreError,
-      currentPage: currentPage ?? this.currentPage,
-      totalCount: totalCount ?? this.totalCount,
-      hasMore: hasMore ?? this.hasMore,
+      page: page ?? this.page,
       layoutType: layoutType ?? this.layoutType,
       sortOption: sortOption ?? this.sortOption,
       sortDirection: sortDirection ?? this.sortDirection,
@@ -118,16 +98,7 @@ class SearchResultState extends Equatable {
 
   @override
   List<Object?> get props => [
-    works,
-    rawWorks,
-    isLoading,
-    isRefreshing,
-    isLoadingMore,
-    error,
-    loadMoreError,
-    currentPage,
-    totalCount,
-    hasMore,
+    page,
     layoutType,
     sortOption,
     sortDirection,
@@ -161,11 +132,7 @@ class SearchResultNotifier extends StateNotifier<SearchResultState> {
     if (!mounted || layoutType == null || layoutType == state.layoutType) {
       return;
     }
-    state = state.copyWith(
-      layoutType: layoutType,
-      error: state.error,
-      loadMoreError: state.loadMoreError,
-    );
+    state = state.copyWith(layoutType: layoutType);
   }
 
   Future<void> initializeSearch({
@@ -175,9 +142,15 @@ class SearchResultNotifier extends StateNotifier<SearchResultState> {
     state = state.copyWith(
       keyword: keyword,
       searchParams: searchParams,
-      currentPage: 1,
-      works: [],
-      rawWorks: [],
+      page: state.page.copyWith(
+        currentPage: 1,
+        items: const [],
+        rawItems: const [],
+        error: null,
+        errorKind: null,
+        loadMoreError: null,
+        loadMoreErrorKind: null,
+      ),
     );
     await loadResults(targetPage: 1, supersede: true);
   }
@@ -201,11 +174,15 @@ class SearchResultNotifier extends StateNotifier<SearchResultState> {
 
     final page = targetPage ?? state.currentPage;
     state = state.copyWith(
-      isLoading: true,
-      isRefreshing: !append,
-      isLoadingMore: append,
-      error: null,
-      loadMoreError: null,
+      page: state.page.copyWith(
+        isLoading: true,
+        isRefreshing: !append,
+        isLoadingMore: append,
+        error: null,
+        errorKind: null,
+        loadMoreError: null,
+        loadMoreErrorKind: null,
+      ),
     );
 
     try {
@@ -261,26 +238,35 @@ class SearchResultNotifier extends StateNotifier<SearchResultState> {
           : 1;
 
       state = state.copyWith(
-        works: filteredWorks,
-        rawWorks: rawWorks,
-        currentPage: page,
-        totalCount: totalCount,
-        hasMore: page < totalPages,
-        isLoading: false,
-        isRefreshing: false,
-        isLoadingMore: false,
-        error: null,
-        loadMoreError: null,
+        page: state.page.copyWith(
+          items: filteredWorks,
+          rawItems: rawWorks,
+          currentPage: page,
+          totalCount: totalCount,
+          hasMore: page < totalPages,
+          isLoading: false,
+          isRefreshing: false,
+          isLoadingMore: false,
+          error: null,
+          errorKind: null,
+          loadMoreError: null,
+          loadMoreErrorKind: null,
+        ),
       );
     } catch (e) {
       if (!_requestGate.isCurrent(requestToken)) return;
+      final kind = classifyUserError(e);
       final message = e.toString();
       state = state.copyWith(
-        isLoading: false,
-        isRefreshing: false,
-        isLoadingMore: false,
-        error: append ? null : message,
-        loadMoreError: append ? message : null,
+        page: state.page.copyWith(
+          isLoading: false,
+          isRefreshing: false,
+          isLoadingMore: false,
+          error: append ? null : message,
+          errorKind: append ? null : kind,
+          loadMoreError: append ? message : null,
+          loadMoreErrorKind: append ? kind : null,
+        ),
       );
     } finally {
       _requestGate.complete(requestToken);
@@ -290,39 +276,18 @@ class SearchResultNotifier extends StateNotifier<SearchResultState> {
   void reapplyFilters() {
     final blockedItems = _ref.read(blockedItemsProvider);
     final filteredWorks = _filterWorks(state.rawWorks, blockedItems);
-    state = state.copyWith(works: filteredWorks);
+    state = state.copyWith(page: state.page.copyWith(items: filteredWorks));
   }
 
   List<Work> _filterWorks(List<Work> works, BlockedItemsState blockedItems) {
-    // 获取本地字幕库的作品ID
-    final localSubtitleIds = _ref.read(subtitleLibraryProvider);
-    final subtitleFilter = state.subtitleFilter;
-
-    final subtitleFilteredWorks = filterWorksBySubtitleMode(
-      works,
-      localSubtitleIds,
-      subtitleFilter,
+    return filterWorksForDisplay(
+      works: works,
+      localSubtitleIds: _ref.read(subtitleLibraryProvider),
+      subtitleFilter: state.subtitleFilter,
+      blockedTags: blockedItems.tags,
+      blockedCvs: blockedItems.cvs,
+      blockedCircles: blockedItems.circles,
     );
-
-    return subtitleFilteredWorks.where((work) {
-      // Check tags
-      if (work.tags != null) {
-        for (final tag in work.tags!) {
-          if (blockedItems.tags.contains(tag.name)) return false;
-        }
-      }
-      // Check CVs
-      if (work.vas != null) {
-        for (final va in work.vas!) {
-          if (blockedItems.cvs.contains(va.name)) return false;
-        }
-      }
-      // Check Circle
-      if (work.name != null && blockedItems.circles.contains(work.name)) {
-        return false;
-      }
-      return true;
-    }).toList();
   }
 
   Future<void> goToPage(int page) async {
@@ -371,9 +336,15 @@ class SearchResultNotifier extends StateNotifier<SearchResultState> {
 
     state = state.copyWith(
       subtitleFilter: newFilter,
-      currentPage: newPage,
-      works: [],
-      rawWorks: [],
+      page: state.page.copyWith(
+        currentPage: newPage,
+        items: const [],
+        rawItems: const [],
+        error: null,
+        errorKind: null,
+        loadMoreError: null,
+        loadMoreErrorKind: null,
+      ),
     );
     loadResults(targetPage: newPage, supersede: true);
   }
@@ -382,9 +353,15 @@ class SearchResultNotifier extends StateNotifier<SearchResultState> {
     state = state.copyWith(
       sortOption: option,
       sortDirection: direction,
-      currentPage: 1,
-      works: [],
-      rawWorks: [],
+      page: state.page.copyWith(
+        currentPage: 1,
+        items: const [],
+        rawItems: const [],
+        error: null,
+        errorKind: null,
+        loadMoreError: null,
+        loadMoreErrorKind: null,
+      ),
     );
     refresh();
   }

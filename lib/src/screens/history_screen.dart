@@ -8,6 +8,7 @@ import '../widgets/history_work_card.dart';
 import '../widgets/virtualized_sliver_collection.dart';
 import '../../l10n/app_localizations.dart';
 import '../widgets/confirmation_dialog.dart';
+import '../utils/error_presentation.dart';
 
 class HistoryScreen extends ConsumerWidget {
   const HistoryScreen({super.key, this.topInset = 0});
@@ -18,6 +19,13 @@ class HistoryScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final historyState = ref.watch(historyProvider);
     final history = historyState.records;
+    final l10n = S.of(context);
+    final errorText = historyState.errorKind != null
+        ? userFacingErrorKind(l10n, historyState.errorKind!)
+        : historyState.error;
+    final loadMoreErrorText = historyState.loadMoreErrorKind != null
+        ? userFacingErrorKind(l10n, historyState.loadMoreErrorKind!)
+        : historyState.loadMoreError;
     final auth = ref.watch(
       authProvider.select(
         (value) => (host: value.host ?? '', token: value.token ?? ''),
@@ -45,8 +53,8 @@ class HistoryScreen extends ConsumerWidget {
         isRefreshing: historyState.isRefreshing,
         isLoadingMore: historyState.isLoadingMore,
         hasMore: historyState.hasMore,
-        error: historyState.error,
-        loadMoreError: historyState.loadMoreError,
+        error: errorText,
+        loadMoreError: loadMoreErrorText,
         onRetry: ref.read(historyProvider.notifier).refresh,
         pagination: VirtualizedPagination(
           currentPage: historyState.currentPage,

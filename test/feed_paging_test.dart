@@ -266,7 +266,7 @@ void main() {
       await _settle();
       final state = container.read(worksProvider);
       expect(state.works, isNotEmpty);
-      expect(state.modeStates[DisplayMode.popular]!.works, isEmpty);
+      expect(state.modeStates[DisplayMode.popular]!.items, isEmpty);
       notifier.setDisplayMode(DisplayMode.popular);
       await _settle();
       expect(api.requests.last.page, 1);

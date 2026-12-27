@@ -4,6 +4,7 @@ import '../../l10n/app_localizations.dart';
 import '../utils/snackbar_util.dart';
 import 'responsive_dialog.dart';
 import 'settings_option_dialog.dart';
+import 'dialog_close_button.dart';
 
 class PlaylistMetadataDraft {
   const PlaylistMetadataDraft({
@@ -77,11 +78,7 @@ class _PlaylistEditDialogState extends State<PlaylistEditDialog> {
               ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
             ),
           ),
-          IconButton(
-            onPressed: () => Navigator.of(context).pop(),
-            icon: const Icon(Icons.close),
-            tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-          ),
+          const DialogCloseButton(),
         ],
       ),
       content: Column(

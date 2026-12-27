@@ -341,6 +341,10 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
   }
 
   Widget _buildBody(PlaylistDetailState state) {
+    final l10n = S.of(context);
+    final errorText = state.errorKind != null
+        ? userFacingErrorKind(l10n, state.errorKind!)
+        : state.error;
     if (state.error != null && state.metadata == null) {
       return Center(
         child: Column(
@@ -358,7 +362,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              state.error!,
+              errorText!,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),

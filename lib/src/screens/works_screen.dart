@@ -13,6 +13,7 @@ import '../widgets/download_fab.dart';
 import '../models/sort_options.dart';
 import '../utils/subtitle_filter.dart';
 import '../utils/l10n_extensions.dart';
+import '../utils/error_presentation.dart';
 import '../utils/system_ui_style.dart';
 import '../utils/ui_tokens.dart';
 import '../widgets/async_state_view.dart';
@@ -370,6 +371,13 @@ class _WorksScreenState extends ConsumerState<WorksScreen>
 
   Widget _buildLayoutView(WorksState worksState, EdgeInsetsGeometry padding) {
     final notifier = ref.read(worksProvider.notifier);
+    final l10n = S.of(context);
+    final errorText = worksState.errorKind != null
+        ? userFacingErrorKind(l10n, worksState.errorKind!)
+        : worksState.error;
+    final loadMoreErrorText = worksState.loadMoreErrorKind != null
+        ? userFacingErrorKind(l10n, worksState.loadMoreErrorKind!)
+        : worksState.loadMoreError;
     return WorksGridView(
       // 新账号的首屏可能与旧账号相同，不能复用旧列表的翻页去重记录。
       key: ValueKey(worksState.sessionRevision),
@@ -383,8 +391,8 @@ class _WorksScreenState extends ConsumerState<WorksScreen>
       isRefreshing: worksState.isLoading && worksState.works.isNotEmpty,
       isLoadingMore: worksState.isLoadingMore,
       hasMore: worksState.hasMore,
-      error: worksState.error,
-      loadMoreError: worksState.loadMoreError,
+      error: errorText,
+      loadMoreError: loadMoreErrorText,
       onLoadMore: worksState.displayMode == DisplayMode.all
           ? null
           : notifier.loadMore,

@@ -13,6 +13,7 @@ import '../widgets/responsive_dialog.dart';
 import '../widgets/settings_option_dialog.dart';
 import 'playlist_detail_screen.dart';
 import '../utils/error_presentation.dart';
+import '../widgets/dialog_close_button.dart';
 
 class PlaylistsScreen extends ConsumerStatefulWidget {
   const PlaylistsScreen({super.key, this.topInset = 0});
@@ -83,10 +84,8 @@ class _PlaylistsScreenState extends ConsumerState<PlaylistsScreen>
                     ),
                   ),
                 ),
-                IconButton(
+                DialogCloseButton(
                   onPressed: () => Navigator.of(context).pop(false),
-                  icon: const Icon(Icons.close),
-                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                 ),
               ],
             ),
@@ -423,6 +422,10 @@ class _PlaylistsScreenState extends ConsumerState<PlaylistsScreen>
     super.build(context); // 必须调用以保持状态
 
     final state = ref.watch(playlistsProvider);
+    final l10n = S.of(context);
+    final errorText = state.errorKind != null
+        ? userFacingErrorKind(l10n, state.errorKind!)
+        : state.error;
 
     if (state.error != null && state.playlists.isEmpty) {
       return Center(
@@ -441,7 +444,7 @@ class _PlaylistsScreenState extends ConsumerState<PlaylistsScreen>
             ),
             const SizedBox(height: 8),
             Text(
-              state.error!,
+              errorText!,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),

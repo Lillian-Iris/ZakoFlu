@@ -4,6 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:equatable/equatable.dart';
 
 import '../models/work.dart';
+import '../models/paged_list.dart';
+import '../utils/error_classification.dart';
+import '../utils/work_filter.dart';
 import '../services/kikoeru_api_service.dart';
 import '../services/log_service.dart';
 import 'auth_provider.dart';
@@ -34,81 +37,6 @@ enum LayoutType {
   bigGrid, // 大网格布局 (2列)
 }
 
-class WorksModeSnapshot extends Equatable {
-  static const _noValue = Object();
-
-  final List<Work> works;
-  final List<Work> rawWorks;
-  final bool isLoading;
-  final bool isRefreshing;
-  final bool isLoadingMore;
-  final String? error;
-  final String? loadMoreError;
-  final int currentPage;
-  final int totalCount;
-  final bool hasMore;
-  final bool isLastPage;
-
-  const WorksModeSnapshot({
-    this.works = const [],
-    this.rawWorks = const [],
-    this.isLoading = false,
-    this.isRefreshing = false,
-    this.isLoadingMore = false,
-    this.error,
-    this.loadMoreError,
-    this.currentPage = 1,
-    this.totalCount = 0,
-    this.hasMore = true,
-    this.isLastPage = false,
-  });
-
-  WorksModeSnapshot copyWith({
-    List<Work>? works,
-    List<Work>? rawWorks,
-    bool? isLoading,
-    bool? isRefreshing,
-    bool? isLoadingMore,
-    Object? error = _noValue,
-    Object? loadMoreError = _noValue,
-    int? currentPage,
-    int? totalCount,
-    bool? hasMore,
-    bool? isLastPage,
-  }) {
-    return WorksModeSnapshot(
-      works: works ?? this.works,
-      rawWorks: rawWorks ?? this.rawWorks,
-      isLoading: isLoading ?? this.isLoading,
-      isRefreshing: isRefreshing ?? this.isRefreshing,
-      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
-      error: error == _noValue ? this.error : error as String?,
-      loadMoreError: loadMoreError == _noValue
-          ? this.loadMoreError
-          : loadMoreError as String?,
-      currentPage: currentPage ?? this.currentPage,
-      totalCount: totalCount ?? this.totalCount,
-      hasMore: hasMore ?? this.hasMore,
-      isLastPage: isLastPage ?? this.isLastPage,
-    );
-  }
-
-  @override
-  List<Object?> get props => [
-    works,
-    rawWorks,
-    isLoading,
-    isRefreshing,
-    isLoadingMore,
-    error,
-    loadMoreError,
-    currentPage,
-    totalCount,
-    hasMore,
-    isLastPage,
-  ];
-}
-
 // Works state
 class WorksState extends Equatable {
   final int sessionRevision;
@@ -118,7 +46,7 @@ class WorksState extends Equatable {
   final DisplayMode displayMode;
   final int subtitleFilter; // 0: 全部, 1: 有字幕
   final int basePageSize; // 用户设置的基础分页大小
-  final Map<DisplayMode, WorksModeSnapshot> modeStates;
+  final Map<DisplayMode, PagedList<Work>> modeStates;
 
   // 实际使用的分页大小（字幕筛选时翻倍）
   int get pageSize => SubtitleFilterMode.fromValue(subtitleFilter).isActive
@@ -133,7 +61,7 @@ class WorksState extends Equatable {
     this.displayMode = DisplayMode.all, // 默认显示全部作品
     this.subtitleFilter = 0, // 默认显示全部
     this.basePageSize = 40, // 全部模式每页40条
-    Map<DisplayMode, WorksModeSnapshot>? modeStates,
+    Map<DisplayMode, PagedList<Work>>? modeStates,
   }) : modeStates = modeStates ?? _createInitialModeStates();
 
   WorksState copyWith({
@@ -144,7 +72,7 @@ class WorksState extends Equatable {
     DisplayMode? displayMode,
     int? subtitleFilter,
     int? basePageSize,
-    Map<DisplayMode, WorksModeSnapshot>? modeStates,
+    Map<DisplayMode, PagedList<Work>>? modeStates,
   }) {
     return WorksState(
       sessionRevision: sessionRevision ?? this.sessionRevision,
@@ -158,24 +86,26 @@ class WorksState extends Equatable {
     );
   }
 
-  WorksModeSnapshot get _currentModeState =>
-      modeStates[displayMode] ?? const WorksModeSnapshot();
+  PagedList<Work> get _currentModeState =>
+      modeStates[displayMode] ?? const PagedList<Work>();
 
-  List<Work> get works => _currentModeState.works;
-  List<Work> get rawWorks => _currentModeState.rawWorks;
+  List<Work> get works => _currentModeState.items;
+  List<Work> get rawWorks => _currentModeState.rawItems;
   bool get isLoading => _currentModeState.isLoading;
   bool get isRefreshing => _currentModeState.isRefreshing;
   bool get isLoadingMore => _currentModeState.isLoadingMore;
   String? get error => _currentModeState.error;
   String? get loadMoreError => _currentModeState.loadMoreError;
+  UserErrorKind? get errorKind => _currentModeState.errorKind;
+  UserErrorKind? get loadMoreErrorKind => _currentModeState.loadMoreErrorKind;
   int get currentPage => _currentModeState.currentPage;
   int get totalCount => _currentModeState.totalCount;
   bool get hasMore => _currentModeState.hasMore;
   bool get isLastPage => _currentModeState.isLastPage;
 
-  static Map<DisplayMode, WorksModeSnapshot> _createInitialModeStates() {
+  static Map<DisplayMode, PagedList<Work>> _createInitialModeStates() {
     return {
-      for (final mode in DisplayMode.values) mode: const WorksModeSnapshot(),
+      for (final mode in DisplayMode.values) mode: const PagedList<Work>(),
     };
   }
 
@@ -231,15 +161,15 @@ class WorksNotifier extends StateNotifier<WorksState> {
     state = state.copyWith(layoutType: layoutType);
   }
 
-  WorksModeSnapshot _getModeState(DisplayMode mode) {
-    return state.modeStates[mode] ?? const WorksModeSnapshot();
+  PagedList<Work> _getModeState(DisplayMode mode) {
+    return state.modeStates[mode] ?? const PagedList<Work>();
   }
 
   void _updateModeState(
     DisplayMode mode,
-    WorksModeSnapshot Function(WorksModeSnapshot current) updater,
+    PagedList<Work> Function(PagedList<Work> current) updater,
   ) {
-    final updatedStates = Map<DisplayMode, WorksModeSnapshot>.from(
+    final updatedStates = Map<DisplayMode, PagedList<Work>>.from(
       state.modeStates,
     );
     final currentSnapshot = _getModeState(mode);
@@ -248,7 +178,7 @@ class WorksNotifier extends StateNotifier<WorksState> {
   }
 
   void _updateActiveModeState(
-    WorksModeSnapshot Function(WorksModeSnapshot current) updater,
+    PagedList<Work> Function(PagedList<Work> current) updater,
   ) {
     _updateModeState(state.displayMode, updater);
   }
@@ -293,7 +223,9 @@ class WorksNotifier extends StateNotifier<WorksState> {
         isRefreshing: !append,
         isLoadingMore: append,
         error: null,
+        errorKind: null,
         loadMoreError: null,
+        loadMoreErrorKind: null,
       ),
     );
 
@@ -351,7 +283,7 @@ class WorksNotifier extends StateNotifier<WorksState> {
 
       final latestModeState = _getModeState(mode);
       final newRawWorks = mergePagedItems<Work, int>(
-        existing: shouldAppend ? latestModeState.rawWorks : const [],
+        existing: shouldAppend ? latestModeState.rawItems : const [],
         incoming: works,
         idOf: (work) => work.id,
         replace: !shouldAppend,
@@ -385,8 +317,8 @@ class WorksNotifier extends StateNotifier<WorksState> {
       _updateModeState(
         mode,
         (snapshot) => snapshot.copyWith(
-          works: filteredWorks,
-          rawWorks: newRawWorks,
+          items: filteredWorks,
+          rawItems: newRawWorks,
           isLoading: false,
           isRefreshing: false,
           isLoadingMore: false,
@@ -395,22 +327,27 @@ class WorksNotifier extends StateNotifier<WorksState> {
           hasMore: hasMore,
           isLastPage: isLastPage,
           error: null,
+          errorKind: null,
           loadMoreError: null,
+          loadMoreErrorKind: null,
         ),
       );
     } catch (e) {
       if (!requestGate.isCurrent(requestToken)) return;
       _log.captureOutput('Failed to load works: $e');
 
-      final message = '加载失败: ${e.toString()}';
+      final kind = classifyUserError(e);
+      final detail = e.toString();
       _updateModeState(
         mode,
         (snapshot) => snapshot.copyWith(
           isLoading: false,
           isRefreshing: false,
           isLoadingMore: false,
-          error: append ? null : message,
-          loadMoreError: append ? message : null,
+          error: append ? null : detail,
+          errorKind: append ? null : kind,
+          loadMoreError: append ? detail : null,
+          loadMoreErrorKind: append ? kind : null,
         ),
       );
     } finally {
@@ -516,7 +453,9 @@ class WorksNotifier extends StateNotifier<WorksState> {
   }
 
   void clearError() {
-    _updateActiveModeState((modeState) => modeState.copyWith(error: null));
+    _updateActiveModeState(
+      (modeState) => modeState.copyWith(error: null, errorKind: null),
+    );
   }
 
   // Switch between all works and popular works
@@ -527,7 +466,7 @@ class WorksNotifier extends StateNotifier<WorksState> {
 
     final targetState = _getModeState(mode);
     final shouldLoadInitial =
-        targetState.works.isEmpty && !targetState.isLoading;
+        targetState.items.isEmpty && !targetState.isLoading;
 
     if (shouldLoadInitial) {
       refresh(resetPage: true);
@@ -563,42 +502,21 @@ class WorksNotifier extends StateNotifier<WorksState> {
   void reapplyFilters() {
     final blockedItems = _ref.read(blockedItemsProvider);
     final updatedStates = state.modeStates.map((mode, snapshot) {
-      final filteredWorks = _filterWorks(snapshot.rawWorks, blockedItems);
-      return MapEntry(mode, snapshot.copyWith(works: filteredWorks));
+      final filteredWorks = _filterWorks(snapshot.rawItems, blockedItems);
+      return MapEntry(mode, snapshot.copyWith(items: filteredWorks));
     });
     state = state.copyWith(modeStates: updatedStates);
   }
 
   List<Work> _filterWorks(List<Work> works, BlockedItemsState blockedItems) {
-    // 获取本地字幕库的作品ID
-    final localSubtitleIds = _ref.read(subtitleLibraryProvider);
-    final subtitleFilter = state.subtitleFilter;
-
-    final subtitleFilteredWorks = filterWorksBySubtitleMode(
-      works,
-      localSubtitleIds,
-      subtitleFilter,
+    return filterWorksForDisplay(
+      works: works,
+      localSubtitleIds: _ref.read(subtitleLibraryProvider),
+      subtitleFilter: state.subtitleFilter,
+      blockedTags: blockedItems.tags,
+      blockedCvs: blockedItems.cvs,
+      blockedCircles: blockedItems.circles,
     );
-
-    return subtitleFilteredWorks.where((work) {
-      // Check tags
-      if (work.tags != null) {
-        for (final tag in work.tags!) {
-          if (blockedItems.tags.contains(tag.name)) return false;
-        }
-      }
-      // Check CVs
-      if (work.vas != null) {
-        for (final va in work.vas!) {
-          if (blockedItems.cvs.contains(va.name)) return false;
-        }
-      }
-      // Check Circle
-      if (work.name != null && blockedItems.circles.contains(work.name)) {
-        return false;
-      }
-      return true;
-    }).toList();
   }
 }
 

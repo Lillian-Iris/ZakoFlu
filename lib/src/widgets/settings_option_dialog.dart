@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'radio_option_group.dart';
 import 'responsive_dialog.dart';
+import 'dialog_close_button.dart';
 
 /// Input decoration shared by settings dialogs that edit a value inline.
 InputDecoration settingsDialogInputDecoration(
@@ -189,11 +190,7 @@ class CommonOptionDialog<T> extends StatelessWidget {
               ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
             ),
           ),
-          IconButton(
-            icon: const Icon(Icons.close),
-            onPressed: () => Navigator.of(context).pop(),
-            tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-          ),
+          const DialogCloseButton(),
         ],
       ),
       content: Column(

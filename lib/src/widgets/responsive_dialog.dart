@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dialog_close_button.dart';
 
 /// 响应式对话框封装
 /// 横屏时限制最大宽度，避免过宽
@@ -253,12 +254,7 @@ class BottomSheetHeader extends StatelessWidget {
             ),
           ),
           ...trailing,
-          if (showCloseButton)
-            IconButton(
-              onPressed: () => Navigator.of(context).pop(),
-              icon: const Icon(Icons.close),
-              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-            ),
+          if (showCloseButton) const DialogCloseButton(),
         ],
       ),
     );

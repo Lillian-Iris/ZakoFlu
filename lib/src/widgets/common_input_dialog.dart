@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../l10n/app_localizations.dart';
 import 'responsive_dialog.dart';
 import 'settings_option_dialog.dart';
+import 'dialog_close_button.dart';
 
 typedef CommonInputValidator = String? Function(String value);
 
@@ -100,11 +101,7 @@ class _CommonTextInputDialogState extends State<CommonTextInputDialog> {
               ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
             ),
           ),
-          IconButton(
-            onPressed: () => Navigator.of(context).pop(),
-            icon: const Icon(Icons.close),
-            tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-          ),
+          const DialogCloseButton(),
         ],
       ),
       content: TextField(

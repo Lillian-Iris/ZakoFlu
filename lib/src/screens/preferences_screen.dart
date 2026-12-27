@@ -22,6 +22,7 @@ import '../widgets/settings_option_dialog.dart';
 import '../widgets/sort_dialog.dart';
 import '../widgets/confirmation_dialog.dart';
 import '../widgets/common_input_dialog.dart';
+import '../widgets/dialog_close_button.dart';
 
 /// 偏好设置页面
 class PreferencesScreen extends ConsumerWidget {
@@ -878,11 +879,7 @@ class _PreloadThresholdDialogState
               ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
             ),
           ),
-          IconButton(
-            onPressed: _closeDialog,
-            icon: const Icon(Icons.close),
-            tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-          ),
+          DialogCloseButton(onPressed: _closeDialog),
         ],
       ),
       content: Column(
@@ -1054,11 +1051,7 @@ class _ProxySettingsDialogState extends ConsumerState<_ProxySettingsDialog> {
               ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
             ),
           ),
-          IconButton(
-            onPressed: _closeDialog,
-            icon: const Icon(Icons.close),
-            tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-          ),
+          DialogCloseButton(onPressed: _closeDialog),
         ],
       ),
       content: Column(

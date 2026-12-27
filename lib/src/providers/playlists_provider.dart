@@ -5,14 +5,19 @@ import '../models/playlist.dart';
 import '../services/kikoeru_api_service.dart';
 import '../services/log_service.dart';
 import '../utils/paged_collection.dart';
+import '../utils/error_classification.dart';
 import 'auth_provider.dart';
 import 'settings_provider.dart';
 
 class PlaylistsState extends Equatable {
+  static const _noValue = Object();
+
   final List<Playlist> playlists;
   final bool isLoading;
   final String? error;
+  final UserErrorKind? errorKind;
   final String? loadMoreError;
+  final UserErrorKind? loadMoreErrorKind;
   final int currentPage;
   final int totalCount;
   final bool hasMore;
@@ -24,7 +29,9 @@ class PlaylistsState extends Equatable {
     this.playlists = const [],
     this.isLoading = false,
     this.error,
+    this.errorKind,
     this.loadMoreError,
+    this.loadMoreErrorKind,
     this.currentPage = 1,
     this.totalCount = 0,
     this.hasMore = true,
@@ -36,8 +43,10 @@ class PlaylistsState extends Equatable {
   PlaylistsState copyWith({
     List<Playlist>? playlists,
     bool? isLoading,
-    String? error,
-    String? loadMoreError,
+    Object? error = _noValue,
+    Object? errorKind = _noValue,
+    Object? loadMoreError = _noValue,
+    Object? loadMoreErrorKind = _noValue,
     int? currentPage,
     int? totalCount,
     bool? hasMore,
@@ -48,8 +57,16 @@ class PlaylistsState extends Equatable {
     return PlaylistsState(
       playlists: playlists ?? this.playlists,
       isLoading: isLoading ?? this.isLoading,
-      error: error,
-      loadMoreError: loadMoreError,
+      error: identical(error, _noValue) ? this.error : error as String?,
+      errorKind: identical(errorKind, _noValue)
+          ? this.errorKind
+          : errorKind as UserErrorKind?,
+      loadMoreError: identical(loadMoreError, _noValue)
+          ? this.loadMoreError
+          : loadMoreError as String?,
+      loadMoreErrorKind: identical(loadMoreErrorKind, _noValue)
+          ? this.loadMoreErrorKind
+          : loadMoreErrorKind as UserErrorKind?,
       currentPage: currentPage ?? this.currentPage,
       totalCount: totalCount ?? this.totalCount,
       hasMore: hasMore ?? this.hasMore,
@@ -64,7 +81,9 @@ class PlaylistsState extends Equatable {
     playlists,
     isLoading,
     error,
+    errorKind,
     loadMoreError,
+    loadMoreErrorKind,
     currentPage,
     totalCount,
     hasMore,
@@ -102,7 +121,9 @@ class PlaylistsNotifier extends StateNotifier<PlaylistsState> {
       isRefreshing: false,
       isLoadingMore: append,
       error: null,
+      errorKind: null,
       loadMoreError: null,
+      loadMoreErrorKind: null,
       currentPage: page,
     );
 
@@ -145,7 +166,9 @@ class PlaylistsNotifier extends StateNotifier<PlaylistsState> {
         currentPage: page,
         pageSize: pageSize,
         error: null,
+        errorKind: null,
         loadMoreError: null,
+        loadMoreErrorKind: null,
       );
     } catch (e) {
       if (!_requestGate.isCurrent(token)) return;
@@ -155,7 +178,9 @@ class PlaylistsNotifier extends StateNotifier<PlaylistsState> {
         isRefreshing: false,
         isLoadingMore: false,
         error: append ? null : message,
+        errorKind: append ? null : classifyUserError(e),
         loadMoreError: append ? message : null,
+        loadMoreErrorKind: append ? classifyUserError(e) : null,
       );
     } finally {
       _requestGate.complete(token);

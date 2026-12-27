@@ -8,6 +8,7 @@ import '../utils/ui_tokens.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/responsive_dialog.dart';
 import '../widgets/settings_option_dialog.dart';
+import '../widgets/dialog_close_button.dart';
 
 class BlockedItemsScreen extends ConsumerWidget {
   const BlockedItemsScreen({super.key});
@@ -231,11 +232,7 @@ class _AddItemDialogState extends ConsumerState<_AddItemDialog> {
               ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
             ),
           ),
-          IconButton(
-            onPressed: () => Navigator.of(context).pop(),
-            icon: const Icon(Icons.close),
-            tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-          ),
+          const DialogCloseButton(),
         ],
       ),
       content: Column(

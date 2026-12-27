@@ -8,6 +8,7 @@ import '../responsive_dialog.dart';
 import '../settings_option_dialog.dart';
 import '../../utils/tag_localizer.dart';
 import '../../utils/error_presentation.dart';
+import '../dialog_close_button.dart';
 
 /// 添加标签对话框组件
 class AddTagDialog extends ConsumerStatefulWidget {
@@ -182,11 +183,7 @@ class _AddTagDialogState extends ConsumerState<AddTagDialog> {
               ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
             ),
           ),
-          IconButton(
-            onPressed: _isSubmitting ? null : () => Navigator.of(context).pop(),
-            icon: const Icon(Icons.close),
-            tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-          ),
+          DialogCloseButton(disabled: _isSubmitting),
         ],
       ),
       content: SizedBox(

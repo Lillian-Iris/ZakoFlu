@@ -4,6 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:equatable/equatable.dart';
 
 import '../models/work.dart';
+import '../models/paged_list.dart';
+import '../utils/error_classification.dart';
+import '../utils/work_filter.dart';
 import '../models/sort_options.dart';
 import '../services/kikoeru_api_service.dart';
 import '../services/log_service.dart';
@@ -36,16 +39,7 @@ enum MyReviewLayoutType {
 }
 
 class MyReviewsState extends Equatable {
-  final List<Work> works;
-  final List<Work> rawWorks;
-  final bool isLoading;
-  final bool isRefreshing;
-  final bool isLoadingMore;
-  final String? error;
-  final String? loadMoreError;
-  final int currentPage;
-  final int totalCount;
-  final bool hasMore;
+  final PagedList<Work> page;
   final MyReviewFilter filter;
   final int pageSize;
   final MyReviewLayoutType layoutType;
@@ -58,17 +52,21 @@ class MyReviewsState extends Equatable {
       ? pageSize * 2
       : pageSize;
 
+  List<Work> get works => page.items;
+  List<Work> get rawWorks => page.rawItems;
+  bool get isLoading => page.isLoading;
+  bool get isRefreshing => page.isRefreshing;
+  bool get isLoadingMore => page.isLoadingMore;
+  String? get error => page.error;
+  UserErrorKind? get errorKind => page.errorKind;
+  String? get loadMoreError => page.loadMoreError;
+  UserErrorKind? get loadMoreErrorKind => page.loadMoreErrorKind;
+  int get currentPage => page.currentPage;
+  int get totalCount => page.totalCount;
+  bool get hasMore => page.hasMore;
+
   const MyReviewsState({
-    this.works = const [],
-    this.rawWorks = const [],
-    this.isLoading = false,
-    this.isRefreshing = false,
-    this.isLoadingMore = false,
-    this.error,
-    this.loadMoreError,
-    this.currentPage = 1,
-    this.totalCount = 0,
-    this.hasMore = true,
+    this.page = const PagedList<Work>(),
     this.filter = MyReviewFilter.all,
     this.pageSize = 20,
     this.layoutType = MyReviewLayoutType.bigGrid,
@@ -78,16 +76,7 @@ class MyReviewsState extends Equatable {
   });
 
   MyReviewsState copyWith({
-    List<Work>? works,
-    List<Work>? rawWorks,
-    bool? isLoading,
-    bool? isRefreshing,
-    bool? isLoadingMore,
-    String? error,
-    String? loadMoreError,
-    int? currentPage,
-    int? totalCount,
-    bool? hasMore,
+    PagedList<Work>? page,
     MyReviewFilter? filter,
     int? pageSize,
     MyReviewLayoutType? layoutType,
@@ -96,16 +85,7 @@ class MyReviewsState extends Equatable {
     int? subtitleFilter,
   }) {
     return MyReviewsState(
-      works: works ?? this.works,
-      rawWorks: rawWorks ?? this.rawWorks,
-      isLoading: isLoading ?? this.isLoading,
-      isRefreshing: isRefreshing ?? this.isRefreshing,
-      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
-      error: error,
-      loadMoreError: loadMoreError,
-      currentPage: currentPage ?? this.currentPage,
-      totalCount: totalCount ?? this.totalCount,
-      hasMore: hasMore ?? this.hasMore,
+      page: page ?? this.page,
       filter: filter ?? this.filter,
       pageSize: pageSize ?? this.pageSize,
       layoutType: layoutType ?? this.layoutType,
@@ -117,16 +97,7 @@ class MyReviewsState extends Equatable {
 
   @override
   List<Object?> get props => [
-    works,
-    rawWorks,
-    isLoading,
-    isRefreshing,
-    isLoadingMore,
-    error,
-    loadMoreError,
-    currentPage,
-    totalCount,
-    hasMore,
+    page,
     filter,
     pageSize,
     layoutType,
@@ -168,22 +139,14 @@ class MyReviewsNotifier extends StateNotifier<MyReviewsState> {
     final layoutType = await _layoutPreference.load();
     if (!mounted || layoutType == null) return;
 
-    state = state.copyWith(
-      layoutType: layoutType,
-      error: state.error,
-      loadMoreError: state.loadMoreError,
-    );
+    state = state.copyWith(layoutType: layoutType);
   }
 
   Future<void> _loadFilterPreference() async {
     final filter = await _filterPreference.load();
     if (!mounted || filter == null) return;
 
-    state = state.copyWith(
-      filter: filter,
-      error: state.error,
-      loadMoreError: state.loadMoreError,
-    );
+    state = state.copyWith(filter: filter);
   }
 
   void updatePageSize(int newSize) {
@@ -206,11 +169,15 @@ class MyReviewsNotifier extends StateNotifier<MyReviewsState> {
     final page = targetPage ?? state.currentPage;
 
     state = state.copyWith(
-      isLoading: true,
-      isRefreshing: !append,
-      isLoadingMore: append,
-      error: null,
-      loadMoreError: null,
+      page: state.page.copyWith(
+        isLoading: true,
+        isRefreshing: !append,
+        isLoadingMore: append,
+        error: null,
+        errorKind: null,
+        loadMoreError: null,
+        loadMoreErrorKind: null,
+      ),
     );
 
     try {
@@ -263,26 +230,35 @@ class MyReviewsNotifier extends StateNotifier<MyReviewsState> {
       final hasMore = page < totalPages;
 
       state = state.copyWith(
-        works: _filterWorks(rawWorks),
-        rawWorks: rawWorks,
-        totalCount: totalCount,
-        hasMore: hasMore,
-        isLoading: false,
-        isRefreshing: false,
-        isLoadingMore: false,
-        currentPage: page,
-        error: null,
-        loadMoreError: null,
+        page: state.page.copyWith(
+          items: _filterWorks(rawWorks),
+          rawItems: rawWorks,
+          totalCount: totalCount,
+          hasMore: hasMore,
+          isLoading: false,
+          isRefreshing: false,
+          isLoadingMore: false,
+          currentPage: page,
+          error: null,
+          errorKind: null,
+          loadMoreError: null,
+          loadMoreErrorKind: null,
+        ),
       );
     } catch (e) {
       if (!_requestGate.isCurrent(requestToken)) return;
+      final kind = classifyUserError(e);
       final message = e.toString();
       state = state.copyWith(
-        isLoading: false,
-        isRefreshing: false,
-        isLoadingMore: false,
-        error: append ? null : message,
-        loadMoreError: append ? message : null,
+        page: state.page.copyWith(
+          isLoading: false,
+          isRefreshing: false,
+          isLoadingMore: false,
+          error: append ? null : message,
+          errorKind: append ? null : kind,
+          loadMoreError: append ? message : null,
+          loadMoreErrorKind: append ? kind : null,
+        ),
       );
     } finally {
       _requestGate.complete(requestToken);
@@ -316,7 +292,17 @@ class MyReviewsNotifier extends StateNotifier<MyReviewsState> {
 
   void changeFilter(MyReviewFilter filter) {
     if (state.filter == filter) return;
-    state = state.copyWith(filter: filter, currentPage: 1, totalCount: 0);
+    state = state.copyWith(
+      filter: filter,
+      page: state.page.copyWith(
+        currentPage: 1,
+        totalCount: 0,
+        error: null,
+        errorKind: null,
+        loadMoreError: null,
+        loadMoreErrorKind: null,
+      ),
+    );
     unawaited(_filterPreference.save(filter));
     load(targetPage: 1, supersede: true);
   }
@@ -343,8 +329,14 @@ class MyReviewsNotifier extends StateNotifier<MyReviewsState> {
 
     state = state.copyWith(
       subtitleFilter: newFilterMode.value,
-      currentPage: newPage,
-      totalCount: 0,
+      page: state.page.copyWith(
+        currentPage: newPage,
+        totalCount: 0,
+        error: null,
+        errorKind: null,
+        loadMoreError: null,
+        loadMoreErrorKind: null,
+      ),
     );
     load(targetPage: newPage, supersede: true);
   }
@@ -354,8 +346,14 @@ class MyReviewsNotifier extends StateNotifier<MyReviewsState> {
     state = state.copyWith(
       sortType: sortType,
       sortOrder: sortOrder,
-      currentPage: 1,
-      totalCount: 0,
+      page: state.page.copyWith(
+        currentPage: 1,
+        totalCount: 0,
+        error: null,
+        errorKind: null,
+        loadMoreError: null,
+        loadMoreErrorKind: null,
+      ),
     );
     load(targetPage: 1, supersede: true);
   }
@@ -375,13 +373,21 @@ class MyReviewsNotifier extends StateNotifier<MyReviewsState> {
       load(targetPage: state.currentPage, supersede: true);
 
   void reapplyFilters() {
-    state = state.copyWith(works: _filterWorks(state.rawWorks));
+    state = state.copyWith(
+      page: state.page.copyWith(items: _filterWorks(state.rawWorks)),
+    );
   }
 
   List<Work> _filterWorks(List<Work> works) {
-    final localSubtitleIds = _ref.read(subtitleLibraryProvider);
-    final subtitleFilter = state.subtitleFilter;
-    return filterWorksBySubtitleMode(works, localSubtitleIds, subtitleFilter);
+    final blockedItems = _ref.read(blockedItemsProvider);
+    return filterWorksForDisplay(
+      works: works,
+      localSubtitleIds: _ref.read(subtitleLibraryProvider),
+      subtitleFilter: state.subtitleFilter,
+      blockedTags: blockedItems.tags,
+      blockedCvs: blockedItems.cvs,
+      blockedCircles: blockedItems.circles,
+    );
   }
 }
 
@@ -414,6 +420,12 @@ final myReviewsProvider =
 
       ref.listen(subtitleLibraryProvider, (previous, next) {
         if (previous != next && notifier.isSubtitleFilterActive) {
+          notifier.reapplyFilters();
+        }
+      });
+
+      ref.listen(blockedItemsProvider, (previous, next) {
+        if (previous != next) {
           notifier.reapplyFilters();
         }
       });

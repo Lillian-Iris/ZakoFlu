@@ -354,18 +354,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
                           authState.error != null;
 
                       final pages = _buildPages();
-                      final miniPlayer = Consumer(
-                        builder: (context, ref, child) {
-                          final currentTrack = ref.watch(currentTrackProvider);
-                          return currentTrack.when(
-                            data: (track) => track != null
-                                ? const MiniPlayer()
-                                : const SizedBox.shrink(),
-                            loading: () => const SizedBox.shrink(),
-                            error: (_, __) => const SizedBox.shrink(),
-                          );
-                        },
-                      );
+                      final miniPlayer = _buildMiniPlayer();
 
                       final content = useLiquidGlass
                           ? LiquidGlassDockOverlay(
@@ -402,74 +391,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
                 ),
               ],
             ),
-            // 离线模式提示横幅（覆盖在顶部）
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: Consumer(
-                builder: (context, ref, child) {
-                  final authState = ref.watch(authProvider);
-                  final isOfflineMode =
-                      authState.currentUser != null &&
-                      !authState.isLoggedIn &&
-                      authState.error != null;
-
-                  if (!isOfflineMode) {
-                    return const SizedBox.shrink();
-                  }
-
-                  final topPadding = MediaQuery.of(context).padding.top;
-
-                  return Container(
-                    width: double.infinity,
-                    padding: EdgeInsets.fromLTRB(12, topPadding + 4, 12, 4),
-                    color: Colors.orange.shade800,
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.cloud_off,
-                          size: 14,
-                          color: Colors.white,
-                        ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            S.of(context).offlineModeMessage,
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: () async {
-                            final notifier = ref.read(authProvider.notifier);
-                            await notifier.retryConnection();
-                          },
-                          style: TextButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
-                            ),
-                            minimumSize: Size.zero,
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          ),
-                          child: Text(
-                            S.of(context).retry,
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-            ),
+            _buildOfflineBanner(),
           ],
         ),
       );
@@ -483,17 +405,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
 
     // 竖屏布局：液态玻璃模式把导航栏悬浮在页面内容上方，经典模式
     // 继续使用 Scaffold 的 bottomNavigationBar 插槽。
-    final miniPlayer = Consumer(
-      builder: (context, ref, child) {
-        final currentTrack = ref.watch(currentTrackProvider);
-        return currentTrack.when(
-          data: (track) =>
-              track != null ? const MiniPlayer() : const SizedBox.shrink(),
-          loading: () => const SizedBox.shrink(),
-          error: (_, __) => const SizedBox.shrink(),
-        );
-      },
-    );
+    final miniPlayer = _buildMiniPlayer();
     final bottomNavigation = Consumer(
       child: miniPlayer,
       builder: (context, ref, child) {
@@ -538,74 +450,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
               );
             },
           ),
-          // 离线模式提示横幅（覆盖在顶部）
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: Consumer(
-              builder: (context, ref, child) {
-                final authState = ref.watch(authProvider);
-                final isOfflineMode =
-                    authState.currentUser != null &&
-                    !authState.isLoggedIn &&
-                    authState.error != null;
-
-                if (!isOfflineMode) {
-                  return const SizedBox.shrink();
-                }
-
-                final topPadding = MediaQuery.of(context).padding.top;
-
-                return Container(
-                  width: double.infinity,
-                  padding: EdgeInsets.fromLTRB(12, topPadding + 4, 12, 4),
-                  color: Colors.orange.shade800,
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.cloud_off,
-                        size: 14,
-                        color: Colors.white,
-                      ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          S.of(context).offlineModeMessage,
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () async {
-                          final notifier = ref.read(authProvider.notifier);
-                          await notifier.retryConnection();
-                        },
-                        style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
-                          minimumSize: Size.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        ),
-                        child: Text(
-                          S.of(context).retry,
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
-          ),
+          _buildOfflineBanner(),
           if (useLiquidGlass)
             Positioned(left: 0, right: 0, bottom: 0, child: bottomNavigation),
         ],
@@ -618,6 +463,83 @@ class _MainScreenState extends ConsumerState<MainScreen> {
             child: portraitScaffold,
           )
         : portraitScaffold;
+  }
+
+  Widget _buildMiniPlayer() {
+    return Consumer(
+      builder: (context, ref, child) {
+        final currentTrack = ref.watch(currentTrackProvider);
+        return currentTrack.when(
+          data: (track) =>
+              track != null ? const MiniPlayer() : const SizedBox.shrink(),
+          loading: () => const SizedBox.shrink(),
+          error: (_, __) => const SizedBox.shrink(),
+        );
+      },
+    );
+  }
+
+  Widget _buildOfflineBanner() {
+    return Positioned(
+      top: 0,
+      left: 0,
+      right: 0,
+      child: Consumer(
+        builder: (context, ref, child) {
+          final authState = ref.watch(authProvider);
+          final isOfflineMode =
+              authState.currentUser != null &&
+              !authState.isLoggedIn &&
+              authState.error != null;
+
+          if (!isOfflineMode) {
+            return const SizedBox.shrink();
+          }
+
+          final topPadding = MediaQuery.of(context).padding.top;
+
+          return Container(
+            width: double.infinity,
+            padding: EdgeInsets.fromLTRB(12, topPadding + 4, 12, 4),
+            color: Colors.orange.shade800,
+            child: Row(
+              children: [
+                const Icon(Icons.cloud_off, size: 14, color: Colors.white),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    S.of(context).offlineModeMessage,
+                    style: const TextStyle(fontSize: 11, color: Colors.white),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () async {
+                    final notifier = ref.read(authProvider.notifier);
+                    await notifier.retryConnection();
+                  },
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  child: Text(
+                    S.of(context).retry,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
   }
 
   Widget _buildNavigationRail(List<NavigationDestination> destinations) {

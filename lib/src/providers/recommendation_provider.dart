@@ -5,27 +5,36 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/work.dart';
 import '../services/kikoeru_api_service.dart';
 import 'auth_provider.dart';
+import '../utils/error_classification.dart';
 
 class RecommendationState {
+  static const _noValue = Object();
+
   final List<Work> recommendations;
   final bool isLoading;
   final String? error;
+  final UserErrorKind? errorKind;
 
   const RecommendationState({
     this.recommendations = const [],
     this.isLoading = false,
     this.error,
+    this.errorKind,
   });
 
   RecommendationState copyWith({
     List<Work>? recommendations,
     bool? isLoading,
-    String? error,
+    Object? error = _noValue,
+    Object? errorKind = _noValue,
   }) {
     return RecommendationState(
       recommendations: recommendations ?? this.recommendations,
       isLoading: isLoading ?? this.isLoading,
-      error: error,
+      error: identical(error, _noValue) ? this.error : error as String?,
+      errorKind: identical(errorKind, _noValue)
+          ? this.errorKind
+          : errorKind as UserErrorKind?,
     );
   }
 }
@@ -42,7 +51,7 @@ class RecommendationNotifier extends StateNotifier<RecommendationState> {
   /// 加载推荐作品
   Future<void> loadRecommendations(Work work) async {
     if (state.isLoading) return;
-    state = state.copyWith(isLoading: true, error: null);
+    state = state.copyWith(isLoading: true, error: null, errorKind: null);
 
     try {
       final apiService = ref.read(kikoeruApiServiceProvider);
@@ -93,7 +102,11 @@ class RecommendationNotifier extends StateNotifier<RecommendationState> {
 
       state = RecommendationState(recommendations: recommendations);
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
+      state = state.copyWith(
+        isLoading: false,
+        error: e.toString(),
+        errorKind: classifyUserError(e),
+      );
     }
   }
 

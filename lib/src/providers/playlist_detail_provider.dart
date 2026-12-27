@@ -5,14 +5,19 @@ import '../services/kikoeru_api_service.dart';
 import 'auth_provider.dart' show kikoeruApiServiceProvider;
 import 'settings_provider.dart';
 import '../utils/paged_collection.dart';
+import '../utils/error_classification.dart';
 
 /// 播放列表详情状态
 class PlaylistDetailState {
+  static const _noValue = Object();
+
   final Playlist? metadata;
   final List<Work> works;
   final bool isLoading;
   final String? error;
+  final UserErrorKind? errorKind;
   final String? loadMoreError;
+  final UserErrorKind? loadMoreErrorKind;
   final int currentPage;
   final int pageSize;
   final int totalCount;
@@ -25,7 +30,9 @@ class PlaylistDetailState {
     this.works = const [],
     this.isLoading = false,
     this.error,
+    this.errorKind,
     this.loadMoreError,
+    this.loadMoreErrorKind,
     this.currentPage = 1,
     this.pageSize = 12,
     this.totalCount = 0,
@@ -38,8 +45,10 @@ class PlaylistDetailState {
     Playlist? metadata,
     List<Work>? works,
     bool? isLoading,
-    String? error,
-    String? loadMoreError,
+    Object? error = _noValue,
+    Object? errorKind = _noValue,
+    Object? loadMoreError = _noValue,
+    Object? loadMoreErrorKind = _noValue,
     int? currentPage,
     int? pageSize,
     int? totalCount,
@@ -51,8 +60,16 @@ class PlaylistDetailState {
       metadata: metadata ?? this.metadata,
       works: works ?? this.works,
       isLoading: isLoading ?? this.isLoading,
-      error: error,
-      loadMoreError: loadMoreError,
+      error: identical(error, _noValue) ? this.error : error as String?,
+      errorKind: identical(errorKind, _noValue)
+          ? this.errorKind
+          : errorKind as UserErrorKind?,
+      loadMoreError: identical(loadMoreError, _noValue)
+          ? this.loadMoreError
+          : loadMoreError as String?,
+      loadMoreErrorKind: identical(loadMoreErrorKind, _noValue)
+          ? this.loadMoreErrorKind
+          : loadMoreErrorKind as UserErrorKind?,
       currentPage: currentPage ?? this.currentPage,
       pageSize: pageSize ?? this.pageSize,
       totalCount: totalCount ?? this.totalCount,
@@ -97,7 +114,9 @@ class PlaylistDetailNotifier extends StateNotifier<PlaylistDetailState> {
       isRefreshing: supersede && state.works.isNotEmpty,
       isLoadingMore: append,
       error: null,
+      errorKind: null,
       loadMoreError: null,
+      loadMoreErrorKind: null,
     );
 
     try {
@@ -155,7 +174,9 @@ class PlaylistDetailNotifier extends StateNotifier<PlaylistDetailState> {
         isRefreshing: false,
         isLoadingMore: false,
         error: append ? null : message,
+        errorKind: append ? null : classifyUserError(e),
         loadMoreError: append ? message : null,
+        loadMoreErrorKind: append ? classifyUserError(e) : null,
       );
     } finally {
       _requestGate.complete(token);

@@ -8,8 +8,11 @@ import '../services/audio_player_service.dart' as import_service;
 import '../services/log_service.dart';
 import '../services/playback_history_service.dart';
 import '../utils/paged_collection.dart';
+import '../utils/error_classification.dart';
 
 class HistoryState {
+  static const _noValue = Object();
+
   final List<HistoryRecord> records;
   final bool isLoading;
   final int currentPage;
@@ -19,7 +22,9 @@ class HistoryState {
   final bool isRefreshing;
   final bool isLoadingMore;
   final String? error;
+  final UserErrorKind? errorKind;
   final String? loadMoreError;
+  final UserErrorKind? loadMoreErrorKind;
 
   const HistoryState({
     this.records = const [],
@@ -31,7 +36,9 @@ class HistoryState {
     this.isRefreshing = false,
     this.isLoadingMore = false,
     this.error,
+    this.errorKind,
     this.loadMoreError,
+    this.loadMoreErrorKind,
   });
 
   HistoryState copyWith({
@@ -43,8 +50,10 @@ class HistoryState {
     bool? hasMore,
     bool? isRefreshing,
     bool? isLoadingMore,
-    String? error,
-    String? loadMoreError,
+    Object? error = _noValue,
+    Object? errorKind = _noValue,
+    Object? loadMoreError = _noValue,
+    Object? loadMoreErrorKind = _noValue,
   }) {
     return HistoryState(
       records: records ?? this.records,
@@ -55,8 +64,16 @@ class HistoryState {
       hasMore: hasMore ?? this.hasMore,
       isRefreshing: isRefreshing ?? this.isRefreshing,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
-      error: error,
-      loadMoreError: loadMoreError,
+      error: identical(error, _noValue) ? this.error : error as String?,
+      errorKind: identical(errorKind, _noValue)
+          ? this.errorKind
+          : errorKind as UserErrorKind?,
+      loadMoreError: identical(loadMoreError, _noValue)
+          ? this.loadMoreError
+          : loadMoreError as String?,
+      loadMoreErrorKind: identical(loadMoreErrorKind, _noValue)
+          ? this.loadMoreErrorKind
+          : loadMoreErrorKind as UserErrorKind?,
     );
   }
 }
@@ -96,7 +113,9 @@ class HistoryNotifier extends StateNotifier<HistoryState> {
       isRefreshing: false,
       isLoadingMore: false,
       error: null,
+      errorKind: null,
       loadMoreError: null,
+      loadMoreErrorKind: null,
       currentPage: page,
     );
 
@@ -117,7 +136,9 @@ class HistoryNotifier extends StateNotifier<HistoryState> {
         isRefreshing: false,
         isLoadingMore: false,
         error: null,
+        errorKind: null,
         loadMoreError: null,
+        loadMoreErrorKind: null,
       );
     } catch (e) {
       if (!_requestGate.isCurrent(token)) return;
@@ -127,7 +148,9 @@ class HistoryNotifier extends StateNotifier<HistoryState> {
         isRefreshing: false,
         isLoadingMore: false,
         error: message,
+        errorKind: classifyUserError(e),
         loadMoreError: null,
+        loadMoreErrorKind: null,
       );
       logOutput('Failed to load history: $e');
     } finally {
@@ -225,7 +248,9 @@ class HistoryNotifier extends StateNotifier<HistoryState> {
       isRefreshing: false,
       isLoadingMore: false,
       error: null,
+      errorKind: null,
       loadMoreError: null,
+      loadMoreErrorKind: null,
     );
   }
 

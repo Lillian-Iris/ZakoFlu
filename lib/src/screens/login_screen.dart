@@ -17,6 +17,7 @@ import '../widgets/settings_option_dialog.dart';
 import '../widgets/scrollable_appbar.dart';
 import '../widgets/confirmation_dialog.dart';
 import 'main_screen.dart';
+import '../widgets/dialog_close_button.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   final bool isAddingAccount; // true when adding from account management
@@ -315,11 +316,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                   ),
                 ),
-                IconButton(
-                  onPressed: closeDialog,
-                  icon: const Icon(Icons.close),
-                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                ),
+                DialogCloseButton(onPressed: closeDialog),
               ],
             ),
             content: Column(

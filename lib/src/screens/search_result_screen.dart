@@ -13,6 +13,7 @@ import '../widgets/sort_dialog.dart';
 import '../widgets/global_audio_player_wrapper.dart';
 import '../widgets/download_fab.dart';
 import '../utils/l10n_extensions.dart';
+import '../utils/error_presentation.dart';
 import '../utils/subtitle_filter.dart';
 import '../utils/ui_tokens.dart';
 import '../widgets/floating_feed_toolbar.dart';
@@ -382,6 +383,13 @@ class _SearchResultContentState extends ConsumerState<_SearchResultContent> {
   }
 
   Widget _buildBody(SearchResultState searchState) {
+    final l10n = S.of(context);
+    final errorText = searchState.errorKind != null
+        ? userFacingErrorKind(l10n, searchState.errorKind!)
+        : searchState.error;
+    final loadMoreErrorText = searchState.loadMoreErrorKind != null
+        ? userFacingErrorKind(l10n, searchState.loadMoreErrorKind!)
+        : searchState.loadMoreError;
     if (searchState.error != null) {
       return AsyncStateView(
         icon: Icon(
@@ -394,7 +402,7 @@ class _SearchResultContentState extends ConsumerState<_SearchResultContent> {
           style: Theme.of(context).textTheme.titleLarge,
         ),
         message: Text(
-          searchState.error!,
+          errorText!,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
@@ -434,8 +442,8 @@ class _SearchResultContentState extends ConsumerState<_SearchResultContent> {
       isRefreshing: false,
       isLoadingMore: searchState.isLoadingMore,
       hasMore: searchState.hasMore,
-      error: searchState.error,
-      loadMoreError: searchState.loadMoreError,
+      error: errorText,
+      loadMoreError: loadMoreErrorText,
       onRetry: () => ref.read(searchResultProvider.notifier).refresh(),
       showInlineLoadingIndicator: searchState.isLoading,
       pagination: VirtualizedPagination(
