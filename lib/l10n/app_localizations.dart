@@ -2160,12 +2160,6 @@ abstract class S {
   /// **'Swap Left / Right Channels'**
   String get channelSwap;
 
-  /// No description provided for @channelSwapDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Swap left and right audio channels during playback (Android only)'**
-  String get channelSwapDesc;
-
   /// No description provided for @audioHaptics.
   ///
   /// In en, this message translates to:

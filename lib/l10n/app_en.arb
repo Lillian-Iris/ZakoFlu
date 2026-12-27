@@ -508,7 +508,6 @@
   "keepScreenAwake": "Keep Screen Awake",
   "keepScreenAwakeDesc": "Keep the screen on during playback",
   "channelSwap": "Swap Left / Right Channels",
-  "channelSwapDesc": "Swap left and right audio channels during playback (Android only)",
   "audioHaptics": "Audio Haptics (Beta)",
   "audioHapticsDesc": "Vibrate with downloaded audio while the app is foregrounded",
   "audioHapticsIntensity": "Intensity",

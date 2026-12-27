@@ -1145,10 +1145,6 @@ class SRu extends S {
   String get channelSwap => 'Поменять левый и правый каналы';
 
   @override
-  String get channelSwapDesc =>
-      'Менять местами левый и правый каналы при воспроизведении (только Android)';
-
-  @override
   String get audioHaptics => 'Аудиотактильная отдача (Beta)';
 
   @override

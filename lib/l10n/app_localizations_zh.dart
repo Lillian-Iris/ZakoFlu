@@ -1107,9 +1107,6 @@ class SZh extends S {
   String get channelSwap => '左右声道交换';
 
   @override
-  String get channelSwapDesc => '播放时交换左右声道（仅 Android 生效）';
-
-  @override
   String get audioHaptics => '音频触感反馈(Beta)';
 
   @override
@@ -4979,9 +4976,6 @@ class SZhHant extends SZh {
 
   @override
   String get channelSwap => '左右聲道交換';
-
-  @override
-  String get channelSwapDesc => '播放時交換左右聲道（僅 Android 生效）';
 
   @override
   String get audioHaptics => '音訊觸感回饋(Beta)';

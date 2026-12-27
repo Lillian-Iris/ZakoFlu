@@ -13,6 +13,7 @@ import '../subtitle_adjustment_dialog.dart';
 import '../volume_control.dart';
 import 'sleep_timer_button.dart';
 import 'sleep_timer_dialog.dart';
+import 'channel_swap_button.dart';
 import '../../../l10n/app_localizations.dart';
 
 /// 播放器控制组件
@@ -710,6 +711,8 @@ class _PlayerControlsWidgetState extends ConsumerState<PlayerControlsWidget> {
                   (type) =>
                       _buildButton(context, ref, type, widget.isLandscape),
                 ),
+                if (Theme.of(context).platform == TargetPlatform.android)
+                  ChannelSwapButton(isLandscape: widget.isLandscape),
                 // More menu button (always visible)
                 Column(
                   mainAxisSize: MainAxisSize.min,

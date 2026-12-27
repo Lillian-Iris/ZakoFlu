@@ -590,17 +590,6 @@ class PreferencesScreen extends ConsumerWidget {
               ),
               if (Theme.of(context).platform == TargetPlatform.android)
                 _AudioHapticsSettingsTile(ref: ref),
-              if (Theme.of(context).platform == TargetPlatform.android)
-                SettingsSwitchTile(
-                  icon: Icons.swap_horiz,
-                  title: S.of(context).channelSwap,
-                  subtitle: S.of(context).channelSwapDesc,
-                  subtitleStyle: const TextStyle(fontSize: 12),
-                  value: ref.watch(channelSwapProvider),
-                  onChanged: (value) {
-                    ref.read(channelSwapProvider.notifier).setEnabled(value);
-                  },
-                ),
               // 音频直通设置仅在 Android 上显示（Linux 桌面走 mpv 默认输出）
               if (Theme.of(context).platform == TargetPlatform.android)
                 SettingsSwitchTile(

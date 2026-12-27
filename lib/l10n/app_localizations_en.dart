@@ -1139,10 +1139,6 @@ class SEn extends S {
   String get channelSwap => 'Swap Left / Right Channels';
 
   @override
-  String get channelSwapDesc =>
-      'Swap left and right audio channels during playback (Android only)';
-
-  @override
   String get audioHaptics => 'Audio Haptics (Beta)';
 
   @override
