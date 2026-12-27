@@ -130,7 +130,6 @@ extension DownloadServiceTasks on DownloadService {
     if (hash != null && hash.isNotEmpty) {
       final cachedFile = await CacheService.getCachedAudioFile(hash);
       if (cachedFile != null) {
-        // 从缓存移动到下载目录
         final workDir = await _getWorkDownloadDirectory(workId);
         final targetPath = DownloadFilePathService.localPathForRelativePath(
           rootPath: workDir,
@@ -141,44 +140,82 @@ extension DownloadServiceTasks on DownloadService {
         // 确保目录存在
         await targetFile.parent.create(recursive: true);
 
+        var usable = false;
+        if (await targetFile.exists()) {
+          final existingVerify = await _verifyDownloadedFile(
+            targetPath,
+            expectedBytes: totalBytes,
+          );
+          usable = existingVerify.success;
+          if (!usable) {
+            _log.warning(
+              '缓存目标已损坏，重新复制: $targetPath '
+              '(${existingVerify.detail ?? ''})',
+              tag: 'Download',
+            );
+            await ResumableDownloader.cleanup(targetPath);
+            await targetFile.delete();
+          }
+        }
+
         if (!await targetFile.exists()) {
           await File(cachedFile).copy(targetPath);
+          final copiedVerify = await _verifyDownloadedFile(
+            targetPath,
+            expectedBytes: totalBytes,
+          );
+          usable = copiedVerify.success;
+          if (!usable) {
+            _log.warning(
+              '缓存文件校验失败，改为网络下载: $cachedFile '
+              '(${copiedVerify.detail ?? ''})',
+              tag: 'Download',
+            );
+            await ResumableDownloader.cleanup(targetPath);
+            await targetFile.delete();
+          }
         }
 
-        final task = DownloadTask(
-          id: _taskIdentity(workId: workId, hash: hash, fileName: fileName),
-          workId: workId,
-          workTitle: workTitle,
-          fileName: fileName, // 使用包含路径的完整文件名
-          downloadUrl: downloadUrl,
-          requestOwner: requestOwner,
-          hash: hash,
-          totalBytes: totalBytes ?? await targetFile.length(),
-          downloadedBytes: totalBytes ?? await targetFile.length(),
-          status: DownloadStatus.completed,
-          createdAt: DateTime.now(),
-          completedAt: DateTime.now(),
-          workMetadata: workMetadata,
-        );
+        if (usable) {
+          final actualBytes = await targetFile.length();
+          final task = DownloadTask(
+            id: _taskIdentity(workId: workId, hash: hash, fileName: fileName),
+            workId: workId,
+            workTitle: workTitle,
+            fileName: fileName, // 使用包含路径的完整文件名
+            downloadUrl: downloadUrl,
+            requestOwner: requestOwner,
+            hash: hash,
+            totalBytes: actualBytes,
+            downloadedBytes: actualBytes,
+            // Let _completeDownloadedFile settle to converting/completed after
+            // its normal verification and auto-transcode decision.
+            status: DownloadStatus.downloading,
+            createdAt: DateTime.now(),
+            workMetadata: workMetadata,
+          );
 
-        _tasks.add(task);
-        await _saveTasks();
-        _emitTasksSnapshot(stateChanged: true);
+          _tasks.add(task);
+          await _saveTasks();
+          _emitTasksSnapshot(stateChanged: true);
 
-        // 保存作品元数据到硬盘
-        if (workMetadata != null) {
-          await _saveWorkMetadata(workId, workMetadata, coverUrl, requestOwner);
-        }
+          // 保存作品元数据到硬盘
+          if (workMetadata != null) {
+            await _saveWorkMetadata(
+              workId,
+              workMetadata,
+              coverUrl,
+              requestOwner,
+            );
+          }
 
-        if (_shouldAutoTranscode(targetPath)) {
           return _completeDownloadedFile(
             baseTask: task,
             workDir: workDir,
             filePath: targetPath,
+            detachAutoTranscode: true,
           );
         }
-
-        return task;
       }
     }
 

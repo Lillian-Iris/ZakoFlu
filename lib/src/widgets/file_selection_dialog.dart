@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/app_localizations.dart';
@@ -5,6 +7,7 @@ import '../models/download_task.dart';
 import '../models/work.dart';
 import '../services/download_file_path_service.dart';
 import '../services/download_service.dart';
+import '../services/log_service.dart';
 import '../utils/string_utils.dart';
 import '../utils/file_icon_utils.dart';
 import '../utils/snackbar_util.dart';
@@ -262,13 +265,34 @@ class _FileSelectionDialogState extends ConsumerState<FileSelectionDialog> {
     }
 
     setState(() => _isSubmitting = true);
+    final l10n = S.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final theme = Theme.of(context);
+    final _DownloadBatch batch;
+    try {
+      batch = _buildDownloadBatch(selectedFilesWithPaths);
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+        SnackBarUtil.showError(context, l10n.createFailedWithError('$e'));
+      }
+      return;
+    }
 
-    final downloadService = DownloadService.instance;
+    // The selected files and metadata are captured synchronously above. Close
+    // the dialog now, then let task creation run in the background.
+    SnackBarUtil.showSuccess(
+      context,
+      l10n.addedNFilesToDownloadQueue(batch.requests.length),
+    );
+    Navigator.of(context).pop();
+    unawaited(_createDownloadTasks(batch, messenger, theme, l10n));
+  }
 
-    // 获取封面URL
+  _DownloadBatch _buildDownloadBatch(Map<AudioFile, String> selectedFiles) {
     final authState = ref.read(authProvider);
     final owner = DownloadService.currentRequestOwner();
-    final host = authState.host ?? '';
+    final host = _normalizeHost(authState.host ?? '');
     final token = authState.token ?? '';
     final coverUrl = widget.work.getCoverImageUrl(host, token: token);
 
@@ -289,86 +313,114 @@ class _FileSelectionDialogState extends ConsumerState<FileSelectionDialog> {
       annotatedChildren,
     );
 
-    try {
-      for (final entry in selectedFilesWithPaths.entries) {
-        final file = entry.key;
-        final relativePath = entry.value;
-
-        // 构建完整的文件名（包含路径）
-        final fullFileName = relativePath.isEmpty
-            ? file.title
-            : '$relativePath/${file.title}';
-        final localFileName = file.hash != null
-            ? localPathsByHash[file.hash!]
-            : null;
-
-        // 处理下载 URL
-        String downloadUrl = file.mediaDownloadUrl ?? '';
-        if (downloadUrl.isNotEmpty) {
-          // 如果是相对路径，拼接 Host
-          if (downloadUrl.startsWith('/') && host.isNotEmpty) {
-            String normalizedHost = host;
-            if (!host.startsWith('http://') && !host.startsWith('https://')) {
-              if (host.contains('localhost') ||
-                  host.startsWith('127.0.0.1') ||
-                  host.startsWith('192.168.')) {
-                normalizedHost = 'http://$host';
-              } else {
-                normalizedHost = 'https://$host';
-              }
-            }
-            downloadUrl = '$normalizedHost$downloadUrl';
-          }
-
-          // 如果 URL 中没有 token 且 token 存在，追加 token
-          if (token.isNotEmpty && !downloadUrl.contains('token=')) {
-            if (downloadUrl.contains('?')) {
-              downloadUrl = '$downloadUrl&token=$token';
-            } else {
-              downloadUrl = '$downloadUrl?token=$token';
-            }
-          }
-        } else if (host.isNotEmpty && file.hash != null) {
-          // 如果没有 mediaDownloadUrl，尝试构造默认下载链接
-          String normalizedHost = host;
-          if (!host.startsWith('http://') && !host.startsWith('https://')) {
-            if (host.contains('localhost') ||
-                host.startsWith('127.0.0.1') ||
-                host.startsWith('192.168.')) {
-              normalizedHost = 'http://$host';
-            } else {
-              normalizedHost = 'https://$host';
-            }
-          }
-          downloadUrl =
-              '$normalizedHost/api/media/download/${file.hash}/${Uri.encodeComponent(file.title)}?token=$token';
-        }
-
-        await downloadService.addTask(
-          workId: widget.work.id,
-          workTitle: widget.work.title,
-          fileName: localFileName ?? fullFileName, // 使用包含路径的本地文件名
-          downloadUrl: downloadUrl,
-          requestOwner: owner,
+    final requests = <_DownloadRequest>[];
+    for (final entry in selectedFiles.entries) {
+      final file = entry.key;
+      final relativePath = entry.value;
+      final fullFileName = relativePath.isEmpty
+          ? file.title
+          : '$relativePath/${file.title}';
+      final localFileName = file.hash != null
+          ? localPathsByHash[file.hash!]
+          : null;
+      requests.add(
+        _DownloadRequest(
+          fileName: localFileName ?? fullFileName,
+          downloadUrl: _resolveDownloadUrl(
+            file: file,
+            host: host,
+            token: token,
+          ),
           hash: file.hash,
           totalBytes: file.size,
-          workMetadata: workMetadata,
-          coverUrl: coverUrl,
-        );
-      }
-
-      if (mounted) {
-        Navigator.of(context).pop();
-        SnackBarUtil.showSuccess(
-          context,
-          S
-              .of(context)
-              .addedNFilesToDownloadQueue(selectedFilesWithPaths.length),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _isSubmitting = false);
+        ),
+      );
     }
+    return _DownloadBatch(
+      workId: widget.work.id,
+      workTitle: widget.work.title,
+      owner: owner,
+      coverUrl: coverUrl,
+      workMetadata: workMetadata,
+      requests: requests,
+    );
+  }
+
+  String _resolveDownloadUrl({
+    required AudioFile file,
+    required String host,
+    required String token,
+  }) {
+    var downloadUrl = file.mediaDownloadUrl ?? '';
+    if (downloadUrl.isNotEmpty) {
+      if (downloadUrl.startsWith('/') && host.isNotEmpty) {
+        downloadUrl = '$host$downloadUrl';
+      }
+      // Only append the login token to our own server. CDN URLs must carry
+      // their own signed token and must not receive the account credential.
+      return DownloadService.appendAuthTokenIfSameSite(downloadUrl, token);
+    }
+    if (host.isNotEmpty && file.hash != null) {
+      final url =
+          '$host/api/media/download/${file.hash}/'
+          '${Uri.encodeComponent(file.title)}';
+      return DownloadService.appendAuthTokenIfSameSite(url, token);
+    }
+    return '';
+  }
+
+  String _normalizeHost(String rawHost) {
+    if (rawHost.isEmpty) return '';
+    var host = rawHost;
+    if (!host.startsWith('http://') && !host.startsWith('https://')) {
+      final local =
+          host.startsWith('localhost') ||
+          host.startsWith('127.0.0.1') ||
+          host.startsWith('192.168.');
+      host = '${local ? 'http' : 'https'}://$host';
+    }
+    return host.replaceAll(RegExp(r'/+$'), '');
+  }
+
+  static Future<void> _createDownloadTasks(
+    _DownloadBatch batch,
+    ScaffoldMessengerState messenger,
+    ThemeData theme,
+    S l10n,
+  ) async {
+    final downloadService = DownloadService.instance;
+    var failed = 0;
+    String? firstError;
+    for (final request in batch.requests) {
+      try {
+        await downloadService.addTask(
+          workId: batch.workId,
+          workTitle: batch.workTitle,
+          fileName: request.fileName,
+          downloadUrl: request.downloadUrl,
+          requestOwner: batch.owner,
+          hash: request.hash,
+          totalBytes: request.totalBytes,
+          workMetadata: batch.workMetadata,
+          coverUrl: batch.coverUrl,
+        );
+      } catch (e) {
+        failed++;
+        firstError ??= e.toString();
+        LogService.instance.error(
+          '创建下载任务失败: ${request.fileName} ($e)',
+          tag: 'Download',
+        );
+      }
+    }
+    if (failed == 0) return;
+    final detail =
+        '$failed/${batch.requests.length}${firstError == null ? '' : ' · $firstError'}';
+    SnackBarUtil.showErrorWithMessenger(
+      messenger,
+      theme,
+      l10n.createFailedWithError(detail),
+    );
   }
 
   @override
@@ -718,4 +770,36 @@ class _FileSelectionDialogState extends ConsumerState<FileSelectionDialog> {
 
     return widgets;
   }
+}
+
+class _DownloadRequest {
+  const _DownloadRequest({
+    required this.fileName,
+    required this.downloadUrl,
+    required this.hash,
+    required this.totalBytes,
+  });
+
+  final String fileName;
+  final String downloadUrl;
+  final String? hash;
+  final int? totalBytes;
+}
+
+class _DownloadBatch {
+  const _DownloadBatch({
+    required this.workId,
+    required this.workTitle,
+    required this.owner,
+    required this.coverUrl,
+    required this.workMetadata,
+    required this.requests,
+  });
+
+  final int workId;
+  final String workTitle;
+  final String owner;
+  final String coverUrl;
+  final Map<String, dynamic> workMetadata;
+  final List<_DownloadRequest> requests;
 }

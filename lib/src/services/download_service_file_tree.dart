@@ -67,6 +67,7 @@ extension DownloadServiceFileTree on DownloadService {
     if (stateChanged) {
       _taskStateController.add(List<DownloadTask>.from(snapshot));
     }
+    unawaited(DownloadForegroundService.sync(hasActiveDownloads));
   }
 
   void _queueProgressNotification() {
@@ -499,14 +500,29 @@ extension DownloadServiceFileTree on DownloadService {
     try {
       final tasksJson = await _taskStorage.read();
       if (tasksJson != null) {
-        final List<dynamic> tasksList = jsonDecode(tasksJson);
+        final decoded = jsonDecode(tasksJson);
+        if (decoded is! List) {
+          _log.error('加载下载任务失败: 任务文件不是列表', tag: 'Download');
+          return;
+        }
         var taskIdsMigrated = false;
-        final loadedTasks = tasksList.map((json) {
-          final taskJson = Map<String, dynamic>.from(json as Map);
-          final task = DownloadTask.fromJson(taskJson);
-          if (taskJson['id'] != task.id) taskIdsMigrated = true;
-          return task;
-        }).toList();
+        var droppedEntries = false;
+        final loadedTasks = <DownloadTask>[];
+        for (final json in decoded) {
+          try {
+            if (json is! Map) {
+              droppedEntries = true;
+              continue;
+            }
+            final taskJson = Map<String, dynamic>.from(json);
+            final task = DownloadTask.fromJson(taskJson);
+            if (taskJson['id'] != task.id) taskIdsMigrated = true;
+            loadedTasks.add(task);
+          } catch (e) {
+            droppedEntries = true;
+            _log.warning('跳过损坏的下载任务记录: $e', tag: 'Download');
+          }
+        }
         final uniqueTasks = <String, DownloadTask>{};
         for (final task in loadedTasks) {
           final identity = _taskIdentityForTask(task);
@@ -521,7 +537,9 @@ extension DownloadServiceFileTree on DownloadService {
         _tasks
           ..clear()
           ..addAll(uniqueTasks.values);
-        if (taskIdsMigrated || uniqueTasks.length != loadedTasks.length) {
+        if (taskIdsMigrated ||
+            droppedEntries ||
+            uniqueTasks.length != loadedTasks.length) {
           await _saveTasks();
           _log.info(
             '已迁移下载任务身份并清理重复项: '

@@ -132,11 +132,36 @@ extension DownloadServiceMetadata on DownloadService {
 
       // 如果已存在则不重复下载
       if (await coverFile.exists()) {
-        return coverFile.path;
+        if (await coverFile.length() > 0) {
+          return coverFile.path;
+        }
+        await coverFile.delete();
       }
 
-      // 下载图片
-      await _dio.download(coverUrl, coverFile.path, options: options);
+      // 下载到同目录临时文件，完成后原子替换，避免中断留下半张图。
+      final tempFile = File('${coverFile.path}.tmp');
+      await tempFile.parent.create(recursive: true);
+      if (await tempFile.exists()) await tempFile.delete();
+      try {
+        await _dio.download(coverUrl, tempFile.path, options: options);
+        if (await tempFile.length() <= 0) {
+          await tempFile.delete();
+          return null;
+        }
+        try {
+          await tempFile.rename(coverFile.path);
+        } on FileSystemException {
+          if (await coverFile.exists()) await coverFile.delete();
+          await tempFile.rename(coverFile.path);
+        }
+      } catch (e) {
+        try {
+          if (await tempFile.exists()) await tempFile.delete();
+        } catch (_) {
+          // Best-effort cleanup; the original error is more useful.
+        }
+        rethrow;
+      }
       return coverFile.path;
     } catch (e) {
       _log.error('下载封面图片失败: $e', tag: 'Download');

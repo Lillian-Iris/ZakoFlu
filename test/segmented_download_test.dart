@@ -14,15 +14,14 @@ Uint8List _makeData(int length, {int seed = 1}) {
   );
 }
 
-ResumableDownloader _newDownloader({DownloadConnectionBudget? budget}) {
+ResumableDownloader _newDownloader({int maxSegmentsPerFile = 4}) {
   return ResumableDownloader(
     maxAttempts: 4,
     retryBaseDelay: const Duration(milliseconds: 5),
     retryMaxDelay: const Duration(milliseconds: 50),
-    connectionBudget: budget,
     segmentThresholdBytes: 64 * 1024,
     minSegmentBytes: 16 * 1024,
-    maxSegmentsPerFile: 4,
+    maxSegmentsPerFile: maxSegmentsPerFile,
   );
 }
 
@@ -204,7 +203,7 @@ void main() {
     );
   });
 
-  test('global connection budget caps parallel segment requests', () async {
+  test('segment worker limit caps parallel requests', () async {
     final data = _makeData(256 * 1024);
     var active = 0;
     var maxActive = 0;
@@ -229,8 +228,7 @@ void main() {
       }
     });
 
-    final budget = DownloadConnectionBudget(2);
-    final result = await _newDownloader(budget: budget).download(
+    final result = await _newDownloader(maxSegmentsPerFile: 2).download(
       url: 'http://127.0.0.1:${server.port}/track.bin',
       filePath: filePath,
       cancelToken: CancelToken(),
@@ -241,7 +239,6 @@ void main() {
     expect(await File(filePath).readAsBytes(), data);
     expect(maxActive, lessThanOrEqualTo(2));
     expect(maxActive, greaterThan(1));
-    expect(budget.inUse, 0);
   });
 
   test(
@@ -296,6 +293,42 @@ void main() {
       expect(await File(filePath).readAsBytes(), data);
     },
   );
+
+  test('refreshed URL also refreshes request headers', () async {
+    final data = _makeData(32 * 1024, seed: 19);
+    final cookies = <String, String?>{};
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() => server.close(force: true));
+    server.listen((req) async {
+      cookies[req.uri.path] = req.headers.value('cookie');
+      if (req.uri.path == '/old') {
+        req.response.statusCode = 403;
+        await req.response.close();
+        return;
+      }
+      req.response.statusCode = 200;
+      req.response.headers.set('content-length', data.length);
+      req.response.add(data);
+      await req.response.close();
+    });
+
+    final oldUrl = 'http://127.0.0.1:${server.port}/old';
+    final newUrl = 'http://127.0.0.1:${server.port}/new';
+    final result = await _newDownloader().download(
+      url: oldUrl,
+      filePath: filePath,
+      cancelToken: CancelToken(),
+      headers: const {'Cookie': 'old'},
+      expectedTotalBytes: data.length,
+      urlRefresher: () async => newUrl,
+      headersRefresher: (newUrl) async => const {'Cookie': 'new'},
+    );
+
+    expect(cookies['/old'], 'old');
+    expect(cookies['/new'], 'new');
+    expect(result.url, newUrl);
+    expect(await File(filePath).readAsBytes(), data);
+  });
 
   test('falls back to single stream when server ignores Range', () async {
     final data = _makeData(64 * 1024, seed: 13);

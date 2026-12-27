@@ -16,6 +16,8 @@ class MainActivity : AudioServiceActivity() {
     private var subtitleDirectoryPicker: SubtitleDirectoryPicker? = null
     private val screenAwakeChannelName = "com.meteor.kikoeruflutter/screen_awake"
     private val systemProxyChannelName = "com.meteor.kikoeruflutter/system_proxy"
+    private val downloadForegroundChannelName =
+        "com.meteor.kikoeruflutter/download_foreground"
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -63,6 +65,27 @@ class MainActivity : AudioServiceActivity() {
                             window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                         }
                     }
+                    result.success(true)
+                }
+                else -> result.notImplemented()
+            }
+        }
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            downloadForegroundChannelName
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "start" -> {
+                    try {
+                        DownloadForegroundService.start(this)
+                        result.success(true)
+                    } catch (e: Exception) {
+                        result.error("start_failed", e.message, null)
+                    }
+                }
+                "stop" -> {
+                    DownloadForegroundService.stop(this)
                     result.success(true)
                 }
                 else -> result.notImplemented()

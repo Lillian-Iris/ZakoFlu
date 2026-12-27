@@ -14,15 +14,6 @@ extension DownloadServiceLifecycle on DownloadService {
     return null;
   }
 
-  bool _shouldAutoTranscode(String filePath) {
-    if (!filePath.toLowerCase().endsWith('.wav')) return false;
-    if (!AudioTranscodeService.instance.isPlatformSupported) return false;
-    final format = TranscodeFormat.fromPreferenceValue(
-      StorageService.getString(TranscodeFormat.preferenceKey),
-    );
-    return format.isEnabled;
-  }
-
   bool _isAudioDownload(String filePath) {
     return FileIconUtils.inferFileType(p.basename(filePath)) == 'audio';
   }
@@ -691,6 +682,13 @@ extension DownloadServiceLifecycle on DownloadService {
         expectedTotalBytes: task.totalBytes,
         onProgress: reportProgress,
         urlRefresher: () => _refreshDownloadUrl(task),
+        headersRefresher: (newUrl) async => Map<String, dynamic>.from(
+          DownloadService.downloadOptions(
+                newUrl,
+                owner: task.requestOwner,
+              ).headers ??
+              const {},
+        ),
         onUrlChanged: (newUrl) {
           final current = _tasks.cast<DownloadTask?>().firstWhere(
             (candidate) => candidate?.id == task.id,

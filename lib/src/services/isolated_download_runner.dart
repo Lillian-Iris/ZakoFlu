@@ -7,6 +7,8 @@ import 'package:dio/dio.dart';
 import 'proxy_config.dart';
 import 'resumable_downloader.dart';
 
+typedef _RefreshResponse = ({String? url, Map<String, dynamic>? headers});
+
 /// Runs one download task in its own background isolate so HTTPS
 /// decryption, stream parsing and file writes can use a separate Dart event
 /// loop and CPU core instead of competing with the Flutter UI isolate.
@@ -18,6 +20,7 @@ Future<DownloadResult> runIsolatedDownload({
   int? expectedTotalBytes,
   required void Function(int downloadedBytes, int? totalBytes) onProgress,
   required Future<String?> Function() urlRefresher,
+  Future<Map<String, dynamic>> Function(String newUrl)? headersRefresher,
   required void Function(String newUrl) onUrlChanged,
   int maxSegmentsPerFile = ResumableDownloader.defaultMaxSegmentsPerFile,
 }) async {
@@ -133,8 +136,12 @@ Future<DownloadResult> runIsolatedDownload({
         final requestId = message['requestId'];
         unawaited(() async {
           String? newUrl;
+          Map<String, dynamic>? newHeaders;
           try {
             newUrl = await urlRefresher();
+            if (newUrl != null && newUrl.isNotEmpty) {
+              newHeaders = await headersRefresher?.call(newUrl);
+            }
           } catch (_) {
             newUrl = null;
           }
@@ -143,6 +150,7 @@ Future<DownloadResult> runIsolatedDownload({
               'type': 'refreshResult',
               'requestId': requestId,
               'url': newUrl,
+              'headers': newHeaders,
             });
           }
         }());
@@ -215,15 +223,18 @@ Future<void> _runDownloadInIsolate(Map<String, dynamic> request) async {
   mainSendPort.send({'type': 'ready', 'sendPort': commands.sendPort});
 
   final cancelToken = CancelToken();
-  final pendingRefreshes = <int, Completer<String?>>{};
+  final pendingRefreshes = <int, Completer<_RefreshResponse>>{};
   var nextRefreshId = 0;
+  Map<String, dynamic>? lastRefreshHeaders;
 
   commands.listen((message) {
     if (message is! Map) return;
     if (message['type'] == 'cancel') {
       if (!cancelToken.isCancelled) cancelToken.cancel('cancelled');
       for (final pending in pendingRefreshes.values.toList()) {
-        if (!pending.isCompleted) pending.complete(null);
+        if (!pending.isCompleted) {
+          pending.complete((url: null, headers: null));
+        }
       }
       pendingRefreshes.clear();
       return;
@@ -232,7 +243,13 @@ Future<void> _runDownloadInIsolate(Map<String, dynamic> request) async {
       final id = (message['requestId'] as num).toInt();
       final pending = pendingRefreshes.remove(id);
       if (pending != null && !pending.isCompleted) {
-        pending.complete(message['url'] as String?);
+        final rawHeaders = message['headers'];
+        pending.complete((
+          url: message['url'] as String?,
+          headers: rawHeaders is Map
+              ? Map<String, dynamic>.from(rawHeaders)
+              : null,
+        ));
       }
     }
   });
@@ -270,10 +287,17 @@ Future<void> _runDownloadInIsolate(Map<String, dynamic> request) async {
             },
             urlRefresher: () async {
               final id = nextRefreshId++;
-              final pending = Completer<String?>();
+              final pending = Completer<_RefreshResponse>();
               pendingRefreshes[id] = pending;
               mainSendPort.send({'type': 'refresh', 'requestId': id});
-              return pending.future;
+              final response = await pending.future;
+              lastRefreshHeaders = response.headers;
+              return response.url;
+            },
+            headersRefresher: (newUrl) async {
+              final headers = lastRefreshHeaders;
+              lastRefreshHeaders = null;
+              return headers ?? <String, dynamic>{};
             },
             onUrlChanged: (newUrl) {
               mainSendPort.send({'type': 'urlChanged', 'url': newUrl});
@@ -312,7 +336,9 @@ Future<void> _runDownloadInIsolate(Map<String, dynamic> request) async {
     });
   } finally {
     for (final pending in pendingRefreshes.values) {
-      if (!pending.isCompleted) pending.complete(null);
+      if (!pending.isCompleted) {
+        pending.complete((url: null, headers: null));
+      }
     }
     pendingRefreshes.clear();
     commands.close();

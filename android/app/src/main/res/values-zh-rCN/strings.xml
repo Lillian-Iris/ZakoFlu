@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="download_notification_title">ZakoFlu</string>
+    <string name="download_notification_text">正在后台下载</string>
+    <string name="download_notification_channel">下载</string>
+</resources>

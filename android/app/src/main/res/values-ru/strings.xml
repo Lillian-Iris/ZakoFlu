@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="download_notification_title">ZakoFlu</string>
+    <string name="download_notification_text">Загрузка в фоновом режиме</string>
+    <string name="download_notification_channel">Загрузки</string>
+</resources>

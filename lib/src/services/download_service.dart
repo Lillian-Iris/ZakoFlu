@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 
 import '../models/download_task.dart';
@@ -18,6 +19,7 @@ import 'storage_service.dart';
 import 'kikoeru_api_service.dart';
 import 'download_path_service.dart';
 import 'download_file_path_service.dart';
+import 'download_foreground_service.dart';
 import 'download_task_storage.dart';
 import 'local_work_metadata_service.dart';
 import 'isolated_download_runner.dart';
@@ -156,6 +158,11 @@ class DownloadService {
     unawaited(_processQueue());
   }
 
+  @visibleForTesting
+  void debugResetTaskStorageDirectory() {
+    _taskStorage.resetDirectoryCache();
+  }
+
   /// Loads persisted tasks so the UI can render immediately.
   ///
   /// When [syncDisk] is false the potentially slow full disk reconciliation is
@@ -216,15 +223,8 @@ class DownloadService {
   }
 
   static Options downloadOptions(String url, {required String? owner}) {
-    final host = Uri.tryParse(StorageService.getString('server_host') ?? '');
     final target = Uri.tryParse(url);
-    final sameSite =
-        host != null &&
-        target != null &&
-        host.host.isNotEmpty &&
-        target.host == host.host &&
-        host.scheme == target.scheme &&
-        host.port == target.port;
+    final sameSite = isSameSiteUrl(url);
     final token = target?.queryParameters['token'];
     final signed = token != null && token.isNotEmpty;
     // 旧任务没有站点和账号摘要，只有链接中的登录标识匹配时才能附加 Cookie。
@@ -236,5 +236,28 @@ class DownloadService {
           ? StorageService.serverCookieHeaders
           : {},
     );
+  }
+
+  /// Whether [url] belongs to the currently configured Kikoeru server.
+  static bool isSameSiteUrl(String url) {
+    final host = Uri.tryParse(StorageService.getString('server_host') ?? '');
+    final target = Uri.tryParse(url);
+    return host != null &&
+        target != null &&
+        host.host.isNotEmpty &&
+        target.host == host.host &&
+        host.scheme == target.scheme &&
+        host.port == target.port;
+  }
+
+  /// Adds the login token only to URLs on the configured server.
+  ///
+  /// Media CDN URLs must carry their own signed token; forwarding the login
+  /// token to a different host would leak credentials.
+  static String appendAuthTokenIfSameSite(String url, String token) {
+    if (token.isEmpty || url.contains('token=') || !isSameSiteUrl(url)) {
+      return url;
+    }
+    return url.contains('?') ? '$url&token=$token' : '$url?token=$token';
   }
 }

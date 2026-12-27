@@ -17,6 +17,8 @@ void main() {
     () async {
       final tmp = await Directory.systemTemp.createTemp('kiko-startup-');
       debugAppStateDirectoryProvider = () async => tmp;
+      DownloadService.instance.debugResetTaskStorageDirectory();
+      DownloadService.instance.debugResetTaskStorageDirectory();
       addTearDown(() async {
         debugAppStateDirectoryProvider = null;
         await Hive.close();
@@ -95,6 +97,7 @@ void main() {
   test('initialize settles interrupted pending/downloading tasks', () async {
     final tmp = await Directory.systemTemp.createTemp('kiko-startup-state-');
     debugAppStateDirectoryProvider = () async => tmp;
+    DownloadService.instance.debugResetTaskStorageDirectory();
     addTearDown(() async {
       debugAppStateDirectoryProvider = null;
       await Hive.close();
@@ -133,5 +136,43 @@ void main() {
     expect(find(1001).status, DownloadStatus.paused);
     expect(find(1002).status, DownloadStatus.paused);
     expect(find(1003).status, DownloadStatus.completed);
+  });
+
+  test('a corrupt task record does not discard the other tasks', () async {
+    final tmp = await Directory.systemTemp.createTemp('kiko-startup-corrupt-');
+    debugAppStateDirectoryProvider = () async => tmp;
+    DownloadService.instance.debugResetTaskStorageDirectory();
+    addTearDown(() async {
+      debugAppStateDirectoryProvider = null;
+      await Hive.close();
+      await tmp.delete(recursive: true);
+    });
+    Hive.init('${tmp.path}/hive');
+    SharedPreferences.setMockInitialValues({
+      'custom_download_path': '${tmp.path}/downloads',
+    });
+    await StorageService.init();
+
+    final valid = DownloadTask(
+      id: '1004:path:good.wav',
+      workId: 1004,
+      workTitle: 'good',
+      fileName: 'good.wav',
+      downloadUrl: '',
+      status: DownloadStatus.paused,
+      createdAt: DateTime(2026, 1, 1),
+    );
+    await StorageService.setString(
+      'download_tasks',
+      jsonEncode([
+        valid.toJson(),
+        {'id': 'broken'},
+      ]),
+    );
+
+    final service = DownloadService.instance;
+    await service.initialize(syncDisk: false);
+
+    expect(service.tasks.map((task) => task.workId), [1004]);
   });
 }

@@ -55,6 +55,27 @@ void main() {
       await StorageService.setString('current_user', '{"name":"one"}');
       await StorageService.setString('auth_token', 'a');
       await StorageService.setString('server_cookie', 'first');
+      expect(
+        DownloadService.appendAuthTokenIfSameSite(
+          'https://site.example/audio?x=1',
+          'a',
+        ),
+        'https://site.example/audio?x=1&token=a',
+      );
+      expect(
+        DownloadService.appendAuthTokenIfSameSite(
+          'https://site.example/audio?token=existing',
+          'a',
+        ),
+        'https://site.example/audio?token=existing',
+      );
+      expect(
+        DownloadService.appendAuthTokenIfSameSite(
+          'https://cdn.example/audio',
+          'a',
+        ),
+        'https://cdn.example/audio',
+      );
       final task = DownloadTask(
         id: '1',
         workId: 1,

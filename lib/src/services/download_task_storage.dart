@@ -29,6 +29,10 @@ class DownloadTaskStorage {
     return directory;
   }
 
+  void resetDirectoryCache() {
+    _directoryCache = null;
+  }
+
   Future<File> _file() async {
     final dir = await _directory();
     return File(p.join(dir.path, fileName));

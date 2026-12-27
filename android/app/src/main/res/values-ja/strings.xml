@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="download_notification_title">ZakoFlu</string>
+    <string name="download_notification_text">バックグラウンドでダウンロード中</string>
+    <string name="download_notification_channel">ダウンロード</string>
+</resources>

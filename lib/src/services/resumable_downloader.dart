@@ -73,73 +73,6 @@ class _RestartDownloadException implements Exception {
   String toString() => message;
 }
 
-/// Global HTTP connection budget shared by all downloads.
-///
-/// The limit is derived from the user's simultaneous download setting so
-/// multi-segment downloads cannot multiply connections without bound.
-class DownloadConnectionBudget {
-  DownloadConnectionBudget(int capacity)
-    : _capacity = capacity < 1 ? 1 : capacity;
-
-  int _capacity;
-  int _inUse = 0;
-  final Queue<Completer<DownloadConnectionPermit>> _waiters = Queue();
-
-  int get capacity => _capacity;
-  int get inUse => _inUse;
-
-  void setCapacity(int capacity) {
-    _capacity = capacity < 1 ? 1 : capacity;
-    _drain();
-  }
-
-  Future<DownloadConnectionPermit> acquire({CancelToken? cancelToken}) async {
-    if (cancelToken?.isCancelled == true) {
-      throw const DownloadCancelledException();
-    }
-    if (_inUse < _capacity && _waiters.isEmpty) {
-      _inUse++;
-      return DownloadConnectionPermit._(this);
-    }
-    final completer = Completer<DownloadConnectionPermit>();
-    _waiters.add(completer);
-    cancelToken?.whenCancel.then((_) {
-      if (_waiters.remove(completer) && !completer.isCompleted) {
-        completer.completeError(const DownloadCancelledException());
-      }
-    });
-    _drain();
-    return completer.future;
-  }
-
-  void _drain() {
-    while (_inUse < _capacity && _waiters.isNotEmpty) {
-      final next = _waiters.removeFirst();
-      if (next.isCompleted) continue;
-      _inUse++;
-      next.complete(DownloadConnectionPermit._(this));
-    }
-  }
-
-  void _release() {
-    if (_inUse > 0) _inUse--;
-    _drain();
-  }
-}
-
-class DownloadConnectionPermit {
-  DownloadConnectionPermit._(this._budget);
-
-  final DownloadConnectionBudget _budget;
-  bool _released = false;
-
-  void release() {
-    if (_released) return;
-    _released = true;
-    _budget._release();
-  }
-}
-
 class _Segment {
   _Segment({required this.start, required this.end, this.downloaded = 0});
 
@@ -264,15 +197,65 @@ class _PartMeta {
   }
 }
 
+/// Tracks one file's live segment speeds relative to its own peak and peers.
+class _DownloadSpeedMonitor {
+  _DownloadSpeedMonitor({required this.floorBytesPerSecond});
+
+  final double floorBytesPerSecond;
+  final Map<_Segment, double> _speeds = {};
+  double _peakTotalBytesPerSecond = 0;
+
+  void update(_Segment segment, double bytesPerSecond) {
+    _speeds[segment] = bytesPerSecond;
+    final total = _speeds.values.fold<double>(0, (sum, speed) => sum + speed);
+    if (total > _peakTotalBytesPerSecond) {
+      _peakTotalBytesPerSecond = total;
+    }
+  }
+
+  void remove(_Segment segment) {
+    _speeds.remove(segment);
+  }
+
+  void observeTotal(int bytesSinceStart, int elapsedMs) {
+    if (bytesSinceStart <= 0 || elapsedMs <= 0) return;
+    final speed = bytesSinceStart * 1000 / elapsedMs;
+    if (speed > _peakTotalBytesPerSecond) {
+      _peakTotalBytesPerSecond = speed;
+    }
+  }
+
+  bool isSlow(_Segment segment) {
+    if (_peakTotalBytesPerSecond <= 0) return false;
+    final speed = _speeds[segment] ?? 0;
+    final peakThreshold = math.max(
+      _peakTotalBytesPerSecond * 0.2,
+      floorBytesPerSecond,
+    );
+    if (speed < peakThreshold) return true;
+    var fastestPeer = 0.0;
+    for (final entry in _speeds.entries) {
+      if (identical(entry.key, segment)) continue;
+      if (entry.value > fastestPeer) fastestPeer = entry.value;
+    }
+    return fastestPeer > 0 && speed < fastestPeer * 0.25;
+  }
+}
+
 class _DownloadUrlController {
   _DownloadUrlController({
     required String url,
+    required Map<String, dynamic> headers,
     this._refresher,
+    this._headersRefresher,
     this._onUrlChanged,
-  }) : currentUrl = url;
+  }) : currentUrl = url,
+       headers = Map<String, dynamic>.from(headers);
 
   String currentUrl;
+  Map<String, dynamic> headers;
   final Future<String?> Function()? _refresher;
+  final Future<Map<String, dynamic>> Function(String newUrl)? _headersRefresher;
   final void Function(String newUrl)? _onUrlChanged;
   Future<String?>? _refreshFuture;
   bool _refreshCompleted = false;
@@ -303,6 +286,15 @@ class _DownloadUrlController {
     }
     if (newUrl == null || newUrl.isEmpty || newUrl == currentUrl) return null;
     currentUrl = newUrl;
+    final headersRefresher = _headersRefresher;
+    if (headersRefresher != null) {
+      try {
+        headers = Map<String, dynamic>.from(await headersRefresher(newUrl));
+      } catch (_) {
+        // Never reuse credentials for an unverified refreshed URL.
+        headers = const {};
+      }
+    }
     _onUrlChanged?.call(newUrl);
     return newUrl;
   }
@@ -339,8 +331,10 @@ class _AsyncMutex {
 /// Resumable HTTP file downloader built for the official asmr-200 CDN.
 ///
 /// Large files are split into a few `Range` (206) segments that write into one
-/// `.downloading` part file at fixed offsets and share a global connection
-/// budget. Small files and old version-1 sidecars keep the single-stream path.
+/// `.downloading` part file at fixed offsets. Each task runs at most
+/// [maxSegmentsPerFile] segment workers, and the dedicated HTTP client caps
+/// sockets per host and closes idle sockets. Small files and old version-1
+/// sidecars keep the single-stream path.
 ///
 /// Retries use exponential backoff (honoring Retry-After) for network errors,
 /// 408/429/5xx and truncated bodies. HTTP 403/404/410 can trigger a one-time
@@ -351,7 +345,6 @@ class ResumableDownloader {
     this.maxAttempts = 4,
     this.retryBaseDelay = const Duration(seconds: 1),
     this.retryMaxDelay = const Duration(seconds: 30),
-    this.connectionBudget,
     this.segmentThresholdBytes = defaultSegmentThresholdBytes,
     this.minSegmentBytes = defaultMinSegmentBytes,
     this.maxSegmentsPerFile = defaultMaxSegmentsPerFile,
@@ -361,6 +354,7 @@ class ResumableDownloader {
     this.slowSegmentMinBytesPerSecond = defaultSlowSegmentMinBytesPerSecond,
     this.maxSlowSegmentReconnects = defaultMaxSlowSegmentReconnects,
     this.slowSegmentSplitMinBytes = defaultSlowSegmentSplitMinBytes,
+    this.maxSlowReconnectsPerFile = defaultMaxSlowReconnectsPerFile,
   }) : _dio = dio ?? createDio(maxConnectionsPerHost: maxSegmentsPerFile);
 
   /// Builds the HTTP client used for segment downloads.
@@ -388,16 +382,16 @@ class ResumableDownloader {
   static const int defaultMaxSegmentsPerFile = 4;
   static const int defaultChunkSizeBytes = 8 * 1024 * 1024;
   static const int defaultMaxInitialSegmentsPerFile = 512;
-  static const Duration defaultSlowSegmentWindow = Duration(seconds: 10);
+  static const Duration defaultSlowSegmentWindow = Duration(seconds: 5);
   static const double defaultSlowSegmentMinBytesPerSecond = 32 * 1024;
-  static const int defaultMaxSlowSegmentReconnects = 2;
-  static const int defaultSlowSegmentSplitMinBytes = 1024 * 1024;
+  static const int defaultMaxSlowSegmentReconnects = 3;
+  static const int defaultSlowSegmentSplitMinBytes = 512 * 1024;
+  static const int defaultMaxSlowReconnectsPerFile = 8;
 
   final Dio _dio;
   final int maxAttempts;
   final Duration retryBaseDelay;
   final Duration retryMaxDelay;
-  final DownloadConnectionBudget? connectionBudget;
   final int segmentThresholdBytes;
   final int minSegmentBytes;
   final int maxSegmentsPerFile;
@@ -407,6 +401,7 @@ class ResumableDownloader {
   final double slowSegmentMinBytesPerSecond;
   final int maxSlowSegmentReconnects;
   final int slowSegmentSplitMinBytes;
+  final int maxSlowReconnectsPerFile;
 
   static String partFilePath(String filePath) => '$filePath.downloading';
 
@@ -447,6 +442,7 @@ class ResumableDownloader {
     int? expectedTotalBytes,
     void Function(int downloadedBytes, int? totalBytes)? onProgress,
     Future<String?> Function()? urlRefresher,
+    Future<Map<String, dynamic>> Function(String newUrl)? headersRefresher,
     void Function(String newUrl)? onUrlChanged,
   }) async {
     final part = File(partFilePath(filePath));
@@ -454,7 +450,9 @@ class ResumableDownloader {
 
     final urlController = _DownloadUrlController(
       url: url,
+      headers: headers,
       refresher: urlRefresher,
+      headersRefresher: headersRefresher,
       onUrlChanged: onUrlChanged,
     );
     _PartMeta? meta = await _readMeta(metaFile);
@@ -493,7 +491,6 @@ class ResumableDownloader {
               part: part,
               metaFile: metaFile,
               meta: meta,
-              headers: headers,
               cancelToken: cancelToken,
               onProgress: onProgress,
               urlController: urlController,
@@ -551,7 +548,6 @@ class ResumableDownloader {
           filePath: filePath,
           part: part,
           metaFile: metaFile,
-          headers: headers,
           expectedTotalBytes: expectedTotalBytes,
           cancelToken: cancelToken,
           onProgress: onProgress,
@@ -572,7 +568,7 @@ class ResumableDownloader {
       }
 
       final requestHeaders = <String, dynamic>{
-        ...headers,
+        ...urlController.headers,
         'Accept-Encoding': 'identity',
       };
       if (existingSize > 0) {
@@ -583,9 +579,6 @@ class ResumableDownloader {
         }
       }
 
-      final permit = connectionBudget == null
-          ? null
-          : await connectionBudget!.acquire(cancelToken: cancelToken);
       try {
         final response = await _dio.get<ResponseBody>(
           urlController.currentUrl,
@@ -768,8 +761,6 @@ class ResumableDownloader {
           _computeDelay(attempt, retryable.retryAfter),
           cancelToken,
         );
-      } finally {
-        permit?.release();
       }
     }
 
@@ -836,7 +827,6 @@ class ResumableDownloader {
     required String filePath,
     required File part,
     required File metaFile,
-    required Map<String, dynamic> headers,
     required int expectedTotalBytes,
     required CancelToken cancelToken,
     required void Function(int downloadedBytes, int? totalBytes)? onProgress,
@@ -847,12 +837,9 @@ class ResumableDownloader {
       if (cancelToken.isCancelled) {
         throw const DownloadCancelledException();
       }
-      final permit = connectionBudget == null
-          ? null
-          : await connectionBudget!.acquire(cancelToken: cancelToken);
       try {
         final requestHeaders = <String, dynamic>{
-          ...headers,
+          ...urlController.headers,
           'Accept-Encoding': 'identity',
           'Range': 'bytes=0-0',
         };
@@ -897,13 +884,11 @@ class ResumableDownloader {
             segments: segments,
           );
           await _writeMeta(metaFile, meta);
-          permit?.release();
           return await _runSegmented(
             filePath: filePath,
             part: part,
             metaFile: metaFile,
             meta: meta,
-            headers: headers,
             cancelToken: cancelToken,
             onProgress: onProgress,
             urlController: urlController,
@@ -971,8 +956,6 @@ class ResumableDownloader {
           _computeDelay(attempt, retryable.retryAfter),
           cancelToken,
         );
-      } finally {
-        permit?.release();
       }
     }
     throw DownloadFailedException(lastFailure ?? '下载失败');
@@ -983,7 +966,6 @@ class ResumableDownloader {
     required File part,
     required File metaFile,
     required _PartMeta meta,
-    required Map<String, dynamic> headers,
     required CancelToken cancelToken,
     required void Function(int downloadedBytes, int? totalBytes)? onProgress,
     required _DownloadUrlController urlController,
@@ -991,6 +973,11 @@ class ResumableDownloader {
     final total = meta.totalBytes!;
     final segments = meta.segments;
     final resumedFrom = meta.totalDownloaded;
+    final speedMonitor = _DownloadSpeedMonitor(
+      floorBytesPerSecond: slowSegmentMinBytesPerSecond,
+    );
+    final fileSpeedWatch = Stopwatch()..start();
+    var slowReconnectCount = 0;
     if (meta.allSegmentsComplete) {
       if (await part.exists() && await part.length() == total) {
         await _finalize(part, filePath, metaFile);
@@ -1135,12 +1122,9 @@ class ResumableDownloader {
         Timer? speedTimer;
         try {
           await _delayOrCancel(gate.remaining(), token);
-          final permit = connectionBudget == null
-              ? null
-              : await connectionBudget!.acquire(cancelToken: token);
           try {
             final requestHeaders = <String, dynamic>{
-              ...headers,
+              ...urlController.headers,
               'Accept-Encoding': 'identity',
               'Range':
                   'bytes=${segment.start + segment.downloaded}-${segment.end}',
@@ -1201,6 +1185,14 @@ class ResumableDownloader {
                         token.isCancelled) {
                       return;
                     }
+                    final totalDownloaded = segments.fold<int>(
+                      0,
+                      (sum, item) => sum + item.downloaded,
+                    );
+                    speedMonitor.observeTotal(
+                      totalDownloaded - resumedFrom,
+                      fileSpeedWatch.elapsedMilliseconds,
+                    );
                     final elapsedMs = speedWatch.elapsedMilliseconds;
                     final windowMs = elapsedMs - windowStartMs;
                     if (windowMs < slowSegmentWindow.inMilliseconds) return;
@@ -1208,8 +1200,11 @@ class ResumableDownloader {
                     final bytesPerSecond = bytes * 1000 / windowMs;
                     windowStartMs = elapsedMs;
                     windowStartStreamed = streamedBytes;
-                    if (bytesPerSecond < slowSegmentMinBytesPerSecond &&
-                        segment.slowReconnects < maxSlowSegmentReconnects) {
+                    speedMonitor.update(segment, bytesPerSecond);
+                    if (speedMonitor.isSlow(segment) &&
+                        segment.slowReconnects < maxSlowSegmentReconnects &&
+                        slowReconnectCount < maxSlowReconnectsPerFile) {
+                      slowReconnectCount++;
                       slowReconnectRequested = true;
                       speedTimer?.cancel();
                       token.cancel('slow segment');
@@ -1326,7 +1321,7 @@ class ResumableDownloader {
             throw DownloadFailedException('HTTP $status', statusCode: status);
           } finally {
             speedTimer?.cancel();
-            permit?.release();
+            speedMonitor.remove(segment);
           }
         } catch (e) {
           if (slowReconnectRequested && !cancelToken.isCancelled) {

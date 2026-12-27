@@ -102,27 +102,44 @@ class SnackBarUtil {
     Duration duration = const Duration(seconds: 4),
     SnackBarAction? action,
   }) {
-    ScaffoldMessenger.of(context).showSnackBar(
+    showErrorWithMessenger(
+      ScaffoldMessenger.of(context),
+      Theme.of(context),
+      message,
+      duration: duration,
+      action: action,
+    );
+  }
+
+  /// Shows an error after the originating widget has been disposed.
+  static void showErrorWithMessenger(
+    ScaffoldMessengerState messenger,
+    ThemeData theme,
+    String message, {
+    Duration duration = const Duration(seconds: 4),
+    SnackBarAction? action,
+  }) {
+    messenger.showSnackBar(
       SnackBar(
         action: action,
         content: Row(
           children: [
             Icon(
               Icons.error_outline,
-              color: Theme.of(context).colorScheme.onError,
+              color: theme.colorScheme.onError,
               size: 20,
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
                 message,
-                style: TextStyle(color: Theme.of(context).colorScheme.onError),
+                style: TextStyle(color: theme.colorScheme.onError),
               ),
             ),
           ],
         ),
         behavior: SnackBarBehavior.floating,
-        backgroundColor: Theme.of(context).colorScheme.error,
+        backgroundColor: theme.colorScheme.error,
         duration: duration,
       ),
     );
