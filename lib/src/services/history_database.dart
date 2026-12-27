@@ -121,4 +121,12 @@ class HistoryDatabase {
     final db = await instance.database;
     await db.delete('history');
   }
+
+  Future<void> close() async {
+    final db = _database;
+    _database = null;
+    if (db != null && db.isOpen) {
+      await db.close();
+    }
+  }
 }

@@ -76,7 +76,8 @@ jobs:
         run: |
           set -euo pipefail
           dart analyze --fatal-infos lib test
-          flutter test --no-pub
+          flutter test --no-pub --coverage
+          python3 tools/check_coverage.py coverage/lcov.info
           python3 -m unittest discover -s tools -p 'test_audit_subtitle_backup.py'
 
       - name: Verify generated localizations and model code
