@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:dio/io.dart';
 import 'package:path/path.dart' as p;
 
 /// Thrown when the caller cancelled the download (pause / delete task).
@@ -360,7 +361,27 @@ class ResumableDownloader {
     this.slowSegmentMinBytesPerSecond = defaultSlowSegmentMinBytesPerSecond,
     this.maxSlowSegmentReconnects = defaultMaxSlowSegmentReconnects,
     this.slowSegmentSplitMinBytes = defaultSlowSegmentSplitMinBytes,
-  }) : _dio = dio ?? Dio();
+  }) : _dio = dio ?? createDio(maxConnectionsPerHost: maxSegmentsPerFile);
+
+  /// Builds the HTTP client used for segment downloads.
+  ///
+  /// A reconnect must not leave the cancelled request's keep-alive socket in
+  /// the pool for long: with several parallel tasks that would silently
+  /// multiply the number of connections seen by the server. The per-host cap
+  /// also makes the configured segment count a hard upper bound instead of a
+  /// scheduling hint, and the short idle timeout closes unused sockets quickly.
+  static Dio createDio({required int maxConnectionsPerHost}) {
+    return Dio()
+      ..httpClientAdapter = IOHttpClientAdapter(
+        createHttpClient: () {
+          final client = HttpClient();
+          client
+            ..maxConnectionsPerHost = maxConnectionsPerHost
+            ..idleTimeout = const Duration(seconds: 2);
+          return client;
+        },
+      );
+  }
 
   static const int defaultSegmentThresholdBytes = 8 * 1024 * 1024;
   static const int defaultMinSegmentBytes = 2 * 1024 * 1024;

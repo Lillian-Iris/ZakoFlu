@@ -243,14 +243,17 @@ Future<void> _runDownloadInIsolate(Map<String, dynamic> request) async {
     );
     HttpOverrides.global = ZakoFluHttpOverrides();
 
-    final dio = Dio();
+    final maxSegments =
+        (request['maxSegmentsPerFile'] as num?)?.toInt() ??
+        ResumableDownloader.defaultMaxSegmentsPerFile;
+    final dio = ResumableDownloader.createDio(
+      maxConnectionsPerHost: maxSegments,
+    );
     try {
       final result =
           await ResumableDownloader(
             dio: dio,
-            maxSegmentsPerFile:
-                (request['maxSegmentsPerFile'] as num?)?.toInt() ??
-                ResumableDownloader.defaultMaxSegmentsPerFile,
+            maxSegmentsPerFile: maxSegments,
           ).download(
             url: request['url'] as String,
             filePath: request['filePath'] as String,

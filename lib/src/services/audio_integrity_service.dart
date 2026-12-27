@@ -116,10 +116,16 @@ class AudioIntegrityService {
               detail: 'WAV 结构校验失败：${wav.error}',
             );
           } else if (wav.pcm) {
-            result = AudioVerifyResult.ok(
-              codec: 'pcm',
-              detail: wav.detail ?? 'WAV 头与 data 块完整',
-            );
+            final probed = await _verifyWithProbe(path);
+            result = probed.success
+                ? AudioVerifyResult.ok(
+                    codec: 'pcm',
+                    detail: 'WAV 块完整；${probed.detail ?? 'ffprobe 校验通过'}',
+                  )
+                : AudioVerifyResult.fail(
+                    codec: 'pcm',
+                    detail: 'WAV 块完整，但 ${probed.detail ?? 'ffprobe 校验失败'}',
+                  );
           } else {
             result = await _verifyWithProbe(path);
           }
@@ -298,16 +304,15 @@ class AudioIntegrityService {
       }
 
       final riffSize = _u32(header, 4);
-      if (riffSize != 0 && riffSize != 0xFFFFFFFF) {
-        final declaredEnd = 8 + riffSize;
-        if (declaredEnd > fileLength) {
-          return _WavStructure(
-            isWav: true,
-            error:
-                'RIFF 声明长度 ${declaredEnd - 8} 超过实际文件长度 '
-                '${fileLength - 8}',
-          );
-        }
+      final declaredEnd = riffSize == 0 || riffSize == 0xFFFFFFFF
+          ? null
+          : 8 + riffSize;
+      if (declaredEnd != null && declaredEnd > fileLength) {
+        _log.info(
+          '[Verify] WAV RIFF 声明长度比实际文件长 '
+          '${declaredEnd - fileLength} 字节，按块结构继续校验',
+          tag: 'Verify',
+        );
       }
 
       var pos = 12;
@@ -321,6 +326,7 @@ class AudioIntegrityService {
       var fmtFound = false;
       var dataFound = false;
       var dataBytes = 0;
+      var dataEnd = 0;
 
       while (pos + 8 <= fileLength) {
         await raf.setPosition(pos);
@@ -371,6 +377,7 @@ class AudioIntegrityService {
         } else if (id == 'data') {
           dataFound = true;
           dataBytes = size;
+          dataEnd = math.max(dataEnd, payload + size);
         }
 
         final next = payload + size + (size & 1);
@@ -388,6 +395,14 @@ class AudioIntegrityService {
       }
       if (dataBytes <= 0) {
         return const _WavStructure(isWav: true, error: 'data 块为空');
+      }
+      if (declaredEnd != null && declaredEnd < dataEnd) {
+        return _WavStructure(
+          isWav: true,
+          error:
+              'RIFF 声明长度 ${declaredEnd - 8} 比 data 块结束位置 '
+              '${dataEnd - 8} 短',
+        );
       }
 
       final pcmLike =

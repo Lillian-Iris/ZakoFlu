@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kikoeru_flutter/src/services/audio_integrity_service.dart';
@@ -22,6 +23,7 @@ void main() {
     'WAV structure check accepts complete file and rejects truncation',
     () async {
       if (!await _toolAvailable('ffmpeg', ['-version'])) return;
+      if (!await _toolAvailable('ffprobe', ['-version'])) return;
       final workDir = await Directory.systemTemp.createTemp(
         'zakoflu_verify_wav_',
       );
@@ -64,6 +66,57 @@ void main() {
       );
       expect(bad.success, isFalse);
       expect(bad.detail, contains('WAV'));
+    },
+  );
+
+  test(
+    'WAV validation tolerates an overstated RIFF size but rejects a short one',
+    () async {
+      if (!await _toolAvailable('ffmpeg', ['-version'])) return;
+      if (!await _toolAvailable('ffprobe', ['-version'])) return;
+      final workDir = await Directory.systemTemp.createTemp(
+        'zakoflu_verify_riff_',
+      );
+      addTearDown(() async {
+        if (await workDir.exists()) await workDir.delete(recursive: true);
+      });
+      final wav = File(p.join(workDir.path, 'source.wav'));
+      final generated = await _ffmpeg([
+        '-y',
+        '-f',
+        'lavfi',
+        '-i',
+        'sine=frequency=440:duration=1',
+        '-ar',
+        '44100',
+        '-ac',
+        '2',
+        '-c:a',
+        'pcm_s16le',
+        wav.path,
+      ]);
+      expect(generated.exitCode, 0, reason: generated.stderr.toString());
+
+      final bytes = await wav.readAsBytes();
+      final riffSize = ByteData.sublistView(bytes).getUint32(4, Endian.little);
+
+      Future<AudioVerifyResult> verifyWithRiffSize(int value) async {
+        final copy = Uint8List.fromList(bytes);
+        ByteData.sublistView(copy).setUint32(4, value, Endian.little);
+        final file = File(p.join(workDir.path, 'riff_$value.wav'));
+        await file.writeAsBytes(copy);
+        return AudioIntegrityService.instance.verifyFile(file.path);
+      }
+
+      final plusOne = await verifyWithRiffSize(riffSize + 1);
+      expect(plusOne.success, isTrue, reason: plusOne.detail);
+
+      final plusHundred = await verifyWithRiffSize(riffSize + 100);
+      expect(plusHundred.success, isTrue, reason: plusHundred.detail);
+
+      final short = await verifyWithRiffSize(36);
+      expect(short.success, isFalse);
+      expect(short.detail, contains('RIFF'));
     },
   );
 
