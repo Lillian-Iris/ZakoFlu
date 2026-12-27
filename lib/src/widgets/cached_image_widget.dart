@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 
 import '../services/cache_service.dart';
 import '../utils/local_file_url.dart';
+import '../utils/error_presentation.dart';
 import '../../l10n/app_localizations.dart';
 
 /// 支持缓存的网络图片组件
@@ -116,7 +117,7 @@ class _CachedImageWidgetState extends State<CachedImageWidget> {
             widget.imageUrl,
             fit: widget.fit,
             errorBuilder: (context, error, stackTrace) =>
-                _buildErrorWidget(error.toString()),
+                _buildErrorWidget(userFacingError(S.of(context), error)),
           );
         },
       );
@@ -137,7 +138,7 @@ class _CachedImageWidgetState extends State<CachedImageWidget> {
         );
       },
       errorBuilder: (context, error, stackTrace) =>
-          _buildErrorWidget(error.toString()),
+          _buildErrorWidget(userFacingError(S.of(context), error)),
     );
   }
 

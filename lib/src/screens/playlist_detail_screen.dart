@@ -25,6 +25,7 @@ import '../utils/age_rating.dart';
 import '../../l10n/app_localizations.dart';
 import '../widgets/confirmation_dialog.dart';
 import '../widgets/age_rating_chip.dart';
+import '../utils/error_presentation.dart';
 
 class PlaylistDetailScreen extends ConsumerStatefulWidget {
   final String playlistId;
@@ -133,7 +134,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
       // 显示错误提示
       SnackBarUtil.showError(
         context,
-        S.of(context).deleteFailedWithError(e.toString()),
+        S.of(context).deleteFailedWithError(userFacingError(S.of(context), e)),
       );
     }
   }
@@ -217,7 +218,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
       // 显示错误提示
       SnackBarUtil.showError(
         context,
-        S.of(context).addFailedWithError(e.toString()),
+        S.of(context).addFailedWithError(userFacingError(S.of(context), e)),
       );
     }
   }
@@ -267,7 +268,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
       // 显示错误提示
       SnackBarUtil.showError(
         context,
-        S.of(context).removeFailedWithError(e.toString()),
+        S.of(context).removeFailedWithError(userFacingError(S.of(context), e)),
       );
     }
   }
@@ -307,7 +308,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
       // 显示错误提示
       SnackBarUtil.showError(
         context,
-        S.of(context).saveFailedWithError(e.toString()),
+        S.of(context).saveFailedWithError(userFacingError(S.of(context), e)),
       );
     }
   }

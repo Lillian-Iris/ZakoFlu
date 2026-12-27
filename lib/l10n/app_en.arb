@@ -631,6 +631,11 @@
   "unknownError": "Unknown error",
   "networkError": "Network error",
   "timeout": "Request timeout",
+  "errorAuthRequired": "Your session has expired. Please sign in again.",
+  "errorServer": "The server could not process the request. Please try again later.",
+  "errorDataFormat": "The server returned unexpected data.",
+  "errorStorage": "Could not read or write a local file.",
+  "errorCancelled": "The operation was cancelled.",
 
   "playAll": "Play All",
   "download": "Download",

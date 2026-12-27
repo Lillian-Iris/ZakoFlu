@@ -14,6 +14,8 @@ import '../providers/player_lyric_style_provider.dart';
 import '../providers/settings_provider.dart';
 import '../screens/audio_player_screen.dart';
 import '../utils/local_file_url.dart';
+import '../utils/error_presentation.dart';
+import '../../l10n/app_localizations.dart';
 import 'privacy_blur_cover.dart';
 import 'volume_control.dart';
 import 'liquid_glass_layout.dart';
@@ -404,10 +406,7 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
                                       ).showSnackBar(
                                         SnackBar(
                                           content: Text(
-                                            e.toString().replaceAll(
-                                              'Exception: ',
-                                              '',
-                                            ),
+                                            userFacingError(S.of(context), e),
                                           ),
                                           duration: const Duration(seconds: 1),
                                         ),
@@ -470,10 +469,7 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
                                       ).showSnackBar(
                                         SnackBar(
                                           content: Text(
-                                            e.toString().replaceAll(
-                                              'Exception: ',
-                                              '',
-                                            ),
+                                            userFacingError(S.of(context), e),
                                           ),
                                           duration: const Duration(seconds: 1),
                                         ),

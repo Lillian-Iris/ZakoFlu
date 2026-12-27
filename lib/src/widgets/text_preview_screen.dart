@@ -18,6 +18,7 @@ import '../../l10n/app_localizations.dart';
 import 'scrollable_appbar.dart';
 import 'translation_toggle_button.dart';
 import 'responsive_dialog.dart';
+import '../utils/error_presentation.dart';
 
 /// 文本预览屏幕
 class TextPreviewScreen extends StatefulWidget {
@@ -623,7 +624,10 @@ class _TextPreviewScreenState extends State<TextPreviewScreen> {
         _isTranslating = false;
         _translationProgress = '';
       });
-      SnackBarUtil.showError(context, l10n.translationFailed(e.toString()));
+      SnackBarUtil.showError(
+        context,
+        l10n.translationFailed(userFacingError(l10n, e)),
+      );
     }
   }
 

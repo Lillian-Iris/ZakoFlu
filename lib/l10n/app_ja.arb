@@ -473,6 +473,11 @@
   "unknownError": "不明なエラー",
   "networkError": "ネットワークエラー",
   "timeout": "リクエストタイムアウト",
+  "errorAuthRequired": "ログインの有効期限が切れました。再度ログインしてください。",
+  "errorServer": "サーバーで処理に失敗しました。しばらくしてから再試行してください。",
+  "errorDataFormat": "サーバーから予期しないデータが返されました。",
+  "errorStorage": "ローカルファイルの読み書きに失敗しました。",
+  "errorCancelled": "操作がキャンセルされました。",
 
   "playAll": "すべて再生",
   "download": "ダウンロード",

@@ -1369,6 +1369,21 @@ class SJa extends S {
   String get timeout => 'リクエストタイムアウト';
 
   @override
+  String get errorAuthRequired => 'ログインの有効期限が切れました。再度ログインしてください。';
+
+  @override
+  String get errorServer => 'サーバーで処理に失敗しました。しばらくしてから再試行してください。';
+
+  @override
+  String get errorDataFormat => 'サーバーから予期しないデータが返されました。';
+
+  @override
+  String get errorStorage => 'ローカルファイルの読み書きに失敗しました。';
+
+  @override
+  String get errorCancelled => '操作がキャンセルされました。';
+
+  @override
   String get playAll => 'すべて再生';
 
   @override

@@ -34,6 +34,7 @@ import '../widgets/work_detail/work_detail_error_banner.dart';
 import '../widgets/work_detail/work_progress_action_button.dart';
 
 import '../widgets/image_gallery_screen.dart';
+import '../utils/error_presentation.dart';
 
 class WorkDetailScreen extends ConsumerStatefulWidget {
   final Work work;
@@ -165,7 +166,7 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
 
         SnackBarUtil.showError(
           context,
-          S.of(context).translationFailed(e.toString()),
+          S.of(context).translationFailed(userFacingError(S.of(context), e)),
           duration: const Duration(seconds: 2),
         );
       }
@@ -199,7 +200,9 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
       if (mounted) {
         SnackBarUtil.showError(
           context,
-          S.of(context).clearWorkTranslationFailed(e.toString()),
+          S
+              .of(context)
+              .clearWorkTranslationFailed(userFacingError(S.of(context), e)),
           duration: const Duration(seconds: 2),
         );
       }
@@ -298,7 +301,7 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
       if (mounted) {
         SnackBarUtil.showError(
           context,
-          S.of(context).openLinkFailed(e.toString()),
+          S.of(context).openLinkFailed(userFacingError(S.of(context), e)),
           duration: const Duration(seconds: 2),
         );
       }
@@ -349,7 +352,9 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
                       child: Text(
                         S
                             .of(context)
-                            .loadFileListFailed(snapshot.error.toString()),
+                            .loadFileListFailed(
+                              userFacingError(S.of(context), snapshot.error!),
+                            ),
                       ),
                     ),
                   ],
@@ -402,7 +407,9 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _errorMessage = S.of(context).loadFailedWithError(e.toString());
+          _errorMessage = S
+              .of(context)
+              .loadFailedWithError(userFacingError(S.of(context), e));
         });
       }
     }
@@ -442,12 +449,14 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _errorMessage = S.of(context).refreshFailed(e.toString());
+          _errorMessage = S
+              .of(context)
+              .refreshFailed(userFacingError(S.of(context), e));
         });
 
         SnackBarUtil.showError(
           context,
-          S.of(context).refreshFailed(e.toString()),
+          S.of(context).refreshFailed(userFacingError(S.of(context), e)),
           duration: const Duration(seconds: 2),
         );
       }

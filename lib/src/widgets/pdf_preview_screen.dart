@@ -11,6 +11,7 @@ import '../services/storage_service.dart';
 import '../utils/local_file_url.dart';
 import '../../l10n/app_localizations.dart';
 import 'scrollable_appbar.dart';
+import '../utils/error_presentation.dart';
 
 /// PDF预览屏幕
 class PdfPreviewScreen extends StatefulWidget {
@@ -163,7 +164,7 @@ class _PdfPreviewScreenState extends State<PdfPreviewScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = s.loadPdfFailed(e.toString());
+        _errorMessage = s.loadPdfFailed(userFacingError(s, e));
         _isLoading = false;
       });
     }
@@ -320,7 +321,9 @@ class _PdfPreviewScreenState extends State<PdfPreviewScreen> {
       },
       onError: (error) {
         setState(
-          () => _errorMessage = S.of(context).renderPdfFailed(error.toString()),
+          () => _errorMessage = S
+              .of(context)
+              .renderPdfFailed(userFacingError(S.of(context), error)),
         );
       },
     );

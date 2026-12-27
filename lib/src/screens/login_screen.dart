@@ -8,6 +8,7 @@ import '../services/kikoeru_api_service.dart';
 import '../utils/server_utils.dart';
 import '../utils/snackbar_util.dart';
 import '../utils/l10n_extensions.dart';
+import '../utils/error_presentation.dart';
 import '../../l10n/app_localizations.dart';
 import '../services/proxy_config.dart';
 import '../widgets/responsive_dialog.dart';
@@ -548,9 +549,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       }
 
       final statusCode = e is DioException ? e.response?.statusCode : null;
-      final message = e is DioException
-          ? (e.message ?? e.error?.toString() ?? 'Unknown error')
-          : e.toString();
+      final message = userFacingError(S.of(context), e);
 
       setState(() {
         _latencyResults[normalized] = _LatencyResult(

@@ -35,6 +35,7 @@ import 'text_preview_screen.dart';
 import 'pdf_preview_screen.dart';
 import 'video_open_failure_dialog.dart';
 import 'translation_toggle_button.dart';
+import '../utils/error_presentation.dart';
 
 final _log = LogService.instance;
 
@@ -218,7 +219,9 @@ class _FileExplorerWidgetState extends ConsumerState<FileExplorerWidget> {
       if (!_isCurrentLoad(generation)) return;
       setState(() {
         if (!preserveCurrentTree) {
-          _errorMessage = S.of(context).loadFilesFailed(e.toString());
+          _errorMessage = S
+              .of(context)
+              .loadFilesFailed(userFacingError(S.of(context), e));
         }
         _isLoading = false;
       });
@@ -383,7 +386,10 @@ class _FileExplorerWidgetState extends ConsumerState<FileExplorerWidget> {
         } catch (e) {
           _log.captureOutput('播放音频失败: $e');
           if (mounted) {
-            SnackBarUtil.showError(context, l10n.playbackFailed(e.toString()));
+            SnackBarUtil.showError(
+              context,
+              l10n.playbackFailed(userFacingError(l10n, e)),
+            );
           }
         }
     }
@@ -755,7 +761,7 @@ class _FileExplorerWidgetState extends ConsumerState<FileExplorerWidget> {
 
       SnackBarUtil.showError(
         context,
-        l10n.translationFailed(e.toString()),
+        l10n.translationFailed(userFacingError(l10n, e)),
         duration: const Duration(seconds: 3),
       );
     }

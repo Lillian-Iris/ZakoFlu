@@ -7,6 +7,7 @@ import '../../../l10n/app_localizations.dart';
 import '../responsive_dialog.dart';
 import '../settings_option_dialog.dart';
 import '../../utils/tag_localizer.dart';
+import '../../utils/error_presentation.dart';
 
 /// 添加标签对话框组件
 class AddTagDialog extends ConsumerStatefulWidget {
@@ -67,7 +68,9 @@ class _AddTagDialogState extends ConsumerState<AddTagDialog> {
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(S.of(context).loadTagsFailed(e.toString())),
+            content: Text(
+              S.of(context).loadTagsFailed(userFacingError(S.of(context), e)),
+            ),
             backgroundColor: Colors.red,
           ),
         );
@@ -135,7 +138,9 @@ class _AddTagDialogState extends ConsumerState<AddTagDialog> {
           _isSubmitting = false;
         });
 
-        String errorMessage = S.of(context).addTagFailed(e.toString());
+        String errorMessage = S
+            .of(context)
+            .addTagFailed(userFacingError(S.of(context), e));
 
         // 检查是否需要绑定邮箱
         if (e.toString().contains('Must bind email first') ||

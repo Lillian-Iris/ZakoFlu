@@ -6,6 +6,7 @@ import '../../l10n/app_localizations.dart';
 import '../utils/snackbar_util.dart';
 import '../utils/ui_tokens.dart';
 import '../widgets/settings_section.dart';
+import '../utils/error_presentation.dart';
 
 /// 权限管理页面（仅安卓平台）
 class PermissionsScreen extends StatefulWidget {
@@ -74,7 +75,9 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
       if (mounted) {
         SnackBarUtil.showError(
           context,
-          S.of(context).requestNotificationFailed(e.toString()),
+          S
+              .of(context)
+              .requestNotificationFailed(userFacingError(S.of(context), e)),
         );
       }
     }
@@ -104,7 +107,9 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
       if (mounted) {
         SnackBarUtil.showError(
           context,
-          S.of(context).requestBackgroundFailed(e.toString()),
+          S
+              .of(context)
+              .requestBackgroundFailed(userFacingError(S.of(context), e)),
         );
       }
     }

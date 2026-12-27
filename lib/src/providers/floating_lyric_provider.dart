@@ -102,10 +102,12 @@ class FloatingLyricEnabledNotifier extends StateNotifier<bool> {
     _closeSubscription = FloatingLyricService.instance.onClose.listen((
       _,
     ) async {
+      if (!mounted) return;
       if (state) {
         state = false;
         _stopBackgroundUpdate();
         final prefs = await SharedPreferences.getInstance();
+        if (!mounted) return;
         await prefs.setBool(_key, false);
       }
     });
@@ -113,11 +115,13 @@ class FloatingLyricEnabledNotifier extends StateNotifier<bool> {
 
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     state = prefs.getBool(_key) ?? false;
 
     // 如果已启用，尝试显示悬浮窗
     if (state) {
       final shown = await _showFloatingLyric();
+      if (!mounted) return;
       if (!shown) {
         state = false;
         await prefs.setBool(_key, false);
@@ -131,8 +135,10 @@ class FloatingLyricEnabledNotifier extends StateNotifier<bool> {
     // 如果要启用悬浮窗，先检查权限
     if (newValue) {
       final hasPermission = await FloatingLyricService.instance.hasPermission();
+      if (!mounted) return;
       if (!hasPermission) {
         final granted = await FloatingLyricService.instance.requestPermission();
+        if (!mounted) return;
         if (!granted) {
           _log.captureOutput('[FloatingLyric] 用户未授予悬浮窗权限');
           return;
@@ -141,6 +147,7 @@ class FloatingLyricEnabledNotifier extends StateNotifier<bool> {
 
       // 显示悬浮窗
       final shown = await _showFloatingLyric();
+      if (!mounted) return;
       if (!shown) return;
     } else {
       // 停止后台更新
@@ -171,7 +178,9 @@ class FloatingLyricEnabledNotifier extends StateNotifier<bool> {
 
     // 保存状态
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     await prefs.setBool(_key, newValue);
+    if (!mounted) return;
     state = newValue;
   }
 
@@ -193,6 +202,7 @@ class FloatingLyricEnabledNotifier extends StateNotifier<bool> {
       '♪ - ♪',
       style: styleMap,
     );
+    if (!mounted) return false;
     if (!shown) {
       _log.captureOutput('[FloatingLyric] 悬浮窗启动失败');
       return false;
@@ -201,6 +211,7 @@ class FloatingLyricEnabledNotifier extends StateNotifier<bool> {
     // Linux 桌面需要给予窗口一点初始化时间，避免立即发送消息导致 CHANNEL_UNREGISTERED
     if (Platform.isLinux) {
       await Future.delayed(const Duration(milliseconds: 500));
+      if (!mounted) return false;
     }
 
     // 再次应用样式。
@@ -213,6 +224,7 @@ class FloatingLyricEnabledNotifier extends StateNotifier<bool> {
     if (Platform.isAndroid || Platform.isLinux) {
       final touchEnabled = ref.read(floatingLyricTouchEnabledProvider);
       await FloatingLyricService.instance.setTouchEnabled(touchEnabled);
+      if (!mounted) return false;
     }
 
     // 启动后台更新

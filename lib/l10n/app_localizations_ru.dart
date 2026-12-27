@@ -1407,6 +1407,23 @@ class SRu extends S {
   String get timeout => 'Время ожидания истекло';
 
   @override
+  String get errorAuthRequired => 'Сессия истекла. Войдите снова.';
+
+  @override
+  String get errorServer =>
+      'Сервер не смог обработать запрос. Повторите попытку позже.';
+
+  @override
+  String get errorDataFormat => 'Сервер вернул неожиданные данные.';
+
+  @override
+  String get errorStorage =>
+      'Не удалось прочитать или записать локальный файл.';
+
+  @override
+  String get errorCancelled => 'Операция отменена.';
+
+  @override
   String get playAll => 'Воспроизвести всё';
 
   @override

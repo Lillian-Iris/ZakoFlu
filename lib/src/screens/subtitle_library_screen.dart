@@ -28,6 +28,7 @@ import '../widgets/floating_feed_toolbar.dart';
 import '../widgets/settings_option_dialog.dart';
 import '../widgets/radio_option_group.dart';
 import '../utils/subtitle_library_messages.dart';
+import '../utils/error_presentation.dart';
 
 /// 字幕库界面
 class SubtitleLibraryScreen extends ConsumerStatefulWidget {
@@ -559,7 +560,9 @@ class _SubtitleLibraryScreenState extends ConsumerState<SubtitleLibraryScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(S.of(context).previewFailed(e.toString())),
+          content: Text(
+            S.of(context).previewFailed(userFacingError(S.of(context), e)),
+          ),
           backgroundColor: Colors.red,
         ),
       );
@@ -573,7 +576,9 @@ class _SubtitleLibraryScreenState extends ConsumerState<SubtitleLibraryScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(S.of(context).openFailed(e.toString())),
+          content: Text(
+            S.of(context).openFailed(userFacingError(S.of(context), e)),
+          ),
           backgroundColor: Colors.red,
         ),
       );

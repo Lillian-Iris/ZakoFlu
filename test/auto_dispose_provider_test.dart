@@ -2,8 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kikoeru_flutter/src/providers/auth_provider.dart';
 import 'package:kikoeru_flutter/src/providers/playlist_detail_provider.dart';
-import 'package:kikoeru_flutter/src/services/kikoeru_api_service.dart'
-    hide kikoeruApiServiceProvider;
+import 'package:kikoeru_flutter/src/services/kikoeru_api_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

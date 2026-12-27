@@ -25,6 +25,7 @@ import '../widgets/privacy_blur_cover.dart';
 import '../widgets/virtualized_sliver_collection.dart';
 import '../widgets/floating_feed_toolbar.dart';
 import '../widgets/confirmation_dialog.dart';
+import '../utils/error_presentation.dart';
 
 final _log = LogService.instance;
 
@@ -167,7 +168,9 @@ class _LocalDownloadsScreenState extends ConsumerState<LocalDownloadsScreen>
       if (mounted) {
         _showSnackBarSafe(
           SnackBar(
-            content: Text(S.of(context).openFolderFailed(e.toString())),
+            content: Text(
+              S.of(context).openFolderFailed(userFacingError(S.of(context), e)),
+            ),
             duration: const Duration(seconds: 3),
           ),
         );
@@ -249,7 +252,11 @@ class _LocalDownloadsScreenState extends ConsumerState<LocalDownloadsScreen>
             // 显示错误消息
             _showSnackBarSafe(
               SnackBar(
-                content: Text(S.of(context).refreshFailed(e.toString())),
+                content: Text(
+                  S
+                      .of(context)
+                      .refreshFailed(userFacingError(S.of(context), e)),
+                ),
                 duration: const Duration(seconds: 3),
               ),
             );
@@ -294,7 +301,7 @@ class _LocalDownloadsScreenState extends ConsumerState<LocalDownloadsScreen>
             await DownloadService.instance.deleteTask(task.id);
             successCount++;
           } catch (e) {
-            errorMessage ??= l10n.partialDeleteFailed(e.toString());
+            errorMessage ??= l10n.partialDeleteFailed(userFacingError(l10n, e));
             _log.captureOutput('[LocalDownloads] 删除任务 ${task.id} 失败: $e');
           }
         }
@@ -331,7 +338,11 @@ class _LocalDownloadsScreenState extends ConsumerState<LocalDownloadsScreen>
         Future.microtask(() {
           if (mounted) {
             _showSnackBarSafe(
-              SnackBar(content: Text(l10n.deleteFailedWithError(e.toString()))),
+              SnackBar(
+                content: Text(
+                  l10n.deleteFailedWithError(userFacingError(l10n, e)),
+                ),
+              ),
             );
           }
         });
@@ -492,7 +503,11 @@ class _LocalDownloadsScreenState extends ConsumerState<LocalDownloadsScreen>
       if (mounted) {
         _showSnackBarSafe(
           SnackBar(
-            content: Text(S.of(context).openWorkDetailFailed(e.toString())),
+            content: Text(
+              S
+                  .of(context)
+                  .openWorkDetailFailed(userFacingError(S.of(context), e)),
+            ),
             duration: const Duration(seconds: 2),
           ),
         );

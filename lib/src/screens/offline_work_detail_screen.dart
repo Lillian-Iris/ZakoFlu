@@ -32,6 +32,7 @@ import '../widgets/work_detail/work_extra_sections.dart';
 import '../widgets/work_detail/work_cover_frame.dart';
 import '../widgets/work_detail/work_detail_responsive_layout.dart';
 import '../widgets/transcode_dialogs.dart';
+import '../utils/error_presentation.dart';
 
 /// 离线作品详情页 - 使用下载时保存的元数据展示作品信息
 /// 不依赖网络请求，完全离线可用
@@ -105,7 +106,7 @@ class _OfflineWorkDetailScreenState
 
         SnackBarUtil.showError(
           context,
-          S.of(context).translationFailed(e.toString()),
+          S.of(context).translationFailed(userFacingError(S.of(context), e)),
         );
       }
     }
@@ -191,7 +192,10 @@ class _OfflineWorkDetailScreenState
     } catch (e) {
       if (!mounted) return;
       if (packing) Navigator.of(context).pop();
-      SnackBarUtil.showError(context, l10n.exportFailed(e.toString()));
+      SnackBarUtil.showError(
+        context,
+        l10n.exportFailed(userFacingError(l10n, e)),
+      );
     }
   }
 

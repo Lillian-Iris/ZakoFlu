@@ -48,7 +48,7 @@ class _FakeApiService extends KikoeruApiService {
     loginHosts.add(host);
     if (username == "slow") return pending!.future;
     if (host != _hostA) {
-      throw KikoeruApiException('Login failed', 'HTTP 401');
+      throw const KikoeruApiException('Login failed', 'HTTP 401');
     }
     return {
       'token': _tokenA,
@@ -63,7 +63,7 @@ class _FakeApiService extends KikoeruApiService {
     String host,
   ) async {
     registerHosts.add(host);
-    throw KikoeruApiException('Registration failed', 'HTTP 403');
+    throw const KikoeruApiException('Registration failed', 'HTTP 403');
   }
 
   @override

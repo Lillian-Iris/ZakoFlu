@@ -2646,6 +2646,36 @@ abstract class S {
   /// **'Request timeout'**
   String get timeout;
 
+  /// No description provided for @errorAuthRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has expired. Please sign in again.'**
+  String get errorAuthRequired;
+
+  /// No description provided for @errorServer.
+  ///
+  /// In en, this message translates to:
+  /// **'The server could not process the request. Please try again later.'**
+  String get errorServer;
+
+  /// No description provided for @errorDataFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'The server returned unexpected data.'**
+  String get errorDataFormat;
+
+  /// No description provided for @errorStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read or write a local file.'**
+  String get errorStorage;
+
+  /// No description provided for @errorCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'The operation was cancelled.'**
+  String get errorCancelled;
+
   /// No description provided for @playAll.
   ///
   /// In en, this message translates to:

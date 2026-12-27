@@ -1,13 +1,15 @@
 import 'package:dio/dio.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:convert';
+import '../models/api_exception.dart';
 import '../models/work.dart';
 import '../utils/server_utils.dart';
 import '../services/storage_service.dart';
 import 'cache_service.dart';
 import 'log_service.dart';
+
+export '../models/api_exception.dart';
 
 final _log = LogService.instance;
 
@@ -1629,7 +1631,7 @@ class KikoeruApiService {
         final errorData = e.response?.data;
         if (errorData is Map &&
             errorData['error'] == 'vote.mustBindEmailFirst') {
-          throw KikoeruApiException(
+          throw const KikoeruApiException(
             'Must bind email first',
             'vote.mustBindEmailFirst',
           );
@@ -1935,19 +1937,4 @@ class KikoeruApiService {
   void dispose() {
     _dio.close();
   }
-}
-
-// Provider
-final kikoeruApiServiceProvider = Provider<KikoeruApiService>((ref) {
-  return KikoeruApiService();
-});
-
-class KikoeruApiException implements Exception {
-  final String message;
-  final dynamic originalError;
-
-  KikoeruApiException(this.message, this.originalError);
-
-  @override
-  String toString() => 'KikoeruApiException: $message';
 }

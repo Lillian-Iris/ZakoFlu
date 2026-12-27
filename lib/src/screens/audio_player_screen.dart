@@ -20,6 +20,7 @@ import '../widgets/work_bookmark_manager.dart';
 import '../widgets/confirmation_dialog.dart';
 import 'work_detail_screen.dart';
 import '../../l10n/app_localizations.dart';
+import '../utils/error_presentation.dart';
 
 /// 音频播放器主屏幕
 class AudioPlayerScreen extends ConsumerStatefulWidget {
@@ -458,7 +459,11 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
           },
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (error, stack) => Center(
-            child: Text(S.of(context).errorWithMessage(error.toString())),
+            child: Text(
+              S
+                  .of(context)
+                  .errorWithMessage(userFacingError(S.of(context), error)),
+            ),
           ),
         ),
         if (_showLyricHint) _buildLyricHintBanner(),
@@ -687,8 +692,11 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
         );
       },
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (error, stack) =>
-          Center(child: Text(S.of(context).errorWithMessage(error.toString()))),
+      error: (error, stack) => Center(
+        child: Text(
+          S.of(context).errorWithMessage(userFacingError(S.of(context), error)),
+        ),
+      ),
     );
     return _buildTrackLoadingState(
       context: context,
@@ -1067,7 +1075,11 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(S.of(context).loadFailedWithError(e.toString())),
+            content: Text(
+              S
+                  .of(context)
+                  .loadFailedWithError(userFacingError(S.of(context), e)),
+            ),
           ),
         );
       }

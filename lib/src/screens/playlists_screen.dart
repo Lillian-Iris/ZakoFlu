@@ -12,6 +12,7 @@ import '../models/playlist.dart' show PlaylistPrivacy;
 import '../widgets/responsive_dialog.dart';
 import '../widgets/settings_option_dialog.dart';
 import 'playlist_detail_screen.dart';
+import '../utils/error_presentation.dart';
 
 class PlaylistsScreen extends ConsumerStatefulWidget {
   const PlaylistsScreen({super.key, this.topInset = 0});
@@ -332,11 +333,7 @@ class _PlaylistsScreenState extends ConsumerState<PlaylistsScreen>
       } else {
         errorMessage = S
             .of(context)
-            .addFailedWithError(
-              errorString.length > 50
-                  ? '${errorString.substring(0, 50)}...'
-                  : errorString,
-            );
+            .addFailedWithError(userFacingError(S.of(context), e));
       }
 
       // 显示错误提示
@@ -409,7 +406,11 @@ class _PlaylistsScreenState extends ConsumerState<PlaylistsScreen>
       // 显示错误提示
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(S.of(context).createFailedWithError(e.toString())),
+          content: Text(
+            S
+                .of(context)
+                .createFailedWithError(userFacingError(S.of(context), e)),
+          ),
           behavior: SnackBarBehavior.floating,
           backgroundColor: Theme.of(context).colorScheme.error,
         ),

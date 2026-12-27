@@ -7,8 +7,7 @@ import 'package:kikoeru_flutter/src/providers/settings_provider.dart';
 import 'package:kikoeru_flutter/src/providers/subtitle_library_provider.dart';
 import 'package:kikoeru_flutter/src/providers/works_provider.dart';
 import 'package:kikoeru_flutter/src/screens/works_screen.dart';
-import 'package:kikoeru_flutter/src/services/kikoeru_api_service.dart'
-    hide kikoeruApiServiceProvider;
+import 'package:kikoeru_flutter/src/services/kikoeru_api_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Serves one full page per feed mode, with distinct work IDs per mode.

@@ -42,6 +42,7 @@ import 'transcode_dialogs.dart';
 import 'video_open_failure_dialog.dart';
 import 'translation_toggle_button.dart';
 import '../../l10n/app_localizations.dart';
+import '../utils/error_presentation.dart';
 
 final _log = LogService.instance;
 
@@ -206,7 +207,9 @@ class _OfflineFileExplorerWidgetState
       if (!_isCurrentLoad(generation)) return;
       setState(() {
         _isLoading = false;
-        _errorMessage = S.of(context).loadFilesFailed(e.toString());
+        _errorMessage = S
+            .of(context)
+            .loadFilesFailed(userFacingError(S.of(context), e));
       });
     }
   }
@@ -371,7 +374,10 @@ class _OfflineFileExplorerWidgetState
       _log.captureOutput('[OfflineFileExplorer] 播放异常: title="$title", $e');
       _log.captureOutput(st.toString());
       if (!mounted) return;
-      SnackBarUtil.showError(context, l10n.playbackFailed(e.toString()));
+      SnackBarUtil.showError(
+        context,
+        l10n.playbackFailed(userFacingError(l10n, e)),
+      );
     }
   }
 
@@ -882,7 +888,7 @@ class _OfflineFileExplorerWidgetState
       if (mounted) {
         SnackBarUtil.showError(
           context,
-          l10n.deleteFailedWithError(e.toString()),
+          l10n.deleteFailedWithError(userFacingError(l10n, e)),
         );
       }
     }

@@ -7,6 +7,7 @@ import '../../providers/settings_provider.dart';
 import '../../../l10n/app_localizations.dart';
 import '../responsive_dialog.dart';
 import '../../utils/tag_localizer.dart';
+import '../../utils/error_presentation.dart';
 
 /// 标签投票对话框组件
 class TagVoteDialog extends ConsumerStatefulWidget {
@@ -114,7 +115,11 @@ class _TagVoteDialogState extends ConsumerState<TagVoteDialog> {
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(S.of(context).voteFailedWithError(e.toString())),
+            content: Text(
+              S
+                  .of(context)
+                  .voteFailedWithError(userFacingError(S.of(context), e)),
+            ),
             backgroundColor: Colors.red,
             duration: const Duration(seconds: 2),
             behavior: SnackBarBehavior.floating,

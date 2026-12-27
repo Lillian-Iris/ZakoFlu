@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../services/log_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../utils/snackbar_util.dart';
+import '../utils/error_presentation.dart';
 
 class LogScreen extends StatefulWidget {
   const LogScreen({super.key});
@@ -122,7 +123,7 @@ class _LogScreenState extends State<LogScreen> {
       SnackBarUtil.showSuccess(context, l10n.logExported(result));
     } catch (e) {
       if (!mounted) return;
-      SnackBarUtil.showError(context, e.toString());
+      SnackBarUtil.showError(context, userFacingError(l10n, e));
     }
   }
 

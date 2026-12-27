@@ -34,6 +34,7 @@ import '../widgets/radio_option_group.dart';
 import '../widgets/settings_option_dialog.dart';
 import '../widgets/confirmation_dialog.dart';
 import '../widgets/translation_toggle_button.dart';
+import '../utils/error_presentation.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -267,7 +268,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               if (!context.mounted) return;
               SnackBarUtil.showError(
                 context,
-                l10n.operationFailedWithError(e.toString()),
+                l10n.operationFailedWithError(userFacingError(l10n, e)),
               );
             }
           },
@@ -618,7 +619,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       navigator.pop(); // 关闭加载指示器
       _showSnackBar(
         SnackBar(
-          content: Text(l10n.clearCacheFailedWithError(e.toString())),
+          content: Text(
+            l10n.clearCacheFailedWithError(userFacingError(l10n, e)),
+          ),
           backgroundColor: Colors.red,
         ),
       );
@@ -1063,7 +1066,9 @@ class _TranslationCacheLimitSectionState
       setState(() => _limitMB = previousLimit);
       SnackBarUtil.showError(
         context,
-        S.of(context).operationFailedWithError(e.toString()),
+        S
+            .of(context)
+            .operationFailedWithError(userFacingError(S.of(context), e)),
       );
     }
   }

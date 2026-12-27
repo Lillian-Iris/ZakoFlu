@@ -8,8 +8,7 @@ import 'package:kikoeru_flutter/src/providers/my_reviews_provider.dart';
 import 'package:kikoeru_flutter/src/providers/search_result_provider.dart';
 import 'package:kikoeru_flutter/src/providers/subtitle_library_provider.dart';
 import 'package:kikoeru_flutter/src/providers/works_provider.dart';
-import 'package:kikoeru_flutter/src/services/kikoeru_api_service.dart'
-    hide kikoeruApiServiceProvider;
+import 'package:kikoeru_flutter/src/services/kikoeru_api_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The default page size (`PageSizeNotifier.defaultSize`).

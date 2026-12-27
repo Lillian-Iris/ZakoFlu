@@ -10,6 +10,7 @@ import '../utils/snackbar_util.dart';
 import '../utils/playlist_display_name.dart';
 import '../../l10n/app_localizations.dart';
 import 'responsive_dialog.dart';
+import '../utils/error_presentation.dart';
 
 /// 添加作品到播放列表的对话框
 class AddToPlaylistDialog extends ConsumerStatefulWidget {
@@ -99,9 +100,10 @@ class _AddToPlaylistDialogState extends ConsumerState<AddToPlaylistDialog> {
       }
     } catch (e) {
       if (mounted) {
+        final errorText = userFacingError(S.of(context), e);
         setState(() {
           _isLoadingPlaylists = false;
-          _loadError = e.toString();
+          _loadError = errorText;
         });
       }
     }
@@ -206,7 +208,7 @@ class _AddToPlaylistDialogState extends ConsumerState<AddToPlaylistDialog> {
       if (mounted) {
         SnackBarUtil.showError(
           context,
-          S.of(context).addFailedWithError(e.toString()),
+          S.of(context).addFailedWithError(userFacingError(S.of(context), e)),
         );
       }
     } finally {
@@ -254,7 +256,9 @@ class _AddToPlaylistDialogState extends ConsumerState<AddToPlaylistDialog> {
       if (mounted) {
         SnackBarUtil.showError(
           context,
-          S.of(context).removeFailedWithError(e.toString()),
+          S
+              .of(context)
+              .removeFailedWithError(userFacingError(S.of(context), e)),
         );
       }
     } finally {

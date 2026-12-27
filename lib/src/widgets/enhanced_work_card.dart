@@ -17,6 +17,7 @@ import 'va_chip.dart';
 import 'age_rating_chip.dart';
 import 'work_bookmark_manager.dart';
 import 'privacy_blur_cover.dart';
+import '../utils/error_presentation.dart';
 
 class EnhancedWorkCard extends ConsumerStatefulWidget {
   final Work work;
@@ -73,7 +74,7 @@ class _EnhancedWorkCardState extends ConsumerState<EnhancedWorkCard> {
       setState(() => _loadingProgress = false);
       SnackBarUtil.showError(
         context,
-        S.of(context).getStatusFailed(e.toString()),
+        S.of(context).getStatusFailed(userFacingError(S.of(context), e)),
       );
     }
   }

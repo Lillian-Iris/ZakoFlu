@@ -12,6 +12,7 @@ import '../services/storage_service.dart';
 import '../../l10n/app_localizations.dart';
 import 'cached_image_widget.dart';
 import 'confirmation_dialog.dart';
+import '../utils/error_presentation.dart';
 
 /// 图片画廊屏幕，支持查看、缩放、保存图片
 class ImageGalleryScreen extends StatefulWidget {
@@ -136,7 +137,10 @@ class _ImageGalleryScreenState extends State<ImageGalleryScreen> {
       }
     } catch (e) {
       if (mounted) {
-        SnackBarUtil.showError(context, l10n.saveFailedWithError(e.toString()));
+        SnackBarUtil.showError(
+          context,
+          l10n.saveFailedWithError(userFacingError(l10n, e)),
+        );
       }
     } finally {
       if (mounted) {

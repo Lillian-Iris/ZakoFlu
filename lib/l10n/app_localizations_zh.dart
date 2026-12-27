@@ -1362,6 +1362,21 @@ class SZh extends S {
   String get timeout => '请求超时';
 
   @override
+  String get errorAuthRequired => '登录状态已失效，请重新登录';
+
+  @override
+  String get errorServer => '服务器处理失败，请稍后重试';
+
+  @override
+  String get errorDataFormat => '服务器返回的数据异常';
+
+  @override
+  String get errorStorage => '本地文件读写失败';
+
+  @override
+  String get errorCancelled => '操作已取消';
+
+  @override
   String get playAll => '播放全部';
 
   @override
@@ -5213,6 +5228,21 @@ class SZhHant extends SZh {
 
   @override
   String get timeout => '請求逾時';
+
+  @override
+  String get errorAuthRequired => '登入狀態已失效，請重新登入';
+
+  @override
+  String get errorServer => '伺服器處理失敗，請稍後重試';
+
+  @override
+  String get errorDataFormat => '伺服器回傳的資料異常';
+
+  @override
+  String get errorStorage => '本機檔案讀寫失敗';
+
+  @override
+  String get errorCancelled => '操作已取消';
 
   @override
   String get playAll => '播放全部';

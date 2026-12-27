@@ -473,6 +473,11 @@
   "unknownError": "未知錯誤",
   "networkError": "網路錯誤",
   "timeout": "請求逾時",
+  "errorAuthRequired": "登入狀態已失效，請重新登入",
+  "errorServer": "伺服器處理失敗，請稍後重試",
+  "errorDataFormat": "伺服器回傳的資料異常",
+  "errorStorage": "本機檔案讀寫失敗",
+  "errorCancelled": "操作已取消",
 
   "playAll": "播放全部",
   "download": "下載",

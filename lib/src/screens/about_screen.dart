@@ -10,6 +10,7 @@ import '../utils/ui_tokens.dart';
 import '../widgets/scrollable_appbar.dart';
 import '../widgets/settings_section.dart';
 import '../../l10n/app_localizations.dart';
+import '../utils/error_presentation.dart';
 
 class AboutScreen extends ConsumerStatefulWidget {
   const AboutScreen({super.key});
@@ -288,7 +289,11 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(S.of(context).openLinkFailed(error.toString()))),
+        SnackBar(
+          content: Text(
+            S.of(context).openLinkFailed(userFacingError(S.of(context), error)),
+          ),
+        ),
       );
     }
   }

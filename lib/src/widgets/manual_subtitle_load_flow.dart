@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 import '../utils/snackbar_util.dart';
 import 'load_subtitle_confirmation_dialog.dart';
+import '../utils/error_presentation.dart';
 
 typedef ManualSubtitleLoadAction =
     Future<void> Function(dynamic file, {required int workId});
@@ -62,7 +63,7 @@ Future<void> runManualSubtitleLoadFlow(
     SnackBarUtil.hide(context);
     SnackBarUtil.showError(
       context,
-      l10n.subtitleLoadFailed(e.toString()),
+      l10n.subtitleLoadFailed(userFacingError(l10n, e)),
       duration: errorDuration,
     );
   }

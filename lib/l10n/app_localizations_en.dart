@@ -1404,6 +1404,23 @@ class SEn extends S {
   String get timeout => 'Request timeout';
 
   @override
+  String get errorAuthRequired =>
+      'Your session has expired. Please sign in again.';
+
+  @override
+  String get errorServer =>
+      'The server could not process the request. Please try again later.';
+
+  @override
+  String get errorDataFormat => 'The server returned unexpected data.';
+
+  @override
+  String get errorStorage => 'Could not read or write a local file.';
+
+  @override
+  String get errorCancelled => 'The operation was cancelled.';
+
+  @override
   String get playAll => 'Play All';
 
   @override

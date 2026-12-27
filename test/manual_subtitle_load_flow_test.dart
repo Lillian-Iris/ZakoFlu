@@ -146,9 +146,6 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 750));
 
-    expect(
-      find.text('Subtitle load failed: Bad state: bad subtitle'),
-      findsOneWidget,
-    );
+    expect(find.text('Subtitle load failed: Unknown error'), findsOneWidget);
   });
 }

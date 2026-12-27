@@ -23,6 +23,7 @@ import '../../l10n/app_localizations.dart';
 import 'privacy_blur_cover.dart';
 import 'age_rating_chip.dart';
 import 'confirmation_dialog.dart';
+import '../utils/error_presentation.dart';
 
 final _log = LogService.instance;
 
@@ -334,7 +335,9 @@ class HistoryWorkCard extends ConsumerWidget {
           _log.captureOutput('Failed to resume playback: $e');
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(l10n.playbackFailed(e.toString()))),
+              SnackBar(
+                content: Text(l10n.playbackFailed(userFacingError(l10n, e))),
+              ),
             );
           }
         }
@@ -486,7 +489,9 @@ class HistoryWorkCard extends ConsumerWidget {
         _log.captureOutput('Failed to resume playback: $e');
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(l10n.playbackFailed(e.toString()))),
+            SnackBar(
+              content: Text(l10n.playbackFailed(userFacingError(l10n, e))),
+            ),
           );
         }
       }

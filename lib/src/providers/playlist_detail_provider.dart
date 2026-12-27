@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/playlist.dart';
 import '../models/work.dart';
-import '../services/kikoeru_api_service.dart' hide kikoeruApiServiceProvider;
+import '../services/kikoeru_api_service.dart';
 import 'auth_provider.dart' show kikoeruApiServiceProvider;
 import 'settings_provider.dart';
 import '../utils/paged_collection.dart';

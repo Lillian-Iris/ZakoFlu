@@ -6,6 +6,7 @@ import '../providers/my_reviews_provider.dart';
 import '../utils/snackbar_util.dart';
 import '../../l10n/app_localizations.dart';
 import 'review_progress_dialog.dart';
+import '../utils/error_presentation.dart';
 
 /// 作品标记管理器 - 封装标记状态的逻辑和UI
 /// 可被多个页面复用，确保状态和刷新机制一致
@@ -88,7 +89,7 @@ class WorkBookmarkManager {
       if (context.mounted) {
         SnackBarUtil.showError(
           context,
-          s.operationFailedWithError(e.toString()),
+          s.operationFailedWithError(userFacingError(s, e)),
         );
       }
     }

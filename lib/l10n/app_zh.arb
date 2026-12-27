@@ -473,6 +473,11 @@
   "unknownError": "未知错误",
   "networkError": "网络错误",
   "timeout": "请求超时",
+  "errorAuthRequired": "登录状态已失效，请重新登录",
+  "errorServer": "服务器处理失败，请稍后重试",
+  "errorDataFormat": "服务器返回的数据异常",
+  "errorStorage": "本地文件读写失败",
+  "errorCancelled": "操作已取消",
 
   "playAll": "播放全部",
   "download": "下载",
