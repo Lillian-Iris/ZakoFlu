@@ -2154,6 +2154,24 @@ abstract class S {
   /// **'Keep the screen on during playback'**
   String get keepScreenAwakeDesc;
 
+  /// No description provided for @channelSwap.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap Left / Right Channels'**
+  String get channelSwap;
+
+  /// No description provided for @channelSwapDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap left and right audio channels during playback (Android only)'**
+  String get channelSwapDesc;
+
+  /// No description provided for @channelSwapPassthroughDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel swap is unavailable while passthrough is on'**
+  String get channelSwapPassthroughDisabled;
+
   /// No description provided for @audioHaptics.
   ///
   /// In en, this message translates to:

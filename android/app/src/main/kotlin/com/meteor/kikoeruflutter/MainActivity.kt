@@ -3,6 +3,7 @@ package com.meteor.kikoeruflutter
 import android.content.Intent
 import android.view.WindowManager
 import com.ryanheise.audioservice.AudioServiceActivity
+import com.ryanheise.just_audio.AudioPlayer
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.net.InetSocketAddress
@@ -18,6 +19,8 @@ class MainActivity : AudioServiceActivity() {
     private val systemProxyChannelName = "com.meteor.kikoeruflutter/system_proxy"
     private val downloadForegroundChannelName =
         "com.meteor.kikoeruflutter/download_foreground"
+    private val channelSwapChannelName =
+        "com.meteor.kikoeruflutter/channel_swap"
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -86,6 +89,20 @@ class MainActivity : AudioServiceActivity() {
                 }
                 "stop" -> {
                     DownloadForegroundService.stop(this)
+                    result.success(true)
+                }
+                else -> result.notImplemented()
+            }
+        }
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            channelSwapChannelName
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "setEnabled" -> {
+                    val enabled = call.argument<Boolean>("enabled") ?: false
+                    AudioPlayer.setChannelSwapEnabled(enabled)
                     result.success(true)
                 }
                 else -> result.notImplemented()

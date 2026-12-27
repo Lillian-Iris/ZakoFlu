@@ -1110,6 +1110,15 @@ class SJa extends S {
   String get keepScreenAwakeDesc => '再生中は画面を点灯';
 
   @override
+  String get channelSwap => '左右チャンネル入れ替え';
+
+  @override
+  String get channelSwapDesc => '再生時に左右の音声チャンネルを入れ替えます（Android のみ）';
+
+  @override
+  String get channelSwapPassthroughDisabled => 'パススルー中はチャンネル入れ替えを使用できません';
+
+  @override
   String get audioHaptics => 'オーディオ触覚フィードバック(Beta)';
 
   @override

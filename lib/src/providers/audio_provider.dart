@@ -148,6 +148,12 @@ class AudioPlayerController extends StateNotifier<AudioPlayerState> {
       }
     });
 
+    _ref.listen<bool>(channelSwapProvider, (previous, next) {
+      if (previous != next) {
+        _service.updateChannelSwap(next);
+      }
+    });
+
     // 监听下一首预加载设置变化
     _ref.listen<PreloadNextSettings>(preloadNextSettingsProvider, (
       previous,
@@ -194,6 +200,7 @@ class AudioPlayerController extends StateNotifier<AudioPlayerState> {
     await _service.updateAudioGain(
       _ref.read(audioGainSettingsProvider).decibels,
     );
+    await _service.updateChannelSwap(_ref.read(channelSwapProvider));
 
     // 初始化时应用当前的下一首预加载阈值
     final preloadSettings = _ref.read(preloadNextSettingsProvider);

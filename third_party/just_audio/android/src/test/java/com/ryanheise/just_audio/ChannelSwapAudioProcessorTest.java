@@ -1,0 +1,71 @@
+package com.ryanheise.just_audio;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
+import androidx.media3.common.C;
+import androidx.media3.common.audio.AudioProcessor;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import org.junit.After;
+import org.junit.Test;
+
+public class ChannelSwapAudioProcessorTest {
+    @After
+    public void tearDown() {
+        ChannelSwapAudioProcessor.setEnabled(false);
+    }
+
+    @Test
+    public void swapsStereo16BitSamplesWhenEnabled() throws Exception {
+        ChannelSwapAudioProcessor processor = new ChannelSwapAudioProcessor();
+        processor.configure(
+                new AudioProcessor.AudioFormat(
+                        44100, 2, C.ENCODING_PCM_16BIT));
+        processor.flush();
+        ChannelSwapAudioProcessor.setEnabled(true);
+
+        ByteBuffer input = ByteBuffer.allocateDirect(8).order(ByteOrder.nativeOrder());
+        input.putShort((short) 1);
+        input.putShort((short) 2);
+        input.putShort((short) 3);
+        input.putShort((short) 4);
+        input.flip();
+
+        processor.queueInput(input);
+        ByteBuffer output = processor.getOutput();
+        assertEquals(2, output.getShort());
+        assertEquals(1, output.getShort());
+        assertEquals(4, output.getShort());
+        assertEquals(3, output.getShort());
+    }
+
+    @Test
+    public void leavesStereo16BitSamplesUntouchedWhenDisabled() throws Exception {
+        ChannelSwapAudioProcessor processor = new ChannelSwapAudioProcessor();
+        processor.configure(
+                new AudioProcessor.AudioFormat(
+                        44100, 2, C.ENCODING_PCM_16BIT));
+        processor.flush();
+        ChannelSwapAudioProcessor.setEnabled(false);
+
+        ByteBuffer input = ByteBuffer.allocateDirect(4).order(ByteOrder.nativeOrder());
+        input.putShort((short) 7);
+        input.putShort((short) 9);
+        input.flip();
+
+        processor.queueInput(input);
+        ByteBuffer output = processor.getOutput();
+        assertEquals(7, output.getShort());
+        assertEquals(9, output.getShort());
+    }
+
+    @Test
+    public void bypassesMonoInput() throws Exception {
+        ChannelSwapAudioProcessor processor = new ChannelSwapAudioProcessor();
+        AudioProcessor.AudioFormat format =
+                new AudioProcessor.AudioFormat(44100, 1, C.ENCODING_PCM_16BIT);
+        processor.configure(format);
+        assertTrue(!processor.isActive());
+    }
+}

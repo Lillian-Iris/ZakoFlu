@@ -12,6 +12,7 @@ import '../models/audio_track.dart';
 import '../models/playback_repeat_mode.dart';
 import '../models/audio_gain_settings.dart';
 import 'cache_service.dart';
+import 'channel_swap_service.dart';
 import 'floating_lyric_service.dart';
 import 'caching_stream_audio_source.dart';
 import 'audio_haptics_service.dart';
@@ -1113,6 +1114,10 @@ class AudioPlayerService {
   Future<void> updateAudioGain(double decibels) async {
     _audioGainDecibels = AudioGainSettings.normalize(decibels);
     await _applyOutputLevel();
+  }
+
+  Future<void> updateChannelSwap(bool enabled) async {
+    await ChannelSwapService.instance.setEnabled(enabled);
   }
 
   Future<void> _applyOutputLevel() async {

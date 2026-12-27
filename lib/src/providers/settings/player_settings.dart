@@ -6,6 +6,7 @@ import '../../models/audio_format.dart';
 export '../../models/audio_format.dart';
 import '../../models/sort_options.dart';
 import '../../services/download_service.dart';
+import '../../services/channel_swap_service.dart';
 import '../../services/preference_persistence.dart';
 import '../../services/persistent_enum_preference.dart';
 
@@ -463,6 +464,44 @@ final keepScreenAwakeProvider =
     StateNotifierProvider<KeepScreenAwakeNotifier, bool>((ref) {
       return KeepScreenAwakeNotifier();
     });
+
+/// Android 左右声道交换设置
+class ChannelSwapNotifier extends StateNotifier<bool> {
+  static const String preferenceKey = 'channel_swap_enabled';
+
+  ChannelSwapNotifier() : super(false) {
+    _loadPreference();
+  }
+
+  Future<void> _loadPreference() async {
+    try {
+      final prefs = await PreferencePersistence.prefs();
+      if (!mounted) return;
+      final enabled = prefs.getBool(preferenceKey) ?? false;
+      state = enabled;
+      await ChannelSwapService.instance.setEnabled(enabled);
+    } catch (error) {
+      PreferencePersistence.logReadFailure(preferenceKey, error);
+      if (!mounted) return;
+      state = false;
+    }
+  }
+
+  Future<void> setEnabled(bool enabled) async {
+    state = enabled;
+    await ChannelSwapService.instance.setEnabled(enabled);
+    await PreferencePersistence.write(
+      preferenceKey,
+      (prefs) => prefs.setBool(preferenceKey, enabled),
+    );
+  }
+}
+
+final channelSwapProvider = StateNotifierProvider<ChannelSwapNotifier, bool>((
+  ref,
+) {
+  return ChannelSwapNotifier();
+});
 
 /// 最大同时下载数设置（1–10，默认 5）
 class MaxConcurrentDownloadsNotifier extends StateNotifier<int> {

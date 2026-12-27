@@ -1142,6 +1142,17 @@ class SRu extends S {
       'Не выключать экран во время воспроизведения';
 
   @override
+  String get channelSwap => 'Поменять левый и правый каналы';
+
+  @override
+  String get channelSwapDesc =>
+      'Менять местами левый и правый каналы при воспроизведении (только Android)';
+
+  @override
+  String get channelSwapPassthroughDisabled =>
+      'Обмен каналов недоступен при включённой передаче звука';
+
+  @override
   String get audioHaptics => 'Аудиотактильная отдача (Beta)';
 
   @override
