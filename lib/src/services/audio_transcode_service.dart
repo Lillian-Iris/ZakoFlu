@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:crypto/crypto.dart';
 import 'package:ffmpeg_kit_flutter_new_audio/ffmpeg_kit.dart';
 import 'package:ffmpeg_kit_flutter_new_audio/return_code.dart';
 import 'package:ffmpeg_kit_flutter_new_audio/session.dart';
@@ -198,6 +199,17 @@ class AudioTranscodeService {
   AudioTranscodeService._();
 
   static final AudioTranscodeService instance = AudioTranscodeService._();
+
+  /// Stable temporary-file stem for a target file.
+  ///
+  /// Retries of the same file reuse this name instead of creating a new
+  /// timestamped temp file, so an interrupted attempt cannot accumulate
+  /// orphaned temp files.
+  @visibleForTesting
+  static String tempFileStem(String relativePath) {
+    final digest = sha1.convert(utf8.encode(relativePath)).toString();
+    return '.zakoflu_tmp_${digest.substring(0, 16)}';
+  }
 
   /// Test seam for download-queue tests that need a controlled transcode.
   @visibleForTesting
@@ -582,7 +594,6 @@ class AudioTranscodeService {
         : null;
     if (cancelToken?.isCancelled ?? false) return cancelledResult();
 
-    final stamp = DateTime.now().microsecondsSinceEpoch;
     final extension = switch (format) {
       TranscodeFormat.flac => 'flac',
       TranscodeFormat.alac => 'm4a',
@@ -590,11 +601,10 @@ class AudioTranscodeService {
       TranscodeFormat.aac => 'm4a',
       TranscodeFormat.none => 'tmp',
     };
-    final tempPath = p.join(
-      source.parent.path,
-      '.zakoflu_tmp_${stamp}_$extension',
-    );
+    final tempStem = tempFileStem(relativePath);
+    final tempPath = p.join(source.parent.path, '${tempStem}_$extension');
     final tempFile = File(tempPath);
+    await _deleteStaleTemps(source.parent, tempStem);
 
     try {
       final encodeError = await _encodeWithBestBackend(
@@ -669,6 +679,7 @@ class AudioTranscodeService {
         await _deleteQuietly(tempFile);
         return cancelledResult();
       }
+      final stamp = DateTime.now().microsecondsSinceEpoch;
       final backup = File(
         p.join(source.parent.path, '.zakoflu_orig_$stamp.bak'),
       );
@@ -1193,6 +1204,18 @@ class AudioTranscodeService {
       if (await file.exists()) await file.delete();
     } catch (_) {
       // Best-effort cleanup of a temporary output.
+    }
+  }
+
+  /// Removes only this target's own earlier temp files (any output format).
+  ///
+  /// The task manager serializes transcodes of the same file, so these files
+  /// are always stale attempts rather than another active encode.
+  Future<void> _deleteStaleTemps(Directory directory, String stem) async {
+    await for (final entity in directory.list(followLinks: false)) {
+      if (entity is File && p.basename(entity.path).startsWith('${stem}_')) {
+        await _deleteQuietly(entity);
+      }
     }
   }
 }

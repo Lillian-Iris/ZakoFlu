@@ -267,6 +267,69 @@ void main() {
   });
 
   test(
+    'a retry reuses the target temp namespace and clears stale attempts',
+    () async {
+      final service = AudioTranscodeService.instance;
+      if (!Platform.isLinux) return;
+      if (!await service.isAvailable()) return;
+
+      final workDir = await Directory.systemTemp.createTemp(
+        'zakoflu_temp_reuse_',
+      );
+      addTearDown(() async {
+        if (await workDir.exists()) await workDir.delete(recursive: true);
+      });
+      final track = File(p.join(workDir.path, '01.wav'));
+      final generated = await Process.run('ffmpeg', [
+        '-hide_banner',
+        '-loglevel',
+        'error',
+        '-f',
+        'lavfi',
+        '-i',
+        'sine=frequency=440:duration=1',
+        '-ar',
+        '44100',
+        '-ac',
+        '2',
+        '-c:a',
+        'pcm_s16le',
+        track.path,
+      ]);
+      expect(generated.exitCode, 0, reason: generated.stderr.toString());
+
+      final stem = AudioTranscodeService.tempFileStem('01.wav');
+      final staleFlac = File(p.join(workDir.path, '${stem}_flac'));
+      final staleOpus = File(p.join(workDir.path, '${stem}_opus'));
+      await staleFlac.writeAsBytes([1, 2, 3]);
+      await staleOpus.writeAsBytes([4, 5, 6]);
+
+      final result = await service.transcodeFileInPlace(
+        workDir: workDir,
+        relativePath: '01.wav',
+        filePath: track.path,
+        format: TranscodeFormat.flac,
+      );
+
+      expect(result.success, isTrue, reason: result.detail);
+      expect(await staleFlac.exists(), isFalse);
+      expect(await staleOpus.exists(), isFalse);
+      final leftovers = await workDir
+          .list()
+          .map((entity) => p.basename(entity.path))
+          .toList();
+      expect(
+        leftovers.where(
+          (name) =>
+              name.startsWith('.zakoflu_tmp_') ||
+              name.startsWith('.zakoflu_orig_'),
+        ),
+        isEmpty,
+      );
+    },
+  );
+
+  test(
     'listWavRelativePaths finds nested WAV files and skips dot files',
     () async {
       final workDir = await Directory.systemTemp.createTemp('zakoflu_scan_');
