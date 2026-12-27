@@ -436,7 +436,6 @@ class PreferencesScreen extends ConsumerWidget {
     );
     final preloadSettings = ref.watch(preloadNextSettingsProvider);
     final audioTapPlaylistMode = ref.watch(audioTapPlaylistModeProvider);
-    final passthroughEnabled = ref.watch(audioPassthroughProvider);
 
     return SettingsSubpageScaffold(
       title: S.of(context).preferenceSettings,
@@ -595,18 +594,12 @@ class PreferencesScreen extends ConsumerWidget {
                 SettingsSwitchTile(
                   icon: Icons.swap_horiz,
                   title: S.of(context).channelSwap,
-                  subtitle: passthroughEnabled
-                      ? S.of(context).channelSwapPassthroughDisabled
-                      : S.of(context).channelSwapDesc,
+                  subtitle: S.of(context).channelSwapDesc,
                   subtitleStyle: const TextStyle(fontSize: 12),
                   value: ref.watch(channelSwapProvider),
-                  onChanged: passthroughEnabled
-                      ? null
-                      : (value) {
-                          ref
-                              .read(channelSwapProvider.notifier)
-                              .setEnabled(value);
-                        },
+                  onChanged: (value) {
+                    ref.read(channelSwapProvider.notifier).setEnabled(value);
+                  },
                 ),
               // 音频直通设置仅在 Android 上显示（Linux 桌面走 mpv 默认输出）
               if (Theme.of(context).platform == TargetPlatform.android)

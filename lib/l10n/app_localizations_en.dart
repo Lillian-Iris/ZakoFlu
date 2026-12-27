@@ -1143,10 +1143,6 @@ class SEn extends S {
       'Swap left and right audio channels during playback (Android only)';
 
   @override
-  String get channelSwapPassthroughDisabled =>
-      'Channel swap is unavailable while passthrough is on';
-
-  @override
   String get audioHaptics => 'Audio Haptics (Beta)';
 
   @override

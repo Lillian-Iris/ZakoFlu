@@ -68,4 +68,45 @@ public class ChannelSwapAudioProcessorTest {
         processor.configure(format);
         assertTrue(!processor.isActive());
     }
+
+    @Test
+    public void handlesEmptyInputWithoutThrowing() throws Exception {
+        ChannelSwapAudioProcessor processor = new ChannelSwapAudioProcessor();
+        processor.configure(
+                new AudioProcessor.AudioFormat(
+                        44100, 2, C.ENCODING_PCM_16BIT));
+        processor.flush();
+
+        processor.queueInput(AudioProcessor.EMPTY_BUFFER);
+        assertTrue(!processor.getOutput().hasRemaining());
+    }
+
+    @Test
+    public void switchesBetweenSwapAndPassThroughWhileActive() throws Exception {
+        ChannelSwapAudioProcessor processor = new ChannelSwapAudioProcessor();
+        processor.configure(
+                new AudioProcessor.AudioFormat(
+                        44100, 2, C.ENCODING_PCM_16BIT));
+        processor.flush();
+
+        ChannelSwapAudioProcessor.setEnabled(true);
+        processor.queueInput(stereoPair(1, 2));
+        ByteBuffer swapped = processor.getOutput();
+        assertEquals(2, swapped.getShort());
+        assertEquals(1, swapped.getShort());
+
+        ChannelSwapAudioProcessor.setEnabled(false);
+        processor.queueInput(stereoPair(3, 4));
+        ByteBuffer passthrough = processor.getOutput();
+        assertEquals(3, passthrough.getShort());
+        assertEquals(4, passthrough.getShort());
+    }
+
+    private static ByteBuffer stereoPair(int left, int right) {
+        ByteBuffer input = ByteBuffer.allocateDirect(4).order(ByteOrder.nativeOrder());
+        input.putShort((short) left);
+        input.putShort((short) right);
+        input.flip();
+        return input;
+    }
 }

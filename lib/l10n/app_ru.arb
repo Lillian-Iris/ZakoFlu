@@ -382,7 +382,6 @@
   "keepScreenAwakeDesc": "Не выключать экран во время воспроизведения",
   "channelSwap": "Поменять левый и правый каналы",
   "channelSwapDesc": "Менять местами левый и правый каналы при воспроизведении (только Android)",
-  "channelSwapPassthroughDisabled": "Обмен каналов недоступен при включённой передаче звука",
   "audioHaptics": "Аудиотактильная отдача (Beta)",
   "audioHapticsDesc": "Вибрация с загруженным аудио только на переднем плане",
   "audioHapticsIntensity": "Интенсивность",

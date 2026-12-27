@@ -1116,9 +1116,6 @@ class SJa extends S {
   String get channelSwapDesc => '再生時に左右の音声チャンネルを入れ替えます（Android のみ）';
 
   @override
-  String get channelSwapPassthroughDisabled => 'パススルー中はチャンネル入れ替えを使用できません';
-
-  @override
   String get audioHaptics => 'オーディオ触覚フィードバック(Beta)';
 
   @override

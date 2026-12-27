@@ -46,6 +46,13 @@ final class ChannelSwapAudioProcessor extends BaseAudioProcessor {
 
     @Override
     public void queueInput(ByteBuffer inputBuffer) {
+        if (!inputBuffer.hasRemaining()) {
+            // BaseAudioProcessor may return the shared EMPTY_BUFFER here; a
+            // ByteBuffer.put(ByteBuffer) from a buffer into itself throws.
+            ByteBuffer outputBuffer = replaceOutputBuffer(0);
+            outputBuffer.flip();
+            return;
+        }
         ByteBuffer outputBuffer = replaceOutputBuffer(inputBuffer.remaining());
         if (!enabled) {
             outputBuffer.put(inputBuffer);
