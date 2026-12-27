@@ -227,6 +227,7 @@ class AudioTranscodeService {
   final _AsyncSemaphore _otherEncodeSlots = _AsyncSemaphore(
     otherFormatConcurrency,
   );
+  final Map<String, Future<void>> _fileLocks = {};
 
   /// FLAC encoding already uses multiple threads per file, so only one file
   /// runs at a time. Opus/AAC encoders are single-threaded, so up to four
@@ -243,6 +244,57 @@ class AudioTranscodeService {
 
   bool? _desktopFfmpegAvailable;
   bool? _desktopFlacAvailable;
+
+  /// Serializes every operation that mutates the same target file.
+  ///
+  /// Manual batches, automatic post-download transcodes, retries, and file
+  /// deletion can otherwise overlap. The lock key is the normalized target
+  /// path, so different files still run in parallel.
+  Future<T> runWithFileLock<T>({
+    required Directory workDir,
+    required String relativePath,
+    required Future<T> Function() action,
+    bool cleanupStaleTemps = false,
+  }) async {
+    final key = p.normalize(p.join(workDir.path, relativePath));
+    final previous = _fileLocks[key];
+    final gate = Completer<void>();
+    _fileLocks[key] = gate.future;
+    try {
+      if (previous != null) {
+        try {
+          await previous;
+        } catch (_) {
+          // The previous operation already reported its own failure.
+        }
+      }
+      final result = await action();
+      if (cleanupStaleTemps) {
+        if (await workDir.exists()) {
+          await _deleteStaleTemps(workDir, tempFileStem(relativePath));
+        }
+      }
+      return result;
+    } finally {
+      if (!gate.isCompleted) gate.complete();
+      if (identical(_fileLocks[key], gate.future)) {
+        _fileLocks.remove(key);
+      }
+    }
+  }
+
+  /// Removes this target's leftover transcode temp files.
+  Future<void> discardTempFiles({
+    required Directory workDir,
+    required String relativePath,
+  }) {
+    return runWithFileLock(
+      workDir: workDir,
+      relativePath: relativePath,
+      cleanupStaleTemps: true,
+      action: () async {},
+    );
+  }
 
   /// Whether the encoder backend is usable on the current platform.
   Future<bool> isAvailable() async {
@@ -401,6 +453,30 @@ class AudioTranscodeService {
   /// [relativePath] is the work-directory relative path used as marker key.
   /// The original file name (including `.wav`) is never changed.
   Future<TranscodeResult> transcodeFileInPlace({
+    required Directory workDir,
+    required String relativePath,
+    required String filePath,
+    required TranscodeFormat format,
+    void Function(double progress)? onProgress,
+    TranscodeCancelToken? cancelToken,
+    int? originalSizeHint,
+  }) {
+    return runWithFileLock(
+      workDir: workDir,
+      relativePath: relativePath,
+      action: () => _transcodeFileInPlaceUnlocked(
+        workDir: workDir,
+        relativePath: relativePath,
+        filePath: filePath,
+        format: format,
+        onProgress: onProgress,
+        cancelToken: cancelToken,
+        originalSizeHint: originalSizeHint,
+      ),
+    );
+  }
+
+  Future<TranscodeResult> _transcodeFileInPlaceUnlocked({
     required Directory workDir,
     required String relativePath,
     required String filePath,

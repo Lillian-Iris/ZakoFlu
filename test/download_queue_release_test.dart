@@ -183,6 +183,7 @@ void main() {
         ),
       );
       await deleteFuture.timeout(const Duration(seconds: 10));
+      expect(await File('${tmp.path}/990101/a.wav').exists(), isFalse);
       await _waitForTask(
         service,
         taskB.id,

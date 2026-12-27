@@ -91,4 +91,47 @@ void main() {
       expect(scanned.workMetadata!['title'], 'Sample Work');
     },
   );
+
+  test('initialize settles interrupted pending/downloading tasks', () async {
+    final tmp = await Directory.systemTemp.createTemp('kiko-startup-state-');
+    debugAppStateDirectoryProvider = () async => tmp;
+    addTearDown(() async {
+      debugAppStateDirectoryProvider = null;
+      await Hive.close();
+      await tmp.delete(recursive: true);
+    });
+    Hive.init('${tmp.path}/hive');
+    SharedPreferences.setMockInitialValues({
+      'custom_download_path': '${tmp.path}/downloads',
+    });
+    await StorageService.init();
+
+    DownloadTask task(int id, DownloadStatus status) => DownloadTask(
+      id: '$id:path:$id.wav',
+      workId: id,
+      workTitle: 'work-$id',
+      fileName: '$id.wav',
+      downloadUrl: '',
+      status: status,
+      createdAt: DateTime(2026, 1, 1),
+    );
+    final tasks = [
+      task(1001, DownloadStatus.pending),
+      task(1002, DownloadStatus.downloading),
+      task(1003, DownloadStatus.converting),
+    ];
+    await StorageService.setString(
+      'download_tasks',
+      jsonEncode(tasks.map((task) => task.toJson()).toList()),
+    );
+
+    final service = DownloadService.instance;
+    await service.initialize(syncDisk: false);
+
+    DownloadTask find(int id) =>
+        service.tasks.firstWhere((task) => task.workId == id);
+    expect(find(1001).status, DownloadStatus.paused);
+    expect(find(1002).status, DownloadStatus.paused);
+    expect(find(1003).status, DownloadStatus.completed);
+  });
 }

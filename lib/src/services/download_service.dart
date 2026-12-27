@@ -164,7 +164,8 @@ class DownloadService {
     await _loadTasks();
     // 恢复未完成的下载任务
     for (final task in _tasks) {
-      if (task.status == DownloadStatus.downloading) {
+      if (task.status == DownloadStatus.downloading ||
+          task.status == DownloadStatus.pending) {
         _updateTask(task.copyWith(status: DownloadStatus.paused));
       } else if (task.status == DownloadStatus.converting) {
         // The app exited during in-place transcoding. The source file is

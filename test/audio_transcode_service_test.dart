@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -670,5 +671,74 @@ void main() {
       'broken.wav',
     );
     expect(marker, isNull);
+  });
+
+  test(
+    'file lock serializes the same target but not different targets',
+    () async {
+      final workDir = await Directory.systemTemp.createTemp(
+        'zakoflu-file-lock-',
+      );
+      addTearDown(() async {
+        if (await workDir.exists()) await workDir.delete(recursive: true);
+      });
+      final service = AudioTranscodeService.instance;
+      final events = <String>[];
+      final releaseFirst = Completer<void>();
+      final first = service.runWithFileLock(
+        workDir: workDir,
+        relativePath: 'a.wav',
+        action: () async {
+          events.add('a-start');
+          await releaseFirst.future;
+          events.add('a-end');
+        },
+      );
+      final second = service.runWithFileLock(
+        workDir: workDir,
+        relativePath: 'a.wav',
+        action: () async {
+          events.add('a-second');
+        },
+      );
+      final other = service.runWithFileLock(
+        workDir: workDir,
+        relativePath: 'b.wav',
+        action: () async {
+          events.add('b');
+        },
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(events, contains('a-start'));
+      expect(events, contains('b'));
+      expect(events, isNot(contains('a-second')));
+
+      releaseFirst.complete();
+      await Future.wait([first, second, other]);
+      expect(events.indexOf('a-second'), greaterThan(events.indexOf('a-end')));
+    },
+  );
+
+  test('discardTempFiles only removes the requested target', () async {
+    final workDir = await Directory.systemTemp.createTemp('zakoflu-discard-');
+    addTearDown(() async {
+      if (await workDir.exists()) await workDir.delete(recursive: true);
+    });
+    final stem = AudioTranscodeService.tempFileStem('a.wav');
+    final staleFlac = File('${workDir.path}/${stem}_flac');
+    final staleOpus = File('${workDir.path}/${stem}_opus');
+    final other = File('${workDir.path}/.zakoflu_tmp_other_flac');
+    await staleFlac.writeAsString('flac');
+    await staleOpus.writeAsString('opus');
+    await other.writeAsString('other');
+
+    await AudioTranscodeService.instance.discardTempFiles(
+      workDir: workDir,
+      relativePath: 'a.wav',
+    );
+
+    expect(await staleFlac.exists(), isFalse);
+    expect(await staleOpus.exists(), isFalse);
+    expect(await other.exists(), isTrue);
   });
 }

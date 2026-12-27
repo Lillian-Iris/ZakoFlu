@@ -15,6 +15,7 @@ import '../widgets/main_bottom_navigation_bar.dart';
 import '../widgets/mini_player.dart';
 import '../widgets/liquid_glass_layout.dart';
 import '../services/download_service.dart';
+import '../services/audio_transcode_service.dart';
 import '../services/log_service.dart';
 import '../services/pending_transcode_store.dart';
 import '../services/transcode_task_manager.dart';
@@ -133,6 +134,22 @@ class _MainScreenState extends ConsumerState<MainScreen> {
         await PendingTranscodeStore.instance.removeBatches(
           pending.map((batch) => batch.id),
         );
+        for (final batch in pending) {
+          for (final entry in batch.entries) {
+            try {
+              await AudioTranscodeService.instance.discardTempFiles(
+                workDir: Directory(batch.workDir),
+                relativePath: entry.relativePath,
+              );
+            } catch (e) {
+              LogService.instance.warning(
+                '[Transcode] 清理丢弃任务的临时文件失败: '
+                '${entry.relativePath} ($e)',
+                tag: 'Transcode',
+              );
+            }
+          }
+        }
       } catch (e) {
         LogService.instance.warning(
           '[Transcode] 清除待恢复任务失败: $e',

@@ -899,8 +899,14 @@ extension DownloadServiceLifecycle on DownloadService {
   }
 
   Future<void> deleteTask(String taskId) async {
-    final task = _tasks.firstWhere((t) => t.id == taskId);
-    final workId = task.workId;
+    DownloadTask? findTask() => _tasks.cast<DownloadTask?>().firstWhere(
+      (candidate) => candidate?.id == taskId,
+      orElse: () => null,
+    );
+
+    final initialTask = findTask();
+    if (initialTask == null) return;
+    final workId = initialTask.workId;
 
     // 取消下载
     final token = _cancelTokens[taskId];
@@ -911,6 +917,26 @@ extension DownloadServiceLifecycle on DownloadService {
     // Wait for the background download isolate to unwind before cleaning up
     // its part file and sidecar, otherwise a late write could recreate them.
     await _waitForRunningDownload(taskId);
+
+    var task = findTask();
+    if (task == null) return;
+    if (task.status == DownloadStatus.converting) {
+      // A detached auto-transcode should be tracked by the post-download
+      // future above, but wait on the file lock as a second consistency
+      // boundary before deciding whether the final file exists.
+      try {
+        final workDir = await _getWorkDownloadDirectory(workId);
+        await AudioTranscodeService.instance.runWithFileLock(
+          workDir: Directory(workDir),
+          relativePath: task.fileName,
+          action: () async {},
+        );
+      } catch (_) {
+        // Fall through and re-read the task state below.
+      }
+      task = findTask();
+      if (task == null) return;
+    }
 
     if (task.status == DownloadStatus.completed) {
       // 旧任务没有保存作品目录名。多个同编号目录时不能猜测要删哪一份。
@@ -935,6 +961,23 @@ extension DownloadServiceLifecycle on DownloadService {
       }
       await deleteFile(workId, task.fileName, workDirPath: work.path);
       return;
+    }
+
+    // A failed/paused task can still have a verified final file (for example,
+    // a previous download whose transcode failed). Delete the file when it
+    // exists, otherwise only remove the unfinished task and its part files.
+    try {
+      final workDir = await _getWorkDownloadDirectory(workId);
+      final filePath = DownloadFilePathService.localPathForRelativePath(
+        rootPath: workDir,
+        relativePath: task.fileName,
+      );
+      if (await File(filePath).exists()) {
+        await deleteFile(workId, task.fileName, workDirPath: workDir);
+        return;
+      }
+    } catch (_) {
+      // Fall through to task-only cleanup.
     }
 
     _tasks.removeWhere((t) => t.id == taskId);
@@ -962,73 +1005,100 @@ extension DownloadServiceLifecycle on DownloadService {
   }) async {
     try {
       final workDir = workDirPath ?? await _getWorkDownloadDirectory(workId);
-      final file = File(
-        DownloadFilePathService.localPathForRelativePath(
-          rootPath: workDir,
-          relativePath: relativePath,
-        ),
-      );
-
-      if (!await file.exists()) {
-        throw Exception('文件不存在');
-      }
-
-      final root = await Directory(workDir).resolveSymbolicLinks();
-      if (!p.isWithin(root, await file.resolveSymbolicLinks()) ||
-          await FileSystemEntity.isLink(file.path)) {
-        throw FileSystemException('文件不在作品目录内', file.path);
-      }
-
-      // 删除文件（以及可能残留的未完成 part/sidecar）
-      await file.delete();
-      await ResumableDownloader.cleanup(file.path);
-      _log.info('已删除文件: $relativePath', tag: 'Download');
-
-      // 清理该文件的转码标记，避免标记残留
-      try {
-        await TranscodeMarkerService.instance.removeEntry(
-          Directory(workDir),
-          relativePath,
-        );
-      } catch (e) {
-        _log.warning('清理转码标记失败: $relativePath ($e)', tag: 'Download');
-      }
-
-      // 清理空文件夹
-      await _cleanEmptyDirectories(file.parent, workDir);
-
-      // 从任务列表中移除对应的任务
-      _tasks.removeWhere(
-        (t) =>
-            t.workId == workId &&
-            t.fileName == relativePath &&
-            t.status == DownloadStatus.completed,
-      );
-
-      // 扫描时忽略的文件也可能属于用户或正在下载。只逐个清理应用创建的
-      // 元数据，最后以非递归删除保证并发新增的文件不会被带走。
-      if (!_tasks.any((t) => t.workId == workId)) {
-        try {
-          final dir = Directory(workDir);
-          final contents = await dir.list(followLinks: false).toList();
-          if (contents.every(
-            (entry) =>
-                entry is File &&
-                {
-                  LocalWorkMetadataService.metadataFileName,
-                  'cover.jpg',
-                  TranscodeMarkerService.markerFileName,
-                }.contains(p.basename(entry.path)),
-          )) {
-            for (final entry in contents) {
-              await entry.delete();
-            }
-            await dir.delete();
+      final matchingTasks = _tasks
+          .where((t) => t.workId == workId && t.fileName == relativePath)
+          .toList();
+      for (final task in matchingTasks) {
+        if (task.status == DownloadStatus.pending) {
+          // Prevent the queue from starting this file while it is being
+          // deleted. The task is removed after the file is gone.
+          _updateTask(
+            task.copyWith(status: DownloadStatus.paused),
+            immediate: true,
+          );
+        } else if (task.status == DownloadStatus.downloading) {
+          final token = _cancelTokens[task.id];
+          if (token != null) {
+            token.cancel();
+            _cancelTokens.remove(task.id);
           }
-        } on FileSystemException catch (e) {
-          _log.warning('保留未清理的作品目录: $e', tag: 'Download');
+          await _waitForRunningDownload(task.id);
+        } else if (task.status == DownloadStatus.converting) {
+          await _waitForRunningDownload(task.id);
         }
       }
+
+      await AudioTranscodeService.instance.runWithFileLock(
+        workDir: Directory(workDir),
+        relativePath: relativePath,
+        cleanupStaleTemps: true,
+        action: () async {
+          final file = File(
+            DownloadFilePathService.localPathForRelativePath(
+              rootPath: workDir,
+              relativePath: relativePath,
+            ),
+          );
+
+          if (!await file.exists()) {
+            throw Exception('文件不存在');
+          }
+
+          final root = await Directory(workDir).resolveSymbolicLinks();
+          if (!p.isWithin(root, await file.resolveSymbolicLinks()) ||
+              await FileSystemEntity.isLink(file.path)) {
+            throw FileSystemException('文件不在作品目录内', file.path);
+          }
+
+          // 删除文件（以及可能残留的未完成 part/sidecar）
+          await file.delete();
+          await ResumableDownloader.cleanup(file.path);
+          _log.info('已删除文件: $relativePath', tag: 'Download');
+
+          // 清理该文件的转码标记，避免标记残留
+          try {
+            await TranscodeMarkerService.instance.removeEntry(
+              Directory(workDir),
+              relativePath,
+            );
+          } catch (e) {
+            _log.warning('清理转码标记失败: $relativePath ($e)', tag: 'Download');
+          }
+
+          // 文件已删除，对应的任务无论之前处于什么状态都不应继续存在。
+          _tasks.removeWhere(
+            (t) => t.workId == workId && t.fileName == relativePath,
+          );
+
+          // 清理空文件夹
+          await _cleanEmptyDirectories(file.parent, workDir);
+
+          // 扫描时忽略的文件也可能属于用户或正在下载。只逐个清理应用创建的
+          // 元数据，最后以非递归删除保证并发新增的文件不会被带走。
+          if (!_tasks.any((t) => t.workId == workId)) {
+            try {
+              final dir = Directory(workDir);
+              final contents = await dir.list(followLinks: false).toList();
+              if (contents.every(
+                (entry) =>
+                    entry is File &&
+                    {
+                      LocalWorkMetadataService.metadataFileName,
+                      'cover.jpg',
+                      TranscodeMarkerService.markerFileName,
+                    }.contains(p.basename(entry.path)),
+              )) {
+                for (final entry in contents) {
+                  await entry.delete();
+                }
+                await dir.delete();
+              }
+            } on FileSystemException catch (e) {
+              _log.warning('保留未清理的作品目录: $e', tag: 'Download');
+            }
+          }
+        },
+      );
 
       await _saveTasks();
       _emitTasksSnapshot(stateChanged: true);
