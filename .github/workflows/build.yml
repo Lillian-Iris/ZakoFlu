@@ -152,8 +152,12 @@ jobs:
         run: flutter pub get
 
       - name: Run Android JVM unit tests
-        working-directory: android
-        run: ./gradlew testDebugUnitTest
+        run: |
+          set -euo pipefail
+          # The Gradle wrapper is intentionally not tracked; Flutter injects it
+          # when preparing an Android build config.
+          flutter build apk --config-only
+          (cd android && ./gradlew testDebugUnitTest)
 
       - name: Build Android APK
         run: |
