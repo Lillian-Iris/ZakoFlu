@@ -77,6 +77,7 @@ extension DownloadServiceLifecycle on DownloadService {
     required String filePath,
     TranscodeFormat? formatOverride,
     String? pendingBatchId,
+    bool detachAutoTranscode = false,
   }) async {
     DownloadTask? findCurrent() => _tasks.cast<DownloadTask?>().firstWhere(
       (candidate) => candidate?.id == baseTask.id,
@@ -89,7 +90,6 @@ extension DownloadServiceLifecycle on DownloadService {
         TranscodeFormat.fromPreferenceValue(
           StorageService.getString(TranscodeFormat.preferenceKey),
         );
-    var verified = false;
     if (format.isEnabled &&
         filePath.toLowerCase().endsWith('.wav') &&
         AudioTranscodeService.instance.isPlatformSupported) {
@@ -116,13 +116,11 @@ extension DownloadServiceLifecycle on DownloadService {
           _log.warning('[Transcode] 保存待转任务失败: $e', tag: 'Transcode');
         }
       }
-      _updateTask(
-        current.copyWith(
-          status: DownloadStatus.converting,
-          clearTranscodeProgress: true,
-        ),
-        immediate: true,
+      current = current.copyWith(
+        status: DownloadStatus.converting,
+        clearTranscodeProgress: true,
       );
+      _updateTask(current, immediate: true);
       final transcodeSession = TranscodeTaskManager.instance.beginAutoTask(
         workDir: workDir,
         relativePath: baseTask.fileName,
@@ -136,100 +134,172 @@ extension DownloadServiceLifecycle on DownloadService {
         '开始自动转码: ${baseTask.fileName} -> ${format.displayName}（原地替换，文件名保持不变）',
         tag: 'Download',
       );
-      TranscodeResult result;
-      try {
-        result = await AudioTranscodeService.instance.transcodeFileInPlace(
-          workDir: Directory(workDir),
-          relativePath: baseTask.fileName,
-          filePath: filePath,
-          format: format,
-          originalSizeHint: originalSizeHint,
-          onProgress: (progress) {
-            transcodeSession.updateProgress(progress);
-            final latest = findCurrent();
-            if (latest == null || latest.status != DownloadStatus.converting) {
-              return;
-            }
-            _updateTask(
-              latest.copyWith(transcodeProgress: progress.clamp(0.0, 1.0)),
-              progressOnly: true,
-            );
-          },
+      final completion = _runAutoTranscode(
+        baseTask: baseTask,
+        workDir: workDir,
+        filePath: filePath,
+        format: format,
+        batchId: batchId,
+        originalSizeHint: originalSizeHint,
+        transcodeSession: transcodeSession,
+        current: current,
+      );
+      if (detachAutoTranscode) {
+        _trackPostDownload(
+          baseTask.id,
+          _runDetachedAutoTranscode(baseTask.id, completion),
         );
-      } catch (e) {
-        await transcodeSession.markFailed(
-          detail: '$e',
-          code: TranscodeError.encodeFailed.name,
-        );
-        rethrow;
+        return findCurrent() ?? current;
       }
-      if (result.success) {
-        await transcodeSession.markCompleted();
-      } else if (result.error == TranscodeError.sourceVerificationFailed) {
-        await transcodeSession.markFailed(
-          detail: result.detail,
-          code: result.error?.name,
-          recordFailure: false,
-        );
-      } else if (result.error == TranscodeError.cancelled) {
-        transcodeSession.discard();
-      } else {
-        await transcodeSession.markFailed(
-          detail: result.detail,
-          code: result.error?.name,
-        );
-      }
-      if (batchId != null) {
-        try {
-          await PendingTranscodeStore.instance.removeBatch(batchId);
-        } catch (e) {
-          _log.warning('[Transcode] 清除待恢复任务失败: $e', tag: 'Transcode');
-        }
-      }
-      final after = findCurrent() ?? current;
-      if (result.success) {
-        final newSize = result.convertedSize;
-        _log.info(
-          '自动转码完成: ${baseTask.fileName} -> ${format.displayName}，'
-          '大小 $newSize 字节',
-          tag: 'Download',
-        );
-        current = newSize != null
-            ? after.copyWith(totalBytes: newSize, downloadedBytes: newSize)
-            : after;
-        verified = true;
-      } else if (result.error == TranscodeError.sourceVerificationFailed) {
-        _log.error(
-          '下载文件校验失败，删除损坏文件并标记任务失败: ${baseTask.fileName} '
-          '(${result.detail ?? ''})',
-          tag: 'Download',
-        );
-        return _handleCorruptDownload(
-          current: after,
-          workDir: workDir,
-          filePath: filePath,
-          detail: result.detail ?? '源文件校验失败',
-        );
-      } else {
-        _log.warning(
-          '${result.error == TranscodeError.outputVerificationFailed ? '自动转码输出校验失败' : '自动转码失败'}，'
-          '保留原文件: ${baseTask.fileName} '
-          '(${result.error?.name}: ${result.detail ?? ''})',
-          tag: 'Download',
-        );
-        current = after;
-        // transcodeFileInPlace verified the source before encoding, so the
-        // untouched original is still a verified playable file.
-        verified = true;
-      }
+      return await completion;
     } else {
       current = findCurrent() ?? current;
+    }
+
+    final verify = await _verifyDownloadedFile(
+      filePath,
+      expectedBytes: baseTask.totalBytes ?? current.totalBytes,
+    );
+    if (!verify.success) {
+      _log.error(
+        '下载文件校验失败，删除损坏文件并标记任务失败: ${baseTask.fileName} '
+        '(${verify.detail ?? ''})',
+        tag: 'Download',
+      );
+      return _handleCorruptDownload(
+        current: current,
+        workDir: workDir,
+        filePath: filePath,
+        detail: verify.detail ?? '可播放性校验失败',
+      );
+    }
+    _log.info(
+      '下载文件校验通过: ${baseTask.fileName} '
+      '(${verify.codec ?? 'non-audio'})',
+      tag: 'Download',
+    );
+
+    final completed = current.copyWith(
+      status: DownloadStatus.completed,
+      completedAt: current.completedAt ?? DateTime.now(),
+      clearError: true,
+      clearTranscodeProgress: true,
+    );
+    _updateTask(completed, immediate: true);
+    return completed;
+  }
+
+  /// Runs the potentially long automatic transcode after the download itself
+  /// has finished. When called with `detachAutoTranscode`, the caller releases
+  /// its download slot as soon as this future is registered.
+  Future<DownloadTask> _runAutoTranscode({
+    required DownloadTask baseTask,
+    required String workDir,
+    required String filePath,
+    required TranscodeFormat format,
+    required String? batchId,
+    required int? originalSizeHint,
+    required TranscodeTaskSession transcodeSession,
+    required DownloadTask current,
+  }) async {
+    DownloadTask? findCurrent() => _tasks.cast<DownloadTask?>().firstWhere(
+      (candidate) => candidate?.id == baseTask.id,
+      orElse: () => null,
+    );
+
+    var currentTask = current;
+    var verified = false;
+    TranscodeResult result;
+    try {
+      result = await AudioTranscodeService.instance.transcodeFileInPlace(
+        workDir: Directory(workDir),
+        relativePath: baseTask.fileName,
+        filePath: filePath,
+        format: format,
+        originalSizeHint: originalSizeHint,
+        onProgress: (progress) {
+          transcodeSession.updateProgress(progress);
+          final latest = findCurrent();
+          if (latest == null || latest.status != DownloadStatus.converting) {
+            return;
+          }
+          _updateTask(
+            latest.copyWith(transcodeProgress: progress.clamp(0.0, 1.0)),
+            progressOnly: true,
+          );
+        },
+      );
+    } catch (e) {
+      await transcodeSession.markFailed(
+        detail: '$e',
+        code: TranscodeError.encodeFailed.name,
+      );
+      rethrow;
+    }
+    if (result.success) {
+      await transcodeSession.markCompleted();
+    } else if (result.error == TranscodeError.sourceVerificationFailed) {
+      await transcodeSession.markFailed(
+        detail: result.detail,
+        code: result.error?.name,
+        recordFailure: false,
+      );
+    } else if (result.error == TranscodeError.cancelled) {
+      transcodeSession.discard();
+    } else {
+      await transcodeSession.markFailed(
+        detail: result.detail,
+        code: result.error?.name,
+      );
+    }
+    if (batchId != null) {
+      try {
+        await PendingTranscodeStore.instance.removeBatch(batchId);
+      } catch (e) {
+        _log.warning('[Transcode] 清除待恢复任务失败: $e', tag: 'Transcode');
+      }
+    }
+    final after = findCurrent() ?? currentTask;
+    if (result.success) {
+      final newSize = result.convertedSize;
+      _log.info(
+        '自动转码完成: ${baseTask.fileName} -> ${format.displayName}，'
+        '大小 $newSize 字节',
+        tag: 'Download',
+      );
+      currentTask = newSize != null
+          ? after.copyWith(totalBytes: newSize, downloadedBytes: newSize)
+          : after;
+      verified = true;
+    } else if (result.error == TranscodeError.sourceVerificationFailed) {
+      _log.error(
+        '下载文件校验失败，删除损坏文件并标记任务失败: ${baseTask.fileName} '
+        '(${result.detail ?? ''})',
+        tag: 'Download',
+      );
+      return _handleCorruptDownload(
+        current: after,
+        workDir: workDir,
+        filePath: filePath,
+        detail: result.detail ?? '源文件校验失败',
+      );
+    } else {
+      _log.warning(
+        '${result.error == TranscodeError.outputVerificationFailed ? '自动转码输出校验失败' : '自动转码失败'}，'
+        '保留原文件: ${baseTask.fileName} '
+        '(${result.error?.name}: ${result.detail ?? ''})',
+        tag: 'Download',
+      );
+      currentTask = after;
+      // transcodeFileInPlace verified the source before encoding, so the
+      // untouched original is still a verified playable file.
+      verified = true;
     }
 
     if (!verified) {
       final verify = await _verifyDownloadedFile(
         filePath,
-        expectedBytes: baseTask.totalBytes ?? current.totalBytes,
+        expectedBytes: baseTask.totalBytes ?? currentTask.totalBytes,
       );
       if (!verify.success) {
         _log.error(
@@ -238,7 +308,7 @@ extension DownloadServiceLifecycle on DownloadService {
           tag: 'Download',
         );
         return _handleCorruptDownload(
-          current: current,
+          current: currentTask,
           workDir: workDir,
           filePath: filePath,
           detail: verify.detail ?? '可播放性校验失败',
@@ -251,14 +321,39 @@ extension DownloadServiceLifecycle on DownloadService {
       );
     }
 
-    final completed = current.copyWith(
+    final completed = currentTask.copyWith(
       status: DownloadStatus.completed,
-      completedAt: current.completedAt ?? DateTime.now(),
+      completedAt: currentTask.completedAt ?? DateTime.now(),
       clearError: true,
       clearTranscodeProgress: true,
     );
     _updateTask(completed, immediate: true);
     return completed;
+  }
+
+  Future<void> _runDetachedAutoTranscode(
+    String taskId,
+    Future<DownloadTask> completion,
+  ) async {
+    try {
+      await completion;
+    } catch (e) {
+      _log.error('自动转码异常: taskId=$taskId, error=$e', tag: 'Download');
+      final current = _tasks.cast<DownloadTask?>().firstWhere(
+        (candidate) => candidate?.id == taskId,
+        orElse: () => null,
+      );
+      if (current != null && current.status == DownloadStatus.converting) {
+        _updateTask(
+          current.copyWith(
+            status: DownloadStatus.failed,
+            error: '自动转码失败：$e',
+            clearTranscodeProgress: true,
+          ),
+          immediate: true,
+        );
+      }
+    }
   }
 
   /// Resumes automatic post-download transcodes persisted before the app
@@ -510,6 +605,7 @@ extension DownloadServiceLifecycle on DownloadService {
                 ),
                 workDir: workDir,
                 filePath: filePath,
+                detachAutoTranscode: true,
               );
               _log.debug('缓存复制完成: ${completedTask.fileName}', tag: 'Download');
               if (identical(_cancelTokens[task.id], cancelToken)) {
@@ -634,6 +730,7 @@ extension DownloadServiceLifecycle on DownloadService {
         baseTask: latestTask ?? task,
         workDir: workDir,
         filePath: filePath,
+        detachAutoTranscode: true,
       );
       if (identical(_cancelTokens[task.id], cancelToken)) {
         _cancelTokens.remove(task.id);

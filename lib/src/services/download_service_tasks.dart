@@ -269,13 +269,49 @@ extension DownloadServiceTasks on DownloadService {
   }
 
   Future<void> _waitForRunningDownload(String taskId) async {
-    final download = _runningDownloads[taskId];
-    if (download == null) return;
-    try {
-      await download;
-    } catch (_) {
-      // The download service records the failure; resume can still retry it.
+    while (true) {
+      final download = _runningDownloads[taskId];
+      final postDownload = _postDownloadTasks[taskId];
+      if (download == null && postDownload == null) return;
+      if (download != null) {
+        try {
+          await download;
+        } catch (_) {
+          // The download service records the failure; resume can still retry it.
+        }
+      }
+      final currentPostDownload = _postDownloadTasks[taskId];
+      if (currentPostDownload != null) {
+        try {
+          await currentPostDownload;
+        } catch (_) {
+          // Detached transcode failures are recorded on the task.
+        }
+      }
+      if (!_runningDownloads.containsKey(taskId) &&
+          !_postDownloadTasks.containsKey(taskId)) {
+        return;
+      }
     }
+  }
+
+  void _trackPostDownload(String taskId, Future<void> work) {
+    _postDownloadTasks[taskId] = work;
+    unawaited(
+      work.then<void>(
+        (_) {
+          if (identical(_postDownloadTasks[taskId], work)) {
+            _postDownloadTasks.remove(taskId);
+          }
+        },
+        onError: (Object error, StackTrace stackTrace) {
+          if (identical(_postDownloadTasks[taskId], work)) {
+            _postDownloadTasks.remove(taskId);
+          }
+          _log.error('后台转码任务异常: taskId=$taskId, error=$error', tag: 'Download');
+        },
+      ),
+    );
   }
 
   void _markTaskFailedIfCurrent(String taskId, Object error) {

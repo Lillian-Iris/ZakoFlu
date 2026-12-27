@@ -44,6 +44,9 @@ class DownloadService {
 
   final Map<String, CancelToken> _cancelTokens = {};
   final Map<String, Future<void>> _runningDownloads = {};
+  // Automatic transcodes started after a download releases its queue slot.
+  // Kept separately so delete/resume can still wait for the file to settle.
+  final Map<String, Future<void>> _postDownloadTasks = {};
   // Prevent two rapid addTask calls for the same file from both passing the
   // duplicate check while either call is waiting on the cache/filesystem.
   final Map<String, Future<DownloadTask>> _pendingTaskAdds = {};

@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'package:ffmpeg_kit_flutter_new_audio/ffmpeg_kit.dart';
 import 'package:ffmpeg_kit_flutter_new_audio/return_code.dart';
 import 'package:ffmpeg_kit_flutter_new_audio/session.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 
@@ -197,6 +198,10 @@ class AudioTranscodeService {
   AudioTranscodeService._();
 
   static final AudioTranscodeService instance = AudioTranscodeService._();
+
+  /// Test seam for download-queue tests that need a controlled transcode.
+  @visibleForTesting
+  static Future<TranscodeResult> Function()? debugTranscodeFileOverride;
 
   final LogService _log = LogService.instance;
   final AudioIntegrityService _integrity = AudioIntegrityService.instance;
@@ -407,6 +412,8 @@ class AudioTranscodeService {
       _log.warning('[Transcode] 不是 .wav 文件: $relativePath', tag: 'Transcode');
       return TranscodeResult.failure(TranscodeError.notWavFile);
     }
+    final debugOverride = debugTranscodeFileOverride;
+    if (debugOverride != null) return debugOverride();
 
     final source = File(filePath);
     if (!await source.exists()) {

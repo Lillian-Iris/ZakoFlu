@@ -143,8 +143,9 @@ class _Segment {
   _Segment({required this.start, required this.end, this.downloaded = 0});
 
   final int start;
-  final int end;
+  int end;
   int downloaded;
+  int slowReconnects = 0;
 
   int get length => end - start + 1;
   int get remaining => length - downloaded;
@@ -353,11 +354,23 @@ class ResumableDownloader {
     this.segmentThresholdBytes = defaultSegmentThresholdBytes,
     this.minSegmentBytes = defaultMinSegmentBytes,
     this.maxSegmentsPerFile = defaultMaxSegmentsPerFile,
+    this.chunkSizeBytes = defaultChunkSizeBytes,
+    this.maxInitialSegmentsPerFile = defaultMaxInitialSegmentsPerFile,
+    this.slowSegmentWindow = defaultSlowSegmentWindow,
+    this.slowSegmentMinBytesPerSecond = defaultSlowSegmentMinBytesPerSecond,
+    this.maxSlowSegmentReconnects = defaultMaxSlowSegmentReconnects,
+    this.slowSegmentSplitMinBytes = defaultSlowSegmentSplitMinBytes,
   }) : _dio = dio ?? Dio();
 
   static const int defaultSegmentThresholdBytes = 8 * 1024 * 1024;
   static const int defaultMinSegmentBytes = 2 * 1024 * 1024;
   static const int defaultMaxSegmentsPerFile = 4;
+  static const int defaultChunkSizeBytes = 8 * 1024 * 1024;
+  static const int defaultMaxInitialSegmentsPerFile = 512;
+  static const Duration defaultSlowSegmentWindow = Duration(seconds: 10);
+  static const double defaultSlowSegmentMinBytesPerSecond = 32 * 1024;
+  static const int defaultMaxSlowSegmentReconnects = 2;
+  static const int defaultSlowSegmentSplitMinBytes = 1024 * 1024;
 
   final Dio _dio;
   final int maxAttempts;
@@ -367,6 +380,12 @@ class ResumableDownloader {
   final int segmentThresholdBytes;
   final int minSegmentBytes;
   final int maxSegmentsPerFile;
+  final int chunkSizeBytes;
+  final int maxInitialSegmentsPerFile;
+  final Duration slowSegmentWindow;
+  final double slowSegmentMinBytesPerSecond;
+  final int maxSlowSegmentReconnects;
+  final int slowSegmentSplitMinBytes;
 
   static String partFilePath(String filePath) => '$filePath.downloading';
 
@@ -770,8 +789,15 @@ class ResumableDownloader {
   List<_Segment> _buildSegments(int total) {
     final maxSegments = math.max(1, maxSegmentsPerFile);
     final minBytes = math.max(1, minSegmentBytes);
+    final chunkBytes = math.max(minBytes, chunkSizeBytes);
     final bySize = math.max(1, total ~/ minBytes);
-    final count = math.min(total, math.min(maxSegments, bySize));
+    final byChunk = (total + chunkBytes - 1) ~/ chunkBytes;
+    final target = math.max(maxSegments, byChunk);
+    final maxInitial = math.max(maxSegments, maxInitialSegmentsPerFile);
+    final count = math.min(
+      total,
+      math.min(bySize, math.min(maxInitial, target)),
+    );
     final base = total ~/ count;
     final remainder = total % count;
     final segments = <_Segment>[];
@@ -957,12 +983,18 @@ class ResumableDownloader {
       throw const _RestartDownloadException('分片下载状态不一致');
     }
 
-    final segmentTokens = List<CancelToken>.generate(
-      segments.length,
-      (_) => CancelToken(),
-    );
+    final segmentTokens = <_Segment, CancelToken>{};
+    CancelToken tokenFor(_Segment segment) {
+      final existing = segmentTokens[segment];
+      if (existing != null && !existing.isCancelled) return existing;
+      final token = CancelToken();
+      if (cancelToken.isCancelled) token.cancel('aborted');
+      segmentTokens[segment] = token;
+      return token;
+    }
+
     void cancelAllSegments() {
-      for (final token in segmentTokens) {
+      for (final token in segmentTokens.values) {
         if (!token.isCancelled) token.cancel('aborted');
       }
     }
@@ -981,6 +1013,37 @@ class ResumableDownloader {
     var pendingBuffered = 0;
     final gate = _RetryGate();
     final validator = meta.validator;
+    Object? firstFailure;
+    StackTrace? firstStack;
+    final pendingSegments = Queue<_Segment>.from(
+      segments.where((segment) => !segment.isComplete),
+    );
+    final maxTotalSegments = math.min(
+      math.max(maxSegmentsPerFile, maxInitialSegmentsPerFile),
+      math.max(segments.length * 2, maxSegmentsPerFile * 2),
+    );
+    var activeSegments = 0;
+    Completer<void>? workAvailable;
+
+    void notifyWorkers() {
+      final waiter = workAvailable;
+      workAvailable = null;
+      if (waiter != null && !waiter.isCompleted) waiter.complete();
+    }
+
+    Future<_Segment?> takeSegment() async {
+      while (true) {
+        if (cancelToken.isCancelled || firstFailure != null) return null;
+        if (pendingSegments.isNotEmpty) {
+          final segment = pendingSegments.removeFirst();
+          activeSegments++;
+          return segment;
+        }
+        if (activeSegments == 0) return null;
+        final waiter = workAvailable ??= Completer<void>();
+        await waiter.future;
+      }
+    }
 
     void reportProgress({bool force = false}) {
       final nowMs = progressWatch.elapsedMilliseconds;
@@ -1005,28 +1068,50 @@ class ResumableDownloader {
       });
     }
 
-    Object? firstFailure;
-    StackTrace? firstStack;
     void recordFailure(Object error, StackTrace stackTrace) {
       if (firstFailure == null) {
         firstFailure = error;
         firstStack = stackTrace;
       }
       cancelAllSegments();
+      notifyWorkers();
     }
 
-    Future<void> runSegment(int index) async {
-      final segment = segments[index];
-      final token = segmentTokens[index];
+    bool splitSegmentForReconnect(_Segment segment) {
+      if (segments.length >= maxTotalSegments) return false;
+      final remaining = segment.remaining;
+      if (remaining < slowSegmentSplitMinBytes * 2) return false;
+      final tailLength = remaining ~/ 2;
+      if (tailLength <= 0) return false;
+      final oldEnd = segment.end;
+      final firstLength = remaining - tailLength;
+      segment.end = segment.start + segment.downloaded + firstLength - 1;
+      final tail = _Segment(start: segment.end + 1, end: oldEnd);
+      final index = segments.indexOf(segment);
+      if (index < 0) {
+        segments.add(tail);
+      } else {
+        segments.insert(index + 1, tail);
+      }
+      pendingSegments.add(tail);
+      notifyWorkers();
+      return true;
+    }
+
+    Future<void> runSegment(_Segment segment) async {
+      var token = tokenFor(segment);
       String? lastFailure;
       var attempt = 0;
       while (!segment.isComplete) {
         if (cancelToken.isCancelled) {
           throw const DownloadCancelledException();
         }
+        token = tokenFor(segment);
         if (token.isCancelled) {
           throw const DownloadCancelledException();
         }
+        var slowReconnectRequested = false;
+        Timer? speedTimer;
         try {
           await _delayOrCancel(gate.remaining(), token);
           final permit = connectionBudget == null
@@ -1077,6 +1162,40 @@ class ResumableDownloader {
               }
               const writeBufferBytes = 512 * 1024;
               final buffer = BytesBuilder(copy: false);
+              var streamedBytes = 0;
+              final speedWatch = Stopwatch()..start();
+              var windowStartMs = 0;
+              var windowStartStreamed = 0;
+              if (slowSegmentWindow > Duration.zero) {
+                final checkIntervalMs = math.max(
+                  10,
+                  math.min(1000, slowSegmentWindow.inMilliseconds ~/ 4),
+                );
+                speedTimer = Timer.periodic(
+                  Duration(milliseconds: checkIntervalMs),
+                  (_) {
+                    if (slowReconnectRequested ||
+                        segment.isComplete ||
+                        cancelToken.isCancelled ||
+                        token.isCancelled) {
+                      return;
+                    }
+                    final elapsedMs = speedWatch.elapsedMilliseconds;
+                    final windowMs = elapsedMs - windowStartMs;
+                    if (windowMs < slowSegmentWindow.inMilliseconds) return;
+                    final bytes = streamedBytes - windowStartStreamed;
+                    final bytesPerSecond = bytes * 1000 / windowMs;
+                    windowStartMs = elapsedMs;
+                    windowStartStreamed = streamedBytes;
+                    if (bytesPerSecond < slowSegmentMinBytesPerSecond &&
+                        segment.slowReconnects < maxSlowSegmentReconnects) {
+                      slowReconnectRequested = true;
+                      speedTimer?.cancel();
+                      token.cancel('slow segment');
+                    }
+                  },
+                );
+              }
               Future<void> flushBuffer() async {
                 if (buffer.isEmpty) return;
                 final bytes = buffer.takeBytes();
@@ -1120,6 +1239,7 @@ class ResumableDownloader {
                     buffer.add(chunk.sublist(0, allowed));
                   }
                   pendingBuffered += allowed;
+                  streamedBytes += allowed;
                   reportProgress();
                   if (buffer.length >= writeBufferBytes ||
                       segment.downloaded + buffer.length >= segment.length) {
@@ -1184,9 +1304,20 @@ class ResumableDownloader {
             await _discardResponse(response);
             throw DownloadFailedException('HTTP $status', statusCode: status);
           } finally {
+            speedTimer?.cancel();
             permit?.release();
           }
         } catch (e) {
+          if (slowReconnectRequested && !cancelToken.isCancelled) {
+            segment.slowReconnects++;
+            splitSegmentForReconnect(segment);
+            await persistMeta();
+            final nextToken = CancelToken();
+            segmentTokens[segment] = nextToken;
+            token = nextToken;
+            await _delayOrCancel(const Duration(milliseconds: 150), token);
+            continue;
+          }
           if (e is DownloadCancelledException) rethrow;
           if (cancelToken.isCancelled) {
             throw const DownloadCancelledException();
@@ -1221,21 +1352,31 @@ class ResumableDownloader {
       throw DownloadFailedException(lastFailure ?? '分片下载失败');
     }
 
-    Future<void> runSafely(int index) async {
-      try {
-        await runSegment(index);
-      } on DownloadCancelledException catch (e, stackTrace) {
-        if (cancelToken.isCancelled) {
+    Future<void> worker() async {
+      while (true) {
+        final segment = await takeSegment();
+        if (segment == null) return;
+        try {
+          await runSegment(segment);
+        } on DownloadCancelledException catch (e, stackTrace) {
+          if (cancelToken.isCancelled) {
+            recordFailure(e, stackTrace);
+          }
+        } catch (e, stackTrace) {
           recordFailure(e, stackTrace);
+        } finally {
+          activeSegments--;
+          notifyWorkers();
         }
-      } catch (e, stackTrace) {
-        recordFailure(e, stackTrace);
       }
     }
 
+    final workerCount = math.min(
+      math.max(1, maxSegmentsPerFile),
+      math.max(1, segments.length),
+    );
     final tasks = <Future<void>>[
-      for (var i = 0; i < segments.length; i++)
-        if (!segments[i].isComplete) runSafely(i),
+      for (var i = 0; i < workerCount; i++) worker(),
     ];
     try {
       await Future.wait(tasks);
