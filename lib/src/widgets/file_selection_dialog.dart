@@ -375,14 +375,14 @@ class _FileSelectionDialogState extends ConsumerState<FileSelectionDialog> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isLandscape =
-        MediaQuery.of(context).orientation == Orientation.landscape;
+        MediaQuery.orientationOf(context) == Orientation.landscape;
 
     if (isLandscape) {
       // 横屏模式：紧凑布局，最大化文件列表空间
       return Container(
         constraints: BoxConstraints(
-          maxHeight: MediaQuery.of(context).size.height * 0.85,
-          maxWidth: MediaQuery.of(context).size.width * 0.75,
+          maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+          maxWidth: MediaQuery.sizeOf(context).width * 0.75,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -447,7 +447,7 @@ class _FileSelectionDialogState extends ConsumerState<FileSelectionDialog> {
     // 竖屏模式：保持原有布局
     return Container(
       constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.8,
+        maxHeight: MediaQuery.sizeOf(context).height * 0.8,
         maxWidth: 800,
       ),
       child: Column(

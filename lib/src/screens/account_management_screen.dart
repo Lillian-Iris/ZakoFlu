@@ -9,6 +9,7 @@ import '../widgets/scrollable_appbar.dart';
 import '../widgets/settings_section.dart';
 import '../widgets/confirmation_dialog.dart';
 import 'login_screen.dart';
+import '../utils/snackbar_util.dart';
 
 class AccountManagementScreen extends ConsumerStatefulWidget {
   const AccountManagementScreen({super.key});
@@ -65,20 +66,23 @@ class _AccountManagementScreenState
           );
 
       if (success && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        SnackBarUtil.showFromSnackBar(
+          context,
           SnackBar(
             content: Text(S.of(context).switchedToAccount(account.username)),
           ),
         );
         await _loadAccounts();
       } else if (mounted) {
-        ScaffoldMessenger.of(
+        SnackBarUtil.showFromSnackBar(
           context,
-        ).showSnackBar(SnackBar(content: Text(S.of(context).switchFailed)));
+          SnackBar(content: Text(S.of(context).switchFailed)),
+        );
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        SnackBarUtil.showFromSnackBar(
+          context,
           SnackBar(content: Text(S.of(context).switchFailedWithError('$e'))),
         );
       }
@@ -102,7 +106,8 @@ class _AccountManagementScreenState
 
   Future<void> _deleteAccount(Account account) async {
     if (account.isActive) {
-      ScaffoldMessenger.of(context).showSnackBar(
+      SnackBarUtil.showFromSnackBar(
+        context,
         SnackBar(content: Text(S.of(context).cannotDeleteActiveAccount)),
       );
       return;
@@ -121,14 +126,16 @@ class _AccountManagementScreenState
     try {
       await AccountDatabase.instance.deleteAccount(account.id!);
       if (mounted) {
-        ScaffoldMessenger.of(
+        SnackBarUtil.showFromSnackBar(
           context,
-        ).showSnackBar(SnackBar(content: Text(S.of(context).accountDeleted)));
+          SnackBar(content: Text(S.of(context).accountDeleted)),
+        );
       }
       await _loadAccounts();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        SnackBarUtil.showFromSnackBar(
+          context,
           SnackBar(content: Text(S.of(context).deletionFailedWithError('$e'))),
         );
       }
@@ -180,105 +187,115 @@ class _AccountManagementScreenState
                     horizontal: 16,
                     vertical: 8,
                   ),
-                  child: ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: account.isActive
-                          ? Theme.of(context).colorScheme.primary
-                          : Theme.of(
-                              context,
-                            ).colorScheme.surfaceContainerHighest,
-                      child: Icon(
-                        account.isActive
-                            ? Icons.check_circle
-                            : Icons.account_circle,
-                        color: account.isActive
-                            ? Theme.of(context).colorScheme.onPrimary
-                            : Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                    title: Text(
-                      account.username,
-                      style: TextStyle(
-                        fontWeight: account.isActive
-                            ? FontWeight.bold
-                            : FontWeight.normal,
-                      ),
-                    ),
-                    subtitle: Text(account.host),
-                    trailing: account.isActive
-                        ? Chip(
-                            avatar: Icon(
-                              Icons.check,
-                              size: 16,
-                              color: Theme.of(
+                  child: MergeSemantics(
+                    child: ListTile(
+                      leading: CircleAvatar(
+                        backgroundColor: account.isActive
+                            ? Theme.of(context).colorScheme.primary
+                            : Theme.of(
                                 context,
-                              ).colorScheme.onPrimaryContainer,
-                            ),
-                            label: Text(S.of(context).currentAccount),
-                            labelStyle: TextStyle(
-                              color: Theme.of(
+                              ).colorScheme.surfaceContainerHighest,
+                        child: Icon(
+                          account.isActive
+                              ? Icons.check_circle
+                              : Icons.account_circle,
+                          color: account.isActive
+                              ? Theme.of(context).colorScheme.onPrimary
+                              : Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      title: Text(
+                        account.username,
+                        style: TextStyle(
+                          fontWeight: account.isActive
+                              ? FontWeight.bold
+                              : FontWeight.normal,
+                        ),
+                      ),
+                      subtitle: Text(account.host),
+                      trailing: account.isActive
+                          ? Chip(
+                              avatar: Icon(
+                                Icons.check,
+                                size: 16,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onPrimaryContainer,
+                              ),
+                              label: Text(S.of(context).currentAccount),
+                              labelStyle: TextStyle(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onPrimaryContainer,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              backgroundColor: Theme.of(
                                 context,
-                              ).colorScheme.onPrimaryContainer,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
+                              ).colorScheme.primaryContainer,
+                              side: BorderSide.none,
+                              materialTapTargetSize:
+                                  MaterialTapTargetSize.shrinkWrap,
+                              visualDensity: VisualDensity.compact,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                              ),
+                            )
+                          : PopupMenuButton(
+                              itemBuilder: (context) => [
+                                PopupMenuItem(
+                                  value: 'switch',
+                                  child: Row(
+                                    children: [
+                                      const Icon(Icons.swap_horiz),
+                                      const SizedBox(width: 8),
+                                      Text(S.of(context).switchAction),
+                                    ],
+                                  ),
+                                ),
+                                PopupMenuItem(
+                                  value: 'delete',
+                                  child: Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.delete,
+                                        color: Colors.red,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        S.of(context).delete,
+                                        style: const TextStyle(
+                                          color: Colors.red,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                              onSelected: (value) {
+                                switch (value) {
+                                  case 'switch':
+                                    _switchAccount(account);
+                                    break;
+                                  case 'delete':
+                                    _deleteAccount(account);
+                                    break;
+                                }
+                              },
                             ),
-                            backgroundColor: Theme.of(
-                              context,
-                            ).colorScheme.primaryContainer,
-                            side: BorderSide.none,
-                            materialTapTargetSize:
-                                MaterialTapTargetSize.shrinkWrap,
-                            visualDensity: VisualDensity.compact,
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                          )
-                        : PopupMenuButton(
-                            itemBuilder: (context) => [
-                              PopupMenuItem(
-                                value: 'switch',
-                                child: Row(
-                                  children: [
-                                    const Icon(Icons.swap_horiz),
-                                    const SizedBox(width: 8),
-                                    Text(S.of(context).switchAction),
-                                  ],
-                                ),
-                              ),
-                              PopupMenuItem(
-                                value: 'delete',
-                                child: Row(
-                                  children: [
-                                    const Icon(Icons.delete, color: Colors.red),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      S.of(context).delete,
-                                      style: const TextStyle(color: Colors.red),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                            onSelected: (value) {
-                              switch (value) {
-                                case 'switch':
-                                  _switchAccount(account);
-                                  break;
-                                case 'delete':
-                                  _deleteAccount(account);
-                                  break;
-                              }
-                            },
-                          ),
-                    onTap: () {
-                      if (!account.isActive) {
-                        _switchAccount(account);
-                      }
-                    },
+                      onTap: () {
+                        if (!account.isActive) {
+                          _switchAccount(account);
+                        }
+                      },
+                    ),
                   ),
                 );
               },
             ),
       floatingActionButton: FloatingActionButton(
         onPressed: _addAccount,
+        tooltip: S.of(context).addAccount,
         child: const Icon(Icons.add),
       ),
     );

@@ -382,7 +382,7 @@ class FloatingToolbarLayout {
   const FloatingToolbarLayout._();
 
   static double horizontalPadding(BuildContext context) {
-    return MediaQuery.of(context).orientation == Orientation.landscape
+    return MediaQuery.orientationOf(context) == Orientation.landscape
         ? 24.0
         : 8.0;
   }

@@ -8,6 +8,7 @@ import '../../../l10n/app_localizations.dart';
 import '../responsive_dialog.dart';
 import '../../utils/tag_localizer.dart';
 import '../../ui/error_presentation.dart';
+import '../../utils/snackbar_util.dart';
 
 /// 标签投票对话框组件
 class TagVoteDialog extends ConsumerStatefulWidget {
@@ -93,7 +94,8 @@ class _TagVoteDialogState extends ConsumerState<TagVoteDialog> {
         widget.onVoteChanged(_currentTag);
 
         // 显示提示
-        ScaffoldMessenger.of(context).showSnackBar(
+        SnackBarUtil.showFromSnackBar(
+          context,
           SnackBar(
             content: Text(
               newStatus == 0
@@ -113,7 +115,8 @@ class _TagVoteDialogState extends ConsumerState<TagVoteDialog> {
           _isVoting = false;
         });
 
-        ScaffoldMessenger.of(context).showSnackBar(
+        SnackBarUtil.showFromSnackBar(
+          context,
           SnackBar(
             content: Text(
               S

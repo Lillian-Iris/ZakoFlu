@@ -201,8 +201,8 @@ class _SubtitleAdjustmentDialogState
     final offsetSeconds = (_currentOffset.inMilliseconds / 1000)
         .toStringAsFixed(2);
     final isAdjusted = _currentOffset != Duration.zero;
-    final mediaQuery = MediaQuery.of(context);
-    final isLandscape = mediaQuery.orientation == Orientation.landscape;
+    final isLandscape =
+        MediaQuery.orientationOf(context) == Orientation.landscape;
     final floatingCard = _buildFloatingCard(
       context,
       colorScheme,
@@ -223,7 +223,7 @@ class _SubtitleAdjustmentDialogState
         ),
         if (isLandscape)
           Positioned(
-            top: mediaQuery.padding.top + 170,
+            top: MediaQuery.paddingOf(context).top + 170,
             left: 10,
             child: floatingCard,
           )

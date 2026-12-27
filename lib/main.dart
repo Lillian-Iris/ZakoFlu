@@ -223,7 +223,7 @@ void main(List<String> args) async {
 
   // 初始化代理配置，并让所有 HttpClient（API/下载/音频流）走代理
   await ProxyConfig.init();
-  HttpOverrides.global = KikoFluHttpOverrides();
+  HttpOverrides.global = ZakoFluHttpOverrides();
 
   // 初始化日志系统，拦截 print/debugPrint 输出
   setupLogCapture();
@@ -305,7 +305,7 @@ void main(List<String> args) async {
   await LiquidGlass.capabilities();
 
   runZonedGuarded(
-    () => runApp(const ProviderScope(child: KikoeruApp())),
+    () => runApp(const ProviderScope(child: ZakoFluApp())),
     (error, stack) {
       LogService.instance.error('$error\n$stack', tag: 'Zone');
     },
@@ -318,14 +318,14 @@ void main(List<String> args) async {
   );
 }
 
-class KikoeruApp extends ConsumerStatefulWidget {
-  const KikoeruApp({super.key});
+class ZakoFluApp extends ConsumerStatefulWidget {
+  const ZakoFluApp({super.key});
 
   @override
-  ConsumerState<KikoeruApp> createState() => _KikoeruAppState();
+  ConsumerState<ZakoFluApp> createState() => _ZakoFluAppState();
 }
 
-class _KikoeruAppState extends ConsumerState<KikoeruApp>
+class _ZakoFluAppState extends ConsumerState<ZakoFluApp>
     with WindowListener, WidgetsBindingObserver {
   @override
   void initState() {

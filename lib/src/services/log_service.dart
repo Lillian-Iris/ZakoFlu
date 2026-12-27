@@ -220,7 +220,7 @@ class LogService {
 
   String exportAsText() {
     final buffer = StringBuffer();
-    buffer.writeln('=== KikoFlu Logs ===');
+    buffer.writeln('=== ZakoFlu Logs ===');
     buffer.writeln('Exported: ${DateTime.now().toIso8601String()}');
     buffer.writeln(
       'Platform: ${Platform.operatingSystem} ${Platform.operatingSystemVersion}',
@@ -239,7 +239,7 @@ class LogService {
         .replaceAll(':', '-')
         .split('.')
         .first;
-    final fileName = 'kikoflu_log_$timestamp.txt';
+    final fileName = 'zakofu_log_$timestamp.txt';
 
     if (outputPath != null) {
       final file = File(outputPath);
@@ -260,7 +260,7 @@ class LogService {
         .replaceAll(':', '-')
         .split('.')
         .first;
-    return 'kikoflu_log_$timestamp.txt';
+    return 'zakofu_log_$timestamp.txt';
   }
 }
 

@@ -36,8 +36,8 @@ class PlaylistDialog extends ConsumerWidget {
         borderRadius: borderRadius,
         child: Container(
           constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(context).size.height * 0.7,
-            maxWidth: MediaQuery.of(context).size.width * 0.9,
+            maxHeight: MediaQuery.sizeOf(context).height * 0.7,
+            maxWidth: MediaQuery.sizeOf(context).width * 0.9,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,

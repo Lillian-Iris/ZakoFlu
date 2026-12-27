@@ -60,7 +60,7 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+        // 正式包名，与 Android namespace / Kotlin 包名保持一致。
         applicationId = "com.zakoflu.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
@@ -100,11 +100,8 @@ android {
             }
         }
         debug {
-            signingConfig = if (hasReleaseKeystore) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
-            }
+            // 调试包始终使用 debug 签名，避免覆盖已安装的正式版。
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 
@@ -133,6 +130,7 @@ flutter {
 // artifacts aligned on 1.11.2, while retaining Android's native AudioTrack
 // playback backend.
 dependencies {
+    testImplementation("junit:junit:4.13.2")
     val media3Version = "1.11.2"
     implementation("androidx.media3:media3-exoplayer:$media3Version")
     implementation("androidx.media3:media3-exoplayer-dash:$media3Version")

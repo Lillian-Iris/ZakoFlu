@@ -169,7 +169,7 @@ class _RecommendationCard extends ConsumerWidget {
     final authState = ref.watch(authProvider);
     final host = authState.host ?? '';
     final token = authState.token ?? '';
-    final coverCacheWidth = (120 * MediaQuery.of(context).devicePixelRatio)
+    final coverCacheWidth = (120 * MediaQuery.devicePixelRatioOf(context))
         .round();
     final initialCoverImageProvider = host.isEmpty
         ? null
@@ -254,8 +254,7 @@ class _RecommendationCard extends ConsumerWidget {
         child: CachedNetworkImage(
           imageUrl: url,
           cacheKey: 'work_cover_${work.id}',
-          memCacheWidth: (120 * MediaQuery.of(context).devicePixelRatio)
-              .round(),
+          memCacheWidth: (120 * MediaQuery.devicePixelRatioOf(context)).round(),
           fadeInDuration: const Duration(milliseconds: 120),
           fit: BoxFit.cover,
           placeholder: (context, _) => _buildPlaceholder(context),

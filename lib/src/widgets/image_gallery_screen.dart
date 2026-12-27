@@ -80,7 +80,7 @@ class _ImageGalleryScreenState extends State<ImageGalleryScreen> {
   void _handleTapNavigation(TapDownDetails details) {
     if (_isScaled || _pointerCount > 0) return;
 
-    final screenWidth = MediaQuery.of(context).size.width;
+    final screenWidth = MediaQuery.sizeOf(context).width;
     final tapPosition = details.globalPosition.dx;
 
     if (tapPosition < screenWidth / 3) {
@@ -188,6 +188,7 @@ class _ImageGalleryScreenState extends State<ImageGalleryScreen> {
       Uint8List.fromList(imageBytes),
       fileName: imageName,
       skipIfExists: false,
+      // 保留历史目录名，避免已导出的图片在升级后找不到。
       androidRelativePath: "Pictures/KikoFlu",
     );
 
@@ -237,7 +238,7 @@ class _ImageGalleryScreenState extends State<ImageGalleryScreen> {
   @override
   Widget build(BuildContext context) {
     final isLandscape =
-        MediaQuery.of(context).orientation == Orientation.landscape;
+        MediaQuery.orientationOf(context) == Orientation.landscape;
     final currentImage = widget.images[_currentIndex];
     final title = currentImage['title'] ?? '';
     final pageLabel = '${_currentIndex + 1}/${widget.images.length}';

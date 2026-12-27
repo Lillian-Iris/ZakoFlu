@@ -289,7 +289,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   @override
   Widget build(BuildContext context) {
     final isLandscape =
-        MediaQuery.of(context).orientation == Orientation.landscape;
+        MediaQuery.orientationOf(context) == Orientation.landscape;
     final showUpdateBadge = ref.watch(showUpdateRedDotProvider);
     final useLiquidGlass = ref.watch(liquidGlassNavigationProvider);
     final destinations = _buildDestinations(context, showUpdateBadge);
@@ -308,9 +308,9 @@ class _MainScreenState extends ConsumerState<MainScreen> {
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
                         minHeight:
-                            MediaQuery.of(context).size.height -
-                            MediaQuery.of(context).padding.top -
-                            MediaQuery.of(context).padding.bottom,
+                            MediaQuery.sizeOf(context).height -
+                            MediaQuery.paddingOf(context).top -
+                            MediaQuery.paddingOf(context).bottom,
                       ),
                       child: IntrinsicHeight(
                         child: Padding(
@@ -496,7 +496,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
             return const SizedBox.shrink();
           }
 
-          final topPadding = MediaQuery.of(context).padding.top;
+          final topPadding = MediaQuery.paddingOf(context).top;
 
           return Container(
             width: double.infinity,

@@ -8,6 +8,7 @@ import '../utils/string_utils.dart';
 import '../utils/ui_tokens.dart';
 import '../widgets/virtualized_sliver_collection.dart';
 import '../widgets/confirmation_dialog.dart';
+import '../utils/snackbar_util.dart';
 
 class DownloadsScreen extends ConsumerStatefulWidget {
   const DownloadsScreen({super.key});
@@ -390,9 +391,10 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
     if (confirmed == true) {
       if (!await _deleteTask(task.id)) return;
       if (mounted) {
-        ScaffoldMessenger.of(
+        SnackBarUtil.showFromSnackBar(
           context,
-        ).showSnackBar(SnackBar(content: Text(S.of(context).deleted)));
+          SnackBar(content: Text(S.of(context).deleted)),
+        );
       }
     }
   }
@@ -403,7 +405,8 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
       return true;
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        SnackBarUtil.showFromSnackBar(
+          context,
           SnackBar(
             content: Text(S.of(context).deleteFailedWithError('$error')),
           ),
@@ -440,7 +443,8 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
       });
 
       if (deleted == taskIds.length) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        SnackBarUtil.showFromSnackBar(
+          context,
           SnackBar(content: Text(S.of(context).deletedNFiles(deleted))),
         );
       }

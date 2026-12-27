@@ -275,6 +275,7 @@ class LyricController extends StateNotifier<LyricState> {
       final localPath = _localPathOf(lyricFile);
       if (localPath != null) {
         await _loadLyricFromLocalFile(localPath, requestId);
+        if (!mounted) return;
         return;
       }
 
@@ -942,7 +943,10 @@ class LyricController extends StateNotifier<LyricState> {
     }
   }
 
-  Future<void> loadLyricManually(dynamic lyricFile, {int? workId}) async {
+  Future<void> loadLyricManually(
+    Map<String, dynamic> lyricFile, {
+    int? workId,
+  }) async {
     final requestId = _beginLoadRequest();
     _setStateForLoadRequest(requestId, _loadingStatePreservingCurrentLyrics());
 
@@ -1064,8 +1068,7 @@ class LyricController extends StateNotifier<LyricState> {
     }
   }
 
-  String? _localPathOf(dynamic file) {
-    if (file is! Map) return null;
+  String? _localPathOf(Map<String, dynamic> file) {
     final localPath = file['localPath'];
     if (localPath is String && localPath.isNotEmpty) {
       return localPath;

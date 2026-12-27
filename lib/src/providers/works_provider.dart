@@ -21,13 +21,12 @@ final _log = LogService.instance;
 
 // Display mode - 展示模式
 enum DisplayMode {
-  all('all', '全部作品'),
-  popular('popular', '热门推荐'),
-  recommended('recommended', '推荐');
+  all('all'),
+  popular('popular'),
+  recommended('recommended');
 
-  const DisplayMode(this.value, this.label);
+  const DisplayMode(this.value);
   final String value;
-  final String label;
 }
 
 // Layout types - 参考原始代码的三种布局

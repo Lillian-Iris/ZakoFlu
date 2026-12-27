@@ -524,7 +524,7 @@ class _LocalDownloadsScreenState extends ConsumerState<LocalDownloadsScreen>
     }
   }
 
-  dynamic _deepSanitize(dynamic value) {
+  Object? _deepSanitize(Object? value) {
     if (value == null) return null;
 
     if (value is Map) {

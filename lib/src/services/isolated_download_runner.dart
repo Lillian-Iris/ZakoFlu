@@ -241,7 +241,7 @@ Future<void> _runDownloadInIsolate(Map<String, dynamic> request) async {
     ProxyConfig.importState(
       Map<Object?, Object?>.from(request['proxyState'] as Map),
     );
-    HttpOverrides.global = KikoFluHttpOverrides();
+    HttpOverrides.global = ZakoFluHttpOverrides();
 
     final dio = Dio();
     try {

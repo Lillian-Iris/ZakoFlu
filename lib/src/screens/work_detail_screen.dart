@@ -319,7 +319,7 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
     try {
       await showResponsiveBottomSheet<void>(
         context: context,
-        maxHeight: MediaQuery.of(context).size.height * 0.9,
+        maxHeight: MediaQuery.sizeOf(context).height * 0.9,
         builder: (dialogContext) {
           return FutureBuilder<Work>(
             future: preparedWorkFuture,

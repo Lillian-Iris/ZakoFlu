@@ -24,6 +24,7 @@ import 'privacy_blur_cover.dart';
 import 'age_rating_chip.dart';
 import 'confirmation_dialog.dart';
 import '../ui/error_presentation.dart';
+import '../utils/snackbar_util.dart';
 
 final _log = LogService.instance;
 
@@ -330,7 +331,8 @@ class HistoryWorkCard extends ConsumerWidget {
         } catch (e) {
           _log.captureOutput('Failed to resume playback: $e');
           if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
+            SnackBarUtil.showFromSnackBar(
+              context,
               SnackBar(
                 content: Text(l10n.playbackFailed(userFacingError(l10n, e))),
               ),
@@ -484,7 +486,8 @@ class HistoryWorkCard extends ConsumerWidget {
       } catch (e) {
         _log.captureOutput('Failed to resume playback: $e');
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
+          SnackBarUtil.showFromSnackBar(
+            context,
             SnackBar(
               content: Text(l10n.playbackFailed(userFacingError(l10n, e))),
             ),

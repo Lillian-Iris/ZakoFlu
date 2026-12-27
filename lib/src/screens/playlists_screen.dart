@@ -14,6 +14,7 @@ import '../widgets/settings_option_dialog.dart';
 import 'playlist_detail_screen.dart';
 import '../ui/error_presentation.dart';
 import '../widgets/dialog_close_button.dart';
+import '../utils/snackbar_util.dart';
 
 class PlaylistsScreen extends ConsumerStatefulWidget {
   const PlaylistsScreen({super.key, this.topInset = 0});
@@ -180,7 +181,8 @@ class _PlaylistsScreenState extends ConsumerState<PlaylistsScreen>
               FilledButton(
                 onPressed: () {
                   if (isCreateMode && nameController.text.trim().isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBarUtil.showFromSnackBar(
+                      context,
                       SnackBar(
                         content: Text(S.of(context).enterPlaylistNameWarning),
                         behavior: SnackBarBehavior.floating,
@@ -189,7 +191,8 @@ class _PlaylistsScreenState extends ConsumerState<PlaylistsScreen>
                     return;
                   }
                   if (!isCreateMode && linkController.text.trim().isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBarUtil.showFromSnackBar(
+                      context,
                       SnackBar(
                         content: Text(S.of(context).enterPlaylistLink),
                         behavior: SnackBarBehavior.floating,
@@ -263,7 +266,8 @@ class _PlaylistsScreenState extends ConsumerState<PlaylistsScreen>
 
       if (playlistId == null || playlistId.isEmpty) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
+        SnackBarUtil.showFromSnackBar(
+          context,
           SnackBar(
             content: Text(S.of(context).unrecognizedPlaylistLink),
             behavior: SnackBarBehavior.floating,
@@ -275,7 +279,8 @@ class _PlaylistsScreenState extends ConsumerState<PlaylistsScreen>
 
       // 显示加载提示
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+      SnackBarUtil.showFromSnackBar(
+        context,
         SnackBar(
           content: Row(
             children: [
@@ -301,7 +306,8 @@ class _PlaylistsScreenState extends ConsumerState<PlaylistsScreen>
       ScaffoldMessenger.of(context).hideCurrentSnackBar();
 
       // 显示成功提示
-      ScaffoldMessenger.of(context).showSnackBar(
+      SnackBarUtil.showFromSnackBar(
+        context,
         SnackBar(
           content: Text(S.of(context).playlistAddedSuccess),
           behavior: SnackBarBehavior.floating,
@@ -336,7 +342,8 @@ class _PlaylistsScreenState extends ConsumerState<PlaylistsScreen>
       }
 
       // 显示错误提示
-      ScaffoldMessenger.of(context).showSnackBar(
+      SnackBarUtil.showFromSnackBar(
+        context,
         SnackBar(
           content: Text(errorMessage),
           behavior: SnackBarBehavior.floating,
@@ -356,7 +363,8 @@ class _PlaylistsScreenState extends ConsumerState<PlaylistsScreen>
     try {
       // 显示加载提示
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+      SnackBarUtil.showFromSnackBar(
+        context,
         SnackBar(
           content: Row(
             children: [
@@ -386,7 +394,8 @@ class _PlaylistsScreenState extends ConsumerState<PlaylistsScreen>
       ScaffoldMessenger.of(context).hideCurrentSnackBar();
 
       // 显示成功提示
-      ScaffoldMessenger.of(context).showSnackBar(
+      SnackBarUtil.showFromSnackBar(
+        context,
         SnackBar(
           content: Text(S.of(context).playlistCreatedSuccess(name)),
           behavior: SnackBarBehavior.floating,
@@ -403,7 +412,8 @@ class _PlaylistsScreenState extends ConsumerState<PlaylistsScreen>
       ScaffoldMessenger.of(context).hideCurrentSnackBar();
 
       // 显示错误提示
-      ScaffoldMessenger.of(context).showSnackBar(
+      SnackBarUtil.showFromSnackBar(
+        context,
         SnackBar(
           content: Text(
             S

@@ -49,7 +49,7 @@ class ReviewProgressDialog {
     final isOfficialServer = ServerUtils.isOfficialServer(authState.host);
 
     final isLandscape =
-        MediaQuery.of(context).orientation == Orientation.landscape;
+        MediaQuery.orientationOf(context) == Orientation.landscape;
 
     final resolvedTitle = title ?? S.of(context).markWork;
 
@@ -66,7 +66,7 @@ class ReviewProgressDialog {
               return Dialog(
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
-                    maxWidth: MediaQuery.of(context).size.width * 0.6,
+                    maxWidth: MediaQuery.sizeOf(context).width * 0.6,
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,

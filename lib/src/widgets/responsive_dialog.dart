@@ -26,8 +26,8 @@ class ResponsiveDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isLandscape =
-        MediaQuery.of(context).orientation == Orientation.landscape;
-    final screenWidth = MediaQuery.of(context).size.width;
+        MediaQuery.orientationOf(context) == Orientation.landscape;
+    final screenWidth = MediaQuery.sizeOf(context).width;
 
     // 横屏时限制对话框最大宽度
     // 使用 ConstrainedBox 而不是直接设置 AlertDialog 的宽度，避免布局问题
@@ -42,7 +42,7 @@ class ResponsiveDialog extends StatelessWidget {
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxWidth: dialogMaxWidth,
-          maxHeight: MediaQuery.of(context).size.height * 0.8,
+          maxHeight: MediaQuery.sizeOf(context).height * 0.8,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -113,8 +113,8 @@ class ResponsiveAlertDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isLandscape =
-        MediaQuery.of(context).orientation == Orientation.landscape;
-    final screenWidth = MediaQuery.of(context).size.width;
+        MediaQuery.orientationOf(context) == Orientation.landscape;
+    final screenWidth = MediaQuery.sizeOf(context).width;
 
     // 横屏时限制对话框最大宽度
     final dialogMaxWidth =
@@ -130,7 +130,7 @@ class ResponsiveAlertDialog extends StatelessWidget {
           ? ConstrainedBox(
               constraints: BoxConstraints(
                 maxWidth: dialogMaxWidth,
-                maxHeight: MediaQuery.of(context).size.height * 0.6,
+                maxHeight: MediaQuery.sizeOf(context).height * 0.6,
               ),
               child: content,
             )
@@ -160,9 +160,9 @@ class ResponsiveBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isLandscape =
-        MediaQuery.of(context).orientation == Orientation.landscape;
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
+        MediaQuery.orientationOf(context) == Orientation.landscape;
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final screenHeight = MediaQuery.sizeOf(context).height;
 
     if (isLandscape) {
       // 横屏时使用居中对话框样式
@@ -342,7 +342,7 @@ Future<T?> showResponsiveBottomSheet<T>({
   bool enableDrag = true,
 }) {
   final isLandscape =
-      MediaQuery.of(context).orientation == Orientation.landscape;
+      MediaQuery.orientationOf(context) == Orientation.landscape;
 
   if (isLandscape) {
     // 横屏时使用对话框样式

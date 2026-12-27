@@ -131,6 +131,7 @@ class FloatingLyricStyleNotifier extends StateNotifier<FloatingLyricStyle>
 
   Future<void> _updateColorsFromThemeIfDefault() async {
     final prefs = await PreferencePersistence.prefs();
+    if (!mounted) return;
     final hasCustomTextColor = prefs.containsKey('${_keyPrefix}textColor');
     final hasCustomBackgroundColor = prefs.containsKey(
       '${_keyPrefix}backgroundColor',
@@ -165,6 +166,7 @@ class FloatingLyricStyleNotifier extends StateNotifier<FloatingLyricStyle>
 
   Future<void> _load() async {
     final prefs = await PreferencePersistence.prefs();
+    if (!mounted) return;
 
     final themeSettings = ref.read(themeSettingsProvider);
     final isDark =

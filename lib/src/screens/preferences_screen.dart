@@ -717,15 +717,12 @@ class _AudioHapticsSettingsTile extends StatelessWidget {
 
     return Column(
       children: [
-        ListTile(
-          leading: Icon(Icons.vibration, color: colorScheme.primary),
+        SwitchListTile(
+          secondary: Icon(Icons.vibration, color: colorScheme.primary),
           title: Text(S.of(context).audioHaptics),
           subtitle: Text(S.of(context).audioHapticsDesc),
-          onTap: () => notifier.setEnabled(!settings.enabled),
-          trailing: Switch(
-            value: settings.enabled,
-            onChanged: notifier.setEnabled,
-          ),
+          value: settings.enabled,
+          onChanged: notifier.setEnabled,
         ),
         if (settings.enabled)
           Padding(

@@ -11,6 +11,7 @@ import '../widgets/scrollable_appbar.dart';
 import '../widgets/settings_section.dart';
 import '../../l10n/app_localizations.dart';
 import '../ui/error_presentation.dart';
+import '../utils/snackbar_util.dart';
 
 class AboutScreen extends ConsumerStatefulWidget {
   const AboutScreen({super.key});
@@ -282,13 +283,15 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
         mode: LaunchMode.externalApplication,
       );
       if (!launched && mounted) {
-        ScaffoldMessenger.of(
+        SnackBarUtil.showFromSnackBar(
           context,
-        ).showSnackBar(SnackBar(content: Text(S.of(context).cannotOpenLink)));
+          SnackBar(content: Text(S.of(context).cannotOpenLink)),
+        );
       }
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+      SnackBarUtil.showFromSnackBar(
+        context,
         SnackBar(
           content: Text(
             S.of(context).openLinkFailed(userFacingError(S.of(context), error)),
@@ -311,7 +314,8 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
 
       if (updateInfo != null && updateInfo.hasNewVersion) {
         ref.read(updateInfoProvider.notifier).state = updateInfo;
-        ScaffoldMessenger.of(context).showSnackBar(
+        SnackBarUtil.showFromSnackBar(
+          context,
           SnackBar(
             content: Text(
               S.of(context).foundNewVersion(updateInfo.latestLabel),
@@ -323,15 +327,17 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
           ),
         );
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
+        SnackBarUtil.showFromSnackBar(
+          context,
           SnackBar(content: Text(S.of(context).alreadyLatestVersion)),
         );
       }
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
+      SnackBarUtil.showFromSnackBar(
         context,
-      ).showSnackBar(SnackBar(content: Text(S.of(context).checkUpdateFailed)));
+        SnackBar(content: Text(S.of(context).checkUpdateFailed)),
+      );
     } finally {
       if (mounted) {
         ref.read(isCheckingUpdateProvider.notifier).state = false;

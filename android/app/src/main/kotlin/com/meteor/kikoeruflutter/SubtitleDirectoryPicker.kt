@@ -164,7 +164,7 @@ class SubtitleDirectoryPicker(
                 DocumentsContract.buildDocumentUriUsingTree(treeUri, rootDocumentId)
             val selectedName = queryDisplayName(rootDocumentUri)
                 ?: rootDocumentId.substringAfterLast('/').substringAfterLast(':')
-            val selectedDirectory = File(tempRoot, sanitizeName(selectedName))
+            val selectedDirectory = File(tempRoot, SubtitleImportNames.sanitizeName(selectedName))
             if (!selectedDirectory.mkdirs()) {
                 throw IOException("Unable to create the selected subtitle directory cache.")
             }
@@ -280,48 +280,15 @@ class SubtitleDirectoryPicker(
         }
     }
 
-    private fun sanitizeName(name: String): String {
-        // This is a SAF staging copy, not the library. Preserve raw Unicode
-        // and meaningful spaces; Dart applies the platform storage policy.
-        val sanitized = name.map { character ->
-            if (character == '/' || character == '\u0000') {
-                "%%%04x".format(character.code)
-            } else {
-                character.toString()
-            }
-        }.joinToString("")
-        if (sanitized.isEmpty() || sanitized == "." || sanitized == "..") {
-            return "selected_folder~${stableNameSuffix(name)}"
-        }
-        if (sanitized.toByteArray(Charsets.UTF_8).size <= 240) return sanitized
-        val extension = sanitized.substringAfterLast('.', "").take(16)
-        val prefix = StringBuilder()
-        var bytes = 0
-        var index = 0
-        while (index < sanitized.length) {
-            val codePoint = Character.codePointAt(sanitized, index)
-            index += Character.charCount(codePoint)
-            val next = String(Character.toChars(codePoint))
-            bytes += next.toByteArray(Charsets.UTF_8).size
-            if (bytes > 180) break
-            prefix.append(next)
-        }
-        return "$prefix~${stableNameSuffix(name)}${if (extension.isEmpty()) "" else ".$extension"}"
-    }
-
-    private fun stableNameSuffix(value: String): String = java.security.MessageDigest
-        .getInstance("SHA-256").digest(value.toByteArray(Charsets.UTF_8))
-        .take(6).joinToString("") { "%02x".format(it) }
-
     private fun availableDestination(parent: File, name: String, identity: String): File {
-        val safe = sanitizeName(name)
+        val safe = SubtitleImportNames.sanitizeName(name)
         var candidate = File(parent, safe)
         var counter = 0
         while (candidate.exists()) {
             counter++
             val extension = safe.substringAfterLast('.', "")
             val stem = if (extension.isEmpty()) safe else safe.dropLast(extension.length + 1)
-            candidate = File(parent, sanitizeName("$stem~${stableNameSuffix(identity)}-$counter" +
+            candidate = File(parent, SubtitleImportNames.sanitizeName("$stem~${SubtitleImportNames.stableNameSuffix(identity)}-$counter" +
                 if (extension.isEmpty()) "" else ".$extension"))
         }
         return candidate

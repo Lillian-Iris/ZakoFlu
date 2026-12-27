@@ -41,11 +41,11 @@ class PlayerCoverWidget extends StatelessWidget {
           child: ConstrainedBox(
             constraints: BoxConstraints(
               maxWidth: isLandscape
-                  ? MediaQuery.of(context).size.width * 0.35
-                  : MediaQuery.of(context).size.width - 48,
+                  ? MediaQuery.sizeOf(context).width * 0.35
+                  : MediaQuery.sizeOf(context).width - 48,
               maxHeight: isLandscape
-                  ? MediaQuery.of(context).size.height * 0.6
-                  : MediaQuery.of(context).size.height * 0.4,
+                  ? MediaQuery.sizeOf(context).height * 0.6
+                  : MediaQuery.sizeOf(context).height * 0.4,
             ),
             child: Container(
               decoration: BoxDecoration(

@@ -122,7 +122,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     });
 
     final isLandscape =
-        MediaQuery.of(context).orientation == Orientation.landscape;
+        MediaQuery.orientationOf(context) == Orientation.landscape;
     final dockExtent = LiquidGlassDockScope.extentOf(context);
     final cards = [
       _buildAccountCard(context),
@@ -592,7 +592,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     return SingleChildScrollView(
       child: isLandscape
           ? SizedBox(
-              width: MediaQuery.of(context).size.width * 0.65,
+              width: MediaQuery.sizeOf(context).width * 0.65,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -740,7 +740,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         double currentSliderValue = cacheMBToSliderValue(tempLimit);
 
         final isLandscape =
-            MediaQuery.of(context).orientation == Orientation.landscape;
+            MediaQuery.orientationOf(context) == Orientation.landscape;
 
         return StatefulBuilder(
           builder: (context, setDialogState) {

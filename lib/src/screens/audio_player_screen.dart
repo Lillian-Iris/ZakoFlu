@@ -21,6 +21,7 @@ import 'work_detail_screen.dart';
 import '../../l10n/app_localizations.dart';
 import '../ui/error_presentation.dart';
 import '../services/preference_persistence.dart';
+import '../utils/snackbar_util.dart';
 
 /// 音频播放器主屏幕
 class AudioPlayerScreen extends ConsumerStatefulWidget {
@@ -231,7 +232,7 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
     final isTrackLoading =
         ref.watch(isTrackLoadingProvider).valueOrNull ?? false;
     final isLandscape =
-        MediaQuery.of(context).orientation == Orientation.landscape;
+        MediaQuery.orientationOf(context) == Orientation.landscape;
 
     // 启用自动字幕加载器
     ref.watch(lyricAutoLoaderProvider);
@@ -753,7 +754,7 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
             // 解锁按钮
             if (_showUnlockButton)
               Positioned(
-                top: MediaQuery.of(context).padding.top + 16,
+                top: MediaQuery.paddingOf(context).top + 16,
                 left: 0,
                 right: 0,
                 child: Center(
@@ -892,7 +893,8 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
                     final savedPath = await controller
                         .translateAndSaveCurrentLyrics();
                     if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBarUtil.showFromSnackBar(
+                        context,
                         SnackBar(
                           content: Text(
                             savedPath != null
@@ -905,7 +907,8 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
                     }
                   } catch (e) {
                     if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBarUtil.showFromSnackBar(
+                        context,
                         SnackBar(
                           content: Text(S.of(context).lyricTranslationFailed),
                           behavior: SnackBarBehavior.floating,
@@ -1073,7 +1076,8 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
       if (context.mounted) {
         Navigator.of(context).pop();
 
-        ScaffoldMessenger.of(context).showSnackBar(
+        SnackBarUtil.showFromSnackBar(
+          context,
           SnackBar(
             content: Text(
               S

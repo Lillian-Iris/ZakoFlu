@@ -271,7 +271,7 @@ class _AddToPlaylistDialogState extends ConsumerState<AddToPlaylistDialog> {
   @override
   Widget build(BuildContext context) {
     final isLandscape =
-        MediaQuery.of(context).orientation == Orientation.landscape;
+        MediaQuery.orientationOf(context) == Orientation.landscape;
 
     Widget content = Column(
       mainAxisSize: MainAxisSize.min,
@@ -476,7 +476,7 @@ class _AddToPlaylistDialogState extends ConsumerState<AddToPlaylistDialog> {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 8),
       constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.7,
+        maxHeight: MediaQuery.sizeOf(context).height * 0.7,
       ),
       child: content,
     );

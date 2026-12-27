@@ -9,6 +9,7 @@ import '../settings_option_dialog.dart';
 import '../../utils/tag_localizer.dart';
 import '../../ui/error_presentation.dart';
 import '../dialog_close_button.dart';
+import '../../utils/snackbar_util.dart';
 
 /// 添加标签对话框组件
 class AddTagDialog extends ConsumerStatefulWidget {
@@ -67,7 +68,8 @@ class _AddTagDialogState extends ConsumerState<AddTagDialog> {
         setState(() {
           _isLoading = false;
         });
-        ScaffoldMessenger.of(context).showSnackBar(
+        SnackBarUtil.showFromSnackBar(
+          context,
           SnackBar(
             content: Text(
               S.of(context).loadTagsFailed(userFacingError(S.of(context), e)),
@@ -101,7 +103,8 @@ class _AddTagDialogState extends ConsumerState<AddTagDialog> {
 
   Future<void> _submitTags() async {
     if (_selectedTagIds.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
+      SnackBarUtil.showFromSnackBar(
+        context,
         SnackBar(
           content: Text(S.of(context).selectAtLeastOneTag),
           duration: const Duration(seconds: 2),
@@ -125,7 +128,8 @@ class _AddTagDialogState extends ConsumerState<AddTagDialog> {
         Navigator.pop(context);
         widget.onTagsAdded();
 
-        ScaffoldMessenger.of(context).showSnackBar(
+        SnackBarUtil.showFromSnackBar(
+          context,
           SnackBar(
             content: Text(S.of(context).tagSubmitSuccess),
             backgroundColor: Colors.green,
@@ -149,7 +153,8 @@ class _AddTagDialogState extends ConsumerState<AddTagDialog> {
           errorMessage = S.of(context).bindEmailFirst;
         }
 
-        ScaffoldMessenger.of(context).showSnackBar(
+        SnackBarUtil.showFromSnackBar(
+          context,
           SnackBar(
             content: Text(errorMessage),
             backgroundColor: Colors.red,
@@ -255,7 +260,7 @@ class _AddTagDialogState extends ConsumerState<AddTagDialog> {
             else
               ConstrainedBox(
                 constraints: BoxConstraints(
-                  maxHeight: MediaQuery.of(context).size.height * 0.4,
+                  maxHeight: MediaQuery.sizeOf(context).height * 0.4,
                 ),
                 child: _filteredTags.isEmpty
                     ? Center(

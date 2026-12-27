@@ -30,3 +30,22 @@ Global singletons that still exist and are intentionally process-wide:
 `AudioPlayerService` / `PlaybackHistoryService` and `TranslationService`. Tests
 inject their state with the existing `debugAppStateDirectoryProvider` and
 platform fakes, or operate on temporary files.
+
+## Branding and compatibility names
+
+User-visible output uses the ZakoFlu name: the Android application ID is
+`com.zakoflu.app`, exported logs are headed `=== ZakoFlu Logs ===`, log files
+and temporary export/transcode folders use the `zakofu` prefix, and the HTTP
+User-Agent is `ZakoFlu`.
+
+The following identifiers stay as they are on purpose and should not be
+renamed casually:
+
+- Dart package `kikoeru_flutter`, Android namespace and Kotlin package
+  `com.meteor.kikoeruflutter`, and platform channel names under
+  `com.kikoeru.*`. These are internal integration identifiers shared with the
+  upstream project; changing them is a separate migration.
+- Hidden `.kikoflu-*` markers/lock files and the `Pictures/KikoFlu` image export
+  folder. Existing user data and excerpted paths may already use these names.
+- Upstream attribution (KikoFlu/GPL-3.0) in `AppLinks`, the about screen and
+  localization files.

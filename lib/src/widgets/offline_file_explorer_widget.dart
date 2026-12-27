@@ -397,7 +397,7 @@ class _OfflineFileExplorerWidgetState
       loadSubtitle: (file, {required workId}) {
         return ref
             .read(lyricControllerProvider.notifier)
-            .loadLyricManually(file, workId: workId);
+            .loadLyricManually(file as Map<String, dynamic>, workId: workId);
       },
       isMounted: () => mounted,
     );

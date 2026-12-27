@@ -11,7 +11,7 @@ Future<void> exportOfflineWork({
   required String fileName,
   required Future<void> Function(File archive) deliver,
 }) async {
-  final folder = await temporaryRoot.createTemp('kikoflu-export-');
+  final folder = await temporaryRoot.createTemp('zakofu-export-');
   try {
     final output = File(p.join(folder.path, fileName));
     await _encode(work.path, output.path);

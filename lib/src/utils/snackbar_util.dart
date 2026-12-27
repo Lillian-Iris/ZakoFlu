@@ -22,17 +22,18 @@ class SnackBarUtil {
 
       final backgroundColor = snackBar.backgroundColor;
       final duration = snackBar.duration;
+      final action = snackBar.action;
       final colorScheme = Theme.of(context).colorScheme;
 
       if (backgroundColor == Colors.red ||
           backgroundColor == colorScheme.error) {
-        showError(context, message, duration: duration);
+        showError(context, message, duration: duration, action: action);
       } else if (backgroundColor == Colors.green) {
-        showSuccess(context, message, duration: duration);
+        showSuccess(context, message, duration: duration, action: action);
       } else if (backgroundColor == Colors.orange) {
-        showWarning(context, message, duration: duration);
+        showWarning(context, message, duration: duration, action: action);
       } else {
-        showInfo(context, message, duration: duration);
+        showInfo(context, message, duration: duration, action: action);
       }
     } catch (error, stackTrace) {
       onError?.call(error, stackTrace);
@@ -64,9 +65,11 @@ class SnackBarUtil {
     BuildContext context,
     String message, {
     Duration duration = const Duration(seconds: 2),
+    SnackBarAction? action,
   }) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
+        action: action,
         content: Row(
           children: [
             Icon(
@@ -97,9 +100,11 @@ class SnackBarUtil {
     BuildContext context,
     String message, {
     Duration duration = const Duration(seconds: 4),
+    SnackBarAction? action,
   }) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
+        action: action,
         content: Row(
           children: [
             Icon(
@@ -128,6 +133,7 @@ class SnackBarUtil {
     BuildContext context,
     String message, {
     Duration duration = const Duration(seconds: 3),
+    SnackBarAction? action,
   }) {
     final colorScheme = Theme.of(context).colorScheme;
     // 使用 tertiary 或 secondary 作为警告色
@@ -136,6 +142,7 @@ class SnackBarUtil {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
+        action: action,
         content: Row(
           children: [
             Icon(Icons.warning_amber_rounded, color: onWarningColor, size: 20),
@@ -157,9 +164,11 @@ class SnackBarUtil {
     BuildContext context,
     String message, {
     Duration duration = const Duration(seconds: 2),
+    SnackBarAction? action,
   }) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
+        action: action,
         content: Row(
           children: [
             Icon(

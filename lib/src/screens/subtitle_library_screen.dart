@@ -119,7 +119,8 @@ class _SubtitleLibraryScreenState extends ConsumerState<SubtitleLibraryScreen> {
       }
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+      SnackBarUtil.showFromSnackBar(
+        context,
         SnackBar(
           content: Text(
             S
@@ -174,7 +175,8 @@ class _SubtitleLibraryScreenState extends ConsumerState<SubtitleLibraryScreen> {
       _selectedPaths.clear();
     });
 
-    ScaffoldMessenger.of(context).showSnackBar(
+    SnackBarUtil.showFromSnackBar(
+      context,
       SnackBar(
         content: Text(
           S.of(context).deletedNOfTotalItems(successCount, totalCount),
@@ -558,7 +560,8 @@ class _SubtitleLibraryScreenState extends ConsumerState<SubtitleLibraryScreen> {
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+      SnackBarUtil.showFromSnackBar(
+        context,
         SnackBar(
           content: Text(
             S.of(context).previewFailed(userFacingError(S.of(context), e)),
@@ -574,7 +577,8 @@ class _SubtitleLibraryScreenState extends ConsumerState<SubtitleLibraryScreen> {
       await OpenFilex.open(path);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+      SnackBarUtil.showFromSnackBar(
+        context,
         SnackBar(
           content: Text(
             S.of(context).openFailed(userFacingError(S.of(context), e)),
@@ -617,7 +621,8 @@ class _SubtitleLibraryScreenState extends ConsumerState<SubtitleLibraryScreen> {
       if (mounted) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
+            SnackBarUtil.showFromSnackBar(
+              context,
               SnackBar(
                 content: Text(S.of(context).renameSuccess),
                 backgroundColor: Colors.green,
@@ -628,7 +633,8 @@ class _SubtitleLibraryScreenState extends ConsumerState<SubtitleLibraryScreen> {
       }
     } else {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        SnackBarUtil.showFromSnackBar(
+          context,
           SnackBar(
             content: Text(S.of(context).renameFailed),
             backgroundColor: Colors.red,
@@ -672,7 +678,8 @@ class _SubtitleLibraryScreenState extends ConsumerState<SubtitleLibraryScreen> {
       if (mounted) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
+            SnackBarUtil.showFromSnackBar(
+              context,
               SnackBar(
                 content: Text(S.of(context).deleteSuccess),
                 backgroundColor: Colors.green,
@@ -683,7 +690,8 @@ class _SubtitleLibraryScreenState extends ConsumerState<SubtitleLibraryScreen> {
       }
     } else {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        SnackBarUtil.showFromSnackBar(
+          context,
           SnackBar(
             content: Text(S.of(context).deleteFailed),
             backgroundColor: Colors.red,
@@ -747,7 +755,8 @@ class _SubtitleLibraryScreenState extends ConsumerState<SubtitleLibraryScreen> {
       if (mounted) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
+            SnackBarUtil.showFromSnackBar(
+              context,
               SnackBar(
                 content: Text(S.of(context).moveSuccess),
                 backgroundColor: Colors.green,
@@ -758,7 +767,8 @@ class _SubtitleLibraryScreenState extends ConsumerState<SubtitleLibraryScreen> {
       }
     } else {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        SnackBarUtil.showFromSnackBar(
+          context,
           SnackBar(
             content: Text(S.of(context).moveFailed),
             backgroundColor: Colors.red,

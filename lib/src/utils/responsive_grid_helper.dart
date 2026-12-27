@@ -123,7 +123,7 @@ class ResponsiveGridHelper {
 
   /// 获取屏幕宽度分类
   static ScreenWidthClass getScreenWidthClass(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
+    final width = MediaQuery.sizeOf(context).width;
 
     if (width < 600) {
       return ScreenWidthClass.compact; // 手机
@@ -138,7 +138,7 @@ class ResponsiveGridHelper {
 
   /// 获取推荐的间距
   static double getRecommendedSpacing(BuildContext context) {
-    final orientation = MediaQuery.of(context).orientation;
+    final orientation = MediaQuery.orientationOf(context);
     final widthClass = getScreenWidthClass(context);
 
     if (orientation == Orientation.landscape) {
@@ -151,7 +151,7 @@ class ResponsiveGridHelper {
 
   /// 获取推荐的边距
   static double getRecommendedPadding(BuildContext context) {
-    final orientation = MediaQuery.of(context).orientation;
+    final orientation = MediaQuery.orientationOf(context);
     final widthClass = getScreenWidthClass(context);
 
     if (orientation == Orientation.landscape) {
@@ -164,7 +164,7 @@ class ResponsiveGridHelper {
 
   /// 判断是否为宽屏设备
   static bool isWideScreen(BuildContext context) {
-    final size = MediaQuery.of(context).size;
+    final size = MediaQuery.sizeOf(context);
     final aspectRatio = size.width / size.height;
     return aspectRatio >= 1.6;
   }

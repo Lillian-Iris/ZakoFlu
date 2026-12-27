@@ -23,12 +23,11 @@ abstract final class LiquidGlassLayout {
   static const double _fallbackSurfacePadding = 8;
 
   static double navigationBarHeight(BuildContext context) {
-    final mediaQuery = MediaQuery.of(context);
     final isCompactHeight =
-        mediaQuery.orientation == Orientation.landscape &&
-        mediaQuery.size.height < 600;
+        MediaQuery.orientationOf(context) == Orientation.landscape &&
+        MediaQuery.sizeOf(context).height < 600;
     final labelHeight =
-        mediaQuery.textScaler.scale(_fallbackLabelFontSize) *
+        MediaQuery.textScalerOf(context).scale(_fallbackLabelFontSize) *
         _fallbackLabelLineHeight;
     final contentHeight =
         _fallbackIconSize +
@@ -50,8 +49,7 @@ abstract final class LiquidGlassLayout {
   static double nativeTabBarExpansion(BuildContext context) => 0;
 
   static double dockBottomInset(BuildContext context) {
-    final mediaQuery = MediaQuery.of(context);
-    final systemInset = mediaQuery.viewPadding.bottom;
+    final systemInset = MediaQuery.viewPaddingOf(context).bottom;
     if (systemInset <= 0) return 0;
 
     return systemInset;

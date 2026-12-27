@@ -18,6 +18,7 @@ import '../../l10n/app_localizations.dart';
 import 'privacy_blur_cover.dart';
 import 'volume_control.dart';
 import 'liquid_glass_layout.dart';
+import '../utils/snackbar_util.dart';
 
 class MiniPlayer extends ConsumerStatefulWidget {
   final bool enableArtworkHero;
@@ -431,7 +432,8 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
                           .skipToPrevious();
                     } catch (e) {
                       if (!context.mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBarUtil.showFromSnackBar(
+                        context,
                         SnackBar(
                           content: Text(userFacingError(S.of(context), e)),
                           duration: const Duration(seconds: 1),
@@ -473,7 +475,8 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
                           .skipToNext();
                     } catch (e) {
                       if (!context.mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBarUtil.showFromSnackBar(
+                        context,
                         SnackBar(
                           content: Text(userFacingError(S.of(context), e)),
                           duration: const Duration(seconds: 1),

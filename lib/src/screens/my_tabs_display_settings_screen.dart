@@ -40,12 +40,13 @@ class MyTabsDisplaySettingsScreen extends ConsumerWidget {
                 value: settings.showOnlineMarks,
                 onChanged: (value) => notifier.setShowOnlineMarks(value),
               ),
-              SettingsListTile(
+              SettingsSwitchTile(
                 enabled: false,
                 icon: Icons.download,
                 title: S.of(context).historyRecord,
                 subtitle: S.of(context).cannotBeDisabled,
-                trailing: const Switch(value: true, onChanged: null),
+                value: true,
+                onChanged: null,
               ),
               if (isOfficialServer)
                 SettingsSwitchTile(
@@ -62,12 +63,13 @@ class MyTabsDisplaySettingsScreen extends ConsumerWidget {
                 value: settings.showSubtitleLibrary,
                 onChanged: (value) => notifier.setShowSubtitleLibrary(value),
               ),
-              SettingsListTile(
+              SettingsSwitchTile(
                 enabled: false,
                 icon: Icons.download,
                 title: S.of(context).downloaded,
                 subtitle: S.of(context).cannotBeDisabled,
-                trailing: const Switch(value: true, onChanged: null),
+                value: true,
+                onChanged: null,
               ),
             ],
           ),

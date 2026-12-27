@@ -62,7 +62,7 @@ class _CommonSortDialogState extends State<CommonSortDialog> {
   @override
   Widget build(BuildContext context) {
     final isLandscape =
-        MediaQuery.of(context).orientation == Orientation.landscape;
+        MediaQuery.orientationOf(context) == Orientation.landscape;
     final options = widget.availableOptions ?? SortOrder.values;
     final orderSection = _SortSection<SortOrder>(
       key: const ValueKey('sort-field-section'),

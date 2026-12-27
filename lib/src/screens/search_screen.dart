@@ -312,7 +312,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
     super.build(context); // 必须调用以保持状态
     final theme = Theme.of(context);
     final isLandscape =
-        MediaQuery.of(context).orientation == Orientation.landscape;
+        MediaQuery.orientationOf(context) == Orientation.landscape;
     final dockExtent = LiquidGlassDockScope.extentOf(context);
     final contentBottomPadding = 16 + dockExtent;
     return GestureDetector(
