@@ -10,7 +10,7 @@ import '../utils/snackbar_util.dart';
 import '../utils/playlist_display_name.dart';
 import '../../l10n/app_localizations.dart';
 import 'responsive_dialog.dart';
-import '../utils/error_presentation.dart';
+import '../ui/error_presentation.dart';
 
 /// 添加作品到播放列表的对话框
 class AddToPlaylistDialog extends ConsumerStatefulWidget {

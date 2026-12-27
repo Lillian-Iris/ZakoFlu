@@ -11,7 +11,7 @@ import '../services/storage_service.dart';
 import '../utils/local_file_url.dart';
 import '../../l10n/app_localizations.dart';
 import 'scrollable_appbar.dart';
-import '../utils/error_presentation.dart';
+import '../ui/error_presentation.dart';
 
 /// PDF预览屏幕
 class PdfPreviewScreen extends StatefulWidget {

@@ -2,6 +2,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import 'log_service.dart';
+import '../services/preference_persistence.dart';
 
 class StorageService {
   static late Box _settingsBox;
@@ -16,7 +17,7 @@ class StorageService {
     _cacheBox = await Hive.openBox('cache');
 
     // Initialize SharedPreferences
-    _prefs = await SharedPreferences.getInstance();
+    _prefs = await PreferencePersistence.prefs();
   }
 
   // Settings

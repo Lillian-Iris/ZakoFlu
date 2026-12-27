@@ -18,7 +18,7 @@ import '../services/audio_transcode_service.dart';
 import '../services/translation_service.dart';
 import '../services/download_service.dart';
 import '../utils/system_ui_style.dart';
-import '../utils/transcode_size_display.dart';
+import '../services/transcode_size_display.dart';
 import '../utils/snackbar_util.dart';
 import '../widgets/scrollable_appbar.dart';
 import '../widgets/offline_file_explorer_widget.dart';
@@ -32,7 +32,7 @@ import '../widgets/work_detail/work_extra_sections.dart';
 import '../widgets/work_detail/work_cover_frame.dart';
 import '../widgets/work_detail/work_detail_responsive_layout.dart';
 import '../widgets/transcode_dialogs.dart';
-import '../utils/error_presentation.dart';
+import '../ui/error_presentation.dart';
 
 /// 离线作品详情页 - 使用下载时保存的元数据展示作品信息
 /// 不依赖网络请求，完全离线可用

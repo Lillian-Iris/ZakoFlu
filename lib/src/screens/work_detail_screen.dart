@@ -34,7 +34,7 @@ import '../widgets/work_detail/work_detail_error_banner.dart';
 import '../widgets/work_detail/work_progress_action_button.dart';
 
 import '../widgets/image_gallery_screen.dart';
-import '../utils/error_presentation.dart';
+import '../ui/error_presentation.dart';
 
 class WorkDetailScreen extends ConsumerStatefulWidget {
   final Work work;

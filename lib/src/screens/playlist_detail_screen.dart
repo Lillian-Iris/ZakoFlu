@@ -19,13 +19,13 @@ import '../widgets/privacy_blur_cover.dart';
 import '../widgets/enhanced_work_card.dart';
 import '../widgets/virtualized_sliver_collection.dart';
 import '../utils/responsive_grid_helper.dart';
-import '../utils/work_cover_prefetch.dart';
+import '../ui/work_cover_prefetch.dart';
 import '../utils/scroll_optimization.dart';
 import '../utils/age_rating.dart';
 import '../../l10n/app_localizations.dart';
 import '../widgets/confirmation_dialog.dart';
 import '../widgets/age_rating_chip.dart';
-import '../utils/error_presentation.dart';
+import '../ui/error_presentation.dart';
 
 class PlaylistDetailScreen extends ConsumerStatefulWidget {
   final String playlistId;

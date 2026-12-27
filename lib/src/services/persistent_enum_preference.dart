@@ -1,5 +1,3 @@
-import 'package:shared_preferences/shared_preferences.dart';
-
 import 'preference_persistence.dart';
 
 class PersistentEnumPreference<T extends Enum> {
@@ -17,7 +15,7 @@ class PersistentEnumPreference<T extends Enum> {
 
   Future<T?> load() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await PreferencePersistence.prefs();
       if (_changedLocally) return null;
 
       final savedValue = prefs.getString(key);

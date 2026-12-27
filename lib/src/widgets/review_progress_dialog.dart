@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/my_reviews_provider.dart';
 import '../providers/auth_provider.dart';
 import '../utils/server_utils.dart';
-import '../utils/l10n_extensions.dart';
+import '../ui/l10n_extensions.dart';
 import 'add_to_playlist_dialog.dart';
 import '../../l10n/app_localizations.dart';
 import 'responsive_dialog.dart';

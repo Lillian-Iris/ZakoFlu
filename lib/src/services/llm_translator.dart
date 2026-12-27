@@ -1,9 +1,9 @@
 import 'dart:ui';
 import 'package:dio/dio.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../models/llm_api_protocol.dart';
-import '../providers/settings_provider.dart';
+import '../models/translation_settings.dart';
 import 'translation_service.dart';
+import '../services/preference_persistence.dart';
 
 class LLMTranslator {
   LLMTranslator({Dio? dio}) : _dio = dio ?? Dio();
@@ -20,23 +20,20 @@ class LLMTranslator {
     if (text.isEmpty) return text;
 
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await PreferencePersistence.prefs();
       final savedApiUrl =
-          prefs.getString(LLMSettingsNotifier.apiUrlPreferenceKey) ??
+          prefs.getString(LLMSettings.apiUrlPreferenceKey) ??
           const LLMSettings().apiUrl;
       final apiProtocol = LLMApiProtocol.fromPreference(
-        prefs.getString(LLMSettingsNotifier.apiProtocolPreferenceKey),
+        prefs.getString(LLMSettings.apiProtocolPreferenceKey),
         apiUrl: savedApiUrl,
       );
       final apiUrl = apiProtocol.resolveEndpoint(savedApiUrl);
-      final apiKey =
-          prefs.getString(LLMSettingsNotifier.apiKeyPreferenceKey) ?? '';
+      final apiKey = prefs.getString(LLMSettings.apiKeyPreferenceKey) ?? '';
       final model =
-          prefs.getString(LLMSettingsNotifier.modelPreferenceKey) ??
+          prefs.getString(LLMSettings.modelPreferenceKey) ??
           const LLMSettings().model;
-      final savedPrompt = prefs.getString(
-        LLMSettingsNotifier.promptPreferenceKey,
-      );
+      final savedPrompt = prefs.getString(LLMSettings.promptPreferenceKey);
       final useDefaultPrompt =
           savedPrompt == null ||
           savedPrompt.isEmpty ||

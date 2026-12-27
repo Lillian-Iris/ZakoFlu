@@ -6,8 +6,8 @@ import '../../models/work.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/recommendation_provider.dart';
 import '../../providers/work_detail_display_provider.dart';
-import '../../screens/work_detail_screen.dart';
-import '../../utils/work_cover_prefetch.dart';
+import '../../navigation/app_navigator.dart';
+import '../../ui/work_cover_prefetch.dart';
 import '../../widgets/privacy_blur_cover.dart';
 import '../../../l10n/app_localizations.dart';
 
@@ -184,14 +184,11 @@ class _RecommendationCard extends ConsumerWidget {
       width: 120,
       child: GestureDetector(
         onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => WorkDetailScreen(
-                work: work,
-                heroTag: 'rec_work_cover_${work.id}',
-                initialCoverImageProvider: initialCoverImageProvider,
-              ),
-            ),
+          AppNavigator.openWorkDetail(
+            context,
+            work: work,
+            heroTag: 'rec_work_cover_${work.id}',
+            initialCoverImageProvider: initialCoverImageProvider,
           );
         },
         child: Column(

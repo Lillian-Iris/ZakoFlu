@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../utils/preference_persistence.dart';
+import '../services/preference_persistence.dart';
 
 enum ProxyMode { direct, system, manual }
 
@@ -69,7 +69,7 @@ class ProxyConfig {
   static Future<void> init() async {
     SharedPreferences? prefs;
     try {
-      prefs = await SharedPreferences.getInstance();
+      prefs = await PreferencePersistence.prefs();
     } catch (error) {
       PreferencePersistence.logReadFailure('proxy_config', error);
       // Preferences may be unavailable during a platform bootstrap. Keep the

@@ -8,7 +8,7 @@ import '../services/download_service.dart';
 import '../services/log_service.dart';
 import '../providers/settings_provider.dart';
 import '../utils/snackbar_util.dart';
-import '../utils/subtitle_library_messages.dart';
+import '../ui/subtitle_library_messages.dart';
 import '../widgets/settings_section.dart';
 import '../widgets/confirmation_dialog.dart';
 

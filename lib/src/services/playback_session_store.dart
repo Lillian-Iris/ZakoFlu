@@ -2,11 +2,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/audio_track.dart';
 import 'app_state_storage.dart';
 import 'log_service.dart';
+import '../services/preference_persistence.dart';
 
 class PlaybackSessionSnapshot {
   const PlaybackSessionSnapshot({
@@ -156,7 +156,7 @@ class FilePlaybackSessionStore implements PlaybackSessionStore {
   }
 
   Future<PlaybackSessionSnapshot?> _migrateLegacySession(Directory dir) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencePersistence.prefs();
     final encoded = prefs.getString(legacyStorageKey);
     if (encoded == null || encoded.isEmpty) {
       if (prefs.containsKey(legacyPositionKey)) {
@@ -214,7 +214,7 @@ class FilePlaybackSessionStore implements PlaybackSessionStore {
     final dir = await _directory();
     await deleteFileIfExists(_sessionFile(dir));
     await deleteFileIfExists(_positionFile(dir));
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencePersistence.prefs();
     await prefs.remove(legacyStorageKey);
     await prefs.remove(legacyPositionKey);
   }

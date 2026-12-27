@@ -7,7 +7,7 @@ import '../providers/lyric_provider.dart';
 import '../providers/audio_provider.dart';
 import '../services/subtitle_library_service.dart';
 import '../utils/snackbar_util.dart';
-import '../utils/subtitle_library_messages.dart';
+import '../ui/subtitle_library_messages.dart';
 import '../../l10n/app_localizations.dart';
 import 'responsive_dialog.dart';
 

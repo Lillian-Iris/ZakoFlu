@@ -35,7 +35,7 @@ import 'text_preview_screen.dart';
 import 'pdf_preview_screen.dart';
 import 'video_open_failure_dialog.dart';
 import 'translation_toggle_button.dart';
-import '../utils/error_presentation.dart';
+import '../ui/error_presentation.dart';
 
 final _log = LogService.instance;
 

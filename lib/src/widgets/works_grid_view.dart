@@ -6,7 +6,7 @@ import '../providers/work_card_display_provider.dart';
 import '../providers/works_provider.dart';
 import '../providers/auth_provider.dart';
 import '../utils/responsive_grid_helper.dart';
-import '../utils/work_cover_prefetch.dart';
+import '../ui/work_cover_prefetch.dart';
 import 'enhanced_work_card.dart';
 import 'virtualized_sliver_collection.dart';
 

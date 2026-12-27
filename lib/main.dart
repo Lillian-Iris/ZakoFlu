@@ -12,7 +12,6 @@ import 'package:path_provider/path_provider.dart';
 import 'package:just_audio_media_kit/just_audio_media_kit.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:path/path.dart' as p;
 import 'package:real_liquid_glass/real_liquid_glass.dart';
 import 'dart:ffi' as ffi;
@@ -45,6 +44,7 @@ import 'src/utils/desktop_window_options.dart';
 import 'src/utils/global_keys.dart';
 import 'src/utils/system_ui_style.dart';
 import 'src/widgets/screen_awake_observer.dart';
+import 'src/services/preference_persistence.dart';
 
 /// Registers license texts for native/third-party components that are not
 /// covered by Flutter's auto-generated pub package NOTICES.
@@ -134,7 +134,7 @@ Future<void> _configureMpv() async {
   if (!Platform.isLinux) return;
 
   try {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencePersistence.prefs();
     final passthrough = prefs.getBool('audio_passthrough_enabled') ?? false;
     final httpProxyUrl = ProxyConfig.httpProxyUrl;
     final httpsProxyUrl = ProxyConfig.httpsProxyUrl;

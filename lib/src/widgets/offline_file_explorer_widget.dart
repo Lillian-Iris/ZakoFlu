@@ -28,7 +28,7 @@ import '../providers/lyric_provider.dart';
 import '../providers/settings_provider.dart';
 import '../providers/transcode_provider.dart';
 import '../utils/file_tree_utils.dart';
-import '../utils/transcode_size_display.dart';
+import '../services/transcode_size_display.dart';
 import '../utils/snackbar_util.dart';
 import 'file_tree_actions.dart';
 import 'file_tree_view.dart';
@@ -42,7 +42,7 @@ import 'transcode_dialogs.dart';
 import 'video_open_failure_dialog.dart';
 import 'translation_toggle_button.dart';
 import '../../l10n/app_localizations.dart';
-import '../utils/error_presentation.dart';
+import '../ui/error_presentation.dart';
 
 final _log = LogService.instance;
 

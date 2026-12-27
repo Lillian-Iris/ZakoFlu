@@ -12,7 +12,7 @@ import '../services/storage_service.dart';
 import '../../l10n/app_localizations.dart';
 import 'cached_image_widget.dart';
 import 'confirmation_dialog.dart';
-import '../utils/error_presentation.dart';
+import '../ui/error_presentation.dart';
 
 /// 图片画廊屏幕，支持查看、缩放、保存图片
 class ImageGalleryScreen extends StatefulWidget {

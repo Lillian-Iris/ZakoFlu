@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/transcode_format.dart';
 import '../services/storage_service.dart';
 import '../services/transcode_task_manager.dart';
-import '../utils/preference_persistence.dart';
+import '../services/preference_persistence.dart';
 
 /// Persisted setting for automatic WAV transcoding after download.
 class TranscodeAfterDownloadNotifier extends StateNotifier<TranscodeFormat> {

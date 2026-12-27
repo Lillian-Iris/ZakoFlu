@@ -14,7 +14,7 @@ import '../services/log_service.dart';
 import '../services/storage_service.dart';
 import '../services/transcode_marker_service.dart';
 import '../utils/string_utils.dart';
-import '../utils/transcode_size_display.dart';
+import '../services/transcode_size_display.dart';
 import '../utils/snackbar_util.dart';
 import '../utils/scroll_optimization.dart';
 import '../providers/auth_provider.dart';
@@ -25,7 +25,7 @@ import '../widgets/privacy_blur_cover.dart';
 import '../widgets/virtualized_sliver_collection.dart';
 import '../widgets/floating_feed_toolbar.dart';
 import '../widgets/confirmation_dialog.dart';
-import '../utils/error_presentation.dart';
+import '../ui/error_presentation.dart';
 
 final _log = LogService.instance;
 

@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-import '../utils/preference_persistence.dart';
+import '../services/preference_persistence.dart';
 
 enum WorkCardSize {
   normal('normal', 0),
@@ -134,7 +133,7 @@ class WorkCardDisplayNotifier extends StateNotifier<WorkCardDisplaySettings> {
 
   Future<void> _loadSettings() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await PreferencePersistence.prefs();
       if (!mounted) return;
 
       final loadedSettings = WorkCardDisplaySettings(

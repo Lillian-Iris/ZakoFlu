@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/work.dart';
 import '../providers/audio_provider.dart';
@@ -20,7 +19,8 @@ import '../widgets/work_bookmark_manager.dart';
 import '../widgets/confirmation_dialog.dart';
 import 'work_detail_screen.dart';
 import '../../l10n/app_localizations.dart';
-import '../utils/error_presentation.dart';
+import '../ui/error_presentation.dart';
+import '../services/preference_persistence.dart';
 
 /// 音频播放器主屏幕
 class AudioPlayerScreen extends ConsumerStatefulWidget {
@@ -102,7 +102,7 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
   }
 
   Future<void> _checkAndShowLyricHint() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencePersistence.prefs();
     if (!mounted) return;
     final hasShown = prefs.getBool('lyric_hint_has_shown') ?? false;
 
@@ -201,7 +201,7 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
   }
 
   Future<bool> _confirmLyricTranslationIfNeeded(BuildContext context) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencePersistence.prefs();
     if (prefs.getBool(_lyricTranslationConfirmKey) ?? false) {
       return true;
     }

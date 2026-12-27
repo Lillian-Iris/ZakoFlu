@@ -4,7 +4,7 @@ import 'package:dio/dio.dart';
 
 import '../services/cache_service.dart';
 import '../utils/local_file_url.dart';
-import '../utils/error_presentation.dart';
+import '../ui/error_presentation.dart';
 import '../../l10n/app_localizations.dart';
 
 /// 支持缓存的网络图片组件

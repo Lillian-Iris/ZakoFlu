@@ -6,7 +6,7 @@ import '../../l10n/app_localizations.dart';
 import '../utils/snackbar_util.dart';
 import '../utils/ui_tokens.dart';
 import '../widgets/settings_section.dart';
-import '../utils/error_presentation.dart';
+import '../ui/error_presentation.dart';
 
 /// 权限管理页面（仅安卓平台）
 class PermissionsScreen extends StatefulWidget {

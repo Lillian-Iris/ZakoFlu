@@ -2,10 +2,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app_state_storage.dart';
 import 'log_service.dart';
+import '../services/preference_persistence.dart';
 
 /// File-backed download task list.
 ///
@@ -49,7 +49,7 @@ class DownloadTaskStorage {
   }
 
   Future<String?> _migrateLegacy(File file) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencePersistence.prefs();
     final legacy = prefs.getString(legacyPreferencesKey);
     if (legacy == null || legacy.isEmpty) return null;
     try {
@@ -78,7 +78,7 @@ class DownloadTaskStorage {
     return _enqueueWrite(() async {
       final file = await _file();
       await deleteFileIfExists(file);
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await PreferencePersistence.prefs();
       await prefs.remove(legacyPreferencesKey);
     });
   }

@@ -15,7 +15,7 @@ import 'settings_provider.dart';
 import 'subtitle_library_provider.dart';
 import '../utils/subtitle_filter.dart';
 import '../utils/paged_collection.dart';
-import '../utils/persistent_enum_preference.dart';
+import '../services/persistent_enum_preference.dart';
 
 // Layout types for search results
 enum SearchLayoutType { list, smallGrid, bigGrid }

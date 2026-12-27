@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-import '../utils/preference_persistence.dart';
+import '../services/preference_persistence.dart';
 
 /// 作品详情页显示设置
 class WorkDetailDisplaySettings {
@@ -78,7 +77,7 @@ class WorkDetailDisplayNotifier
 
   Future<void> _loadSettings() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await PreferencePersistence.prefs();
       if (!mounted || _changedLocally) return;
       state = WorkDetailDisplaySettings(
         showRating: prefs.getBool(_keyRating) ?? true,

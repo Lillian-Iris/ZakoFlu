@@ -10,7 +10,7 @@ import '../services/subtitle_translation.dart';
 import '../services/subtitle_library_service.dart';
 import '../services/storage_service.dart';
 import '../utils/snackbar_util.dart';
-import '../utils/subtitle_library_messages.dart';
+import '../ui/subtitle_library_messages.dart';
 import '../utils/encoding_utils.dart';
 import '../utils/local_file_url.dart';
 import '../utils/scroll_optimization.dart';
@@ -18,7 +18,7 @@ import '../../l10n/app_localizations.dart';
 import 'scrollable_appbar.dart';
 import 'translation_toggle_button.dart';
 import 'responsive_dialog.dart';
-import '../utils/error_presentation.dart';
+import '../ui/error_presentation.dart';
 
 /// 文本预览屏幕
 class TextPreviewScreen extends StatefulWidget {

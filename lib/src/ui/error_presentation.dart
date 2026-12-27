@@ -1,8 +1,8 @@
 import '../../l10n/app_localizations.dart';
 import '../services/log_service.dart';
-import 'error_classification.dart';
+import '../utils/error_classification.dart';
 
-export 'error_classification.dart';
+export '../utils/error_classification.dart';
 
 /// Returns the localized message for a classified error.
 String userFacingErrorKind(S l10n, UserErrorKind kind) {

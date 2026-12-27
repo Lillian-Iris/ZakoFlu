@@ -1,9 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../utils/app_links.dart';
+import '../services/preference_persistence.dart';
 
 /// Service to check for app updates from GitHub releases
 class UpdateService {
@@ -32,7 +32,7 @@ class UpdateService {
 
       // Check if we should skip the check (recently checked)
       if (!force) {
-        final prefs = await SharedPreferences.getInstance();
+        final prefs = await PreferencePersistence.prefs();
         final lastCheckTime = prefs.getInt(_keyLastCheckTime) ?? 0;
         final now = DateTime.now().millisecondsSinceEpoch;
         // Skip if checked within last hour
@@ -84,7 +84,7 @@ class UpdateService {
         }
 
         // Save check time and version
-        final prefs = await SharedPreferences.getInstance();
+        final prefs = await PreferencePersistence.prefs();
         await prefs.setString(
           _keyLastCheckedVersion,
           _cacheVersionLabel(latestVersion, latestBuild),
@@ -124,7 +124,7 @@ class UpdateService {
   /// Returns true if a new version exists and hasn't been notified yet
   Future<bool> shouldShowRedDot() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await PreferencePersistence.prefs();
       final lastCheckedVersion = prefs.getString(_keyLastCheckedVersion);
       final lastNotifiedVersion = prefs.getString(_keyLastNotifiedVersion);
 
@@ -155,7 +155,7 @@ class UpdateService {
   /// Mark the current new version as notified (hide red dot)
   Future<void> markAsNotified() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await PreferencePersistence.prefs();
       final lastCheckedVersion = prefs.getString(_keyLastCheckedVersion);
       if (lastCheckedVersion != null) {
         await prefs.setString(_keyLastNotifiedVersion, lastCheckedVersion);
@@ -241,7 +241,7 @@ class UpdateService {
   /// Clear all update check data
   Future<void> clearUpdateData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await PreferencePersistence.prefs();
       await prefs.remove(_keyLastCheckedVersion);
       await prefs.remove(_keyLastNotifiedVersion);
       await prefs.remove(_keyLastCheckTime);

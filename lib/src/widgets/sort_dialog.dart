@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 import '../models/sort_options.dart';
-import '../utils/l10n_extensions.dart';
+import '../ui/l10n_extensions.dart';
 import 'radio_option_group.dart';
 import 'responsive_dialog.dart';
 import 'settings_option_dialog.dart';

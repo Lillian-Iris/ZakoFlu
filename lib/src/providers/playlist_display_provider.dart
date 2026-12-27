@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-import '../utils/preference_persistence.dart';
+import '../services/preference_persistence.dart';
 
 enum PlaylistLayoutType {
   masonry('masonry'),
@@ -31,7 +30,7 @@ class PlaylistDisplayNotifier extends StateNotifier<PlaylistLayoutType> {
 
   Future<void> _loadPreference() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await PreferencePersistence.prefs();
       if (!mounted || _changedLocally) return;
       state = PlaylistLayoutType.fromValue(prefs.getString(preferenceKey));
     } catch (error) {

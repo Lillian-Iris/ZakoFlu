@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 import '../utils/file_icon_utils.dart';
 import '../utils/string_utils.dart';
-import '../utils/subtitle_library_display.dart';
+import '../ui/subtitle_library_display.dart';
 import 'virtualized_sliver_collection.dart';
 
 typedef SubtitleLibrarySelectionToggle =

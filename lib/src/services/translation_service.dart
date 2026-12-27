@@ -9,7 +9,8 @@ import 'microsoft_translator.dart';
 import 'llm_translator.dart';
 import 'log_service.dart';
 import 'translation_cache_store.dart';
-import '../providers/settings_provider.dart';
+import '../models/translation_settings.dart';
+import '../services/preference_persistence.dart';
 
 final _log = LogService.instance;
 
@@ -53,13 +54,11 @@ class TranslationService {
     final appLocale = _getEffectiveLocaleFromPreferences(prefs);
     final preferences = TranslationLanguagePreferences(
       targetLanguage: TranslationTargetLanguage.fromValue(
-        prefs.getString(
-          TranslationLanguagePreferencesNotifier.keyTargetLanguage,
-        ),
+        prefs.getString(TranslationLanguagePreferences.keyTargetLanguage),
       ),
       customTargetLanguage:
           prefs.getString(
-            TranslationLanguagePreferencesNotifier.keyCustomTargetLanguage,
+            TranslationLanguagePreferences.keyCustomTargetLanguage,
           ) ??
           '',
     );
@@ -150,7 +149,7 @@ class TranslationService {
 
   /// 获取当前 locale 对应的默认 LLM prompt
   Future<String> getDefaultLLMPromptForCurrentLocale() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencePersistence.prefs();
     final selectedSource = prefs.getString('translation_source') ?? 'google';
     final languageConfig = _getLanguageConfig(prefs, selectedSource);
     return getDefaultLLMPrompt(
@@ -161,7 +160,7 @@ class TranslationService {
   }
 
   Future<Locale?> targetLocale() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencePersistence.prefs();
     final source = prefs.getString('translation_source') ?? 'google';
     final config = _getLanguageConfig(prefs, source);
     return config.llmTargetLanguageName() == null ? config.targetLocale : null;
@@ -172,7 +171,7 @@ class TranslationService {
 
   /// 跨批翻译期间切换服务或语言时，停止后续请求，避免合并不同设置的译文。
   Future<bool Function()> captureSettings() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencePersistence.prefs();
     final settings = _settingsIdentity(prefs);
     return () => _settingsIdentity(prefs) == settings;
   }
@@ -184,10 +183,10 @@ class TranslationService {
       source,
       config.cacheTargetLang(),
       if (source == 'llm') ...[
-        prefs.getString(LLMSettingsNotifier.apiUrlPreferenceKey),
-        prefs.getString(LLMSettingsNotifier.apiProtocolPreferenceKey),
-        prefs.getString(LLMSettingsNotifier.modelPreferenceKey),
-        prefs.getString(LLMSettingsNotifier.promptPreferenceKey),
+        prefs.getString(LLMSettings.apiUrlPreferenceKey),
+        prefs.getString(LLMSettings.apiProtocolPreferenceKey),
+        prefs.getString(LLMSettings.modelPreferenceKey),
+        prefs.getString(LLMSettings.promptPreferenceKey),
       ],
     ]);
   }
@@ -201,7 +200,7 @@ class TranslationService {
     bool Function()? settingsUnchanged,
   }) async {
     if (text.trim().isEmpty) return text;
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencePersistence.prefs();
     final source = prefs.getString('translation_source') ?? 'google';
     final config = _getLanguageConfig(prefs, source);
     final identity = jsonEncode([
@@ -290,7 +289,7 @@ class TranslationService {
     if (texts.isEmpty) return [];
 
     // 获取并发设置
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencePersistence.prefs();
     final source = prefs.getString('translation_source') ?? 'google';
     int concurrency = 1;
     if (source == 'llm') {
@@ -379,7 +378,7 @@ class TranslationService {
     }
 
     // 获取并发设置
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencePersistence.prefs();
     final source = prefs.getString('translation_source') ?? 'google';
     int concurrency = 1;
     if (source == 'llm') {
@@ -468,7 +467,7 @@ class TranslationService {
     if (targets.isEmpty) return;
     _cacheEpoch++;
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await PreferencePersistence.prefs();
       final source = prefs.getString('translation_source') ?? 'google';
       final config = _getLanguageConfig(prefs, source);
       final settingsIdentity = _settingsIdentity(prefs);

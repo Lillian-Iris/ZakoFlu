@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-import '../utils/preference_persistence.dart';
+import '../services/preference_persistence.dart';
 
 /// 播放器按钮类型
 enum PlayerButtonType {
@@ -113,7 +112,7 @@ class PlayerButtonsConfigController extends StateNotifier<PlayerButtonsConfig> {
 
   Future<void> _loadConfig() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await PreferencePersistence.prefs();
       if (_changedLocally) return;
       final key = _isDesktop ? _prefKeyDesktop : _prefKey;
       final jsonString = prefs.getString(key);

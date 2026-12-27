@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/history_provider.dart';
 import '../providers/auth_provider.dart';
-import '../utils/work_cover_prefetch.dart';
+import '../ui/work_cover_prefetch.dart';
 import '../utils/scroll_optimization.dart';
 import '../widgets/history_work_card.dart';
 import '../widgets/virtualized_sliver_collection.dart';
 import '../../l10n/app_localizations.dart';
 import '../widgets/confirmation_dialog.dart';
-import '../utils/error_presentation.dart';
+import '../ui/error_presentation.dart';
 
 class HistoryScreen extends ConsumerWidget {
   const HistoryScreen({super.key, this.topInset = 0});

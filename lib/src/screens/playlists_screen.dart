@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/app_localizations.dart';
 import '../providers/playlists_provider.dart';
 import '../providers/auth_provider.dart';
-import '../utils/l10n_extensions.dart';
+import '../ui/l10n_extensions.dart';
 import '../utils/playlist_display_name.dart';
 import '../widgets/playlist_card.dart';
 import '../widgets/virtualized_sliver_collection.dart';
@@ -12,7 +12,7 @@ import '../models/playlist.dart' show PlaylistPrivacy;
 import '../widgets/responsive_dialog.dart';
 import '../widgets/settings_option_dialog.dart';
 import 'playlist_detail_screen.dart';
-import '../utils/error_presentation.dart';
+import '../ui/error_presentation.dart';
 import '../widgets/dialog_close_button.dart';
 
 class PlaylistsScreen extends ConsumerStatefulWidget {

@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../services/subtitle_library_service.dart';
-import '../utils/subtitle_library_display.dart';
+import '../ui/subtitle_library_display.dart';
 
 typedef SubtitleLibraryFolderLoader =
     Future<List<Map<String, dynamic>>> Function(String path);

@@ -13,7 +13,7 @@ import '../providers/proxy_provider.dart';
 import '../providers/settings_provider.dart';
 import '../services/proxy_config.dart';
 import '../services/download_service.dart';
-import '../utils/l10n_extensions.dart';
+import '../ui/l10n_extensions.dart';
 import '../utils/snackbar_util.dart';
 import '../widgets/radio_option_group.dart';
 import '../widgets/responsive_dialog.dart';

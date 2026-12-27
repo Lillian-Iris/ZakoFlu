@@ -7,7 +7,7 @@ import '../../../l10n/app_localizations.dart';
 import '../responsive_dialog.dart';
 import '../settings_option_dialog.dart';
 import '../../utils/tag_localizer.dart';
-import '../../utils/error_presentation.dart';
+import '../../ui/error_presentation.dart';
 import '../dialog_close_button.dart';
 
 /// 添加标签对话框组件

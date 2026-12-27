@@ -1,6 +1,6 @@
 import 'dart:ui';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../services/preference_persistence.dart';
 
 class LocaleNotifier extends StateNotifier<Locale?> {
   static const String _localeLanguageKey = 'locale_language';
@@ -12,7 +12,7 @@ class LocaleNotifier extends StateNotifier<Locale?> {
   }
 
   Future<void> _loadLocale() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencePersistence.prefs();
     final language = prefs.getString(_localeLanguageKey);
     if (language == null) {
       state = null; // follow system
@@ -25,7 +25,7 @@ class LocaleNotifier extends StateNotifier<Locale?> {
   }
 
   Future<void> setLocale(Locale? locale) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencePersistence.prefs();
     if (locale == null) {
       await prefs.remove(_localeLanguageKey);
       await prefs.remove(_localeScriptKey);

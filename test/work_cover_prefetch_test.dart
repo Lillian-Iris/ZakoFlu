@@ -2,7 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kikoeru_flutter/src/models/work.dart';
-import 'package:kikoeru_flutter/src/utils/work_cover_prefetch.dart';
+import 'package:kikoeru_flutter/src/ui/work_cover_prefetch.dart';
 
 void main() {
   group('calculateWorkCoverCacheWidth', () {

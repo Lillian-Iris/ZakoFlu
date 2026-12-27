@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import '../services/log_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../utils/snackbar_util.dart';
-import '../utils/error_presentation.dart';
+import '../ui/error_presentation.dart';
 
 class LogScreen extends StatefulWidget {
   const LogScreen({super.key});

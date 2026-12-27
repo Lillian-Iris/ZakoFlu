@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../providers/player_buttons_provider.dart';
-import '../utils/l10n_extensions.dart';
+import '../ui/l10n_extensions.dart';
 import '../widgets/settings_section.dart';
 
 /// 播放器按钮设置页面

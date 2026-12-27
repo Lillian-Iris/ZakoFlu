@@ -10,7 +10,7 @@ import '../providers/my_reviews_provider.dart';
 import '../providers/player_buttons_provider.dart';
 import '../providers/floating_lyric_style_provider.dart';
 import '../services/proxy_config.dart';
-import 'subtitle_filter.dart';
+import '../utils/subtitle_filter.dart';
 
 // ============================================================
 // ProxyMode

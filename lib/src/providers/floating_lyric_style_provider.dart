@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../services/floating_lyric_service.dart';
 import '../utils/theme.dart';
 import 'theme_provider.dart';
+import '../services/preference_persistence.dart';
 
 /// 悬浮字幕样式设置
 class FloatingLyricStyle {
@@ -130,7 +130,7 @@ class FloatingLyricStyleNotifier extends StateNotifier<FloatingLyricStyle>
   }
 
   Future<void> _updateColorsFromThemeIfDefault() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencePersistence.prefs();
     final hasCustomTextColor = prefs.containsKey('${_keyPrefix}textColor');
     final hasCustomBackgroundColor = prefs.containsKey(
       '${_keyPrefix}backgroundColor',
@@ -164,7 +164,7 @@ class FloatingLyricStyleNotifier extends StateNotifier<FloatingLyricStyle>
   }
 
   Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencePersistence.prefs();
 
     final themeSettings = ref.read(themeSettingsProvider);
     final isDark =
@@ -206,7 +206,7 @@ class FloatingLyricStyleNotifier extends StateNotifier<FloatingLyricStyle>
   }
 
   Future<void> _save({bool saveColors = false}) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencePersistence.prefs();
     await prefs.setDouble('${_keyPrefix}fontSize', state.fontSize);
     await prefs.setDouble('${_keyPrefix}opacity', state.opacity);
     if (saveColors) {
@@ -303,7 +303,7 @@ class FloatingLyricStyleNotifier extends StateNotifier<FloatingLyricStyle>
     await _save(saveColors: false);
 
     // 清除颜色设置，使其跟随主题
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencePersistence.prefs();
     await prefs.remove('${_keyPrefix}textColor');
     await prefs.remove('${_keyPrefix}backgroundColor');
 
@@ -319,7 +319,7 @@ class FloatingLyricStyleNotifier extends StateNotifier<FloatingLyricStyle>
 
     if (preset == FloatingLyricStylePreset.dynamic) {
       await _save(saveColors: false);
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await PreferencePersistence.prefs();
       await prefs.remove('${_keyPrefix}textColor');
       await prefs.remove('${_keyPrefix}backgroundColor');
       // 确保使用当前主题颜色

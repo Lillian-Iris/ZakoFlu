@@ -4,10 +4,10 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
 
 import 'log_service.dart';
+import '../services/preference_persistence.dart';
 
 /// Size limits for the persistent translation cache.
 class TranslationCacheLimits {
@@ -28,7 +28,7 @@ class TranslationCacheLimits {
 
   static Future<int> readMB() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await PreferencePersistence.prefs();
       return normalize(prefs.getInt(preferenceKey) ?? defaultMB);
     } catch (_) {
       return defaultMB;
@@ -37,7 +37,7 @@ class TranslationCacheLimits {
 
   static Future<int> writeMB(int value) async {
     final normalized = normalize(value);
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencePersistence.prefs();
     await prefs.setInt(preferenceKey, normalized);
     return normalized;
   }
@@ -355,7 +355,7 @@ class SqliteTranslationCacheStore extends TranslationCacheStore {
   }
 
   Future<void> _migrateLegacyPreferences(Database db) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencePersistence.prefs();
     final legacyKeys = prefs
         .getKeys()
         .where((key) => key.startsWith(_legacyPrefix))
@@ -540,7 +540,7 @@ class SqliteTranslationCacheStore extends TranslationCacheStore {
       }, where: 'id = 1');
     });
     // Defensive cleanup for legacy entries that failed to migrate.
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencePersistence.prefs();
     for (final key
         in prefs
             .getKeys()

@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../services/preference_persistence.dart';
 
 class PlayerLyricSettings {
   // Mini Player
@@ -54,7 +54,7 @@ class PlayerLyricSettingsNotifier extends StateNotifier<PlayerLyricSettings> {
   }
 
   Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencePersistence.prefs();
 
     state = PlayerLyricSettings(
       miniFontSize: prefs.getDouble('${_keyPrefix}miniFontSize') ?? 11.0,
@@ -70,7 +70,7 @@ class PlayerLyricSettingsNotifier extends StateNotifier<PlayerLyricSettings> {
   }
 
   Future<void> _save() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencePersistence.prefs();
     await prefs.setDouble('${_keyPrefix}miniFontSize', state.miniFontSize);
     await prefs.setDouble('${_keyPrefix}miniLineHeight', state.miniLineHeight);
     await prefs.setDouble('${_keyPrefix}smallFontSize', state.smallFontSize);

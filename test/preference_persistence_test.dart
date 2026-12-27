@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kikoeru_flutter/src/services/log_service.dart';
-import 'package:kikoeru_flutter/src/utils/preference_persistence.dart';
+import 'package:kikoeru_flutter/src/services/preference_persistence.dart';
 // ignore: depend_on_referenced_packages
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 import 'package:shared_preferences/shared_preferences.dart';

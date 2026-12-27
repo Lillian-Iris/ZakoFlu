@@ -1,4 +1,4 @@
-import '../providers/settings_provider.dart';
+import '../models/audio_format.dart';
 import '../utils/file_icon_utils.dart';
 
 class FileTreeFolderStats {

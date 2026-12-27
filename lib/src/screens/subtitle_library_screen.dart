@@ -19,7 +19,7 @@ import '../providers/audio_provider.dart';
 import '../providers/lyric_provider.dart';
 import '../utils/file_icon_utils.dart';
 import '../utils/snackbar_util.dart';
-import '../utils/subtitle_library_display.dart';
+import '../ui/subtitle_library_display.dart';
 import '../../l10n/app_localizations.dart';
 import '../widgets/confirmation_dialog.dart';
 import '../widgets/common_input_dialog.dart';
@@ -27,8 +27,8 @@ import '../widgets/responsive_dialog.dart';
 import '../widgets/floating_feed_toolbar.dart';
 import '../widgets/settings_option_dialog.dart';
 import '../widgets/radio_option_group.dart';
-import '../utils/subtitle_library_messages.dart';
-import '../utils/error_presentation.dart';
+import '../ui/subtitle_library_messages.dart';
+import '../ui/error_presentation.dart';
 
 /// 字幕库界面
 class SubtitleLibraryScreen extends ConsumerStatefulWidget {

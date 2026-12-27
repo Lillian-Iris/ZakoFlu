@@ -6,18 +6,18 @@ import '../providers/auth_provider.dart';
 import '../providers/work_card_display_provider.dart';
 import '../providers/subtitle_library_provider.dart';
 import '../services/storage_service.dart';
-import '../screens/work_detail_screen.dart';
+import '../navigation/app_navigator.dart';
 import '../utils/snackbar_util.dart';
 import '../utils/string_utils.dart';
 import '../utils/age_rating.dart';
-import '../utils/work_cover_prefetch.dart';
+import '../ui/work_cover_prefetch.dart';
 import '../../l10n/app_localizations.dart';
 import 'tag_chip.dart';
 import 'va_chip.dart';
 import 'age_rating_chip.dart';
 import 'work_bookmark_manager.dart';
 import 'privacy_blur_cover.dart';
-import '../utils/error_presentation.dart';
+import '../ui/error_presentation.dart';
 
 class EnhancedWorkCard extends ConsumerStatefulWidget {
   final Work work;
@@ -133,13 +133,10 @@ class _EnhancedWorkCardState extends ConsumerState<EnhancedWorkCard> {
     final cardOnTap =
         widget.onTap ??
         () {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => WorkDetailScreen(
-                work: widget.work,
-                initialCoverImageProvider: initialCoverImageProvider,
-              ),
-            ),
+          AppNavigator.openWorkDetail(
+            context,
+            work: widget.work,
+            initialCoverImageProvider: initialCoverImageProvider,
           );
         };
 

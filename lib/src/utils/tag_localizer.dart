@@ -1,5 +1,5 @@
 import 'dart:ui';
-import 'tag_translations.dart';
+import '../data/tag_translations.dart';
 
 /// Utility for getting localized tag names.
 ///

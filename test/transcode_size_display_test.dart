@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kikoeru_flutter/src/models/download_task.dart';
 import 'package:kikoeru_flutter/src/services/file_size_resolver.dart';
 import 'package:kikoeru_flutter/src/services/transcode_marker_service.dart';
-import 'package:kikoeru_flutter/src/utils/transcode_size_display.dart';
+import 'package:kikoeru_flutter/src/services/transcode_size_display.dart';
 
 TranscodeMarkerEntry _entry({required int size, int? originalSize}) {
   return TranscodeMarkerEntry(

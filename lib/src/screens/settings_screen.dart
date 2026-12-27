@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../utils/cache_slider_mapping.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/app_localizations.dart';
 import 'dart:io';
@@ -34,7 +36,7 @@ import '../widgets/radio_option_group.dart';
 import '../widgets/settings_option_dialog.dart';
 import '../widgets/confirmation_dialog.dart';
 import '../widgets/translation_toggle_button.dart';
-import '../utils/error_presentation.dart';
+import '../ui/error_presentation.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -581,6 +583,71 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
+  Widget _buildCacheDialogContent(
+    BuildContext context,
+    bool isLandscape,
+    Widget workCacheBlock,
+    Widget translationCacheBlock,
+  ) {
+    return SingleChildScrollView(
+      child: isLandscape
+          ? SizedBox(
+              width: MediaQuery.of(context).size.width * 0.65,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: workCacheBlock),
+                  const SizedBox(width: 16),
+                  const VerticalDivider(width: 1),
+                  const SizedBox(width: 16),
+                  Expanded(child: translationCacheBlock),
+                ],
+              ),
+            )
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                workCacheBlock,
+                const SizedBox(height: 16),
+                const Divider(height: 1),
+                const SizedBox(height: 16),
+                translationCacheBlock,
+              ],
+            ),
+    );
+  }
+
+  List<Widget> _buildCacheDialogActions(
+    BuildContext context,
+    S s,
+    ButtonStyle clearButtonStyle,
+  ) {
+    return [
+      Row(
+        children: [
+          Expanded(
+            child: TextButton.icon(
+              onPressed: () => _confirmAndClearCache(context),
+              icon: const Icon(Icons.delete_outline),
+              label: Text(s.clearCache, textAlign: TextAlign.center),
+              style: clearButtonStyle,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: TextButton.icon(
+              onPressed: () => _clearTranslationCache(context),
+              icon: const ClearTranslationIcon(size: 18),
+              label: Text(s.clearTranslationCache, textAlign: TextAlign.center),
+              style: clearButtonStyle,
+            ),
+          ),
+        ],
+      ),
+    ];
+  }
+
   Future<void> _confirmAndClearCache(BuildContext dialogContext) async {
     final l10n = S.of(dialogContext);
     final confirmed = await showCommonConfirmationDialog(
@@ -670,42 +737,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         // 使用独立的状态变量控制滑动条
         int tempLimit = currentLimit;
 
-        // 非线性刻度映射函数
-        // 滑动条值 0-100 映射到实际缓存大小
-        // 0-50: 100MB-1000MB (每档约18MB)
-        // 50-75: 1000MB-3000MB (每档约80MB)
-        // 75-90: 3000MB-5000MB (每档约133MB)
-        // 90-100: 5000MB-10240MB (每档约524MB)
-        int sliderValueToMB(double sliderValue) {
-          if (sliderValue <= 50) {
-            // 100MB to 1000MB
-            return 100 + ((sliderValue / 50) * 900).toInt();
-          } else if (sliderValue <= 75) {
-            // 1000MB to 3000MB
-            return 1000 + (((sliderValue - 50) / 25) * 2000).toInt();
-          } else if (sliderValue <= 90) {
-            // 3000MB to 5000MB
-            return 3000 + (((sliderValue - 75) / 15) * 2000).toInt();
-          } else {
-            // 5000MB to 10240MB
-            return 5000 + (((sliderValue - 90) / 10) * 5240).toInt();
-          }
-        }
-
-        // MB值反向映射到滑动条值
-        double mbToSliderValue(int mb) {
-          if (mb <= 1000) {
-            return ((mb - 100) / 900.0) * 50;
-          } else if (mb <= 3000) {
-            return 50 + (((mb - 1000) / 2000.0) * 25);
-          } else if (mb <= 5000) {
-            return 75 + (((mb - 3000) / 2000.0) * 15);
-          } else {
-            return 90 + (((mb - 5000) / 5240.0) * 10);
-          }
-        }
-
-        double currentSliderValue = mbToSliderValue(tempLimit);
+        double currentSliderValue = cacheMBToSliderValue(tempLimit);
 
         final isLandscape =
             MediaQuery.of(context).orientation == Orientation.landscape;
@@ -744,11 +776,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   onChanged: (value) {
                     setDialogState(() {
                       currentSliderValue = value;
-                      tempLimit = sliderValueToMB(value);
+                      tempLimit = cacheSliderValueToMB(value);
                     });
                   },
                   onChangeEnd: (value) async {
-                    final finalLimit = sliderValueToMB(value);
+                    final finalLimit = cacheSliderValueToMB(value);
                     await CacheService.setCacheSizeLimit(finalLimit);
                     if (mounted) {
                       setState(() {}); // 刷新主界面
@@ -794,59 +826,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                 ],
               ),
-              content: SingleChildScrollView(
-                child: isLandscape
-                    ? SizedBox(
-                        width: MediaQuery.of(context).size.width * 0.65,
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(child: workCacheBlock),
-                            const SizedBox(width: 16),
-                            const VerticalDivider(width: 1),
-                            const SizedBox(width: 16),
-                            Expanded(child: translationCacheBlock),
-                          ],
-                        ),
-                      )
-                    : Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          workCacheBlock,
-                          const SizedBox(height: 16),
-                          const Divider(height: 1),
-                          const SizedBox(height: 16),
-                          translationCacheBlock,
-                        ],
-                      ),
+              content: _buildCacheDialogContent(
+                context,
+                isLandscape,
+                workCacheBlock,
+                translationCacheBlock,
               ),
-              actions: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextButton.icon(
-                        onPressed: () => _confirmAndClearCache(context),
-                        icon: const Icon(Icons.delete_outline),
-                        label: Text(s.clearCache, textAlign: TextAlign.center),
-                        style: clearButtonStyle,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: TextButton.icon(
-                        onPressed: () => _clearTranslationCache(context),
-                        icon: const ClearTranslationIcon(size: 18),
-                        label: Text(
-                          s.clearTranslationCache,
-                          textAlign: TextAlign.center,
-                        ),
-                        style: clearButtonStyle,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+              actions: _buildCacheDialogActions(context, s, clearButtonStyle),
             );
           },
         );

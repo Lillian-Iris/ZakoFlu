@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import '../providers/theme_provider.dart';
+import '../models/theme_settings.dart';
 
 class AppTheme {
   static const _pageTransitionsTheme = PageTransitionsTheme();

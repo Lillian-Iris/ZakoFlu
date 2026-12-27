@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../screens/search_result_screen.dart';
+import '../navigation/app_navigator.dart';
 
 enum MetadataChipTone { primary, secondary, tertiary }
 
@@ -158,15 +158,11 @@ class MetadataSearchChip extends StatelessWidget {
       debugPrint('[MetadataSearchChip] Clicked $logName: $label, id: $logId');
     }
 
-    Navigator.push(
+    AppNavigator.openSearchResult(
       context,
-      MaterialPageRoute(
-        builder: (context) => SearchResultScreen(
-          keyword: searchKeyword,
-          searchTypeLabel: searchTypeLabel,
-          searchParams: searchParams,
-        ),
-      ),
+      keyword: searchKeyword,
+      searchTypeLabel: searchTypeLabel,
+      searchParams: searchParams,
     );
   }
 }

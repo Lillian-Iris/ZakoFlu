@@ -6,7 +6,7 @@ import '../../l10n/app_localizations.dart';
 import '../models/search_type.dart';
 import '../providers/auth_provider.dart';
 import '../providers/search_history_provider.dart';
-import '../utils/l10n_extensions.dart';
+import '../ui/l10n_extensions.dart';
 import '../utils/server_utils.dart';
 import '../utils/snackbar_util.dart';
 import '../utils/tag_localizer.dart';
@@ -454,50 +454,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
     final theme = Theme.of(context);
 
     return [
-      if (_searchConditions.isNotEmpty) ...[
-        Text(S.of(context).filter, style: theme.textTheme.titleSmall),
-        const SizedBox(height: 6),
-        SizedBox(
-          height: 40,
-          child: ListView.builder(
-            controller: _conditionsScrollController,
-            scrollDirection: Axis.horizontal,
-            itemCount: _searchConditions.length,
-            itemBuilder: (context, index) {
-              final condition = _searchConditions[index];
-              final displayValue = condition.type == SearchType.rjNumber
-                  ? 'RJ${condition.value}'
-                  : condition.type == SearchType.tag
-                  ? TagLocalizer.localizeByName(
-                      condition.value,
-                      Localizations.localeOf(context),
-                    )
-                  : condition.value;
-
-              return Padding(
-                padding: EdgeInsets.only(
-                  right: index == _searchConditions.length - 1 ? 0 : 6,
-                ),
-                child: SearchConditionChip(
-                  avatar: Icon(
-                    condition.isExclude
-                        ? Icons.remove_circle_outline
-                        : _getSearchTypeIcon(condition.type),
-                    size: UiIconSize.small,
-                  ),
-                  label:
-                      '${condition.type.localizedLabel(context)}: $displayValue',
-                  backgroundColor: condition.isExclude
-                      ? theme.colorScheme.errorContainer
-                      : theme.colorScheme.secondaryContainer,
-                  onDeleted: () => _removeSearchCondition(condition.id),
-                ),
-              );
-            },
-          ),
-        ),
-        const SizedBox(height: 12),
-      ],
+      if (_searchConditions.isNotEmpty) ..._buildConditionChips(theme),
       FloatingToolbarSurface(
         padding: const EdgeInsets.all(4),
         child: SizedBox(
@@ -513,248 +470,310 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
           ),
         ),
       ),
-      if (_currentSearchType == SearchType.tag ||
-          _currentSearchType == SearchType.va ||
-          _currentSearchType == SearchType.circle)
-        Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: Row(
-            children: [
-              Icon(
-                _isExcludeMode
-                    ? Icons.remove_circle_outline
-                    : Icons.info_outline,
-                size: 14,
-                color: _isExcludeMode
-                    ? theme.colorScheme.error
-                    : theme.colorScheme.primary,
-              ),
-              const SizedBox(width: 4),
-              Expanded(
-                child: Text(
-                  _isExcludeMode
-                      ? '${S.of(context).excludeMode}: ${_currentSearchType.localizedLabel(context)}'
-                      : S
-                            .of(context)
-                            .includeModeTapAgainHint(
-                              _currentSearchType.localizedLabel(context),
-                            ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: _isExcludeMode
-                        ? theme.colorScheme.error
-                        : theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+      ..._buildTypeHint(theme),
       const SizedBox(height: 12),
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: FloatingToolbarSurface(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child:
-                  (_currentSearchType == SearchType.tag ||
-                      _currentSearchType == SearchType.va ||
-                      _currentSearchType == SearchType.circle)
-                  ? Autocomplete<String>(
-                      key: _autocompleteKey,
-                      optionsBuilder: (TextEditingValue textEditingValue) {
-                        List<Map<String, dynamic>> sourceList;
-                        switch (_currentSearchType) {
-                          case SearchType.tag:
-                            sourceList = _allTags;
-                            break;
-                          case SearchType.va:
-                            sourceList = _allVas;
-                            break;
-                          case SearchType.circle:
-                            sourceList = _allCircles;
-                            break;
-                          default:
-                            sourceList = [];
-                        }
-
-                        List<Map<String, dynamic>> filteredList;
-                        if (textEditingValue.text.trim().isEmpty) {
-                          filteredList = sourceList.toList();
-                        } else {
-                          final query = textEditingValue.text
-                              .trim()
-                              .toLowerCase();
-                          filteredList = sourceList.where((item) {
-                            final name = (item['name'] ?? item['title'] ?? '')
-                                .toString();
-                            if (name.toLowerCase().contains(query)) return true;
-                            // Also search by localized name for tags
-                            if (_currentSearchType == SearchType.tag) {
-                              final id = item['id'] as int?;
-                              if (id != null) {
-                                final localizedName = TagLocalizer.localize(
-                                  id,
-                                  name,
-                                  Localizations.localeOf(context),
-                                ).toLowerCase();
-                                if (localizedName.contains(query)) return true;
-                              }
-                            }
-                            return false;
-                          }).toList();
-                        }
-
-                        return filteredList.map((item) {
-                          final name = (item['name'] ?? item['title'] ?? '')
-                              .toString();
-                          final count = item['count'] ?? 0;
-                          final displayName =
-                              (_currentSearchType == SearchType.tag &&
-                                  item['id'] != null)
-                              ? TagLocalizer.localize(
-                                  item['id'] as int,
-                                  name,
-                                  Localizations.localeOf(context),
-                                )
-                              : name;
-                          return '$displayName ($count)';
-                        });
-                      },
-                      optionsMaxHeight: 300,
-                      optionsViewBuilder: (context, onSelected, options) {
-                        final highlightedIndex =
-                            AutocompleteHighlightedOption.of(context);
-                        return Align(
-                          alignment: Alignment.topLeft,
-                          child: LiquidGlassPopupSurface(
-                            maxHeight: 300,
-                            child: ListView.builder(
-                              padding: const EdgeInsets.symmetric(vertical: 4),
-                              shrinkWrap: true,
-                              itemCount: options.length,
-                              itemBuilder: (context, index) {
-                                final option = options.elementAt(index);
-                                return Semantics(
-                                  button: true,
-                                  child: InkWell(
-                                    key: ValueKey(option),
-                                    onTap: () => onSelected(option),
-                                    child: Container(
-                                      color: highlightedIndex == index
-                                          ? Theme.of(context).focusColor
-                                          : null,
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 16,
-                                        vertical: 12,
-                                      ),
-                                      child: Text(option),
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                        );
-                      },
-                      onSelected: (String selection) {
-                        final name = selection.substring(
-                          0,
-                          selection.lastIndexOf(' ('),
-                        );
-                        _searchController.text = name;
-                        _addSearchCondition();
-                      },
-                      fieldViewBuilder:
-                          (context, controller, focusNode, onSubmitted) {
-                            _searchFocusNode = focusNode;
-                            controller.text = _searchController.text;
-                            controller.addListener(() {
-                              _searchController.text = controller.text;
-                            });
-                            return TextField(
-                              controller: controller,
-                              focusNode: focusNode,
-                              decoration: _searchInputDecoration(
-                                theme,
-                                suffixIcon: _isLoadingSuggestions
-                                    ? const Padding(
-                                        padding: EdgeInsets.all(12.0),
-                                        child: SizedBox(
-                                          width: 20,
-                                          height: 20,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                          ),
-                                        ),
-                                      )
-                                    : null,
-                              ),
-                              textInputAction: TextInputAction.done,
-                              onSubmitted: (_) {
-                                onSubmitted();
-                                _addSearchCondition();
-                              },
-                            );
-                          },
-                    )
-                  : TextField(
-                      controller: _searchController,
-                      decoration: _searchInputDecoration(theme),
-                      keyboardType: _currentSearchType == SearchType.rjNumber
-                          ? TextInputType.number
-                          : TextInputType.text,
-                      inputFormatters: _currentSearchType == SearchType.rjNumber
-                          ? [FilteringTextInputFormatter.digitsOnly]
-                          : null,
-                      textInputAction: TextInputAction.done,
-                      onSubmitted: (_) => _addSearchCondition(),
-                    ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          SizedBox(
-            height: 48,
-            child: FilledButton.icon(
-              onPressed: _addSearchCondition,
-              icon: const Icon(Icons.add),
-              label: Text(S.of(context).add),
-              style: FilledButton.styleFrom(
-                shape: const StadiumBorder(),
-                padding: const EdgeInsets.symmetric(horizontal: 18),
-              ),
-            ),
-          ),
-        ],
-      ),
+      _buildSearchInputRow(theme),
       const SizedBox(height: 12),
       if (!isLandscape && _showAdvancedFilters) ...[
         const Divider(),
         const SizedBox(height: 8),
         ..._buildAdvancedFilterSections(),
       ],
-      SizedBox(
-        width: double.infinity,
-        child: FilledButton.icon(
-          onPressed: _searchConditions.isEmpty ? null : _performSearch,
-          icon: const Icon(Icons.search),
-          label: Text(
-            _searchConditions.isEmpty
-                ? S.of(context).enterSearchContent
-                : '${S.of(context).search} (${_searchConditions.length})',
-          ),
-          style: FilledButton.styleFrom(
-            minimumSize: const Size.fromHeight(48),
-            shape: const StadiumBorder(),
-          ),
-        ),
-      ),
+      _buildSearchButton(),
       // 搜索历史
       ..._buildSearchHistory(theme),
     ];
+  }
+
+  List<Widget> _buildConditionChips(ThemeData theme) {
+    return [
+      Text(S.of(context).filter, style: theme.textTheme.titleSmall),
+      const SizedBox(height: 6),
+      SizedBox(
+        height: 40,
+        child: ListView.builder(
+          controller: _conditionsScrollController,
+          scrollDirection: Axis.horizontal,
+          itemCount: _searchConditions.length,
+          itemBuilder: (context, index) {
+            final condition = _searchConditions[index];
+            final displayValue = condition.type == SearchType.rjNumber
+                ? 'RJ${condition.value}'
+                : condition.type == SearchType.tag
+                ? TagLocalizer.localizeByName(
+                    condition.value,
+                    Localizations.localeOf(context),
+                  )
+                : condition.value;
+
+            return Padding(
+              padding: EdgeInsets.only(
+                right: index == _searchConditions.length - 1 ? 0 : 6,
+              ),
+              child: SearchConditionChip(
+                avatar: Icon(
+                  condition.isExclude
+                      ? Icons.remove_circle_outline
+                      : _getSearchTypeIcon(condition.type),
+                  size: UiIconSize.small,
+                ),
+                label:
+                    '${condition.type.localizedLabel(context)}: $displayValue',
+                backgroundColor: condition.isExclude
+                    ? theme.colorScheme.errorContainer
+                    : theme.colorScheme.secondaryContainer,
+                onDeleted: () => _removeSearchCondition(condition.id),
+              ),
+            );
+          },
+        ),
+      ),
+      const SizedBox(height: 12),
+    ];
+  }
+
+  List<Widget> _buildTypeHint(ThemeData theme) {
+    if (_currentSearchType != SearchType.tag &&
+        _currentSearchType != SearchType.va &&
+        _currentSearchType != SearchType.circle) {
+      return const [];
+    }
+    return [
+      Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Row(
+          children: [
+            Icon(
+              _isExcludeMode ? Icons.remove_circle_outline : Icons.info_outline,
+              size: 14,
+              color: _isExcludeMode
+                  ? theme.colorScheme.error
+                  : theme.colorScheme.primary,
+            ),
+            const SizedBox(width: 4),
+            Expanded(
+              child: Text(
+                _isExcludeMode
+                    ? '${S.of(context).excludeMode}: ${_currentSearchType.localizedLabel(context)}'
+                    : S
+                          .of(context)
+                          .includeModeTapAgainHint(
+                            _currentSearchType.localizedLabel(context),
+                          ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: _isExcludeMode
+                      ? theme.colorScheme.error
+                      : theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ];
+  }
+
+  Widget _buildSearchInputRow(ThemeData theme) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: FloatingToolbarSurface(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child:
+                (_currentSearchType == SearchType.tag ||
+                    _currentSearchType == SearchType.va ||
+                    _currentSearchType == SearchType.circle)
+                ? Autocomplete<String>(
+                    key: _autocompleteKey,
+                    optionsBuilder: (TextEditingValue textEditingValue) {
+                      List<Map<String, dynamic>> sourceList;
+                      switch (_currentSearchType) {
+                        case SearchType.tag:
+                          sourceList = _allTags;
+                          break;
+                        case SearchType.va:
+                          sourceList = _allVas;
+                          break;
+                        case SearchType.circle:
+                          sourceList = _allCircles;
+                          break;
+                        default:
+                          sourceList = [];
+                      }
+
+                      List<Map<String, dynamic>> filteredList;
+                      if (textEditingValue.text.trim().isEmpty) {
+                        filteredList = sourceList.toList();
+                      } else {
+                        final query = textEditingValue.text
+                            .trim()
+                            .toLowerCase();
+                        filteredList = sourceList.where((item) {
+                          final name = (item['name'] ?? item['title'] ?? '')
+                              .toString();
+                          if (name.toLowerCase().contains(query)) return true;
+                          // Also search by localized name for tags
+                          if (_currentSearchType == SearchType.tag) {
+                            final id = item['id'] as int?;
+                            if (id != null) {
+                              final localizedName = TagLocalizer.localize(
+                                id,
+                                name,
+                                Localizations.localeOf(context),
+                              ).toLowerCase();
+                              if (localizedName.contains(query)) return true;
+                            }
+                          }
+                          return false;
+                        }).toList();
+                      }
+
+                      return filteredList.map((item) {
+                        final name = (item['name'] ?? item['title'] ?? '')
+                            .toString();
+                        final count = item['count'] ?? 0;
+                        final displayName =
+                            (_currentSearchType == SearchType.tag &&
+                                item['id'] != null)
+                            ? TagLocalizer.localize(
+                                item['id'] as int,
+                                name,
+                                Localizations.localeOf(context),
+                              )
+                            : name;
+                        return '$displayName ($count)';
+                      });
+                    },
+                    optionsMaxHeight: 300,
+                    optionsViewBuilder: (context, onSelected, options) {
+                      final highlightedIndex = AutocompleteHighlightedOption.of(
+                        context,
+                      );
+                      return Align(
+                        alignment: Alignment.topLeft,
+                        child: LiquidGlassPopupSurface(
+                          maxHeight: 300,
+                          child: ListView.builder(
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            shrinkWrap: true,
+                            itemCount: options.length,
+                            itemBuilder: (context, index) {
+                              final option = options.elementAt(index);
+                              return Semantics(
+                                button: true,
+                                child: InkWell(
+                                  key: ValueKey(option),
+                                  onTap: () => onSelected(option),
+                                  child: Container(
+                                    color: highlightedIndex == index
+                                        ? Theme.of(context).focusColor
+                                        : null,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                      vertical: 12,
+                                    ),
+                                    child: Text(option),
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      );
+                    },
+                    onSelected: (String selection) {
+                      final name = selection.substring(
+                        0,
+                        selection.lastIndexOf(' ('),
+                      );
+                      _searchController.text = name;
+                      _addSearchCondition();
+                    },
+                    fieldViewBuilder:
+                        (context, controller, focusNode, onSubmitted) {
+                          _searchFocusNode = focusNode;
+                          controller.text = _searchController.text;
+                          controller.addListener(() {
+                            _searchController.text = controller.text;
+                          });
+                          return TextField(
+                            controller: controller,
+                            focusNode: focusNode,
+                            decoration: _searchInputDecoration(
+                              theme,
+                              suffixIcon: _isLoadingSuggestions
+                                  ? const Padding(
+                                      padding: EdgeInsets.all(12.0),
+                                      child: SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
+                                      ),
+                                    )
+                                  : null,
+                            ),
+                            textInputAction: TextInputAction.done,
+                            onSubmitted: (_) {
+                              onSubmitted();
+                              _addSearchCondition();
+                            },
+                          );
+                        },
+                  )
+                : TextField(
+                    controller: _searchController,
+                    decoration: _searchInputDecoration(theme),
+                    keyboardType: _currentSearchType == SearchType.rjNumber
+                        ? TextInputType.number
+                        : TextInputType.text,
+                    inputFormatters: _currentSearchType == SearchType.rjNumber
+                        ? [FilteringTextInputFormatter.digitsOnly]
+                        : null,
+                    textInputAction: TextInputAction.done,
+                    onSubmitted: (_) => _addSearchCondition(),
+                  ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        SizedBox(
+          height: 48,
+          child: FilledButton.icon(
+            onPressed: _addSearchCondition,
+            icon: const Icon(Icons.add),
+            label: Text(S.of(context).add),
+            style: FilledButton.styleFrom(
+              shape: const StadiumBorder(),
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSearchButton() {
+    return SizedBox(
+      width: double.infinity,
+      child: FilledButton.icon(
+        onPressed: _searchConditions.isEmpty ? null : _performSearch,
+        icon: const Icon(Icons.search),
+        label: Text(
+          _searchConditions.isEmpty
+              ? S.of(context).enterSearchContent
+              : '${S.of(context).search} (${_searchConditions.length})',
+        ),
+        style: FilledButton.styleFrom(
+          minimumSize: const Size.fromHeight(48),
+          shape: const StadiumBorder(),
+        ),
+      ),
+    );
   }
 
   /// 构建搜索历史部分

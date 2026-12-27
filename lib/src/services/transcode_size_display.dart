@@ -1,7 +1,7 @@
 import '../models/download_task.dart';
-import '../services/download_file_path_service.dart';
-import '../services/transcode_marker_service.dart';
-import 'file_tree_utils.dart';
+import 'download_file_path_service.dart';
+import 'transcode_marker_service.dart';
+import '../utils/file_tree_utils.dart';
 
 /// Keeps the pre-transcode size next to the actual on-disk size so an
 /// in-place conversion does not look like the file simply shrank by itself.

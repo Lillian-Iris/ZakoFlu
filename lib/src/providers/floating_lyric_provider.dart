@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:async';
 import 'dart:io';
 import '../services/floating_lyric_service.dart';
@@ -8,6 +7,7 @@ import '../services/log_service.dart';
 import '../models/lyric.dart';
 import 'lyric_provider.dart';
 import 'floating_lyric_style_provider.dart';
+import '../services/preference_persistence.dart';
 
 final _log = LogService.instance;
 
@@ -42,7 +42,7 @@ class FloatingLyricTouchEnabledNotifier extends StateNotifier<bool> {
   }
 
   Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencePersistence.prefs();
     state = prefs.getBool(_key) ?? true;
   }
 
@@ -56,14 +56,14 @@ class FloatingLyricTouchEnabledNotifier extends StateNotifier<bool> {
           if (state == enabled) return;
 
           state = enabled;
-          final prefs = await SharedPreferences.getInstance();
+          final prefs = await PreferencePersistence.prefs();
           await prefs.setBool(_key, enabled);
         });
   }
 
   Future<void> setEnabled(bool enabled, {bool applyToWindow = true}) async {
     state = enabled;
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencePersistence.prefs();
     await prefs.setBool(_key, enabled);
 
     if (applyToWindow) {
@@ -106,7 +106,7 @@ class FloatingLyricEnabledNotifier extends StateNotifier<bool> {
       if (state) {
         state = false;
         _stopBackgroundUpdate();
-        final prefs = await SharedPreferences.getInstance();
+        final prefs = await PreferencePersistence.prefs();
         if (!mounted) return;
         await prefs.setBool(_key, false);
       }
@@ -114,7 +114,7 @@ class FloatingLyricEnabledNotifier extends StateNotifier<bool> {
   }
 
   Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencePersistence.prefs();
     if (!mounted) return;
     state = prefs.getBool(_key) ?? false;
 
@@ -157,7 +157,7 @@ class FloatingLyricEnabledNotifier extends StateNotifier<bool> {
       // not restore a stale "enabled" preference and reopen the window.
       state = false;
       try {
-        final prefs = await SharedPreferences.getInstance();
+        final prefs = await PreferencePersistence.prefs();
         await prefs.setBool(_key, false);
       } catch (e) {
         // Still attempt to hide the window if persistence is temporarily
@@ -177,7 +177,7 @@ class FloatingLyricEnabledNotifier extends StateNotifier<bool> {
     }
 
     // 保存状态
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencePersistence.prefs();
     if (!mounted) return;
     await prefs.setBool(_key, newValue);
     if (!mounted) return;

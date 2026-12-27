@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kikoeru_flutter/l10n/app_localizations_en.dart';
 import 'package:kikoeru_flutter/l10n/app_localizations_zh.dart';
 import 'package:kikoeru_flutter/src/models/api_exception.dart';
-import 'package:kikoeru_flutter/src/utils/error_presentation.dart';
+import 'package:kikoeru_flutter/src/ui/error_presentation.dart';
 
 void main() {
   RequestOptions request() => RequestOptions(path: '/api/work/1');
