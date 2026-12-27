@@ -69,7 +69,10 @@ jobs:
           # The Gradle wrapper is intentionally not tracked; Flutter injects it
           # when preparing an Android build config.
           flutter build apk --config-only
-          (cd android && ./gradlew testDebugUnitTest)
+          # Only run our own unit tests. Third-party plugin tests (e.g.
+          # url_launcher_android) download Robolectric jars from Maven Central
+          # at test time and fail on a transient 429 rate limit.
+          (cd android && ./gradlew :app:testDebugUnitTest :just_audio:testDebugUnitTest)
 
       - name: Install audio verification tools
         run: |
