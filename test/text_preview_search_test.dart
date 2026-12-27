@@ -55,9 +55,11 @@ void main() {
       final searchAction = find.byKey(
         const ValueKey('text-preview-search-action'),
       );
-      for (var attempt = 0;
-          attempt < 40 && searchAction.evaluate().isEmpty;
-          attempt++) {
+      for (
+        var attempt = 0;
+        attempt < 40 && searchAction.evaluate().isEmpty;
+        attempt++
+      ) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 25)),
         );

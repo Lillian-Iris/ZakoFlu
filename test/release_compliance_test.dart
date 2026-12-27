@@ -38,7 +38,12 @@ void main() {
     final pdfium = await File(
       'assets/licenses/pdfium-NOTICE.txt',
     ).readAsString();
-    for (final component in ['PDFium', 'AndroidPdfViewer', 'FreeType', 'libpng']) {
+    for (final component in [
+      'PDFium',
+      'AndroidPdfViewer',
+      'FreeType',
+      'libpng',
+    ]) {
       expect(pdfium, contains(component));
     }
     final audioNotice = await File(

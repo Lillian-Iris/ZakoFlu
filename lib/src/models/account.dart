@@ -75,15 +75,15 @@ class Account extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        username,
-        password,
-        host,
-        isActive,
-        serverCookie,
-        createdAt,
-        lastUsedAt,
-      ];
+    id,
+    username,
+    password,
+    host,
+    isActive,
+    serverCookie,
+    createdAt,
+    lastUsedAt,
+  ];
 
   @override
   String toString() =>

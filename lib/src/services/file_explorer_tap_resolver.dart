@@ -1,18 +1,9 @@
 import '../utils/file_icon_utils.dart';
 
-enum FileExplorerTapAction {
-  audio,
-  video,
-  image,
-  pdf,
-  text,
-  unsupported,
-}
+enum FileExplorerTapAction { audio, video, image, pdf, text, unsupported }
 
 class FileExplorerTapResolver {
-  const FileExplorerTapResolver({
-    this.videoBeforeAudio = true,
-  });
+  const FileExplorerTapResolver({this.videoBeforeAudio = true});
 
   final bool videoBeforeAudio;
 

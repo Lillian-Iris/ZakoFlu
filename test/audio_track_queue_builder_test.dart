@@ -1,11 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kikoeru_flutter/src/services/audio_track_queue_builder.dart';
 
-Map<String, dynamic> audioItem(
-  String title, {
-  String? hash,
-  num? duration,
-}) {
+Map<String, dynamic> audioItem(String title, {String? hash, num? duration}) {
   return {
     'type': 'audio',
     'title': title,
@@ -46,10 +42,7 @@ void main() {
       expect(result.tracks.first.workId, 123456);
       expect(result.tracks.first.hash, 'h1');
       expect(result.tracks.first.sourcePath, 'track01.mp3');
-      expect(
-        result.tracks.first.subtitleWorkDirPath,
-        '/downloads/123456',
-      );
+      expect(result.tracks.first.subtitleWorkDirPath, '/downloads/123456');
     });
 
     test('falls back to title as id when hash is optional', () async {
@@ -68,22 +61,24 @@ void main() {
       expect(result.startIndex, 0);
     });
 
-    test('keeps raw local source path when file URL is not percent-encoded',
-        () async {
-      final files = [audioItem('100% pure.mp3')];
+    test(
+      'keeps raw local source path when file URL is not percent-encoded',
+      () async {
+        final files = [audioItem('100% pure.mp3')];
 
-      final result = await const AudioTrackQueueBuilder().build(
-        audioFiles: files,
-        selectedFile: files.first,
-        resolveUrl: (_) async => 'file:///downloads/100% pure.mp3',
-        workId: 1,
-        albumTitle: 'Album',
-        unknownTitle: 'Unknown',
-      );
+        final result = await const AudioTrackQueueBuilder().build(
+          audioFiles: files,
+          selectedFile: files.first,
+          resolveUrl: (_) async => 'file:///downloads/100% pure.mp3',
+          workId: 1,
+          albumTitle: 'Album',
+          unknownTitle: 'Unknown',
+        );
 
-      expect(result.tracks.single.sourcePath, '/downloads/100% pure.mp3');
-      expect(result.startIndex, 0);
-    });
+        expect(result.tracks.single.sourcePath, '/downloads/100% pure.mp3');
+        expect(result.startIndex, 0);
+      },
+    );
 
     test('skips files without hash when requireHash is true', () async {
       final files = [

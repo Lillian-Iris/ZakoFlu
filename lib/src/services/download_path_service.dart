@@ -125,7 +125,11 @@ class DownloadPathService {
       SubtitleLibraryAccess.run(() async {
         final current = await getDownloadDirectory();
         if (!await current.exists()) return _unavailable();
-        return _migrateFiles(current, await _getDefaultDownloadDirectory(), null);
+        return _migrateFiles(
+          current,
+          await _getDefaultDownloadDirectory(),
+          null,
+        );
       });
 
   static MigrationResult _unavailable() => MigrationResult(
@@ -195,7 +199,9 @@ class DownloadPathService {
 
       await for (final entry in oldDir.list(followLinks: false)) {
         final name = p.basename(entry.path);
-        if (LocalWorkMetadataService.parseWorkIdFromName(name) == null) continue;
+        if (LocalWorkMetadataService.parseWorkIdFromName(name) == null) {
+          continue;
+        }
         if (entry is Link) {
           throw FileSystemException('作品目录是链接，无法确认归属', entry.path);
         }
@@ -208,8 +214,9 @@ class DownloadPathService {
         throw FileSystemException('原字幕库是链接，无法确认目录归属', oldLibrary.path);
       }
       if (await oldLibrary.exists()) {
-        await SubtitleLibraryService.withStorage((storage) =>
-            storage.copyTo(p.join(destination, 'subtitle_library')));
+        await SubtitleLibraryService.withStorage(
+          (storage) => storage.copyTo(p.join(destination, 'subtitle_library')),
+        );
         libraryCopied = true;
       }
       if (previous != getCustomPath() || !await oldDir.exists()) {
@@ -245,7 +252,8 @@ class DownloadPathService {
     for (final item in copied) {
       try {
         final stat = await item.source.stat();
-        if (stat.modified != item.stat.modified || stat.size != item.stat.size ||
+        if (stat.modified != item.stat.modified ||
+            stat.size != item.stat.size ||
             await item.target.length() != stat.size) {
           errors++;
           continue;

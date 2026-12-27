@@ -56,5 +56,5 @@ class ProxySettingsNotifier extends StateNotifier<ProxySettings> {
 
 final proxySettingsProvider =
     StateNotifierProvider<ProxySettingsNotifier, ProxySettings>(
-  (ref) => ProxySettingsNotifier(),
-);
+      (ref) => ProxySettingsNotifier(),
+    );

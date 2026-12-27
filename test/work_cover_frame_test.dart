@@ -22,9 +22,7 @@ void main() {
         const WorkCoverFrame(
           heroTag: 'cover-1',
           isLandscape: false,
-          layers: [
-            Center(child: Text('Cover Layer')),
-          ],
+          layers: [Center(child: Text('Cover Layer'))],
         ),
       ),
     );
@@ -70,9 +68,7 @@ void main() {
           showAgeRating: true,
           age: 'R18',
           onTap: () => tapCount++,
-          layers: const [
-            Center(child: Text('Cover Layer')),
-          ],
+          layers: const [Center(child: Text('Cover Layer'))],
         ),
       ),
     );

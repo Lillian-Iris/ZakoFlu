@@ -14,9 +14,7 @@ class AudioGainSettings {
   final double decibels;
 
   AudioGainSettings copyWith({double? decibels}) {
-    return AudioGainSettings(
-      decibels: normalize(decibels ?? this.decibels),
-    );
+    return AudioGainSettings(decibels: normalize(decibels ?? this.decibels));
   }
 
   static double normalize(double value) {

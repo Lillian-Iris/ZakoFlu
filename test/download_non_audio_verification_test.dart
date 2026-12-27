@@ -53,20 +53,20 @@ void main() {
       final subtitle = utf8.encode(
         '1\n00:00:00,000 --> 00:00:01,000\nHello subtitle\n',
       );
-    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-    addTearDown(() => server.close(force: true));
-    server.listen((req) async {
-      if (req.uri.path == '/empty.srt') {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => server.close(force: true));
+      server.listen((req) async {
+        if (req.uri.path == '/empty.srt') {
+          req.response.statusCode = 200;
+          req.response.headers.set('content-length', 0);
+          await req.response.close();
+          return;
+        }
         req.response.statusCode = 200;
-        req.response.headers.set('content-length', 0);
+        req.response.headers.set('content-length', subtitle.length);
+        req.response.add(subtitle);
         await req.response.close();
-        return;
-      }
-      req.response.statusCode = 200;
-      req.response.headers.set('content-length', subtitle.length);
-      req.response.add(subtitle);
-      await req.response.close();
-    });
+      });
 
       final service = DownloadService.instance;
       final okTask = await service.addTask(
@@ -78,14 +78,14 @@ void main() {
         hash: null,
         totalBytes: subtitle.length,
       );
-    final badTask = await service.addTask(
-      workId: 990004,
-      workTitle: 'non-audio-verification',
-      fileName: 'empty.srt',
-      downloadUrl: 'http://127.0.0.1:${server.port}/empty.srt',
-      requestOwner: DownloadService.currentRequestOwner(),
-      hash: null,
-    );
+      final badTask = await service.addTask(
+        workId: 990004,
+        workTitle: 'non-audio-verification',
+        fileName: 'empty.srt',
+        downloadUrl: 'http://127.0.0.1:${server.port}/empty.srt',
+        requestOwner: DownloadService.currentRequestOwner(),
+        hash: null,
+      );
       addTearDown(() async {
         for (final task in [okTask, badTask]) {
           try {
@@ -121,11 +121,11 @@ void main() {
         isNull,
       );
 
-    final failed = await _waitForTerminal(service, badTask.id);
-    expect(failed.status, DownloadStatus.failed);
-    expect(failed.error, contains('文件校验失败'));
-    expect(failed.error, contains('文件为空'));
-    expect(failed.downloadedBytes, 0);
+      final failed = await _waitForTerminal(service, badTask.id);
+      expect(failed.status, DownloadStatus.failed);
+      expect(failed.error, contains('文件校验失败'));
+      expect(failed.error, contains('文件为空'));
+      expect(failed.downloadedBytes, 0);
 
       final badPath = p.join(workDir.path, badTask.fileName);
       expect(await File(badPath).exists(), isFalse);

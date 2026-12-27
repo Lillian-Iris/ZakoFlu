@@ -145,6 +145,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
           break;
       }
 
+      if (!mounted) return;
       // 数据加载完成后刷新 Autocomplete
       setState(() {
         _autocompleteKey = UniqueKey();
@@ -152,7 +153,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
     } catch (e) {
       logOutput('加载建议列表失败: $e');
     } finally {
-      setState(() => _isLoadingSuggestions = false);
+      if (mounted) {
+        setState(() => _isLoadingSuggestions = false);
+      }
     }
   }
 
@@ -320,10 +323,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
       child: Scaffold(
         floatingActionButton: const DownloadFab(),
         appBar: ScrollableAppBar(
-          title: Text(
-            S.of(context).search,
-            style: UiTextStyles.pageTitle,
-          ),
+          title: Text(S.of(context).search, style: UiTextStyles.pageTitle),
           clipBehavior: Clip.none,
           actions: [
             // 筛选按钮移到右上角

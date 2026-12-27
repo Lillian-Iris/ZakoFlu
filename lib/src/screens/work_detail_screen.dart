@@ -145,8 +145,10 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
 
     try {
       final translationService = TranslationService();
-      final translated =
-          await translationService.translate(work.title, sourceLang: 'ja');
+      final translated = await translationService.translate(
+        work.title,
+        sourceLang: 'ja',
+      );
 
       if (mounted && generation == _translationGeneration) {
         setState(() {
@@ -184,10 +186,9 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
 
     try {
       await _fileExplorerController.clearTranslations();
-      await TranslationService().clearCachedTranslationsForTexts(
-        [work.title],
-        sourceLang: 'ja',
-      );
+      await TranslationService().clearCachedTranslationsForTexts([
+        work.title,
+      ], sourceLang: 'ja');
       if (!mounted) return;
       SnackBarUtil.showSuccess(
         context,
@@ -236,8 +237,9 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
             setState(() {
               // 更新 _detailedWork 中的 tag
               if (_detailedWork != null && _detailedWork!.tags != null) {
-                final tagIndex = _detailedWork!.tags!
-                    .indexWhere((t) => t.id == updatedTag.id);
+                final tagIndex = _detailedWork!.tags!.indexWhere(
+                  (t) => t.id == updatedTag.id,
+                );
                 if (tagIndex != -1) {
                   final updatedTags = List<Tag>.from(_detailedWork!.tags!);
                   updatedTags[tagIndex] = updatedTag;
@@ -340,15 +342,15 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
                 return Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    BottomSheetHeader(
-                      title: S.of(context).loadFailed,
-                    ),
+                    BottomSheetHeader(title: S.of(context).loadFailed),
                     const Divider(height: 1),
                     Padding(
                       padding: const EdgeInsets.all(24),
-                      child: Text(S
-                          .of(context)
-                          .loadFileListFailed(snapshot.error.toString())),
+                      child: Text(
+                        S
+                            .of(context)
+                            .loadFileListFailed(snapshot.error.toString()),
+                      ),
                     ),
                   ],
                 );
@@ -369,8 +371,8 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
 
   Future<Work> _prepareWorkForFileSelection() async {
     final apiService = ref.read(kikoeruApiServiceProvider);
-    final files = await apiService.getWorkTracks(widget.work.id);
     final authState = ref.read(authProvider);
+    final files = await apiService.getWorkTracks(widget.work.id);
     final trackFileBuilder = WorkTrackFileBuilder(
       host: authState.host ?? '',
       token: authState.token ?? '',
@@ -517,13 +519,15 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
           // 作品编号作为标题,支持长按复制
           title: GestureDetector(
             onLongPress: () => _copyToClipboard(
-                widget.work.displayId, S.of(context).workIdLabel),
+              widget.work.displayId,
+              S.of(context).workIdLabel,
+            ),
             child: Text(
               widget.work.displayId,
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 18,
-                  ),
+                fontWeight: FontWeight.bold,
+                fontSize: 18,
+              ),
             ),
           ),
           backgroundColor: Colors.transparent,
@@ -538,8 +542,9 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const ClearTranslationIcon(),
-              onPressed:
-                  _isClearingWorkTranslations ? null : _clearWorkTranslations,
+              onPressed: _isClearingWorkTranslations
+                  ? null
+                  : _clearWorkTranslations,
               tooltip: S.of(context).clearWorkTranslation,
             ),
             // 下载按钮
@@ -597,10 +602,8 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
                 onOpenExternalLink: work.sourceUrl == null
                     ? null
                     : () => _openSourceUrl(work.sourceUrl!),
-                onCopy: (title) => _copyToClipboard(
-                  title,
-                  S.of(context).titleLabel,
-                ),
+                onCopy: (title) =>
+                    _copyToClipboard(title, S.of(context).titleLabel),
               );
             },
           ),
@@ -630,10 +633,7 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
 
           const SizedBox(height: 16),
 
-          WorkCreatorChipsSection(
-            work: work,
-            onCopy: _copyToClipboard,
-          ),
+          WorkCreatorChipsSection(work: work, onCopy: _copyToClipboard),
 
           WorkTagChipsSection(
             tags: work.tags,
@@ -658,10 +658,7 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
               Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (context) => WorkDetailScreen(
-                    work: Work(
-                      id: edition.id,
-                      title: edition.title,
-                    ),
+                    work: Work(id: edition.id, title: edition.title),
                   ),
                 ),
               );
@@ -669,10 +666,7 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
           ),
 
           // 文件浏览器组件 - 移除固定高度，让它自由展开
-          FileExplorerWidget(
-            work: work,
-            controller: _fileExplorerController,
-          ),
+          FileExplorerWidget(work: work, controller: _fileExplorerController),
 
           // 相关推荐
           RecommendationSection(work: work),
@@ -694,11 +688,7 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
               MaterialPageRoute(
                 builder: (context) => ImageGalleryScreen(
                   images: [
-                    {
-                      'url': coverUrl,
-                      'title': work.title,
-                      'hash': '',
-                    },
+                    {'url': coverUrl, 'title': work.title, 'hash': ''},
                   ],
                   initialIndex: 0,
                 ),

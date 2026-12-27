@@ -52,8 +52,9 @@ class WorkCoverFrame extends StatelessWidget {
               width: isLandscape ? null : double.infinity,
               constraints: BoxConstraints(
                 maxHeight: isLandscape ? mediaSize.height * 0.8 : 500,
-                maxWidth:
-                    isLandscape ? mediaSize.width * 0.45 : double.infinity,
+                maxWidth: isLandscape
+                    ? mediaSize.width * 0.45
+                    : double.infinity,
               ),
               child: PrivacyBlurCover(
                 borderRadius: BorderRadius.circular(12),
@@ -95,10 +96,7 @@ class _SubtitleBadge extends StatelessWidget {
       bottom: _coverBadgeInset,
       child: Container(
         key: const ValueKey('work-cover-subtitle-badge'),
-        padding: const EdgeInsets.symmetric(
-          horizontal: 8,
-          vertical: 4,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
           color: colorScheme.primary,
           borderRadius: BorderRadius.circular(6),

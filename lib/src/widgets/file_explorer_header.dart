@@ -1,11 +1,7 @@
 import 'package:flutter/material.dart';
 
 class FileExplorerHeader extends StatelessWidget {
-  const FileExplorerHeader({
-    super.key,
-    required this.title,
-    this.trailing,
-  });
+  const FileExplorerHeader({super.key, required this.title, this.trailing});
 
   final String title;
   final Widget? trailing;
@@ -16,10 +12,7 @@ class FileExplorerHeader extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
         border: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).dividerColor,
-            width: 1,
-          ),
+          bottom: BorderSide(color: Theme.of(context).dividerColor, width: 1),
         ),
       ),
       child: Row(
@@ -28,9 +21,9 @@ class FileExplorerHeader extends StatelessWidget {
             child: Text(
               title,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
+                fontWeight: FontWeight.bold,
+                fontSize: 14,
+              ),
             ),
           ),
           if (trailing != null) trailing!,
@@ -41,10 +34,7 @@ class FileExplorerHeader extends StatelessWidget {
 }
 
 class FileExplorerProgressBanner extends StatelessWidget {
-  const FileExplorerProgressBanner({
-    super.key,
-    required this.message,
-  });
+  const FileExplorerProgressBanner({super.key, required this.message});
 
   final String message;
 
@@ -66,10 +56,7 @@ class FileExplorerProgressBanner extends StatelessWidget {
             child: CircularProgressIndicator(strokeWidth: 2),
           ),
           const SizedBox(width: 8),
-          Text(
-            message,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
+          Text(message, style: Theme.of(context).textTheme.bodySmall),
         ],
       ),
     );

@@ -14,9 +14,7 @@ Widget _testApp(Widget child) {
 
 void main() {
   testWidgets('hides when message is empty', (tester) async {
-    await tester.pumpWidget(
-      _testApp(const WorkDetailErrorBanner()),
-    );
+    await tester.pumpWidget(_testApp(const WorkDetailErrorBanner()));
 
     expect(find.byIcon(Icons.error_outline), findsNothing);
     expect(find.text('Retry'), findsNothing);

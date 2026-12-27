@@ -52,8 +52,9 @@ Playlist _playlist({
 }
 
 void main() {
-  testWidgets('renders owner metadata actions and updated timestamp',
-      (tester) async {
+  testWidgets('renders owner metadata actions and updated timestamp', (
+    tester,
+  ) async {
     var editCount = 0;
     var deleteCount = 0;
     var toggleCount = 0;
@@ -81,8 +82,10 @@ void main() {
 
     final layoutButton = find.byTooltip('Switch to list view');
     final editButton = find.byTooltip('Edit');
-    expect(tester.getCenter(layoutButton).dx,
-        lessThan(tester.getCenter(editButton).dx));
+    expect(
+      tester.getCenter(layoutButton).dx,
+      lessThan(tester.getCenter(editButton).dx),
+    );
 
     await tester.tap(layoutButton);
     await tester.tap(editButton);
@@ -93,8 +96,9 @@ void main() {
     expect(deleteCount, 1);
   });
 
-  testWidgets('renders non-owner unfavorite action and created timestamp',
-      (tester) async {
+  testWidgets('renders non-owner unfavorite action and created timestamp', (
+    tester,
+  ) async {
     var deleteCount = 0;
     var toggleCount = 0;
 

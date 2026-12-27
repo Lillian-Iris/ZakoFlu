@@ -10,10 +10,7 @@ import '../../l10n/app_localizations.dart';
 import '../widgets/confirmation_dialog.dart';
 
 class HistoryScreen extends ConsumerWidget {
-  const HistoryScreen({
-    super.key,
-    this.topInset = 0,
-  });
+  const HistoryScreen({super.key, this.topInset = 0});
 
   final double topInset;
 
@@ -21,11 +18,14 @@ class HistoryScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final historyState = ref.watch(historyProvider);
     final history = historyState.records;
-    final auth = ref.watch(authProvider.select(
-      (value) => (host: value.host ?? '', token: value.token ?? ''),
-    ));
-    final crossAxisCount =
-        (MediaQuery.sizeOf(context).width / 210).ceil().clamp(1, 8);
+    final auth = ref.watch(
+      authProvider.select(
+        (value) => (host: value.host ?? '', token: value.token ?? ''),
+      ),
+    );
+    final crossAxisCount = (MediaQuery.sizeOf(context).width / 210)
+        .ceil()
+        .clamp(1, 8);
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -93,10 +93,8 @@ class HistoryScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-        itemBuilder: (context, record, index) => HistoryWorkCard(
-          key: ValueKey(record.work.id),
-          record: record,
-        ),
+        itemBuilder: (context, record, index) =>
+            HistoryWorkCard(key: ValueKey(record.work.id), record: record),
       ),
       floatingActionButton: history.isNotEmpty
           ? FloatingActionButton(
@@ -109,7 +107,9 @@ class HistoryScreen extends ConsumerWidget {
   }
 
   Future<void> _showClearConfirmation(
-      BuildContext context, WidgetRef ref) async {
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
     final confirmed = await showCommonConfirmationDialog(
       context: context,
       title: S.of(context).clearHistoryTitle,

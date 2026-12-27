@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../utils/preference_persistence.dart';
+
 /// 搜索历史记录项
 class SearchHistoryItem {
   /// 唯一标识符
@@ -28,12 +30,12 @@ class SearchHistoryItem {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'keyword': keyword,
-        'displayText': displayText,
-        'timestamp': timestamp.toIso8601String(),
-        'searchParams': searchParams,
-      };
+    'id': id,
+    'keyword': keyword,
+    'displayText': displayText,
+    'timestamp': timestamp.toIso8601String(),
+    'searchParams': searchParams,
+  };
 
   factory SearchHistoryItem.fromJson(Map<String, dynamic> json) {
     return SearchHistoryItem(
@@ -61,10 +63,7 @@ class SearchHistoryState {
   final List<SearchHistoryItem> items;
   final bool isLoading;
 
-  const SearchHistoryState({
-    this.items = const [],
-    this.isLoading = false,
-  });
+  const SearchHistoryState({this.items = const [], this.isLoading = false});
 
   SearchHistoryState copyWith({
     List<SearchHistoryItem>? items,
@@ -102,20 +101,19 @@ class SearchHistoryNotifier extends StateNotifier<SearchHistoryState> {
       } else {
         state = const SearchHistoryState(isLoading: false);
       }
-    } catch (e) {
+    } catch (error) {
+      PreferencePersistence.logReadFailure(_preferenceKey, error);
       state = const SearchHistoryState(isLoading: false);
     }
   }
 
   /// 保存历史记录到本地存储
   Future<void> _saveHistory() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final jsonList = state.items.map((e) => e.toJson()).toList();
-      await prefs.setString(_preferenceKey, json.encode(jsonList));
-    } catch (e) {
-      // 保存失败静默处理
-    }
+    final jsonList = state.items.map((e) => e.toJson()).toList();
+    await PreferencePersistence.write(
+      _preferenceKey,
+      (prefs) => prefs.setString(_preferenceKey, json.encode(jsonList)),
+    );
   }
 
   /// 添加搜索记录
@@ -134,8 +132,9 @@ class SearchHistoryNotifier extends StateNotifier<SearchHistoryState> {
     );
 
     // 移除相同关键词的旧记录
-    final updatedItems =
-        state.items.where((item) => item.keyword != keyword).toList();
+    final updatedItems = state.items
+        .where((item) => item.keyword != keyword)
+        .toList();
 
     // 添加新记录到开头
     updatedItems.insert(0, newItem);
@@ -166,5 +165,5 @@ class SearchHistoryNotifier extends StateNotifier<SearchHistoryState> {
 /// 搜索历史 Provider
 final searchHistoryProvider =
     StateNotifierProvider<SearchHistoryNotifier, SearchHistoryState>((ref) {
-  return SearchHistoryNotifier();
-});
+      return SearchHistoryNotifier();
+    });

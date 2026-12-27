@@ -56,16 +56,16 @@ class _OverscrollNextPageDetectorState
                   end: Alignment.bottomCenter,
                   colors: [
                     Colors.transparent,
-                    Theme.of(context)
-                        .colorScheme
-                        .surfaceContainerHighest
+                    Theme.of(context).colorScheme.surfaceContainerHighest
                         .withValues(alpha: 0.5),
                   ],
                 ),
               ),
               child: Opacity(
-                opacity:
-                    (_overscroll / widget.triggerThreshold).clamp(0.0, 1.0),
+                opacity: (_overscroll / widget.triggerThreshold).clamp(
+                  0.0,
+                  1.0,
+                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -79,9 +79,9 @@ class _OverscrollNextPageDetectorState
                     Text(
                       _isTriggered
                           ? (widget.releaseText ??
-                              S.of(context).releaseForNextPage)
+                                S.of(context).releaseForNextPage)
                           : (widget.promptText ??
-                              S.of(context).pullDownForNextPage),
+                                S.of(context).pullDownForNextPage),
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.primary,
                         fontWeight: FontWeight.bold,

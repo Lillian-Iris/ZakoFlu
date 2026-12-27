@@ -10,8 +10,9 @@ const transparentSystemBarsStyle = SystemUiOverlayStyle(
 );
 
 SystemUiOverlayStyle transparentSystemBarsForBrightness(Brightness brightness) {
-  final iconBrightness =
-      brightness == Brightness.light ? Brightness.dark : Brightness.light;
+  final iconBrightness = brightness == Brightness.light
+      ? Brightness.dark
+      : Brightness.light;
 
   return transparentSystemBarsStyle.copyWith(
     statusBarIconBrightness: iconBrightness,

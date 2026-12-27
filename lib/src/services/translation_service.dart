@@ -16,9 +16,7 @@ final _log = LogService.instance;
 class TranslationService {
   static final TranslationService _instance = TranslationService._internal();
   factory TranslationService() => _instance;
-  TranslationService._internal()
-      : _customTranslate = null,
-        _testCache = null;
+  TranslationService._internal() : _customTranslate = null, _testCache = null;
 
   @visibleForTesting
   TranslationService.forTesting(
@@ -442,11 +440,7 @@ class TranslationService {
     String translation,
   ) async {
     try {
-      await _cache.put(
-        key: key,
-        text: text,
-        translation: translation,
-      );
+      await _cache.put(key: key, text: text, translation: translation);
     } catch (e) {
       _log.captureOutput('Cache write error: $e');
     }

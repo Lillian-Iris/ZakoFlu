@@ -39,8 +39,9 @@ Future<void> _pumpPicker(
 }
 
 void main() {
-  testWidgets('picking a format only selects until confirm is pressed',
-      (tester) async {
+  testWidgets('picking a format only selects until confirm is pressed', (
+    tester,
+  ) async {
     TranscodeFormat? result;
     await _pumpPicker(
       tester,
@@ -62,8 +63,9 @@ void main() {
     expect(find.text('Select target format'), findsNothing);
   });
 
-  testWidgets('confirm returns the initial format when nothing is tapped',
-      (tester) async {
+  testWidgets('confirm returns the initial format when nothing is tapped', (
+    tester,
+  ) async {
     TranscodeFormat? result;
     await _pumpPicker(
       tester,
@@ -92,13 +94,10 @@ void main() {
     expect(find.text('Select target format'), findsNothing);
   });
 
-  testWidgets('confirm sits bottom-left and cancel bottom-right',
-      (tester) async {
-    await _pumpPicker(
-      tester,
-      initial: TranscodeFormat.flac,
-      onResult: (_) {},
-    );
+  testWidgets('confirm sits bottom-left and cancel bottom-right', (
+    tester,
+  ) async {
+    await _pumpPicker(tester, initial: TranscodeFormat.flac, onResult: (_) {});
 
     final confirm = tester.getCenter(find.text('Confirm'));
     final cancel = tester.getCenter(find.text('Cancel'));
@@ -109,8 +108,9 @@ void main() {
     expect(cancel.dy, greaterThan(option.dy));
   });
 
-  testWidgets('hiding the progress dialog leaves the background task alive',
-      (tester) async {
+  testWidgets('hiding the progress dialog leaves the background task alive', (
+    tester,
+  ) async {
     final manager = TranscodeTaskManager.test();
     addTearDown(manager.dispose);
     final session = manager.beginAutoTask(

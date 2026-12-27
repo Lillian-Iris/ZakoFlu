@@ -20,18 +20,7 @@ void main() {
       final events = generator.generate(
         const AudioHapticAnalysis(
           frameMs: 50,
-          energies: [
-            0.01,
-            0.01,
-            0.02,
-            0.86,
-            0.12,
-            0.08,
-            0.02,
-            0.9,
-            0.13,
-            0.02,
-          ],
+          energies: [0.01, 0.01, 0.02, 0.86, 0.12, 0.08, 0.02, 0.9, 0.13, 0.02],
         ),
       );
 

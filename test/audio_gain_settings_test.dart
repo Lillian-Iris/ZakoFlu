@@ -45,32 +45,28 @@ void main() {
     expect(container.read(audioGainSettingsProvider).decibels, 7.5);
 
     var prefs = await SharedPreferences.getInstance();
-    expect(
-      prefs.getDouble(AudioGainSettingsNotifier.preferenceKey),
-      7.5,
-    );
+    expect(prefs.getDouble(AudioGainSettingsNotifier.preferenceKey), 7.5);
 
     await container.read(audioGainSettingsProvider.notifier).resetToDefault();
     expect(container.read(audioGainSettingsProvider).decibels, 0);
 
     prefs = await SharedPreferences.getInstance();
-    expect(
-      prefs.getDouble(AudioGainSettingsNotifier.preferenceKey),
-      0,
-    );
+    expect(prefs.getDouble(AudioGainSettingsNotifier.preferenceKey), 0);
   });
 
-  test('immediate gain update wins over asynchronous preference loading',
-      () async {
-    SharedPreferences.setMockInitialValues({
-      AudioGainSettingsNotifier.preferenceKey: 10,
-    });
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
+  test(
+    'immediate gain update wins over asynchronous preference loading',
+    () async {
+      SharedPreferences.setMockInitialValues({
+        AudioGainSettingsNotifier.preferenceKey: 10,
+      });
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
 
-    await container.read(audioGainSettingsProvider.notifier).setDecibels(3);
-    await _pumpAsyncPreferenceLoad();
+      await container.read(audioGainSettingsProvider.notifier).setDecibels(3);
+      await _pumpAsyncPreferenceLoad();
 
-    expect(container.read(audioGainSettingsProvider).decibels, 3);
-  });
+      expect(container.read(audioGainSettingsProvider).decibels, 3);
+    },
+  );
 }

@@ -81,27 +81,27 @@ class _OfflineFileExplorerWidgetState
   String? _workDirPath;
 
   FilePreviewResolver get _previewResolver => FilePreviewResolver(
-        downloadRootPath: () async {
-          final downloadDir = await DownloadPathService.getDownloadDirectory();
-          return downloadDir.path;
-        },
-      );
+    downloadRootPath: () async {
+      final downloadDir = await DownloadPathService.getDownloadDirectory();
+      return downloadDir.path;
+    },
+  );
 
   FileSizeResolver get _fileSizeResolver => FileSizeResolver(
-        downloadRootPath: () async {
-          final downloadDir = await DownloadPathService.getDownloadDirectory();
-          return downloadDir.path;
-        },
-      );
+    downloadRootPath: () async {
+      final downloadDir = await DownloadPathService.getDownloadDirectory();
+      return downloadDir.path;
+    },
+  );
 
   AudioFileUrlResolver get _audioUrlResolver => AudioFileUrlResolver(
-        resolveDownloadedPath: (_, __) async => null,
-        downloadRootPath: () async {
-          final downloadDir = await DownloadPathService.getDownloadDirectory();
-          return downloadDir.path;
-        },
-        resolveCachedAudioPath: (_) async => null,
-      );
+    resolveDownloadedPath: (_, __) async => null,
+    downloadRootPath: () async {
+      final downloadDir = await DownloadPathService.getDownloadDirectory();
+      return downloadDir.path;
+    },
+    resolveCachedAudioPath: (_) async => null,
+  );
 
   final VideoFileOpener _videoFileOpener = VideoFileOpener();
   final SubtitleMatchLoader _subtitleMatchLoader = const SubtitleMatchLoader();
@@ -178,8 +178,8 @@ class _OfflineFileExplorerWidgetState
       );
       if (!_isCurrentLoad(generation)) return;
 
-      final transcodeEntries =
-          await TranscodeMarkerService.instance.readValidatedEntries(workDir);
+      final transcodeEntries = await TranscodeMarkerService.instance
+          .readValidatedEntries(workDir);
       if (!_isCurrentLoad(generation)) return;
 
       _workDirPath = workDir.path;
@@ -313,8 +313,9 @@ class _OfflineFileExplorerWidgetState
         '[OfflineFileExplorer] 播放目标: title="$title", '
         'workDir=${target.workDir}, localPath=${target.localPath}',
       );
-      final playlistMode =
-          await ref.read(audioTapPlaylistModeProvider.notifier).getMode();
+      final playlistMode = await ref
+          .read(audioTapPlaylistModeProvider.notifier)
+          .getMode();
       if (!mounted) return;
       final plan = await _audioPlaybackPlanBuilder.build(
         fileTree: _localFiles,
@@ -357,7 +358,9 @@ class _OfflineFileExplorerWidgetState
             'startIndex=${queue.startIndex}, '
             'startTitle="${queue.tracks[queue.startIndex].title}"',
           );
-          await ref.read(audioPlayerControllerProvider.notifier).playTracks(
+          await ref
+              .read(audioPlayerControllerProvider.notifier)
+              .playTracks(
                 queue.tracks,
                 startIndex: queue.startIndex,
                 work: widget.work,
@@ -725,8 +728,9 @@ class _OfflineFileExplorerWidgetState
               entry.parentPath,
             ),
           );
-    final marker =
-        relativePath == null ? null : _transcodeEntries[relativePath];
+    final marker = relativePath == null
+        ? null
+        : _transcodeEntries[relativePath];
 
     return FileTreeActions(
       entry: entry,

@@ -125,11 +125,7 @@ void main() {
       test('sets state without track', () {
         final work = _makeWork(101);
 
-        service.setSessionForTest(
-          workId: 101,
-          work: work,
-          positionMs: 3000,
-        );
+        service.setSessionForTest(workId: 101, work: work, positionMs: 3000);
 
         expect(service.currentWorkId, 101);
         expect(service.currentTrack, isNull);
@@ -248,11 +244,7 @@ void main() {
         final work = _makeWork(602);
         final track = _makeTrack(602);
 
-        service.setSessionForTest(
-          workId: 602,
-          work: work,
-          track: track,
-        );
+        service.setSessionForTest(workId: 602, work: work, track: track);
 
         final first = service.onSeekCommitted(
           const Duration(milliseconds: 5000),
@@ -280,11 +272,7 @@ void main() {
 
       test('detach after setSession leaves session data', () {
         final work = _makeWork(700);
-        service.setSessionForTest(
-          workId: 700,
-          work: work,
-          positionMs: 5000,
-        );
+        service.setSessionForTest(workId: 700, work: work, positionMs: 5000);
 
         service.detach();
 
@@ -296,11 +284,7 @@ void main() {
     group('resetForTest', () {
       test('clears singleton and allows new instance', () {
         final work = _makeWork(800);
-        service.setSessionForTest(
-          workId: 800,
-          work: work,
-          positionMs: 5000,
-        );
+        service.setSessionForTest(workId: 800, work: work, positionMs: 5000);
 
         PlaybackHistoryService.resetForTest();
         final newInstance = PlaybackHistoryService.instance;
@@ -347,40 +331,42 @@ void main() {
       expect(store.records[900]?.lastPositionMs, 45500);
     });
 
-    test('验收#4: seek → switch track → old position preserved in memory',
-        () async {
-      final work1 = _makeWork(901);
-      final track1 = _makeTrack(901, id: 'track-a');
+    test(
+      '验收#4: seek → switch track → old position preserved in memory',
+      () async {
+        final work1 = _makeWork(901);
+        final track1 = _makeTrack(901, id: 'track-a');
 
-      // Playing track 1
-      service.setSessionForTest(
-        workId: 901,
-        work: work1,
-        track: track1,
-        positionMs: 0,
-      );
+        // Playing track 1
+        service.setSessionForTest(
+          workId: 901,
+          work: work1,
+          track: track1,
+          positionMs: 0,
+        );
 
-      // Seek to 60s on track 1
-      await service.onSeekCommitted(const Duration(milliseconds: 60000));
-      expect(service.lastKnownPositionMs, 60000);
-      expect(service.lastPersistedPositionMs, 60000);
-      expect(store.records[901]?.lastPositionMs, 60000);
+        // Seek to 60s on track 1
+        await service.onSeekCommitted(const Duration(milliseconds: 60000));
+        expect(service.lastKnownPositionMs, 60000);
+        expect(service.lastPersistedPositionMs, 60000);
+        expect(store.records[901]?.lastPositionMs, 60000);
 
-      // Switch to track 2
-      final work2 = _makeWork(902);
-      final track2 = _makeTrack(902, id: 'track-b');
+        // Switch to track 2
+        final work2 = _makeWork(902);
+        final track2 = _makeTrack(902, id: 'track-b');
 
-      service.setSessionForTest(
-        workId: 902,
-        work: work2,
-        track: track2,
-        positionMs: 0,
-      );
+        service.setSessionForTest(
+          workId: 902,
+          work: work2,
+          track: track2,
+          positionMs: 0,
+        );
 
-      // Track 2 is at 0
-      expect(service.currentWorkId, 902);
-      expect(service.lastKnownPositionMs, 0);
-    });
+        // Track 2 is at 0
+        expect(service.currentWorkId, 902);
+        expect(service.lastKnownPositionMs, 0);
+      },
+    );
 
     test('flushNow does nothing when no session', () async {
       // Should not throw when there's no active session
@@ -400,16 +386,17 @@ void main() {
   group('FlushReason enum', () {
     test('all reasons are defined', () {
       expect(
-          FlushReason.values,
-          containsAll([
-            FlushReason.checkpoint,
-            FlushReason.seekCommitted,
-            FlushReason.paused,
-            FlushReason.stopped,
-            FlushReason.trackChanged,
-            FlushReason.appBackground,
-            FlushReason.dispose,
-          ]));
+        FlushReason.values,
+        containsAll([
+          FlushReason.checkpoint,
+          FlushReason.seekCommitted,
+          FlushReason.paused,
+          FlushReason.stopped,
+          FlushReason.trackChanged,
+          FlushReason.appBackground,
+          FlushReason.dispose,
+        ]),
+      );
     });
   });
 }

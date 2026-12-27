@@ -45,7 +45,10 @@ class SubtitleAvailabilityScanner {
         continue;
       }
 
-      await for (final entity in folder.list(recursive: true, followLinks: false)) {
+      await for (final entity in folder.list(
+        recursive: true,
+        followLinks: false,
+      )) {
         if (entity is! File) continue;
 
         final fileName = p.basename(entity.path);

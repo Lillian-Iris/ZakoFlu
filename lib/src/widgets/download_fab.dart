@@ -10,11 +10,9 @@ class DownloadFab extends StatelessWidget {
   const DownloadFab({super.key});
 
   void _navigateToDownloads(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => const DownloadsScreen(),
-      ),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (context) => const DownloadsScreen()));
   }
 
   @override

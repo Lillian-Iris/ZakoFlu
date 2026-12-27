@@ -116,19 +116,22 @@ void main() {
     },
   );
 
-  test('pending history lookup expires on a newer request, pause or skip', () async {
-    final service = _Service(_Player(), queue: _tracks);
-    addTearDown(service.dispose);
-    final first = service.beginHistoryResume();
-    final second = service.beginHistoryResume();
-    expect(first(), isFalse);
-    expect(second(), isTrue);
-    await service.pause();
-    expect(second(), isFalse);
-    final third = service.beginHistoryResume();
-    await service.skipToNext();
-    expect(third(), isFalse);
-  });
+  test(
+    'pending history lookup expires on a newer request, pause or skip',
+    () async {
+      final service = _Service(_Player(), queue: _tracks);
+      addTearDown(service.dispose);
+      final first = service.beginHistoryResume();
+      final second = service.beginHistoryResume();
+      expect(first(), isFalse);
+      expect(second(), isTrue);
+      await service.pause();
+      expect(second(), isFalse);
+      final third = service.beginHistoryResume();
+      await service.skipToNext();
+      expect(third(), isFalse);
+    },
+  );
 
   test('late history load cannot seek or play a newer paused queue', () async {
     final dir = await Directory.systemTemp.createTemp('kiko-history-');
@@ -142,10 +145,9 @@ void main() {
     final player = _Player()..slow = Completer();
     final service = _Service(player, queue: _tracks);
     addTearDown(service.dispose);
-    final first = service.playQueue(
-      [_tracks[1]],
-      initialPosition: const Duration(seconds: 20),
-    );
+    final first = service.playQueue([
+      _tracks[1],
+    ], initialPosition: const Duration(seconds: 20));
     await player.started.future;
     expect(await service.playQueue([_tracks[2]]), isTrue);
     await service.pause();

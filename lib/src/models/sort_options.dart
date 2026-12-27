@@ -10,8 +10,7 @@ enum SortOrder {
   nsfw('nsfw', '全年龄'),
   updatedAt('updated_at', '标记时间'),
   downloadDate('download_date', '下载日期'),
-  workId('work_id', 'ID'),
-  ;
+  workId('work_id', 'ID');
 
   const SortOrder(this.value, this.label);
 
@@ -21,8 +20,7 @@ enum SortOrder {
 
 enum SortDirection {
   asc('asc', '升序'),
-  desc('desc', '降序'),
-  ;
+  desc('desc', '降序');
 
   const SortDirection(this.value, this.label);
 

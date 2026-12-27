@@ -65,9 +65,7 @@ class UpdateService {
       final response = await _dio.get(
         githubApiUrl,
         options: Options(
-          headers: {
-            'Accept': 'application/vnd.github.v3+json',
-          },
+          headers: {'Accept': 'application/vnd.github.v3+json'},
           receiveTimeout: const Duration(seconds: 10),
           sendTimeout: const Duration(seconds: 10),
         ),
@@ -92,10 +90,13 @@ class UpdateService {
           _cacheVersionLabel(latestVersion, latestBuild),
         );
         await prefs.setInt(
-            _keyLastCheckTime, DateTime.now().millisecondsSinceEpoch);
+          _keyLastCheckTime,
+          DateTime.now().millisecondsSinceEpoch,
+        );
 
         // Compare versions
-        final hasNewVersion = compareVersionBuild(
+        final hasNewVersion =
+            compareVersionBuild(
               currentVersion,
               currentBuild,
               latestVersion,
@@ -222,8 +223,9 @@ class UpdateService {
     final parts1 = v1.split('.').map((e) => int.tryParse(e) ?? 0).toList();
     final parts2 = v2.split('.').map((e) => int.tryParse(e) ?? 0).toList();
 
-    final maxLength =
-        parts1.length > parts2.length ? parts1.length : parts2.length;
+    final maxLength = parts1.length > parts2.length
+        ? parts1.length
+        : parts2.length;
 
     for (int i = 0; i < maxLength; i++) {
       final p1 = i < parts1.length ? parts1[i] : 0;

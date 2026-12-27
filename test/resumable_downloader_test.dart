@@ -17,10 +17,10 @@ Uint8List _makeData(int length, {int seed = 1}) {
 }
 
 ResumableDownloader _newDownloader() => ResumableDownloader(
-      maxAttempts: 4,
-      retryBaseDelay: const Duration(milliseconds: 5),
-      retryMaxDelay: const Duration(milliseconds: 50),
-    );
+  maxAttempts: 4,
+  retryBaseDelay: const Duration(milliseconds: 5),
+  retryMaxDelay: const Duration(milliseconds: 50),
+);
 
 Future<void> _writePartMeta(
   String filePath, {
@@ -31,12 +31,14 @@ Future<void> _writePartMeta(
   final part = File(ResumableDownloader.partFilePath(filePath));
   final meta = File(ResumableDownloader.metaFilePath(filePath));
   await part.writeAsBytes(const []);
-  await meta.writeAsString(jsonEncode({
-    'version': 1,
-    'url': url,
-    'totalBytes': totalBytes,
-    'lastModified': lastModified,
-  }));
+  await meta.writeAsString(
+    jsonEncode({
+      'version': 1,
+      'url': url,
+      'totalBytes': totalBytes,
+      'lastModified': lastModified,
+    }),
+  );
 }
 
 void main() {
@@ -80,75 +82,86 @@ void main() {
     expect(result.bytes, data.length);
     expect(result.resumedFrom, 0);
     expect(await File(filePath).readAsBytes(), data);
-    expect(await File(ResumableDownloader.partFilePath(filePath)).exists(), isFalse);
-    expect(await File(ResumableDownloader.metaFilePath(filePath)).exists(), isFalse);
+    expect(
+      await File(ResumableDownloader.partFilePath(filePath)).exists(),
+      isFalse,
+    );
+    expect(
+      await File(ResumableDownloader.metaFilePath(filePath)).exists(),
+      isFalse,
+    );
     expect(ranges, [null]);
     expect(progress, isNotEmpty);
     expect(progress.last, data.length);
   });
 
-  test('resumes from existing part with Range only (206) and no If-Range for Last-Modified', () async {
-    final data = _makeData(150 * 1024);
-    const resumeAt = 60 * 1024;
-    const url = 'http://127.0.0.1:0/a';
+  test(
+    'resumes from existing part with Range only (206) and no If-Range for Last-Modified',
+    () async {
+      final data = _makeData(150 * 1024);
+      const resumeAt = 60 * 1024;
+      const url = 'http://127.0.0.1:0/a';
 
-    await _writePartMeta(
-      filePath,
-      url: url,
-      totalBytes: data.length,
-      lastModified: _lastModified,
-    );
-    await File(ResumableDownloader.partFilePath(filePath))
-        .writeAsBytes(data.sublist(0, resumeAt), flush: true);
+      await _writePartMeta(
+        filePath,
+        url: url,
+        totalBytes: data.length,
+        lastModified: _lastModified,
+      );
+      await File(
+        ResumableDownloader.partFilePath(filePath),
+      ).writeAsBytes(data.sublist(0, resumeAt), flush: true);
 
-    final seen = <Map<String, String?>>[];
-    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-    addTearDown(() => server.close(force: true));
-    server.listen((req) async {
-      seen.add({
-        'range': req.headers.value('range'),
-        'if-range': req.headers.value('if-range'),
+      final seen = <Map<String, String?>>[];
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => server.close(force: true));
+      server.listen((req) async {
+        seen.add({
+          'range': req.headers.value('range'),
+          'if-range': req.headers.value('if-range'),
+        });
+        req.response.statusCode = 206;
+        req.response.headers.set('last-modified', _lastModified);
+        req.response.headers.set(
+          'content-range',
+          'bytes $resumeAt-${data.length - 1}/${data.length}',
+        );
+        req.response.headers.set('content-length', data.length - resumeAt);
+        req.response.add(data.sublist(resumeAt));
+        await req.response.close();
       });
-      req.response.statusCode = 206;
-      req.response.headers.set('last-modified', _lastModified);
-      req.response.headers.set(
-        'content-range',
-        'bytes $resumeAt-${data.length - 1}/${data.length}',
+
+      final realUrl = url.replaceFirst(
+        '127.0.0.1:0',
+        '127.0.0.1:${server.port}',
       );
-      req.response.headers.set(
-        'content-length',
-        data.length - resumeAt,
+      // Rewrite meta url to the real server URL
+      await _writePartMeta(
+        filePath,
+        url: realUrl,
+        totalBytes: data.length,
+        lastModified: _lastModified,
       );
-      req.response.add(data.sublist(resumeAt));
-      await req.response.close();
-    });
+      await File(
+        ResumableDownloader.partFilePath(filePath),
+      ).writeAsBytes(data.sublist(0, resumeAt), flush: true);
 
-    final realUrl = url.replaceFirst('127.0.0.1:0', '127.0.0.1:${server.port}');
-    // Rewrite meta url to the real server URL
-    await _writePartMeta(
-      filePath,
-      url: realUrl,
-      totalBytes: data.length,
-      lastModified: _lastModified,
-    );
-    await File(ResumableDownloader.partFilePath(filePath))
-        .writeAsBytes(data.sublist(0, resumeAt), flush: true);
+      final result = await _newDownloader().download(
+        url: realUrl,
+        filePath: filePath,
+        cancelToken: CancelToken(),
+      );
 
-    final result = await _newDownloader().download(
-      url: realUrl,
-      filePath: filePath,
-      cancelToken: CancelToken(),
-    );
-
-    expect(result.bytes, data.length);
-    expect(result.resumedFrom, resumeAt);
-    expect(await File(filePath).readAsBytes(), data);
-    expect(seen.length, 1);
-    expect(seen.single['range'], 'bytes=$resumeAt-');
-    // Last-Modified is not used as If-Range: Cloudflare 206 omits it and
-    // edge PoPs disagree, answering 200 full when If-Range is sent.
-    expect(seen.single['if-range'], isNull);
-  });
+      expect(result.bytes, data.length);
+      expect(result.resumedFrom, resumeAt);
+      expect(await File(filePath).readAsBytes(), data);
+      expect(seen.length, 1);
+      expect(seen.single['range'], 'bytes=$resumeAt-');
+      // Last-Modified is not used as If-Range: Cloudflare 206 omits it and
+      // edge PoPs disagree, answering 200 full when If-Range is sent.
+      expect(seen.single['if-range'], isNull);
+    },
+  );
 
   test('truncated response is retried and resumed with Range', () async {
     final data = _makeData(120 * 1024);
@@ -204,43 +217,46 @@ void main() {
     expect(await File(filePath).readAsBytes(), data);
   });
 
-  test('200 response when server ignores Range restarts and overwrites part',
-      () async {
-    final oldData = _makeData(100 * 1024, seed: 7);
-    final newData = _makeData(120 * 1024, seed: 99);
-    const oldDate = 'Thu, 01 Jan 2026 00:00:00 GMT';
-    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-    addTearDown(() => server.close(force: true));
-    server.listen((req) async {
-      expect(req.headers.value('range'), isNotNull);
-      req.response.statusCode = 200;
-      req.response.headers.set('last-modified', _lastModified);
-      req.response.headers.set('content-length', newData.length);
-      req.response.add(newData);
-      await req.response.close();
-    });
+  test(
+    '200 response when server ignores Range restarts and overwrites part',
+    () async {
+      final oldData = _makeData(100 * 1024, seed: 7);
+      final newData = _makeData(120 * 1024, seed: 99);
+      const oldDate = 'Thu, 01 Jan 2026 00:00:00 GMT';
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => server.close(force: true));
+      server.listen((req) async {
+        expect(req.headers.value('range'), isNotNull);
+        req.response.statusCode = 200;
+        req.response.headers.set('last-modified', _lastModified);
+        req.response.headers.set('content-length', newData.length);
+        req.response.add(newData);
+        await req.response.close();
+      });
 
-    final url = 'http://127.0.0.1:${server.port}/a';
-    // Partial download from an older revision of the file.
-    await _writePartMeta(
-      filePath,
-      url: url,
-      totalBytes: oldData.length,
-      lastModified: oldDate,
-    );
-    await File(ResumableDownloader.partFilePath(filePath))
-        .writeAsBytes(oldData.sublist(0, 40 * 1024), flush: true);
+      final url = 'http://127.0.0.1:${server.port}/a';
+      // Partial download from an older revision of the file.
+      await _writePartMeta(
+        filePath,
+        url: url,
+        totalBytes: oldData.length,
+        lastModified: oldDate,
+      );
+      await File(
+        ResumableDownloader.partFilePath(filePath),
+      ).writeAsBytes(oldData.sublist(0, 40 * 1024), flush: true);
 
-    final result = await _newDownloader().download(
-      url: url,
-      filePath: filePath,
-      cancelToken: CancelToken(),
-    );
+      final result = await _newDownloader().download(
+        url: url,
+        filePath: filePath,
+        cancelToken: CancelToken(),
+      );
 
-    expect(result.resumedFrom, 0);
-    expect(result.bytes, newData.length);
-    expect(await File(filePath).readAsBytes(), newData);
-  });
+      expect(result.resumedFrom, 0);
+      expect(result.bytes, newData.length);
+      expect(await File(filePath).readAsBytes(), newData);
+    },
+  );
 
   test('strong ETag in sidecar is sent as If-Range', () async {
     final data = _makeData(48 * 1024);
@@ -261,8 +277,9 @@ void main() {
     });
 
     final url = 'http://127.0.0.1:${server.port}/a';
-    await File(ResumableDownloader.partFilePath(filePath))
-        .writeAsBytes(data.sublist(0, resumeAt), flush: true);
+    await File(
+      ResumableDownloader.partFilePath(filePath),
+    ).writeAsBytes(data.sublist(0, resumeAt), flush: true);
     await File(ResumableDownloader.metaFilePath(filePath)).writeAsString(
       jsonEncode({
         'version': 1,
@@ -367,7 +384,11 @@ void main() {
         cancelToken: CancelToken(),
       ),
       throwsA(
-        isA<DownloadFailedException>().having((e) => e.statusCode, 'status', 404),
+        isA<DownloadFailedException>().having(
+          (e) => e.statusCode,
+          'status',
+          404,
+        ),
       ),
     );
     expect(count, 1);
@@ -396,8 +417,9 @@ void main() {
 
     final url = 'http://127.0.0.1:${server.port}/a';
     await _writePartMeta(filePath, url: url, totalBytes: null);
-    await File(ResumableDownloader.partFilePath(filePath))
-        .writeAsBytes(_makeData(40 * 1024, seed: 5), flush: true);
+    await File(
+      ResumableDownloader.partFilePath(filePath),
+    ).writeAsBytes(_makeData(40 * 1024, seed: 5), flush: true);
 
     final result = await _newDownloader().download(
       url: url,
@@ -499,8 +521,9 @@ void main() {
       await req.response.close();
     });
 
-    await File(ResumableDownloader.partFilePath(filePath))
-        .writeAsBytes(_makeData(10 * 1024, seed: 3), flush: true);
+    await File(
+      ResumableDownloader.partFilePath(filePath),
+    ).writeAsBytes(_makeData(10 * 1024, seed: 3), flush: true);
 
     final result = await _newDownloader().download(
       url: 'http://127.0.0.1:${server.port}/a',

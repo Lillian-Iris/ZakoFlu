@@ -15,8 +15,9 @@ Widget _testApp(Widget child) {
 
 void main() {
   group('MetadataSearchChip', () {
-    testWidgets('renders an action chip and runs the provided tap callback',
-        (tester) async {
+    testWidgets('renders an action chip and runs the provided tap callback', (
+      tester,
+    ) async {
       var tapped = 0;
 
       await tester.pumpWidget(
@@ -39,8 +40,9 @@ void main() {
       expect(tapped, 1);
     });
 
-    testWidgets('renders an input chip and runs the delete callback',
-        (tester) async {
+    testWidgets('renders an input chip and runs the delete callback', (
+      tester,
+    ) async {
       var deleted = 0;
 
       await tester.pumpWidget(
@@ -62,8 +64,9 @@ void main() {
       expect(deleted, 1);
     });
 
-    testWidgets('uses compact custom style and long press callback',
-        (tester) async {
+    testWidgets('uses compact custom style and long press callback', (
+      tester,
+    ) async {
       var longPressed = 0;
 
       await tester.pumpWidget(
@@ -94,8 +97,9 @@ void main() {
   });
 
   group('metadata chip wrappers', () {
-    testWidgets('TagChip delegates rendering and custom tap handling',
-        (tester) async {
+    testWidgets('TagChip delegates rendering and custom tap handling', (
+      tester,
+    ) async {
       var tapped = 0;
 
       await tester.pumpWidget(

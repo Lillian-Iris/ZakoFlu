@@ -22,10 +22,8 @@ void main() {
 
     test('returns local failure when platform cannot open file', () async {
       final opener = VideoFileOpener(
-        openLocalFile: (_) async => OpenResult(
-          type: ResultType.noAppToOpen,
-          message: 'no app',
-        ),
+        openLocalFile: (_) async =>
+            OpenResult(type: ResultType.noAppToOpen, message: 'no app'),
       );
 
       final result = await opener.openLocalPath('/downloads/video.mp4');
@@ -84,9 +82,7 @@ void main() {
 
     test('returns remote cannot launch when no handler exists', () async {
       final uri = Uri.parse('https://example.test/video.mp4');
-      final opener = VideoFileOpener(
-        canLaunch: (_) async => false,
-      );
+      final opener = VideoFileOpener(canLaunch: (_) async => false);
 
       final result = await opener.openRemoteUri(uri);
 

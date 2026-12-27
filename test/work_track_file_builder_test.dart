@@ -58,11 +58,7 @@ void main() {
     );
 
     final audioFiles = absoluteHostBuilder.toAudioFiles([
-      {
-        'type': 'audio',
-        'title': 'track.wav',
-        'hash': 'hash-3',
-      },
+      {'type': 'audio', 'title': 'track.wav', 'hash': 'hash-3'},
     ]);
 
     expect(
@@ -72,11 +68,7 @@ void main() {
 
     const emptyHostBuilder = WorkTrackFileBuilder(host: '', token: 'token-3');
     final offlineFiles = emptyHostBuilder.toAudioFiles([
-      {
-        'type': 'audio',
-        'title': 'track.wav',
-        'hash': 'hash-4',
-      },
+      {'type': 'audio', 'title': 'track.wav', 'hash': 'hash-4'},
     ]);
 
     expect(offlineFiles.single.mediaDownloadUrl, isNull);
@@ -107,11 +99,7 @@ void main() {
     final result = builder.withTracks(
       work: work,
       files: [
-        {
-          'type': 'audio',
-          'title': 'track.flac',
-          'hash': 'hash-5',
-        },
+        {'type': 'audio', 'title': 'track.flac', 'hash': 'hash-5'},
       ],
     );
 

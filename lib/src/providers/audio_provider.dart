@@ -95,9 +95,7 @@ final progressProvider = Provider<double>((ref) {
 
 /// 是否可以跳转到下一首。
 final canSkipNextProvider = Provider<bool>((ref) {
-  ref.watch(
-    audioPlayerControllerProvider.select((state) => state.repeatMode),
-  );
+  ref.watch(audioPlayerControllerProvider.select((state) => state.repeatMode));
   ref.watch(queueProvider);
   ref.watch(currentTrackProvider);
   return ref.watch(audioPlayerServiceProvider).hasNext;
@@ -110,65 +108,59 @@ class AudioPlayerController extends StateNotifier<AudioPlayerState> {
   Future<void> _pendingDismissal = Future.value();
 
   AudioPlayerController(this._service, this._ref)
-      : super(const AudioPlayerState()) {
+    : super(const AudioPlayerState()) {
     // 监听防社死设置变化
-    _ref.listen<PrivacyModeSettings>(
-      privacyModeSettingsProvider,
-      (previous, next) {
-        // 设置变化时更新音频服务
-        _service.updatePrivacySettings(
-          enabled: next.enabled,
-          blurCover: next.blurCover,
-          maskTitle: next.maskTitle,
-          customTitle: next.customTitle,
-        );
-      },
-    );
+    _ref.listen<PrivacyModeSettings>(privacyModeSettingsProvider, (
+      previous,
+      next,
+    ) {
+      // 设置变化时更新音频服务
+      _service.updatePrivacySettings(
+        enabled: next.enabled,
+        blurCover: next.blurCover,
+        maskTitle: next.maskTitle,
+        customTitle: next.customTitle,
+      );
+    });
 
     // 监听音频直通设置变化
-    _ref.listen<bool>(
-      audioPassthroughProvider,
-      (previous, next) {
-        if (previous != next) {
-          _service.updateAudioSessionConfig(next);
-        }
-      },
-    );
+    _ref.listen<bool>(audioPassthroughProvider, (previous, next) {
+      if (previous != next) {
+        _service.updateAudioSessionConfig(next);
+      }
+    });
 
-    _ref.listen<AudioHapticsSettings>(
-      audioHapticsSettingsProvider,
-      (previous, next) {
-        if (previous != next) {
-          _service.updateHapticsSettings(
-            enabled: next.enabled,
-            intensity: next.intensity,
-          );
-        }
-      },
-    );
+    _ref.listen<AudioHapticsSettings>(audioHapticsSettingsProvider, (
+      previous,
+      next,
+    ) {
+      if (previous != next) {
+        _service.updateHapticsSettings(
+          enabled: next.enabled,
+          intensity: next.intensity,
+        );
+      }
+    });
 
-    _ref.listen<AudioGainSettings>(
-      audioGainSettingsProvider,
-      (previous, next) {
-        if (previous?.decibels != next.decibels) {
-          _service.updateAudioGain(next.decibels);
-        }
-      },
-    );
+    _ref.listen<AudioGainSettings>(audioGainSettingsProvider, (previous, next) {
+      if (previous?.decibels != next.decibels) {
+        _service.updateAudioGain(next.decibels);
+      }
+    });
 
     // 监听下一首预加载设置变化
-    _ref.listen<PreloadNextSettings>(
-      preloadNextSettingsProvider,
-      (previous, next) {
-        if (previous?.mode != next.mode ||
-            previous?.customSeconds != next.customSeconds) {
-          final seconds = next.effectiveSeconds;
-          _service.updatePreloadThreshold(
-            seconds == null ? null : Duration(seconds: seconds),
-          );
-        }
-      },
-    );
+    _ref.listen<PreloadNextSettings>(preloadNextSettingsProvider, (
+      previous,
+      next,
+    ) {
+      if (previous?.mode != next.mode ||
+          previous?.customSeconds != next.customSeconds) {
+        final seconds = next.effectiveSeconds;
+        _service.updatePreloadThreshold(
+          seconds == null ? null : Duration(seconds: seconds),
+        );
+      }
+    });
   }
 
   Future<void> initialize() async {
@@ -247,41 +239,53 @@ class AudioPlayerController extends StateNotifier<AudioPlayerState> {
         final json = await api.getWork(track.workId!);
         final work = Work.fromJson(json);
         // Fire-and-forget: record history (don't block the UI)
-        _ref.read(historyProvider.notifier).addOrUpdate(work,
-            track: track, positionMs: _service.position.inMilliseconds);
+        _ref
+            .read(historyProvider.notifier)
+            .addOrUpdate(
+              work,
+              track: track,
+              positionMs: _service.position.inMilliseconds,
+            );
       } catch (e) {
         _log.captureOutput(
-            'Failed to record history for playTrack (id=${track.workId}): $e');
+          'Failed to record history for playTrack (id=${track.workId}): $e',
+        );
       }
     }
   }
 
-  Future<void> playTracks(List<AudioTrack> tracks,
-      {int startIndex = 0,
-      Work? work,
-      AudioTapPlaylistMode? playlistMode}) async {
+  Future<void> playTracks(
+    List<AudioTrack> tracks, {
+    int startIndex = 0,
+    Work? work,
+    AudioTapPlaylistMode? playlistMode,
+  }) async {
     await _pendingDismissal;
     if (tracks.isEmpty) return;
 
-    final AudioTapPlaylistMode effectiveMode = playlistMode ??
+    final AudioTapPlaylistMode effectiveMode =
+        playlistMode ??
         await _ref.read(audioTapPlaylistModeProvider.notifier).getMode();
     final selectedIndex = startIndex.clamp(0, tracks.length - 1);
     final selectedTrack = tracks[selectedIndex];
     final queueTracks = effectiveMode == AudioTapPlaylistMode.appendSingle
         ? <AudioTrack>[selectedTrack]
         : tracks;
-    final queueStartIndex =
-        effectiveMode == AudioTapPlaylistMode.appendSingle ? 0 : selectedIndex;
+    final queueStartIndex = effectiveMode == AudioTapPlaylistMode.appendSingle
+        ? 0
+        : selectedIndex;
 
     _log.captureOutput(
-        '[AudioController] playTracks调用: ${queueTracks.length}个轨道, '
-        'startIndex=$queueStartIndex, mode=${effectiveMode.name}');
+      '[AudioController] playTracks调用: ${queueTracks.length}个轨道, '
+      'startIndex=$queueStartIndex, mode=${effectiveMode.name}',
+    );
     _log.captureOutput(
-        '[AudioController] 第一个轨道: title="${queueTracks.first.title}", '
-        'url="${queueTracks.first.url}"');
+      '[AudioController] 第一个轨道: title="${queueTracks.first.title}", '
+      'url="${queueTracks.first.url}"',
+    );
 
-    final shouldAppend = effectiveMode != AudioTapPlaylistMode.replaceQueue &&
-        queue.isNotEmpty;
+    final shouldAppend =
+        effectiveMode != AudioTapPlaylistMode.replaceQueue && queue.isNotEmpty;
 
     if (shouldAppend) {
       final indexMap = await _service.appendTracks(queueTracks);
@@ -326,7 +330,9 @@ class AudioPlayerController extends StateNotifier<AudioPlayerState> {
     final clearing = _service.clearQueue();
     final dismissal = Future.wait([historyFlush, clearing]).then<void>((_) {});
     _pendingDismissal = dismissal.catchError((Object error) {
-      _log.captureOutput('[AudioController] Mini Player dismissal failed: $error');
+      _log.captureOutput(
+        '[AudioController] Mini Player dismissal failed: $error',
+      );
     });
     return dismissal;
   }
@@ -423,9 +429,9 @@ class AudioPlayerState {
 // Audio Player Controller Provider
 final audioPlayerControllerProvider =
     StateNotifierProvider<AudioPlayerController, AudioPlayerState>((ref) {
-  final service = ref.watch(audioPlayerServiceProvider);
-  return AudioPlayerController(service, ref);
-});
+      final service = ref.watch(audioPlayerServiceProvider);
+      return AudioPlayerController(service, ref);
+    });
 
 // MiniPlayer Visibility Controller
 class MiniPlayerVisibilityController extends StateNotifier<bool> {
@@ -438,8 +444,8 @@ class MiniPlayerVisibilityController extends StateNotifier<bool> {
 // MiniPlayer Visibility Provider
 final miniPlayerVisibilityProvider =
     StateNotifierProvider<MiniPlayerVisibilityController, bool>((ref) {
-  return MiniPlayerVisibilityController();
-});
+      return MiniPlayerVisibilityController();
+    });
 
 // Sleep Timer Controller
 class SleepTimerController extends StateNotifier<SleepTimerState> {

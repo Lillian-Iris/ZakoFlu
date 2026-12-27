@@ -9,11 +9,7 @@ class LyricLine {
     required this.text,
   });
 
-  LyricLine copyWith({
-    Duration? startTime,
-    Duration? endTime,
-    String? text,
-  }) {
+  LyricLine copyWith({Duration? startTime, Duration? endTime, String? text}) {
     return LyricLine(
       startTime: startTime ?? this.startTime,
       endTime: endTime ?? this.endTime,

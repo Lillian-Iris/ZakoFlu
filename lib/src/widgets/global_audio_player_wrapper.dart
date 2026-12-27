@@ -46,8 +46,7 @@ class _GlobalAudioPlayerWrapperState
       data: (track) => track != null
           ? MiniPlayer(
               enableArtworkHero: false,
-              suppressLiquidGlassSurface:
-                  widget.suppressLiquidGlassMiniPlayer,
+              suppressLiquidGlassSurface: widget.suppressLiquidGlassMiniPlayer,
             )
           : const SizedBox.shrink(),
       loading: () => const SizedBox.shrink(),

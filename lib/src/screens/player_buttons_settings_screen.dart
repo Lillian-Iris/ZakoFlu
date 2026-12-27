@@ -46,11 +46,11 @@ class PlayerButtonsSettingsScreen extends ConsumerWidget {
       message: S.of(context).confirmRestoreButtonOrder,
       restore: () => isDesktop
           ? ref
-              .read(playerButtonsConfigDesktopProvider.notifier)
-              .resetToDefault()
+                .read(playerButtonsConfigDesktopProvider.notifier)
+                .resetToDefault()
           : ref
-              .read(playerButtonsConfigMobileProvider.notifier)
-              .resetToDefault(),
+                .read(playerButtonsConfigMobileProvider.notifier)
+                .resetToDefault(),
     );
   }
 

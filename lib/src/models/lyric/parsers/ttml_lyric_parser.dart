@@ -11,8 +11,9 @@ class TtmlLyricParser {
   );
 
   // TTML 时间格式: HH:MM:SS.mmm 或 HH:MM:SS:ff
-  static final RegExp timePattern =
-      RegExp(r'(\d{2}):(\d{2}):(\d{2})[.:](\d{3})');
+  static final RegExp timePattern = RegExp(
+    r'(\d{2}):(\d{2}):(\d{2})[.:](\d{3})',
+  );
 
   static bool matches(String content) {
     return content.contains(RegExp(r'<p\s+begin='));
@@ -57,11 +58,7 @@ class TtmlLyricParser {
 
       if (text.isEmpty) continue;
 
-      lyrics.add(LyricLine(
-        startTime: startTime,
-        endTime: endTime,
-        text: text,
-      ));
+      lyrics.add(LyricLine(startTime: startTime, endTime: endTime, text: text));
     }
 
     return LyricParserSupport.finalizeLyrics(lyrics);

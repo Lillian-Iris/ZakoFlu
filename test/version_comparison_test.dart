@@ -142,13 +142,15 @@ void main() {
       expect(info.currentLabel, '3.8.2 (1001)');
     });
 
-    test('does not report an older build of the same version from cache',
-        () async {
-      setCurrentVersion('3.8.2', buildNumber: '1003');
-      await cacheRecentCheck('3.8.2(1002)');
+    test(
+      'does not report an older build of the same version from cache',
+      () async {
+        setCurrentVersion('3.8.2', buildNumber: '1003');
+        await cacheRecentCheck('3.8.2(1002)');
 
-      expect(await UpdateService().checkForUpdates(), isNull);
-    });
+        expect(await UpdateService().checkForUpdates(), isNull);
+      },
+    );
 
     test('red dot follows the version comparison', () async {
       setCurrentVersion('3.8.2');

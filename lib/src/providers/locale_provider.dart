@@ -42,7 +42,6 @@ class LocaleNotifier extends StateNotifier<Locale?> {
 }
 
 /// null = follow system locale
-final localeProvider =
-    StateNotifierProvider<LocaleNotifier, Locale?>((ref) {
+final localeProvider = StateNotifierProvider<LocaleNotifier, Locale?>((ref) {
   return LocaleNotifier();
 });

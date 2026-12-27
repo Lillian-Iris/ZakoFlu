@@ -173,26 +173,14 @@ class _LogScreenState extends State<LogScreen> {
               _updateFilteredLogs();
             },
             itemBuilder: (context) => [
-              PopupMenuItem(
-                value: null,
-                child: Text(l10n.logFilterAll),
-              ),
-              const PopupMenuItem(
-                value: LogLevel.debug,
-                child: Text('Debug'),
-              ),
-              const PopupMenuItem(
-                value: LogLevel.info,
-                child: Text('Info'),
-              ),
+              PopupMenuItem(value: null, child: Text(l10n.logFilterAll)),
+              const PopupMenuItem(value: LogLevel.debug, child: Text('Debug')),
+              const PopupMenuItem(value: LogLevel.info, child: Text('Info')),
               const PopupMenuItem(
                 value: LogLevel.warning,
                 child: Text('Warning'),
               ),
-              const PopupMenuItem(
-                value: LogLevel.error,
-                child: Text('Error'),
-              ),
+              const PopupMenuItem(value: LogLevel.error, child: Text('Error')),
             ],
           ),
           PopupMenuButton<String>(
@@ -267,10 +255,10 @@ class _LogScreenState extends State<LogScreen> {
                       Text(
                         l10n.logAutoScroll,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: _autoScroll
-                                  ? Theme.of(context).colorScheme.primary
-                                  : null,
-                            ),
+                          color: _autoScroll
+                              ? Theme.of(context).colorScheme.primary
+                              : null,
+                        ),
                       ),
                     ],
                   ),
@@ -285,9 +273,8 @@ class _LogScreenState extends State<LogScreen> {
                     child: Text(
                       l10n.logEmpty,
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                            color:
-                                Theme.of(context).colorScheme.onSurfaceVariant,
-                          ),
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   )
                 : ListView.builder(
@@ -313,14 +300,12 @@ class _LogEntryTile extends StatelessWidget {
   final LogEntry entry;
   final Color levelColor;
 
-  const _LogEntryTile({
-    required this.entry,
-    required this.levelColor,
-  });
+  const _LogEntryTile({required this.entry, required this.levelColor});
 
   @override
   Widget build(BuildContext context) {
-    final time = '${entry.timestamp.hour.toString().padLeft(2, '0')}:'
+    final time =
+        '${entry.timestamp.hour.toString().padLeft(2, '0')}:'
         '${entry.timestamp.minute.toString().padLeft(2, '0')}:'
         '${entry.timestamp.second.toString().padLeft(2, '0')}';
 
@@ -338,10 +323,10 @@ class _LogEntryTile extends StatelessWidget {
             Text(
               time,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    fontFamily: 'monospace',
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    fontSize: 11,
-                  ),
+                fontFamily: 'monospace',
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                fontSize: 11,
+              ),
             ),
             const SizedBox(width: 6),
             // 级别标签

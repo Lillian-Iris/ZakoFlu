@@ -111,9 +111,7 @@ class SnackBarUtil {
             Expanded(
               child: Text(
                 message,
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.onError,
-                ),
+                style: TextStyle(color: Theme.of(context).colorScheme.onError),
               ),
             ),
           ],
@@ -140,19 +138,10 @@ class SnackBarUtil {
       SnackBar(
         content: Row(
           children: [
-            Icon(
-              Icons.warning_amber_rounded,
-              color: onWarningColor,
-              size: 20,
-            ),
+            Icon(Icons.warning_amber_rounded, color: onWarningColor, size: 20),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(
-                message,
-                style: TextStyle(
-                  color: onWarningColor,
-                ),
-              ),
+              child: Text(message, style: TextStyle(color: onWarningColor)),
             ),
           ],
         ),

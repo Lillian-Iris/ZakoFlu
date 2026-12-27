@@ -53,11 +53,15 @@ void _registerBundledThirdPartyLicenses() {
     for (final (package, asset) in const [
       ('ZakoFlu modification notice', 'assets/licenses/zakoflu-NOTICE.txt'),
       ('FFmpeg Kit / FFmpeg', 'assets/licenses/ffmpeg-kit-NOTICE.txt'),
-      ('FFmpeg Kit audio / third-party audio codecs',
-          'assets/licenses/ffmpeg-kit-audio-NOTICE.txt'),
+      (
+        'FFmpeg Kit audio / third-party audio codecs',
+        'assets/licenses/ffmpeg-kit-audio-NOTICE.txt',
+      ),
       ('libFLAC', 'assets/licenses/libFLAC-COPYING.Xiph.txt'),
-      ('PDFium / AndroidPdfViewer / FreeType / libpng',
-          'assets/licenses/pdfium-NOTICE.txt'),
+      (
+        'PDFium / AndroidPdfViewer / FreeType / libpng',
+        'assets/licenses/pdfium-NOTICE.txt',
+      ),
       ('AndroidX DataStore', 'assets/licenses/androidx-datastore-NOTICE.txt'),
       ('mimalloc', 'assets/licenses/mimalloc-NOTICE.txt'),
       ('mpv / libmpv', 'assets/licenses/mpv-GPL-2.0.txt'),
@@ -77,9 +81,11 @@ void _setEnv(String key, String value) {
   final keyNative = key.toNativeUtf8();
   final valueNative = value.toNativeUtf8();
   try {
-    final setenv = ffi.DynamicLibrary.process().lookupFunction<
-        ffi.Int32 Function(ffi.Pointer<Utf8>, ffi.Pointer<Utf8>, ffi.Int32),
-        int Function(ffi.Pointer<Utf8>, ffi.Pointer<Utf8>, int)>('setenv');
+    final setenv = ffi.DynamicLibrary.process()
+        .lookupFunction<
+          ffi.Int32 Function(ffi.Pointer<Utf8>, ffi.Pointer<Utf8>, ffi.Int32),
+          int Function(ffi.Pointer<Utf8>, ffi.Pointer<Utf8>, int)
+        >('setenv');
     setenv(keyNative, valueNative, 1);
   } finally {
     calloc.free(keyNative);
@@ -176,7 +182,8 @@ Future<void> _configureMpv() async {
     );
 
     if (passthrough) {
-      final configContent = '''
+      final configContent =
+          '''
 audio-spdif=ac3,dts,eac3
 volume-max=400
 log-file=${p.join(configDir.path, 'mpv_debug.log')}
@@ -189,7 +196,8 @@ sub-auto=no
         '[Audio] Updated mpv.conf: Exclusive Mode ENABLED (Forced)',
       );
     } else {
-      final configContent = '''
+      final configContent =
+          '''
 volume-max=400
 log-file=${p.join(configDir.path, 'mpv_debug.log')}
 msg-level=all=v
@@ -197,8 +205,9 @@ video=no
 sub-auto=no
 ''';
       await configFile.writeAsString(configContent);
-      LogService.instance
-          .captureOutput('[Audio] Updated mpv.conf: Video Disabled');
+      LogService.instance.captureOutput(
+        '[Audio] Updated mpv.conf: Video Disabled',
+      );
     }
   } catch (e) {
     LogService.instance.captureOutput('[Audio] Error configuring mpv: $e');
@@ -237,10 +246,7 @@ void main(List<String> args) async {
     // Initialize window manager for the new window
     await windowManager.ensureInitialized();
 
-    runApp(DesktopFloatingLyric(
-      windowId: windowId,
-      arguments: argument,
-    ));
+    runApp(DesktopFloatingLyric(windowId: windowId, arguments: argument));
     return;
   }
 
@@ -266,9 +272,13 @@ void main(List<String> args) async {
   await StorageService.init();
 
   // 在用户打开字幕库或备份前检查旧路径，其他页面无需等待。
-  unawaited(SubtitleLibraryService.ensureInitialized().catchError((Object e) {
-    LogService.instance.captureOutput('[SubtitleLibrary] 字幕路径检查未完成，可在字幕库重试: $e');
-  }));
+  unawaited(
+    SubtitleLibraryService.ensureInitialized().catchError((Object e) {
+      LogService.instance.captureOutput(
+        '[SubtitleLibrary] 字幕路径检查未完成，可在字幕库重试: $e',
+      );
+    }),
+  );
 
   // Initialize account database
   await AccountDatabase.instance.database;
@@ -317,7 +327,6 @@ class KikoeruApp extends ConsumerStatefulWidget {
 
 class _KikoeruAppState extends ConsumerState<KikoeruApp>
     with WindowListener, WidgetsBindingObserver {
-
   @override
   void initState() {
     super.initState();
@@ -382,8 +391,9 @@ class _KikoeruAppState extends ConsumerState<KikoeruApp>
         state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden ||
         state == AppLifecycleState.detached) {
-      PlaybackHistoryService.instance
-          .flushNow(reason: FlushReason.appBackground);
+      PlaybackHistoryService.instance.flushNow(
+        reason: FlushReason.appBackground,
+      );
       AudioPlayerService.instance.persistPlaybackPosition();
     }
   }
@@ -415,7 +425,8 @@ class _KikoeruAppState extends ConsumerState<KikoeruApp>
         ref.read(showUpdateRedDotProvider.notifier).state = shouldShow;
       }
     } catch (e) {
-      // Silent failure - no user notification
+      // Silent for the user, but keep the reason in the app log.
+      LogService.instance.debug('[Update] 启动检查更新失败: $e', tag: 'Update');
     }
   }
 
@@ -431,12 +442,12 @@ class _KikoeruAppState extends ConsumerState<KikoeruApp>
         // 根据用户设置决定是否使用动态颜色
         final ColorScheme? lightScheme =
             themeSettings.colorSchemeType == ColorSchemeType.dynamic
-                ? lightDynamic
-                : null;
+            ? lightDynamic
+            : null;
         final ColorScheme? darkScheme =
             themeSettings.colorSchemeType == ColorSchemeType.dynamic
-                ? darkDynamic
-                : null;
+            ? darkDynamic
+            : null;
 
         // 根据用户设置决定主题模式
         final requestedMode = switch (themeSettings.themeMode) {

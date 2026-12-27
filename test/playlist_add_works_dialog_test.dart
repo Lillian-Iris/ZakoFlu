@@ -3,9 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kikoeru_flutter/l10n/app_localizations.dart';
 import 'package:kikoeru_flutter/src/widgets/playlist_add_works_dialog.dart';
 
-Widget _testApp({
-  required ValueChanged<List<String>> onAddWorks,
-}) {
+Widget _testApp({required ValueChanged<List<String>> onAddWorks}) {
   return MaterialApp(
     locale: const Locale('en'),
     localizationsDelegates: S.localizationsDelegates,
@@ -18,9 +16,8 @@ Widget _testApp({
               onPressed: () {
                 showDialog<void>(
                   context: context,
-                  builder: (context) => PlaylistAddWorksDialog(
-                    onAddWorks: onAddWorks,
-                  ),
+                  builder: (context) =>
+                      PlaylistAddWorksDialog(onAddWorks: onAddWorks),
                 );
               },
               child: const Text('Open add works'),

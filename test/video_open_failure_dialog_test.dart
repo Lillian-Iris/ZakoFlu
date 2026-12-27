@@ -12,8 +12,9 @@ Widget _testApp(Widget child) {
 }
 
 void main() {
-  testWidgets('local dialog renders failure reason and file path',
-      (tester) async {
+  testWidgets('local dialog renders failure reason and file path', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       _testApp(
         const VideoOpenFailureDialog.local(

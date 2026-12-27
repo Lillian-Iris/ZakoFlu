@@ -8,10 +8,7 @@ import 'cache_service.dart';
 import 'storage_service.dart';
 
 class CachingStreamAudioSource extends StreamAudioSource {
-  CachingStreamAudioSource({
-    required this.uri,
-    required this.hash,
-  });
+  CachingStreamAudioSource({required this.uri, required this.hash});
 
   final Uri uri;
   final String hash;

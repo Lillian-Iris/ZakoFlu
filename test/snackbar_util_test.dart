@@ -8,10 +8,7 @@ Widget _testApp(SnackBar snackBar) {
       body: Builder(
         builder: (context) {
           return TextButton(
-            onPressed: () => SnackBarUtil.showFromSnackBar(
-              context,
-              snackBar,
-            ),
+            onPressed: () => SnackBarUtil.showFromSnackBar(context, snackBar),
             child: const Text('show'),
           );
         },
@@ -22,14 +19,12 @@ Widget _testApp(SnackBar snackBar) {
 
 void main() {
   group('SnackBarUtil.showFromSnackBar', () {
-    testWidgets('converts red text snackbar to unified error style',
-        (tester) async {
+    testWidgets('converts red text snackbar to unified error style', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _testApp(
-          const SnackBar(
-            content: Text('failed'),
-            backgroundColor: Colors.red,
-          ),
+          const SnackBar(content: Text('failed'), backgroundColor: Colors.red),
         ),
       );
 
@@ -62,20 +57,18 @@ void main() {
       expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
     });
 
-    testWidgets('falls back to original snackbar when text cannot be extracted',
-        (tester) async {
-      await tester.pumpWidget(
-        _testApp(
-          const SnackBar(
-            content: Icon(Icons.circle),
-          ),
-        ),
-      );
+    testWidgets(
+      'falls back to original snackbar when text cannot be extracted',
+      (tester) async {
+        await tester.pumpWidget(
+          _testApp(const SnackBar(content: Icon(Icons.circle))),
+        );
 
-      await tester.tap(find.text('show'));
-      await tester.pump();
+        await tester.tap(find.text('show'));
+        await tester.pump();
 
-      expect(find.byIcon(Icons.circle), findsOneWidget);
-    });
+        expect(find.byIcon(Icons.circle), findsOneWidget);
+      },
+    );
   });
 }

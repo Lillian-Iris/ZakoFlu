@@ -7,19 +7,12 @@ import '../utils/file_tree_utils.dart';
 import '../utils/snackbar_util.dart';
 
 typedef FileTreeDisplayNameBuilder = String Function(String originalTitle);
-typedef FileTreeItemTap = void Function(
-  dynamic item,
-  String displayTitle,
-  String parentPath,
-);
-typedef FileTreeMetadataBuilder = Widget? Function(
-  BuildContext context,
-  FileTreeEntry entry,
-);
-typedef FileTreeTrailingBuilder = Widget? Function(
-  BuildContext context,
-  FileTreeEntry entry,
-);
+typedef FileTreeItemTap =
+    void Function(dynamic item, String displayTitle, String parentPath);
+typedef FileTreeMetadataBuilder =
+    Widget? Function(BuildContext context, FileTreeEntry entry);
+typedef FileTreeTrailingBuilder =
+    Widget? Function(BuildContext context, FileTreeEntry entry);
 
 class FileTreeEntry {
   const FileTreeEntry({
@@ -75,9 +68,7 @@ class FileTreeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: _buildEntries(context, items, '', level: 0),
-    );
+    return Column(children: _buildEntries(context, items, '', level: 0));
   }
 
   List<Widget> _buildEntries(
@@ -106,30 +97,30 @@ class FileTreeView extends StatelessWidget {
         level: level,
       );
 
-      widgets.add(_FileTreeRow(
-        entry: entry,
-        metadata: metadataBuilder?.call(context, entry),
-        trailing: trailingBuilder?.call(context, entry),
-        downloaded: _isDownloaded(entry),
-        showDownloadedBadge: showDownloadedBadge,
-        fadeDownloadedItems: fadeDownloadedItems,
-        hasLibrarySubtitle:
-            audioWithLibrarySubtitles.contains(entry.originalTitle),
-        onToggleFolder: onToggleFolder,
-        onFileTap: onFileTap,
-      ));
+      widgets.add(
+        _FileTreeRow(
+          entry: entry,
+          metadata: metadataBuilder?.call(context, entry),
+          trailing: trailingBuilder?.call(context, entry),
+          downloaded: _isDownloaded(entry),
+          showDownloadedBadge: showDownloadedBadge,
+          fadeDownloadedItems: fadeDownloadedItems,
+          hasLibrarySubtitle: audioWithLibrarySubtitles.contains(
+            entry.originalTitle,
+          ),
+          onToggleFolder: onToggleFolder,
+          onFileTap: onFileTap,
+        ),
+      );
 
       final children = entry.children;
       if (entry.isFolder &&
           entry.isExpanded &&
           children != null &&
           children.isNotEmpty) {
-        widgets.addAll(_buildEntries(
-          context,
-          children,
-          itemPath,
-          level: level + 1,
-        ));
+        widgets.addAll(
+          _buildEntries(context, children, itemPath, level: level + 1),
+        );
       }
     }
 
@@ -288,11 +279,7 @@ class _FileTreeIcon extends StatelessWidget {
                   color: Colors.white,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(
-                  Icons.subtitles,
-                  color: Colors.blue[600],
-                  size: 13,
-                ),
+                child: Icon(Icons.subtitles, color: Colors.blue[600], size: 13),
               ),
             ),
         ],
@@ -315,10 +302,7 @@ class _FolderCount extends StatelessWidget {
 
     return Text(
       S.of(context).nItems(children.length),
-      style: TextStyle(
-        fontSize: 12,
-        color: Colors.grey[600],
-      ),
+      style: TextStyle(fontSize: 12, color: Colors.grey[600]),
     );
   }
 }

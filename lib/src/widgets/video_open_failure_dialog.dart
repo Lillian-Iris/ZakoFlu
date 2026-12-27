@@ -8,15 +8,15 @@ class VideoOpenFailureDialog extends StatelessWidget {
     super.key,
     required this.errorMessage,
     required this.filePath,
-  })  : videoUrl = null,
-        onOpenInBrowser = null;
+  }) : videoUrl = null,
+       onOpenInBrowser = null;
 
   const VideoOpenFailureDialog.remote({
     super.key,
     required this.videoUrl,
     required this.onOpenInBrowser,
-  })  : errorMessage = null,
-        filePath = null;
+  }) : errorMessage = null,
+       filePath = null;
 
   final String? errorMessage;
   final String? filePath;
@@ -51,10 +51,7 @@ class VideoOpenFailureDialog extends StatelessWidget {
         Text(l10n.installVideoPlayerApp),
         const SizedBox(height: 12),
         Text(l10n.filePathLabel),
-        SelectableText(
-          filePath ?? '',
-          style: const TextStyle(fontSize: 12),
-        ),
+        SelectableText(filePath ?? '', style: const TextStyle(fontSize: 12)),
       ],
     );
   }
@@ -70,10 +67,7 @@ class VideoOpenFailureDialog extends StatelessWidget {
         Text(l10n.copyLinkToExternalPlayer),
         Text(l10n.openInBrowserOption),
         const SizedBox(height: 12),
-        SelectableText(
-          videoUrl ?? '',
-          style: const TextStyle(fontSize: 12),
-        ),
+        SelectableText(videoUrl ?? '', style: const TextStyle(fontSize: 12)),
       ],
     );
   }

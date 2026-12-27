@@ -5,10 +5,8 @@ import '../utils/local_file_url.dart';
 
 typedef OpenLocalVideoFile = Future<OpenResult> Function(String path);
 typedef CanLaunchVideoUri = Future<bool> Function(Uri uri);
-typedef LaunchVideoUri = Future<bool> Function(
-  Uri uri, {
-  required LaunchMode mode,
-});
+typedef LaunchVideoUri =
+    Future<bool> Function(Uri uri, {required LaunchMode mode});
 
 enum VideoOpenResultType {
   success,
@@ -32,34 +30,31 @@ class VideoOpenResult {
     required String message,
     required String path,
   }) : this._(
-          type: VideoOpenResultType.localOpenFailed,
-          message: message,
-          path: path,
-        );
+         type: VideoOpenResultType.localOpenFailed,
+         message: message,
+         path: path,
+       );
 
   const VideoOpenResult.localOpenError({
     required String message,
     required String path,
   }) : this._(
-          type: VideoOpenResultType.localOpenError,
-          message: message,
-          path: path,
-        );
+         type: VideoOpenResultType.localOpenError,
+         message: message,
+         path: path,
+       );
 
   const VideoOpenResult.remoteCannotLaunch(Uri uri)
-      : this._(
-          type: VideoOpenResultType.remoteCannotLaunch,
-          uri: uri,
-        );
+    : this._(type: VideoOpenResultType.remoteCannotLaunch, uri: uri);
 
   const VideoOpenResult.remoteOpenError({
     required String message,
     required Uri uri,
   }) : this._(
-          type: VideoOpenResultType.remoteOpenError,
-          message: message,
-          uri: uri,
-        );
+         type: VideoOpenResultType.remoteOpenError,
+         message: message,
+         uri: uri,
+       );
 
   final VideoOpenResultType type;
   final String? message;
@@ -74,12 +69,13 @@ class VideoFileOpener {
     OpenLocalVideoFile? openLocalFile,
     CanLaunchVideoUri? canLaunch,
     LaunchVideoUri? launch,
-  })  : _openLocalFile = openLocalFile ?? OpenFilex.open,
-        _canLaunch = canLaunch ?? canLaunchUrl,
-        _launch = launch ??
-            ((uri, {required mode}) {
-              return launchUrl(uri, mode: mode);
-            });
+  }) : _openLocalFile = openLocalFile ?? OpenFilex.open,
+       _canLaunch = canLaunch ?? canLaunchUrl,
+       _launch =
+           launch ??
+           ((uri, {required mode}) {
+             return launchUrl(uri, mode: mode);
+           });
 
   final OpenLocalVideoFile _openLocalFile;
   final CanLaunchVideoUri _canLaunch;
@@ -106,10 +102,7 @@ class VideoFileOpener {
         path: path,
       );
     } catch (e) {
-      return VideoOpenResult.localOpenError(
-        message: e.toString(),
-        path: path,
-      );
+      return VideoOpenResult.localOpenError(message: e.toString(), path: path);
     }
   }
 
@@ -120,10 +113,7 @@ class VideoFileOpener {
         return VideoOpenResult.remoteCannotLaunch(uri);
       }
 
-      final launched = await _launch(
-        uri,
-        mode: LaunchMode.externalApplication,
-      );
+      final launched = await _launch(uri, mode: LaunchMode.externalApplication);
       if (launched) {
         return const VideoOpenResult.success();
       }
@@ -138,10 +128,7 @@ class VideoFileOpener {
 
       return VideoOpenResult.remoteCannotLaunch(uri);
     } catch (e) {
-      return VideoOpenResult.remoteOpenError(
-        message: e.toString(),
-        uri: uri,
-      );
+      return VideoOpenResult.remoteOpenError(message: e.toString(), uri: uri);
     }
   }
 

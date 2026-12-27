@@ -55,75 +55,85 @@ class _MyScreenState extends ConsumerState<MyScreen>
     final isOfficialServer = ServerUtils.isOfficialServer(authState.host);
 
     if (settings.showOnlineMarks) {
-      tabs.add(_TabInfo(
-        title: S.of(context).onlineMarks,
-        icon: Icons.bookmark,
-        index: 0,
-        widget: _buildOnlineBookmarksTab(
-          toolbarTop: contentTop,
-          collapsedToolbarTop: collapsedToolbarTop,
+      tabs.add(
+        _TabInfo(
+          title: S.of(context).onlineMarks,
+          icon: Icons.bookmark,
+          index: 0,
+          widget: _buildOnlineBookmarksTab(
+            toolbarTop: contentTop,
+            collapsedToolbarTop: collapsedToolbarTop,
+          ),
+          showFab: true,
+          fabWidget: const DownloadFab(),
         ),
-        showFab: true,
-        fabWidget: const DownloadFab(),
-      ));
+      );
     }
 
     // 历史记录
-    tabs.add(_TabInfo(
-      title: S.of(context).historyRecord,
-      icon: Icons.history,
-      index: tabs.length,
-      widget: HistoryScreen(topInset: contentTop),
-    ));
+    tabs.add(
+      _TabInfo(
+        title: S.of(context).historyRecord,
+        icon: Icons.history,
+        index: tabs.length,
+        widget: HistoryScreen(topInset: contentTop),
+      ),
+    );
 
     if (settings.showPlaylists && isOfficialServer) {
-      tabs.add(_TabInfo(
-        title: S.of(context).playlists,
-        icon: Icons.playlist_play,
-        index: 1,
-        widget: PlaylistsScreen(topInset: contentTop),
-      ));
+      tabs.add(
+        _TabInfo(
+          title: S.of(context).playlists,
+          icon: Icons.playlist_play,
+          index: 1,
+          widget: PlaylistsScreen(topInset: contentTop),
+        ),
+      );
     }
 
     // 已下载始终显示
-    tabs.add(_TabInfo(
-      title: S.of(context).downloaded,
-      icon: Icons.download_done,
-      index: 2,
-      widget: LocalDownloadsScreen(
-        toolbarTop: contentTop,
-        collapsedToolbarTop: collapsedToolbarTop,
-        primaryToolbarVisible: _tabSwitcherVisible,
-      ),
-      showFab: true,
-      fabWidget: StreamBuilder<List<DownloadTask>>(
-        stream: DownloadService.instance.taskStateStream,
-        builder: (context, snapshot) {
-          final activeCount = DownloadService.instance.activeDownloadCount;
-          return Badge(
-            isLabelVisible: activeCount > 0,
-            label: Text('$activeCount'),
-            child: FloatingActionButton(
-              onPressed: _navigateToDownloads,
-              tooltip: S.of(context).downloadTasks,
-              child: const Icon(Icons.download),
-            ),
-          );
-        },
-      ),
-    ));
-
-    if (settings.showSubtitleLibrary) {
-      tabs.add(_TabInfo(
-        title: S.of(context).subtitleLibrary,
-        icon: Icons.subtitles,
-        index: 3,
-        widget: SubtitleLibraryScreen(
+    tabs.add(
+      _TabInfo(
+        title: S.of(context).downloaded,
+        icon: Icons.download_done,
+        index: 2,
+        widget: LocalDownloadsScreen(
           toolbarTop: contentTop,
           collapsedToolbarTop: collapsedToolbarTop,
           primaryToolbarVisible: _tabSwitcherVisible,
         ),
-      ));
+        showFab: true,
+        fabWidget: StreamBuilder<List<DownloadTask>>(
+          stream: DownloadService.instance.taskStateStream,
+          builder: (context, snapshot) {
+            final activeCount = DownloadService.instance.activeDownloadCount;
+            return Badge(
+              isLabelVisible: activeCount > 0,
+              label: Text('$activeCount'),
+              child: FloatingActionButton(
+                onPressed: _navigateToDownloads,
+                tooltip: S.of(context).downloadTasks,
+                child: const Icon(Icons.download),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+
+    if (settings.showSubtitleLibrary) {
+      tabs.add(
+        _TabInfo(
+          title: S.of(context).subtitleLibrary,
+          icon: Icons.subtitles,
+          index: 3,
+          widget: SubtitleLibraryScreen(
+            toolbarTop: contentTop,
+            collapsedToolbarTop: collapsedToolbarTop,
+            primaryToolbarVisible: _tabSwitcherVisible,
+          ),
+        ),
+      );
     }
 
     return tabs;
@@ -156,11 +166,9 @@ class _MyScreenState extends ConsumerState<MyScreen>
   }
 
   void _navigateToDownloads() {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => const DownloadsScreen(),
-      ),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (context) => const DownloadsScreen()));
   }
 
   void _handleTabChanged() {
@@ -179,7 +187,7 @@ class _MyScreenState extends ConsumerState<MyScreen>
 
     final scrolledPastHeader =
         notification.metrics.pixels - notification.metrics.minScrollExtent >=
-            kTextTabBarHeight;
+        kTextTabBarHeight;
 
     if (notification is ScrollUpdateNotification &&
         notification.scrollDelta != null &&
@@ -301,8 +309,9 @@ class _MyScreenState extends ConsumerState<MyScreen>
       _lastTabIndex = _tabController.index;
     }
 
-    final systemOverlayStyle =
-        transparentSystemBarsForBrightness(Theme.of(context).brightness);
+    final systemOverlayStyle = transparentSystemBarsForBrightness(
+      Theme.of(context).brightness,
+    );
 
     return AnnotatedRegion(
       value: systemOverlayStyle,
@@ -372,8 +381,9 @@ class _MyScreenState extends ConsumerState<MyScreen>
                           borderRadius: BorderRadius.circular(20),
                         ),
                         labelColor: Theme.of(context).colorScheme.primary,
-                        unselectedLabelColor:
-                            Theme.of(context).colorScheme.onSurfaceVariant,
+                        unselectedLabelColor: Theme.of(
+                          context,
+                        ).colorScheme.onSurfaceVariant,
                         splashBorderRadius: BorderRadius.circular(20),
                         tabs: tabs
                             .map(
@@ -437,10 +447,12 @@ class _MyScreenState extends ConsumerState<MyScreen>
               ),
               FloatingFeedToolAction(
                 icon: _getSubtitleFilterIcon(state.subtitleFilter),
-                tooltip: SubtitleFilterMode.fromValue(state.subtitleFilter)
-                    .localizedTooltip(context),
-                isSelected:
-                    SubtitleFilterMode.fromValue(state.subtitleFilter).isActive,
+                tooltip: SubtitleFilterMode.fromValue(
+                  state.subtitleFilter,
+                ).localizedTooltip(context),
+                isSelected: SubtitleFilterMode.fromValue(
+                  state.subtitleFilter,
+                ).isActive,
                 onPressed: () =>
                     ref.read(myReviewsProvider.notifier).toggleSubtitleFilter(),
               ),
@@ -476,8 +488,8 @@ class _MyScreenState extends ConsumerState<MyScreen>
             Text(
               state.error!,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),
@@ -534,8 +546,8 @@ class _MyScreenState extends ConsumerState<MyScreen>
       padding: state.layoutType == MyReviewLayoutType.list
           ? EdgeInsets.fromLTRB(8, topPadding + 8, 8, 8)
           : MediaQuery.orientationOf(context) == Orientation.landscape
-              ? EdgeInsets.fromLTRB(24, topPadding + 8, 24, 24)
-              : EdgeInsets.fromLTRB(8, topPadding + 8, 8, 8),
+          ? EdgeInsets.fromLTRB(24, topPadding + 8, 24, 24)
+          : EdgeInsets.fromLTRB(8, topPadding + 8, 8, 8),
     );
   }
 }

@@ -7,6 +7,7 @@ import '../models/audio_gain_settings.dart';
 import '../models/audio_tap_playlist_mode.dart';
 import '../models/llm_api_protocol.dart';
 import '../models/sort_options.dart';
+import '../utils/preference_persistence.dart';
 import '../utils/persistent_enum_preference.dart';
 import '../services/download_service.dart';
 
@@ -50,7 +51,8 @@ class LiquidGlassNavigationNotifier extends StateNotifier<bool> {
           LiquidGlass.cachedCapabilities ?? await LiquidGlass.capabilities();
       if (!mounted || _changedLocally) return;
       state = defaultForCapabilities(capabilities);
-    } catch (_) {
+    } catch (error) {
+      PreferencePersistence.logReadFailure(preferenceKey, error);
       if (!mounted || _changedLocally) return;
       state = defaultValue;
     }
@@ -59,12 +61,10 @@ class LiquidGlassNavigationNotifier extends StateNotifier<bool> {
   Future<void> setEnabled(bool enabled) async {
     _changedLocally = true;
     state = enabled;
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool(preferenceKey, enabled);
-    } catch (_) {
-      // Keep the in-memory value when persistence is unavailable.
-    }
+    await PreferencePersistence.write(
+      preferenceKey,
+      (prefs) => prefs.setBool(preferenceKey, enabled),
+    );
   }
 
   Future<void> resetToDefault() async {
@@ -76,8 +76,8 @@ class LiquidGlassNavigationNotifier extends StateNotifier<bool> {
 
 final liquidGlassNavigationProvider =
     StateNotifierProvider<LiquidGlassNavigationNotifier, bool>((ref) {
-  return LiquidGlassNavigationNotifier();
-});
+      return LiquidGlassNavigationNotifier();
+    });
 
 /// Controls the transparency of Flutter-drawn glass on non-Apple platforms.
 /// Native iOS and macOS materials continue to follow the system appearance.
@@ -98,7 +98,8 @@ class FallbackGlassTransparencyNotifier extends StateNotifier<double> {
       final prefs = await SharedPreferences.getInstance();
       if (!mounted || _changedLocally) return;
       state = normalize(prefs.getDouble(preferenceKey) ?? defaultValue);
-    } catch (_) {
+    } catch (error) {
+      PreferencePersistence.logReadFailure(preferenceKey, error);
       if (!mounted || _changedLocally) return;
       state = defaultValue;
     }
@@ -111,21 +112,19 @@ class FallbackGlassTransparencyNotifier extends StateNotifier<double> {
 
   Future<void> setTransparency(double value) async {
     previewTransparency(value);
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setDouble(preferenceKey, state);
-    } catch (_) {
-      // Keep the in-memory value when persistence is unavailable.
-    }
+    await PreferencePersistence.write(
+      preferenceKey,
+      (prefs) => prefs.setDouble(preferenceKey, state),
+    );
   }
 
   Future<void> resetToDefault() => setTransparency(defaultValue);
 }
 
-final fallbackGlassTransparencyProvider = StateNotifierProvider<
-    FallbackGlassTransparencyNotifier, double>((ref) {
-  return FallbackGlassTransparencyNotifier();
-});
+final fallbackGlassTransparencyProvider =
+    StateNotifierProvider<FallbackGlassTransparencyNotifier, double>((ref) {
+      return FallbackGlassTransparencyNotifier();
+    });
 
 /// 字幕库匹配优先级
 enum SubtitleLibraryPriority {
@@ -161,8 +160,8 @@ class SubtitleLibraryPriorityNotifier
         );
         state = priority;
       }
-    } catch (e) {
-      // 加载失败，使用默认值
+    } catch (error) {
+      PreferencePersistence.logReadFailure(_preferenceKey, error);
       state = SubtitleLibraryPriority.highest;
     }
   }
@@ -173,24 +172,24 @@ class SubtitleLibraryPriorityNotifier
   }
 
   Future<void> _savePreference() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_preferenceKey, state.value);
-    } catch (e) {
-      // 保存失败时静默处理
-    }
+    await PreferencePersistence.write(
+      _preferenceKey,
+      (prefs) => prefs.setString(_preferenceKey, state.value),
+    );
   }
 }
 
 /// 字幕库优先级提供者
-final subtitleLibraryPriorityProvider = StateNotifierProvider<
-    SubtitleLibraryPriorityNotifier, SubtitleLibraryPriority>((ref) {
-  return SubtitleLibraryPriorityNotifier();
-});
+final subtitleLibraryPriorityProvider =
+    StateNotifierProvider<
+      SubtitleLibraryPriorityNotifier,
+      SubtitleLibraryPriority
+    >((ref) {
+      return SubtitleLibraryPriorityNotifier();
+    });
 
 /// Controls how tapping an audio file updates the playback queue.
-class AudioTapPlaylistModeNotifier
-    extends StateNotifier<AudioTapPlaylistMode> {
+class AudioTapPlaylistModeNotifier extends StateNotifier<AudioTapPlaylistMode> {
   static const String preferenceKey = 'audio_tap_playlist_mode';
 
   AudioTapPlaylistModeNotifier() : super(AudioTapPlaylistMode.replaceQueue) {
@@ -222,10 +221,12 @@ class AudioTapPlaylistModeNotifier
   }
 }
 
-final audioTapPlaylistModeProvider = StateNotifierProvider<
-    AudioTapPlaylistModeNotifier, AudioTapPlaylistMode>((ref) {
-  return AudioTapPlaylistModeNotifier();
-});
+final audioTapPlaylistModeProvider =
+    StateNotifierProvider<AudioTapPlaylistModeNotifier, AudioTapPlaylistMode>((
+      ref,
+    ) {
+      return AudioTapPlaylistModeNotifier();
+    });
 
 /// 音频格式类型
 enum AudioFormat {
@@ -276,10 +277,14 @@ enum TranslationTargetLanguage {
   Locale resolveLocale(Locale appLocale) {
     return switch (this) {
       TranslationTargetLanguage.followApp => appLocale,
-      TranslationTargetLanguage.zhHans =>
-        const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
-      TranslationTargetLanguage.zhHant =>
-        const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
+      TranslationTargetLanguage.zhHans => const Locale.fromSubtags(
+        languageCode: 'zh',
+        scriptCode: 'Hans',
+      ),
+      TranslationTargetLanguage.zhHant => const Locale.fromSubtags(
+        languageCode: 'zh',
+        scriptCode: 'Hant',
+      ),
       TranslationTargetLanguage.english => const Locale('en'),
       TranslationTargetLanguage.japanese => const Locale('ja'),
       TranslationTargetLanguage.russian => const Locale('ru'),
@@ -393,8 +398,8 @@ class LLMSettingsNotifier extends StateNotifier<LLMSettings> {
           prefs.getInt(concurrencyPreferenceKey),
         ),
       );
-    } catch (e) {
-      // ignore
+    } catch (error) {
+      PreferencePersistence.logReadFailure('llm_settings', error);
     } finally {
       _settingsLoaded = true;
     }
@@ -407,30 +412,30 @@ class LLMSettingsNotifier extends StateNotifier<LLMSettings> {
       concurrency: LLMSettings.normalizeConcurrency(settings.concurrency),
     );
     state = normalizedSettings;
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(apiUrlPreferenceKey, normalizedSettings.apiUrl);
-      await prefs.setString(
+    await PreferencePersistence.writeAll('llm_settings', [
+      (prefs) =>
+          prefs.setString(apiUrlPreferenceKey, normalizedSettings.apiUrl),
+      (prefs) => prefs.setString(
         apiProtocolPreferenceKey,
         normalizedSettings.apiProtocol.preferenceValue,
-      );
-      await prefs.setString(apiKeyPreferenceKey, normalizedSettings.apiKey);
-      await prefs.setString(modelPreferenceKey, normalizedSettings.model);
-      await prefs.setString(promptPreferenceKey, normalizedSettings.prompt);
-      await prefs.setInt(
+      ),
+      (prefs) =>
+          prefs.setString(apiKeyPreferenceKey, normalizedSettings.apiKey),
+      (prefs) => prefs.setString(modelPreferenceKey, normalizedSettings.model),
+      (prefs) =>
+          prefs.setString(promptPreferenceKey, normalizedSettings.prompt),
+      (prefs) => prefs.setInt(
         concurrencyPreferenceKey,
         normalizedSettings.concurrency,
-      );
-    } catch (e) {
-      // ignore
-    }
+      ),
+    ]);
   }
 }
 
 final llmSettingsProvider =
     StateNotifierProvider<LLMSettingsNotifier, LLMSettings>((ref) {
-  return LLMSettingsNotifier();
-});
+      return LLMSettingsNotifier();
+    });
 
 /// 翻译源设置
 class TranslationSourceNotifier extends StateNotifier<TranslationSource> {
@@ -452,26 +457,25 @@ class TranslationSourceNotifier extends StateNotifier<TranslationSource> {
         );
         state = source;
       }
-    } catch (e) {
+    } catch (error) {
+      PreferencePersistence.logReadFailure(_preferenceKey, error);
       state = TranslationSource.google;
     }
   }
 
   Future<void> updateSource(TranslationSource source) async {
     state = source;
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_preferenceKey, state.value);
-    } catch (e) {
-      // ignore
-    }
+    await PreferencePersistence.write(
+      _preferenceKey,
+      (prefs) => prefs.setString(_preferenceKey, state.value),
+    );
   }
 }
 
 final translationSourceProvider =
     StateNotifierProvider<TranslationSourceNotifier, TranslationSource>((ref) {
-  return TranslationSourceNotifier();
-});
+      return TranslationSourceNotifier();
+    });
 
 /// Controls whether translated lyrics are written to the subtitle library.
 class AutoSaveTranslatedLyricsNotifier extends LyricTranslationPreference {
@@ -483,7 +487,8 @@ class AutoSaveTranslatedLyricsNotifier extends LyricTranslationPreference {
 class LyricTranslationPreference extends StateNotifier<bool> {
   final String key;
   final bool initial;
-  LyricTranslationPreference({required this.key, required this.initial}) : super(initial) {
+  LyricTranslationPreference({required this.key, required this.initial})
+    : super(initial) {
     _preferenceLoad = _loadPreference();
   }
 
@@ -495,7 +500,8 @@ class LyricTranslationPreference extends StateNotifier<bool> {
       final prefs = await SharedPreferences.getInstance();
       if (!mounted || _changedLocally) return;
       state = prefs.getBool(key) ?? initial;
-    } catch (_) {
+    } catch (error) {
+      PreferencePersistence.logReadFailure(key, error);
       if (!mounted || _changedLocally) return;
       state = initial;
     }
@@ -509,24 +515,25 @@ class LyricTranslationPreference extends StateNotifier<bool> {
   Future<void> setEnabled(bool enabled) async {
     _changedLocally = true;
     state = enabled;
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool(key, enabled);
-    } catch (_) {
-      // Keep the in-memory value when persistence is unavailable.
-    }
+    await PreferencePersistence.write(
+      key,
+      (prefs) => prefs.setBool(key, enabled),
+    );
   }
 }
 
 final autoSaveTranslatedLyricsProvider =
     StateNotifierProvider<AutoSaveTranslatedLyricsNotifier, bool>((ref) {
-  return AutoSaveTranslatedLyricsNotifier();
-});
+      return AutoSaveTranslatedLyricsNotifier();
+    });
 
 final autoTranslateLyricsProvider =
     StateNotifierProvider<LyricTranslationPreference, bool>((ref) {
-  return LyricTranslationPreference(key: 'auto_translate_lyrics', initial: false);
-});
+      return LyricTranslationPreference(
+        key: 'auto_translate_lyrics',
+        initial: false,
+      );
+    });
 
 /// 翻译语言设置
 class TranslationLanguagePreferencesNotifier
@@ -536,7 +543,7 @@ class TranslationLanguagePreferencesNotifier
       'translation_custom_target_language';
 
   TranslationLanguagePreferencesNotifier()
-      : super(const TranslationLanguagePreferences()) {
+    : super(const TranslationLanguagePreferences()) {
     _loadPreferences();
   }
 
@@ -551,7 +558,11 @@ class TranslationLanguagePreferencesNotifier
       );
       if (!mounted) return;
       state = preferences;
-    } catch (e) {
+    } catch (error) {
+      PreferencePersistence.logReadFailure(
+        '$keyTargetLanguage,$keyCustomTargetLanguage',
+        error,
+      );
       if (!mounted) return;
       state = const TranslationLanguagePreferences();
     }
@@ -570,24 +581,21 @@ class TranslationLanguagePreferencesNotifier
   }
 
   Future<void> _savePreferences() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(keyTargetLanguage, state.targetLanguage.value);
-      await prefs.setString(
-        keyCustomTargetLanguage,
-        state.customTargetLanguage,
-      );
-    } catch (e) {
-      // ignore
-    }
+    await PreferencePersistence.writeAll('translation_language_preferences', [
+      (prefs) => prefs.setString(keyTargetLanguage, state.targetLanguage.value),
+      (prefs) =>
+          prefs.setString(keyCustomTargetLanguage, state.customTargetLanguage),
+    ]);
   }
 }
 
-final translationLanguagePreferencesProvider = StateNotifierProvider<
-    TranslationLanguagePreferencesNotifier,
-    TranslationLanguagePreferences>((ref) {
-  return TranslationLanguagePreferencesNotifier();
-});
+final translationLanguagePreferencesProvider =
+    StateNotifierProvider<
+      TranslationLanguagePreferencesNotifier,
+      TranslationLanguagePreferences
+    >((ref) {
+      return TranslationLanguagePreferencesNotifier();
+    });
 
 /// 音频格式优先级设置
 class AudioFormatPreference {
@@ -605,9 +613,7 @@ class AudioFormatPreference {
   });
 
   AudioFormatPreference copyWith({List<AudioFormat>? priority}) {
-    return AudioFormatPreference(
-      priority: priority ?? this.priority,
-    );
+    return AudioFormatPreference(priority: priority ?? this.priority);
   }
 }
 
@@ -629,10 +635,12 @@ class AudioFormatPreferenceNotifier
 
       if (savedOrder != null && savedOrder.isNotEmpty) {
         final priority = savedOrder
-            .map((ext) => AudioFormat.values.firstWhere(
-                  (format) => format.extension == ext,
-                  orElse: () => AudioFormat.mp3,
-                ))
+            .map(
+              (ext) => AudioFormat.values.firstWhere(
+                (format) => format.extension == ext,
+                orElse: () => AudioFormat.mp3,
+              ),
+            )
             .toList();
 
         // 确保所有格式都存在
@@ -644,8 +652,8 @@ class AudioFormatPreferenceNotifier
 
         state = AudioFormatPreference(priority: priority);
       }
-    } catch (e) {
-      // 加载失败，使用默认值
+    } catch (error) {
+      PreferencePersistence.logReadFailure(_preferenceKey, error);
       state = const AudioFormatPreference();
     }
   }
@@ -657,13 +665,11 @@ class AudioFormatPreferenceNotifier
   }
 
   Future<void> _savePreference() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final order = state.priority.map((format) => format.extension).toList();
-      await prefs.setStringList(_preferenceKey, order);
-    } catch (e) {
-      // 保存失败时静默处理
-    }
+    final order = state.priority.map((format) => format.extension).toList();
+    await PreferencePersistence.write(
+      _preferenceKey,
+      (prefs) => prefs.setStringList(_preferenceKey, order),
+    );
   }
 
   Future<void> resetToDefault() async {
@@ -676,9 +682,10 @@ class AudioFormatPreferenceNotifier
 /// 音频格式优先级提供者
 final audioFormatPreferenceProvider =
     StateNotifierProvider<AudioFormatPreferenceNotifier, AudioFormatPreference>(
-        (ref) {
-  return AudioFormatPreferenceNotifier();
-});
+      (ref) {
+        return AudioFormatPreferenceNotifier();
+      },
+    );
 
 /// 下一首预加载阈值档位
 enum PreloadThresholdMode {
@@ -692,9 +699,9 @@ enum PreloadThresholdMode {
   const PreloadThresholdMode(this.value);
 
   static PreloadThresholdMode fromValue(String? v) => values.firstWhere(
-        (m) => m.value == v,
-        orElse: () => PreloadThresholdMode.seconds10,
-      );
+    (m) => m.value == v,
+    orElse: () => PreloadThresholdMode.seconds10,
+  );
 }
 
 /// 下一首预加载设置
@@ -762,7 +769,8 @@ class PreloadNextSettingsNotifier extends StateNotifier<PreloadNextSettings> {
         mode: PreloadThresholdMode.fromValue(prefs.getString(_modeKey)),
         customSeconds: normalized,
       );
-    } catch (_) {
+    } catch (error) {
+      PreferencePersistence.logReadFailure('preload_next', error);
       if (!mounted) return;
       state = const PreloadNextSettings();
     }
@@ -770,12 +778,10 @@ class PreloadNextSettingsNotifier extends StateNotifier<PreloadNextSettings> {
 
   Future<void> updateMode(PreloadThresholdMode mode) async {
     state = state.copyWith(mode: mode);
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_modeKey, mode.value);
-    } catch (_) {
-      // ignore
-    }
+    await PreferencePersistence.write(
+      _modeKey,
+      (prefs) => prefs.setString(_modeKey, mode.value),
+    );
   }
 
   Future<void> updateCustomSeconds(int seconds) async {
@@ -784,21 +790,20 @@ class PreloadNextSettingsNotifier extends StateNotifier<PreloadNextSettings> {
       PreloadNextSettings.maxSeconds,
     );
     state = state.copyWith(customSeconds: normalized);
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setInt(_customKey, normalized);
-    } catch (_) {
-      // ignore
-    }
+    await PreferencePersistence.write(
+      _customKey,
+      (prefs) => prefs.setInt(_customKey, normalized),
+    );
   }
 }
 
 /// 下一首预加载设置提供者
 final preloadNextSettingsProvider =
-    StateNotifierProvider<PreloadNextSettingsNotifier, PreloadNextSettings>(
-        (ref) {
-  return PreloadNextSettingsNotifier();
-});
+    StateNotifierProvider<PreloadNextSettingsNotifier, PreloadNextSettings>((
+      ref,
+    ) {
+      return PreloadNextSettingsNotifier();
+    });
 
 /// 防社死设置
 class PrivacyModeSettings {
@@ -860,8 +865,8 @@ class PrivacyModeSettingsNotifier extends StateNotifier<PrivacyModeSettings> {
         maskTitle: prefs.getBool(_maskTitleKey) ?? false,
         customTitle: prefs.getString(_customTitleKey) ?? '正在播放音频',
       );
-    } catch (e) {
-      // 加载失败，使用默认值
+    } catch (error) {
+      PreferencePersistence.logReadFailure('privacy_mode', error);
       state = const PrivacyModeSettings();
     }
   }
@@ -893,41 +898,39 @@ class PrivacyModeSettingsNotifier extends StateNotifier<PrivacyModeSettings> {
   Future<void> setCustomTitle(String title) async {
     _changedLocally = true;
     state = state.copyWith(customTitle: title);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_customTitleKey, title);
+    await PreferencePersistence.write(
+      _customTitleKey,
+      (prefs) => prefs.setString(_customTitleKey, title),
+    );
   }
 
   Future<void> resetToDefault() async {
     _changedLocally = true;
     state = const PrivacyModeSettings();
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool(_enabledKey, state.enabled);
-      await prefs.setBool(_blurCoverKey, state.blurCover);
-      await prefs.setBool(_blurCoverInAppKey, state.blurCoverInApp);
-      await prefs.setBool(_maskTitleKey, state.maskTitle);
-      await prefs.setString(_customTitleKey, state.customTitle);
-    } catch (_) {
-      // ignore
-    }
+    await PreferencePersistence.writeAll('privacy_mode_reset', [
+      (prefs) => prefs.setBool(_enabledKey, state.enabled),
+      (prefs) => prefs.setBool(_blurCoverKey, state.blurCover),
+      (prefs) => prefs.setBool(_blurCoverInAppKey, state.blurCoverInApp),
+      (prefs) => prefs.setBool(_maskTitleKey, state.maskTitle),
+      (prefs) => prefs.setString(_customTitleKey, state.customTitle),
+    ]);
   }
 
   Future<void> _savePreference(String key, bool value) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool(key, value);
-    } catch (e) {
-      // 保存失败时静默处理
-    }
+    await PreferencePersistence.write(
+      key,
+      (prefs) => prefs.setBool(key, value),
+    );
   }
 }
 
 /// 防社死设置提供者
 final privacyModeSettingsProvider =
-    StateNotifierProvider<PrivacyModeSettingsNotifier, PrivacyModeSettings>(
-        (ref) {
-  return PrivacyModeSettingsNotifier();
-});
+    StateNotifierProvider<PrivacyModeSettingsNotifier, PrivacyModeSettings>((
+      ref,
+    ) {
+      return PrivacyModeSettingsNotifier();
+    });
 
 class AudioHapticsSettings {
   static const double minIntensity = 0.2;
@@ -942,10 +945,7 @@ class AudioHapticsSettings {
     this.intensity = defaultIntensity,
   });
 
-  AudioHapticsSettings copyWith({
-    bool? enabled,
-    double? intensity,
-  }) {
+  AudioHapticsSettings copyWith({bool? enabled, double? intensity}) {
     return AudioHapticsSettings(
       enabled: enabled ?? this.enabled,
       intensity: normalizeIntensity(intensity ?? this.intensity),
@@ -978,7 +978,8 @@ class AudioHapticsSettingsNotifier extends StateNotifier<AudioHapticsSettings> {
               AudioHapticsSettings.defaultIntensity,
         ),
       );
-    } catch (_) {
+    } catch (error) {
+      PreferencePersistence.logReadFailure('audio_haptics', error);
       if (!mounted) return;
       state = const AudioHapticsSettings();
     }
@@ -987,44 +988,38 @@ class AudioHapticsSettingsNotifier extends StateNotifier<AudioHapticsSettings> {
   Future<void> setEnabled(bool enabled) async {
     _changedLocally = true;
     state = state.copyWith(enabled: enabled);
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool(_enabledKey, enabled);
-    } catch (_) {
-      // ignore
-    }
+    await PreferencePersistence.write(
+      _enabledKey,
+      (prefs) => prefs.setBool(_enabledKey, enabled),
+    );
   }
 
   Future<void> setIntensity(double intensity) async {
     _changedLocally = true;
     final normalized = AudioHapticsSettings.normalizeIntensity(intensity);
     state = state.copyWith(intensity: normalized);
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setDouble(_intensityKey, normalized);
-    } catch (_) {
-      // ignore
-    }
+    await PreferencePersistence.write(
+      _intensityKey,
+      (prefs) => prefs.setDouble(_intensityKey, normalized),
+    );
   }
 
   Future<void> resetToDefault() async {
     _changedLocally = true;
     state = const AudioHapticsSettings();
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool(_enabledKey, state.enabled);
-      await prefs.setDouble(_intensityKey, state.intensity);
-    } catch (_) {
-      // ignore
-    }
+    await PreferencePersistence.writeAll('audio_haptics_reset', [
+      (prefs) => prefs.setBool(_enabledKey, state.enabled),
+      (prefs) => prefs.setDouble(_intensityKey, state.intensity),
+    ]);
   }
 }
 
 final audioHapticsSettingsProvider =
-    StateNotifierProvider<AudioHapticsSettingsNotifier, AudioHapticsSettings>(
-        (ref) {
-  return AudioHapticsSettingsNotifier();
-});
+    StateNotifierProvider<AudioHapticsSettingsNotifier, AudioHapticsSettings>((
+      ref,
+    ) {
+      return AudioHapticsSettingsNotifier();
+    });
 
 class AudioGainSettingsNotifier extends StateNotifier<AudioGainSettings> {
   static const String preferenceKey = 'global_audio_gain_db';
@@ -1043,7 +1038,8 @@ class AudioGainSettingsNotifier extends StateNotifier<AudioGainSettings> {
           prefs.getDouble(preferenceKey) ?? AudioGainSettings.defaultDecibels,
         ),
       );
-    } catch (_) {
+    } catch (error) {
+      PreferencePersistence.logReadFailure(preferenceKey, error);
       if (!mounted || _changedLocally) return;
       state = const AudioGainSettings();
     }
@@ -1051,15 +1047,11 @@ class AudioGainSettingsNotifier extends StateNotifier<AudioGainSettings> {
 
   Future<void> setDecibels(double decibels) async {
     _changedLocally = true;
-    state = AudioGainSettings(
-      decibels: AudioGainSettings.normalize(decibels),
+    state = AudioGainSettings(decibels: AudioGainSettings.normalize(decibels));
+    await PreferencePersistence.write(
+      preferenceKey,
+      (prefs) => prefs.setDouble(preferenceKey, state.decibels),
     );
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setDouble(preferenceKey, state.decibels);
-    } catch (_) {
-      // Keep the in-memory setting when persistence is unavailable.
-    }
   }
 
   Future<void> resetToDefault() {
@@ -1069,8 +1061,8 @@ class AudioGainSettingsNotifier extends StateNotifier<AudioGainSettings> {
 
 final audioGainSettingsProvider =
     StateNotifierProvider<AudioGainSettingsNotifier, AudioGainSettings>((ref) {
-  return AudioGainSettingsNotifier();
-});
+      return AudioGainSettingsNotifier();
+    });
 
 /// 分页大小设置
 class PageSizeNotifier extends StateNotifier<int> {
@@ -1088,7 +1080,8 @@ class PageSizeNotifier extends StateNotifier<int> {
       if (savedValue != null && [20, 40, 60, 100].contains(savedValue)) {
         state = savedValue;
       }
-    } catch (e) {
+    } catch (error) {
+      PreferencePersistence.logReadFailure(_preferenceKey, error);
       state = defaultSize;
     }
   }
@@ -1096,12 +1089,10 @@ class PageSizeNotifier extends StateNotifier<int> {
   Future<void> updatePageSize(int size) async {
     if (![20, 40, 60, 100].contains(size)) return;
     state = size;
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setInt(_preferenceKey, size);
-    } catch (e) {
-      // ignore
-    }
+    await PreferencePersistence.write(
+      _preferenceKey,
+      (prefs) => prefs.setInt(_preferenceKey, size),
+    );
   }
 }
 
@@ -1123,7 +1114,8 @@ class KeepScreenAwakeNotifier extends StateNotifier<bool> {
       final prefs = await SharedPreferences.getInstance();
       if (!mounted) return;
       state = prefs.getBool(preferenceKey) ?? false;
-    } catch (e) {
+    } catch (error) {
+      PreferencePersistence.logReadFailure(preferenceKey, error);
       if (!mounted) return;
       state = false;
     }
@@ -1131,24 +1123,22 @@ class KeepScreenAwakeNotifier extends StateNotifier<bool> {
 
   Future<void> setEnabled(bool enabled) async {
     state = enabled;
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool(preferenceKey, enabled);
-    } catch (e) {
-      // ignore
-    }
+    await PreferencePersistence.write(
+      preferenceKey,
+      (prefs) => prefs.setBool(preferenceKey, enabled),
+    );
   }
 }
 
 final keepScreenAwakeProvider =
     StateNotifierProvider<KeepScreenAwakeNotifier, bool>((ref) {
-  return KeepScreenAwakeNotifier();
-});
+      return KeepScreenAwakeNotifier();
+    });
 
 /// 最大同时下载数设置（1–10，默认 5）
 class MaxConcurrentDownloadsNotifier extends StateNotifier<int> {
   MaxConcurrentDownloadsNotifier()
-      : super(DownloadService.defaultConcurrentDownloads) {
+    : super(DownloadService.defaultConcurrentDownloads) {
     _loadPreference();
   }
 
@@ -1163,7 +1153,11 @@ class MaxConcurrentDownloadsNotifier extends StateNotifier<int> {
         DownloadService.minConcurrentDownloads,
         DownloadService.maxConcurrentDownloadsCap,
       );
-    } catch (_) {
+    } catch (error) {
+      PreferencePersistence.logReadFailure(
+        DownloadService.maxConcurrentDownloadsKey,
+        error,
+      );
       if (!mounted) return;
       state = DownloadService.defaultConcurrentDownloads;
     }
@@ -1176,15 +1170,11 @@ class MaxConcurrentDownloadsNotifier extends StateNotifier<int> {
       DownloadService.maxConcurrentDownloadsCap,
     );
     state = normalized;
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setInt(
-        DownloadService.maxConcurrentDownloadsKey,
-        normalized,
-      );
-    } catch (_) {
-      // ignore persistence failure; in-memory value still applies
-    }
+    await PreferencePersistence.write(
+      DownloadService.maxConcurrentDownloadsKey,
+      (prefs) =>
+          prefs.setInt(DownloadService.maxConcurrentDownloadsKey, normalized),
+    );
     // 调大上限后立即调度等待中的任务
     DownloadService.instance.kickQueue();
   }
@@ -1192,8 +1182,8 @@ class MaxConcurrentDownloadsNotifier extends StateNotifier<int> {
 
 final maxConcurrentDownloadsProvider =
     StateNotifierProvider<MaxConcurrentDownloadsNotifier, int>((ref) {
-  return MaxConcurrentDownloadsNotifier();
-});
+      return MaxConcurrentDownloadsNotifier();
+    });
 
 /// 默认排序设置状态
 class DefaultSortState {
@@ -1218,27 +1208,26 @@ class AudioPassthroughNotifier extends StateNotifier<bool> {
     try {
       final prefs = await SharedPreferences.getInstance();
       state = prefs.getBool(_preferenceKey) ?? false;
-    } catch (e) {
+    } catch (error) {
+      PreferencePersistence.logReadFailure(_preferenceKey, error);
       state = false;
     }
   }
 
   Future<void> toggle(bool enabled) async {
     state = enabled;
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool(_preferenceKey, enabled);
-    } catch (e) {
-      // ignore
-    }
+    await PreferencePersistence.write(
+      _preferenceKey,
+      (prefs) => prefs.setBool(_preferenceKey, enabled),
+    );
   }
 }
 
 /// 音频直通模式提供者
 final audioPassthroughProvider =
     StateNotifierProvider<AudioPassthroughNotifier, bool>((ref) {
-  return AudioPassthroughNotifier();
-});
+      return AudioPassthroughNotifier();
+    });
 
 /// 默认排序设置
 class DefaultSortNotifier extends StateNotifier<DefaultSortState> {
@@ -1272,29 +1261,28 @@ class DefaultSortNotifier extends StateNotifier<DefaultSortState> {
       }
 
       state = DefaultSortState(order: order, direction: direction);
-    } catch (e) {
-      // ignore
+    } catch (error) {
+      PreferencePersistence.logReadFailure('default_sort', error);
     }
   }
 
   Future<void> updateDefaultSort(
-      SortOrder order, SortDirection direction) async {
+    SortOrder order,
+    SortDirection direction,
+  ) async {
     state = DefaultSortState(order: order, direction: direction);
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_orderKey, order.value);
-      await prefs.setString(_directionKey, direction.value);
-    } catch (e) {
-      // ignore
-    }
+    await PreferencePersistence.writeAll('default_sort', [
+      (prefs) => prefs.setString(_orderKey, order.value),
+      (prefs) => prefs.setString(_directionKey, direction.value),
+    ]);
   }
 }
 
 /// 默认排序提供者
 final defaultSortProvider =
     StateNotifierProvider<DefaultSortNotifier, DefaultSortState>((ref) {
-  return DefaultSortNotifier();
-});
+      return DefaultSortNotifier();
+    });
 
 /// 屏蔽列表状态
 class BlockedItemsState {
@@ -1338,20 +1326,17 @@ class BlockedItemsNotifier extends StateNotifier<BlockedItemsState> {
       final cvs = prefs.getStringList(_cvsKey) ?? [];
       final circles = prefs.getStringList(_circlesKey) ?? [];
       state = BlockedItemsState(tags: tags, cvs: cvs, circles: circles);
-    } catch (e) {
-      // ignore
+    } catch (error) {
+      PreferencePersistence.logReadFailure('blocked_items', error);
     }
   }
 
   Future<void> _savePreferences() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setStringList(_tagsKey, state.tags);
-      await prefs.setStringList(_cvsKey, state.cvs);
-      await prefs.setStringList(_circlesKey, state.circles);
-    } catch (e) {
-      // ignore
-    }
+    await PreferencePersistence.writeAll('blocked_items', [
+      (prefs) => prefs.setStringList(_tagsKey, state.tags),
+      (prefs) => prefs.setStringList(_cvsKey, state.cvs),
+      (prefs) => prefs.setStringList(_circlesKey, state.circles),
+    ]);
   }
 
   Future<void> addTag(String tag) async {
@@ -1387,7 +1372,8 @@ class BlockedItemsNotifier extends StateNotifier<BlockedItemsState> {
 
   Future<void> removeCircle(String circle) async {
     state = state.copyWith(
-        circles: state.circles.where((c) => c != circle).toList());
+      circles: state.circles.where((c) => c != circle).toList(),
+    );
     await _savePreferences();
   }
 }
@@ -1395,5 +1381,5 @@ class BlockedItemsNotifier extends StateNotifier<BlockedItemsState> {
 /// 屏蔽列表提供者
 final blockedItemsProvider =
     StateNotifierProvider<BlockedItemsNotifier, BlockedItemsState>((ref) {
-  return BlockedItemsNotifier();
-});
+      return BlockedItemsNotifier();
+    });

@@ -200,69 +200,81 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  test('retry after append failure keeps page one and reloads page two', () async {
-    final api = _PagingApiService();
-    final container = _createContainer(api);
-    final notifier = container.read(worksProvider.notifier);
-    notifier.setDisplayMode(DisplayMode.popular);
-    await _settle();
-    api.failPopular = true;
-    await notifier.loadMore();
-    final failed = container.read(worksProvider);
-    expect(failed.loadMoreError,contains('offline'));
-    expect(failed.currentPage,1);
-    expect(failed.isLoadingMore,isFalse);
-    api.failPopular = false;
-    await notifier.loadMore();
-    expect(container.read(worksProvider).currentPage,2);
-    expect(container.read(worksProvider).loadMoreError,isNull);
-  });
+  test(
+    'retry after append failure keeps page one and reloads page two',
+    () async {
+      final api = _PagingApiService();
+      final container = _createContainer(api);
+      final notifier = container.read(worksProvider.notifier);
+      notifier.setDisplayMode(DisplayMode.popular);
+      await _settle();
+      api.failPopular = true;
+      await notifier.loadMore();
+      final failed = container.read(worksProvider);
+      expect(failed.loadMoreError, contains('offline'));
+      expect(failed.currentPage, 1);
+      expect(failed.isLoadingMore, isFalse);
+      api.failPopular = false;
+      await notifier.loadMore();
+      expect(container.read(worksProvider).currentPage, 2);
+      expect(container.read(worksProvider).loadMoreError, isNull);
+    },
+  );
 
-  test('an identical first page in a new session gets fresh paging state', () async {
-    final api = _PagingApiService();
-    final container = _createContainer(api);
-    final notifier = container.read(worksProvider.notifier);
-    notifier.setDisplayMode(DisplayMode.popular);
-    await _settle();
-    final first = container.read(worksProvider);
-    final old = api.pendingPopular = Completer<void>();
-    final previous = notifier.loadMore();
-    api.pendingPopular = null;
-    notifier.resetSession(loggedIn: true);
-    await _settle();
-    final next = container.read(worksProvider);
-    expect(next.works.last.id, first.works.last.id);
-    expect(next.sessionRevision, isNot(first.sessionRevision));
-    await notifier.loadMore();
-    old.complete();
-    await previous;
-    expect(container.read(worksProvider).currentPage, 2);
-    expect(container.read(worksProvider).sessionRevision, next.sessionRevision);
-  });
+  test(
+    'an identical first page in a new session gets fresh paging state',
+    () async {
+      final api = _PagingApiService();
+      final container = _createContainer(api);
+      final notifier = container.read(worksProvider.notifier);
+      notifier.setDisplayMode(DisplayMode.popular);
+      await _settle();
+      final first = container.read(worksProvider);
+      final old = api.pendingPopular = Completer<void>();
+      final previous = notifier.loadMore();
+      api.pendingPopular = null;
+      notifier.resetSession(loggedIn: true);
+      await _settle();
+      final next = container.read(worksProvider);
+      expect(next.works.last.id, first.works.last.id);
+      expect(next.sessionRevision, isNot(first.sessionRevision));
+      await notifier.loadMore();
+      old.complete();
+      await previous;
+      expect(container.read(worksProvider).currentPage, 2);
+      expect(
+        container.read(worksProvider).sessionRevision,
+        next.sessionRevision,
+      );
+    },
+  );
 
-  test('session reset clears hidden feeds and rejects late responses', () async {
-    final api = _PagingApiService();
-    final container = _createContainer(api);
-    final notifier = container.read(worksProvider.notifier);
-    notifier.setDisplayMode(DisplayMode.popular);
-    await _settle();
-    api.pendingPopular = Completer();
-    final latePage = notifier.loadMore();
-    notifier.setDisplayMode(DisplayMode.all);
-    await _settle();
-    notifier.resetSession(loggedIn:true);
-    api.pendingPopular!.complete();
-    await latePage;
-    await _settle();
-    final state = container.read(worksProvider);
-    expect(state.works,isNotEmpty);
-    expect(state.modeStates[DisplayMode.popular]!.works,isEmpty);
-    notifier.setDisplayMode(DisplayMode.popular);
-    await _settle();
-    expect(api.requests.last.page,1);
-    notifier.resetSession(loggedIn:false);
-    expect(container.read(worksProvider).works,isEmpty);
-  });
+  test(
+    'session reset clears hidden feeds and rejects late responses',
+    () async {
+      final api = _PagingApiService();
+      final container = _createContainer(api);
+      final notifier = container.read(worksProvider.notifier);
+      notifier.setDisplayMode(DisplayMode.popular);
+      await _settle();
+      api.pendingPopular = Completer();
+      final latePage = notifier.loadMore();
+      notifier.setDisplayMode(DisplayMode.all);
+      await _settle();
+      notifier.resetSession(loggedIn: true);
+      api.pendingPopular!.complete();
+      await latePage;
+      await _settle();
+      final state = container.read(worksProvider);
+      expect(state.works, isNotEmpty);
+      expect(state.modeStates[DisplayMode.popular]!.works, isEmpty);
+      notifier.setDisplayMode(DisplayMode.popular);
+      await _settle();
+      expect(api.requests.last.page, 1);
+      notifier.resetSession(loggedIn: false);
+      expect(container.read(worksProvider).works, isEmpty);
+    },
+  );
 
   for (final feed in _pagedFeeds) {
     group(feed.name, () {

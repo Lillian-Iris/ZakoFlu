@@ -28,9 +28,7 @@ Widget _testApp(
 
 Future<ProviderContainer> _enabledContainer() async {
   final container = ProviderContainer();
-  await container
-      .read(liquidGlassNavigationProvider.notifier)
-      .setEnabled(true);
+  await container.read(liquidGlassNavigationProvider.notifier).setEnabled(true);
   return container;
 }
 
@@ -45,8 +43,9 @@ void main() {
     debugDefaultTargetPlatformOverride = null;
   });
 
-  testWidgets('shows the transparency slider on fallback platforms',
-      (tester) async {
+  testWidgets('shows the transparency slider on fallback platforms', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(320, 568);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);

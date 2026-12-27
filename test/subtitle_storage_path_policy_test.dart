@@ -94,10 +94,24 @@ void main() {
   );
   test('Shift-JIS filenames respect UTF-8 flags and multibyte backslashes', () {
     const name = '表/テスト.lrc';
-    expect(SubtitleZipNames.decode(shiftJis.encode(name), 0, [],
-        legacy: SubtitleZipLegacyEncoding.shiftJis), name);
-    expect(SubtitleZipNames.decode(utf8.encode(name), 0x800, [],
-        legacy: SubtitleZipLegacyEncoding.shiftJis), name);
+    expect(
+      SubtitleZipNames.decode(
+        shiftJis.encode(name),
+        0,
+        [],
+        legacy: SubtitleZipLegacyEncoding.shiftJis,
+      ),
+      name,
+    );
+    expect(
+      SubtitleZipNames.decode(
+        utf8.encode(name),
+        0x800,
+        [],
+        legacy: SubtitleZipLegacyEncoding.shiftJis,
+      ),
+      name,
+    );
   });
 
   test('ZIP UTF8, CP437, explicit GBK and Unicode extra are decoded once', () {

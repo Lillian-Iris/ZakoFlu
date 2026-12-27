@@ -11,13 +11,15 @@ void main() {
       expect(result.score, 1.0);
     });
 
-    test('subtitle names can include audio extensions before subtitle suffix',
-        () {
-      final result = SubtitleMatcher.check('track01.mp3.srt', 'track01.mp3');
+    test(
+      'subtitle names can include audio extensions before subtitle suffix',
+      () {
+        final result = SubtitleMatcher.check('track01.mp3.srt', 'track01.mp3');
 
-      expect(result.isMatch, true);
-      expect(result.score, 1.0);
-    });
+        expect(result.isMatch, true);
+        expect(result.score, 1.0);
+      },
+    );
 
     test('normalizes bracket suffixes and punctuation for fuzzy match', () {
       final result = SubtitleMatcher.check('第01話(SEなし).vtt', '第01話.mp3');
@@ -29,12 +31,18 @@ void main() {
     test('keeps full-width track numbers distinct', () {
       const fullWidthDigits = '１２３４５６７';
 
-      for (var audioIndex = 0; audioIndex < fullWidthDigits.length; audioIndex++) {
+      for (
+        var audioIndex = 0;
+        audioIndex < fullWidthDigits.length;
+        audioIndex++
+      ) {
         final audioName = 'トラック${fullWidthDigits[audioIndex]}.wav';
 
-        for (var subtitleIndex = 0;
-            subtitleIndex < fullWidthDigits.length;
-            subtitleIndex++) {
+        for (
+          var subtitleIndex = 0;
+          subtitleIndex < fullWidthDigits.length;
+          subtitleIndex++
+        ) {
           final subtitleName = 'トラック${fullWidthDigits[subtitleIndex]}.lrc';
           final result = SubtitleMatcher.check(subtitleName, audioName);
 
@@ -48,10 +56,7 @@ void main() {
     });
 
     test('matches mixed-width track numbers and ignores SE suffixes', () {
-      final result = SubtitleMatcher.check(
-        'トラック2.lrc',
-        'トラック２SEなし.wav',
-      );
+      final result = SubtitleMatcher.check('トラック2.lrc', 'トラック２SEなし.wav');
 
       expect(result.isMatch, true);
       expect(result.score, 1.0);
@@ -67,7 +72,9 @@ void main() {
     test('removeAudioExtension keeps non-audio names unchanged', () {
       expect(SubtitleMatcher.removeAudioExtension('track01.mp3'), 'track01');
       expect(
-          SubtitleMatcher.removeAudioExtension('track01.txt'), 'track01.txt');
+        SubtitleMatcher.removeAudioExtension('track01.txt'),
+        'track01.txt',
+      );
     });
 
     test('SubtitleLibraryService keeps compatible matching facade', () {

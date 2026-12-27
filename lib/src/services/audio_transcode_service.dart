@@ -57,7 +57,9 @@ class TranscodeCancelToken {
     if (_cancelled) {
       try {
         listener();
-      } catch (_) {}
+      } catch (_) {
+        // A listener must not prevent cancellation from completing.
+      }
       return;
     }
     _listeners.add(listener);
@@ -82,13 +84,12 @@ class TranscodeResult {
     required int convertedSize,
     required int originalSize,
     required TranscodeFormat format,
-  }) =>
-      TranscodeResult._(
-        success: true,
-        convertedSize: convertedSize,
-        originalSize: originalSize,
-        format: format,
-      );
+  }) => TranscodeResult._(
+    success: true,
+    convertedSize: convertedSize,
+    originalSize: originalSize,
+    format: format,
+  );
 
   factory TranscodeResult.failure(
     TranscodeError error, {
@@ -96,15 +97,14 @@ class TranscodeResult {
     int? originalSize,
     int? convertedSize,
     TranscodeFormat? format,
-  }) =>
-      TranscodeResult._(
-        success: false,
-        error: error,
-        detail: detail,
-        originalSize: originalSize,
-        convertedSize: convertedSize,
-        format: format,
-      );
+  }) => TranscodeResult._(
+    success: false,
+    error: error,
+    detail: detail,
+    originalSize: originalSize,
+    convertedSize: convertedSize,
+    format: format,
+  );
 
   final bool success;
   final TranscodeError? error;
@@ -159,6 +159,7 @@ class _AsyncSemaphore {
       if (!_waiters.remove(waiter)) return;
       if (!waiter.completer.isCompleted) waiter.completer.complete(false);
     }
+
     cancelToken?.addListener(onCancel);
     final granted = await waiter.completer.future;
     cancelToken?.removeListener(onCancel);
@@ -202,25 +203,22 @@ class AudioTranscodeService {
   static const int flacCompressionLevel = 5;
   static const int flacConcurrency = 1;
   static const int otherFormatConcurrency = 4;
-  static const MethodChannel _flacChannel =
-      MethodChannel('com.meteor.kikoeruflutter/flac_encoder');
-  final _AsyncSemaphore _flacEncodeSlots =
-      _AsyncSemaphore(flacConcurrency);
-  final _AsyncSemaphore _otherEncodeSlots =
-      _AsyncSemaphore(otherFormatConcurrency);
+  static const MethodChannel _flacChannel = MethodChannel(
+    'com.meteor.kikoeruflutter/flac_encoder',
+  );
+  final _AsyncSemaphore _flacEncodeSlots = _AsyncSemaphore(flacConcurrency);
+  final _AsyncSemaphore _otherEncodeSlots = _AsyncSemaphore(
+    otherFormatConcurrency,
+  );
 
   /// FLAC encoding already uses multiple threads per file, so only one file
   /// runs at a time. Opus/AAC encoders are single-threaded, so up to four
   /// files are encoded together.
   static int maxConcurrentForFormat(TranscodeFormat format) =>
-      format == TranscodeFormat.flac
-          ? flacConcurrency
-          : otherFormatConcurrency;
+      format == TranscodeFormat.flac ? flacConcurrency : otherFormatConcurrency;
 
   _AsyncSemaphore _encodeSlotsFor(TranscodeFormat format) =>
-      format == TranscodeFormat.flac
-          ? _flacEncodeSlots
-          : _otherEncodeSlots;
+      format == TranscodeFormat.flac ? _flacEncodeSlots : _otherEncodeSlots;
 
   /// Android (ffmpeg-kit / ExoPlayer) and Linux desktop (ffmpeg / mpv) sniff
   /// the container from file content.
@@ -236,10 +234,7 @@ class AudioTranscodeService {
     final cached = _desktopFfmpegAvailable;
     if (cached != null) return cached;
     try {
-      final result = await Process.run(
-        'ffmpeg',
-        ['-version'],
-      );
+      final result = await Process.run('ffmpeg', ['-version']);
       _desktopFfmpegAvailable = result.exitCode == 0;
     } catch (_) {
       _desktopFfmpegAvailable = false;
@@ -305,8 +300,9 @@ class AudioTranscodeService {
       return value == null || value < 0 ? null : value ~/ 1000;
     }
     if (trimmed.startsWith(timePrefix)) {
-      final match = RegExp(r'^(\d+):(\d{2}):(\d{2})(?:\.(\d+))?$')
-          .firstMatch(trimmed.substring(timePrefix.length));
+      final match = RegExp(
+        r'^(\d+):(\d{2}):(\d{2})(?:\.(\d+))?$',
+      ).firstMatch(trimmed.substring(timePrefix.length));
       if (match == null) return null;
       final hours = int.parse(match.group(1)!);
       final minutes = int.parse(match.group(2)!);
@@ -324,8 +320,9 @@ class AudioTranscodeService {
   /// Parses the `Duration: HH:MM:SS.xx` field from ffmpeg stderr into
   /// milliseconds. Returns null when the field is absent or unset (`N/A`).
   static int? parseFfmpegDurationMs(String text) {
-    final match = RegExp(r'Duration:\s*(\d+):(\d{2}):(\d{2})(?:\.(\d+))?')
-        .firstMatch(text);
+    final match = RegExp(
+      r'Duration:\s*(\d+):(\d{2}):(\d{2})(?:\.(\d+))?',
+    ).firstMatch(text);
     if (match == null) return null;
     final hours = int.parse(match.group(1)!);
     final minutes = int.parse(match.group(2)!);
@@ -361,8 +358,7 @@ class AudioTranscodeService {
           if (name.startsWith('.')) continue;
           if (entity is Directory) {
             await visit(entity);
-          } else if (entity is File &&
-              name.toLowerCase().endsWith('.wav')) {
+          } else if (entity is File && name.toLowerCase().endsWith('.wav')) {
             final relative = p
                 .relative(entity.path, from: workDir.path)
                 .split(p.separator)
@@ -371,8 +367,10 @@ class AudioTranscodeService {
           }
         }
       } catch (e) {
-        _log.warning('[Transcode] 扫描 WAV 文件失败: ${dir.path} $e',
-            tag: 'Transcode');
+        _log.warning(
+          '[Transcode] 扫描 WAV 文件失败: ${dir.path} $e',
+          tag: 'Transcode',
+        );
       }
     }
 
@@ -427,10 +425,10 @@ class AudioTranscodeService {
     }
 
     TranscodeResult cancelledResult() => TranscodeResult.failure(
-          TranscodeError.cancelled,
-          originalSize: originalSize,
-          format: format,
-        );
+      TranscodeError.cancelled,
+      originalSize: originalSize,
+      format: format,
+    );
     var lastProgress = -1.0;
     void reportProgress(double value) {
       final clamped = value.clamp(0.0, 1.0);
@@ -438,24 +436,25 @@ class AudioTranscodeService {
       lastProgress = clamped;
       onProgress?.call(clamped);
     }
+
     _log.info(
       '[Transcode] 开始处理: $relativePath -> ${format.displayName}',
       tag: 'Transcode',
     );
 
-    final normalizedRelativePath =
-        TranscodeMarkerService.normalizeRelativePath(relativePath);
-    final existingMarker =
-        (await TranscodeMarkerService.instance.read(workDir))[normalizedRelativePath];
-    final carriedOriginalSize =
-        TranscodeMarkerService.carriedOriginalSize(
-          existingMarker,
-          sourceSize: originalSize,
-        );
+    final normalizedRelativePath = TranscodeMarkerService.normalizeRelativePath(
+      relativePath,
+    );
+    final existingMarker = (await TranscodeMarkerService.instance.read(
+      workDir,
+    ))[normalizedRelativePath];
+    final carriedOriginalSize = TranscodeMarkerService.carriedOriginalSize(
+      existingMarker,
+      sourceSize: originalSize,
+    );
     // Work metadata is authoritative. If the caller has it, use it both for
     // the new marker and to repair a marker spoilt by an older conversion.
-    final knownOriginalSize =
-        originalSizeHint != null && originalSizeHint > 0
+    final knownOriginalSize = originalSizeHint != null && originalSizeHint > 0
         ? originalSizeHint
         : carriedOriginalSize;
     if (existingMarker != null &&
@@ -485,7 +484,8 @@ class AudioTranscodeService {
       reportProgress(1.0);
       return TranscodeResult.ok(
         convertedSize: originalSize,
-        originalSize: knownOriginalSize ?? existingMarker.originalSize ?? originalSize,
+        originalSize:
+            knownOriginalSize ?? existingMarker.originalSize ?? originalSize,
         format: format,
       );
     }
@@ -701,10 +701,7 @@ class AudioTranscodeService {
 
       if (cancelToken?.isCancelled ?? false) {
         await _restoreOriginal(backup, source);
-        _log.info(
-          '[Transcode] 取消转码，已恢复原文件: $relativePath',
-          tag: 'Transcode',
-        );
+        _log.info('[Transcode] 取消转码，已恢复原文件: $relativePath', tag: 'Transcode');
         return cancelledResult();
       }
 
@@ -857,7 +854,9 @@ class AudioTranscodeService {
     Timer? progressTimer;
     var pollInFlight = false;
     if (onProgress != null) {
-      progressTimer = Timer.periodic(const Duration(milliseconds: 200), (_) async {
+      progressTimer = Timer.periodic(const Duration(milliseconds: 200), (
+        _,
+      ) async {
         if (pollInFlight) return;
         pollInFlight = true;
         try {
@@ -884,6 +883,7 @@ class AudioTranscodeService {
             .catchError((_) {}),
       );
     }
+
     cancelToken?.addListener(abort);
     try {
       final threads = math.max(1, math.min(4, Platform.numberOfProcessors));
@@ -952,8 +952,11 @@ class AudioTranscodeService {
       void abort() {
         try {
           process.kill();
-        } catch (_) {}
+        } catch (_) {
+          // The process may have exited between start and cancellation.
+        }
       }
+
       cancelToken?.addListener(abort);
       try {
         final stderrBuffer = StringBuffer();
@@ -971,15 +974,18 @@ class AudioTranscodeService {
                 lastReportedPercent = percent;
                 onProgress((percent / 100).clamp(0.0, 1.0));
               }
-              progressTail =
-                  text.length > 64 ? text.substring(text.length - 64) : text;
+              progressTail = text.length > 64
+                  ? text.substring(text.length - 64)
+                  : text;
             })
             .asFuture<void>();
         final exitCode = await process.exitCode;
         await stdoutDone;
         try {
           await stderrDone;
-        } catch (_) {}
+        } catch (_) {
+          // stderr may already be closed after the process exits.
+        }
         if (cancelToken?.isCancelled ?? false) return 'cancelled';
         final outputFile = File(output);
         if (exitCode == 0 &&
@@ -1035,19 +1041,16 @@ class AudioTranscodeService {
         'pipe:1',
         ...buildFfmpegArgs(format, input, output),
       ];
-      _log.info(
-        '[Transcode] ffmpeg ${args.join(' ')}',
-        tag: 'Transcode',
-      );
-      final process = await Process.start(
-        'ffmpeg',
-        args,
-      );
+      _log.info('[Transcode] ffmpeg ${args.join(' ')}', tag: 'Transcode');
+      final process = await Process.start('ffmpeg', args);
       void abort() {
         try {
           process.kill();
-        } catch (_) {}
+        } catch (_) {
+          // The process may have exited between start and cancellation.
+        }
       }
+
       cancelToken?.addListener(abort);
       try {
         final stderrBuffer = StringBuffer();
@@ -1064,7 +1067,8 @@ class AudioTranscodeService {
               final elapsedMs = parseFfmpegProgressLine(line);
               if (elapsedMs == null) return;
               onProgress((elapsedMs / total).clamp(0.0, 1.0));
-            }).asFuture<void>();
+            })
+            .asFuture<void>();
         final stderrDone = process.stderr
             .transform(const SystemEncoding().decoder)
             .listen(stderrBuffer.write)
@@ -1113,9 +1117,11 @@ class AudioTranscodeService {
   }) async {
     try {
       if (cancelToken?.isCancelled ?? false) return 'cancelled';
-      final command = buildFfmpegArgs(format, input, output)
-          .map(_quotePath)
-          .join(' ');
+      final command = buildFfmpegArgs(
+        format,
+        input,
+        output,
+      ).map(_quotePath).join(' ');
       _log.info('[Transcode] ffmpeg-kit $command', tag: 'Transcode');
       final completer = Completer<Session>();
       final sessionFuture = FFmpegKit.executeAsync(
@@ -1136,11 +1142,10 @@ class AudioTranscodeService {
       );
       void abort() {
         unawaited(
-          sessionFuture
-              .then((session) => session.cancel())
-              .catchError((_) {}),
+          sessionFuture.then((session) => session.cancel()).catchError((_) {}),
         );
       }
+
       cancelToken?.addListener(abort);
       try {
         final session = await completer.future;
@@ -1172,16 +1177,15 @@ class AudioTranscodeService {
         await backup.rename(original.path);
       }
     } catch (e) {
-      _log.error(
-        '[Transcode] 恢复原文件失败: ${original.path}: $e',
-        tag: 'Transcode',
-      );
+      _log.error('[Transcode] 恢复原文件失败: ${original.path}: $e', tag: 'Transcode');
     }
   }
 
   Future<void> _deleteQuietly(File file) async {
     try {
       if (await file.exists()) await file.delete();
-    } catch (_) {}
+    } catch (_) {
+      // Best-effort cleanup of a temporary output.
+    }
   }
 }

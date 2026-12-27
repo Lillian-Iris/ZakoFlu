@@ -146,7 +146,10 @@ class _ImageGalleryScreenState extends State<ImageGalleryScreen> {
   }
 
   Future<void> _saveToGallery(
-      List<int> imageBytes, String imageName, S l10n) async {
+    List<int> imageBytes,
+    String imageName,
+    S l10n,
+  ) async {
     PermissionStatus status = await Permission.photos.request();
 
     if (status.isPermanentlyDenied || status == PermissionStatus.restricted) {
@@ -170,7 +173,9 @@ class _ImageGalleryScreenState extends State<ImageGalleryScreen> {
         }
       } else {
         SnackBarUtil.showWarning(
-            context, l10n.storagePermissionRequiredForImage);
+          context,
+          l10n.storagePermissionRequiredForImage,
+        );
       }
       return;
     }
@@ -188,14 +193,17 @@ class _ImageGalleryScreenState extends State<ImageGalleryScreen> {
       SnackBarUtil.showSuccess(context, l10n.imageSavedToGallery);
     } else {
       SnackBarUtil.showError(
-          context,
-          l10n.saveFailedWithError(
-              result.errorMessage ?? l10n.saveImageFailed));
+        context,
+        l10n.saveFailedWithError(result.errorMessage ?? l10n.saveImageFailed),
+      );
     }
   }
 
   Future<void> _saveToFile(
-      List<int> imageBytes, String imageName, S l10n) async {
+    List<int> imageBytes,
+    String imageName,
+    S l10n,
+  ) async {
     String fileName = imageName;
     if (!fileName.toLowerCase().endsWith('.jpg') &&
         !fileName.toLowerCase().endsWith('.jpeg') &&
@@ -298,8 +306,8 @@ class _ImageGalleryScreenState extends State<ImageGalleryScreen> {
         titleSpacing: 16,
         title: isSingleImage
             ? (title.isNotEmpty
-                ? Text(title, style: const TextStyle(fontSize: 16))
-                : null)
+                  ? Text(title, style: const TextStyle(fontSize: 16))
+                  : null)
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
@@ -471,10 +479,7 @@ class _ImageGalleryScreenState extends State<ImageGalleryScreen> {
       child: Text(
         title,
         textAlign: TextAlign.center,
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 13,
-        ),
+        style: const TextStyle(color: Colors.white, fontSize: 13),
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
       ),

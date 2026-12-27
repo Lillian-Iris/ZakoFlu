@@ -30,7 +30,8 @@ class FileSizeResolver {
     if (title.isEmpty) return null;
 
     try {
-      final workDir = workDirPath ??
+      final workDir =
+          workDirPath ??
           DownloadFilePathService.localPathForRelativePath(
             rootPath: await downloadRootPath(),
             relativePath: workId.toString(),

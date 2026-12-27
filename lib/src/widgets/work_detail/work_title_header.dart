@@ -33,11 +33,12 @@ class WorkTitleHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final titleStyle = style ??
+    final titleStyle =
+        style ??
         Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-              fontSize: 16,
-            );
+          fontWeight: FontWeight.bold,
+          fontSize: 16,
+        );
 
     return GestureDetector(
       onLongPress: onCopy == null ? null : () => onCopy!(displayTitle),

@@ -53,8 +53,10 @@ void main() {
       throwsA(isA<DownloadCancelledException>()),
     );
     expect(await File(filePath).exists(), isFalse);
-    expect(await File(ResumableDownloader.partFilePath(filePath)).exists(),
-        isFalse);
+    expect(
+      await File(ResumableDownloader.partFilePath(filePath)).exists(),
+      isFalse,
+    );
   });
 
   test('refreshes an expired URL through the worker', () async {
@@ -130,15 +132,19 @@ void main() {
         onUrlChanged: (_) {},
       ),
       throwsA(
-        isA<DownloadFailedException>()
-            .having((e) => e.statusCode, 'statusCode', 404),
+        isA<DownloadFailedException>().having(
+          (e) => e.statusCode,
+          'statusCode',
+          404,
+        ),
       ),
     );
   });
 
-  test('cancelling while waiting for a refreshed URL stops promptly',
-      () async {
-    final tmp = await Directory.systemTemp.createTemp('isolate-refresh-cancel-');
+  test('cancelling while waiting for a refreshed URL stops promptly', () async {
+    final tmp = await Directory.systemTemp.createTemp(
+      'isolate-refresh-cancel-',
+    );
     addTearDown(() async {
       if (await tmp.exists()) await tmp.delete(recursive: true);
     });

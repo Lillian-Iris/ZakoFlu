@@ -62,8 +62,9 @@ class AudioIntegrityService {
   static final AudioIntegrityService instance = AudioIntegrityService._();
 
   final LogService _log = LogService.instance;
-  static const MethodChannel _flacChannel =
-      MethodChannel('com.meteor.kikoeruflutter/flac_encoder');
+  static const MethodChannel _flacChannel = MethodChannel(
+    'com.meteor.kikoeruflutter/flac_encoder',
+  );
 
   /// Probes the real audio codec of [path].
   ///
@@ -163,19 +164,15 @@ class AudioIntegrityService {
         detail: 'ffprobe 报告音频时长为 ${info.duration}',
       );
     }
-    return AudioVerifyResult.ok(
-      codec: codec,
-      detail: 'ffprobe 校验通过（$codec）',
-    );
+    return AudioVerifyResult.ok(codec: codec, detail: 'ffprobe 校验通过（$codec）');
   }
 
   Future<AudioVerifyResult> _verifyFlac(String path) async {
     if (Platform.isAndroid) {
       try {
-        final code = await _flacChannel.invokeMethod<int>(
-          'verifyFlac',
-          {'path': path},
-        );
+        final code = await _flacChannel.invokeMethod<int>('verifyFlac', {
+          'path': path,
+        });
         if (code == 0) {
           return AudioVerifyResult.ok(
             codec: 'flac',
@@ -224,10 +221,7 @@ class AudioIntegrityService {
     return _verifyWithFfmpeg(path, 'flac');
   }
 
-  Future<AudioVerifyResult> _verifyWithFfmpeg(
-    String path,
-    String codec,
-  ) async {
+  Future<AudioVerifyResult> _verifyWithFfmpeg(String path, String codec) async {
     if (Platform.isAndroid) {
       try {
         final command = '-v error -i ${_quotePath(path)} -f null -';
@@ -238,33 +232,29 @@ class AudioIntegrityService {
         final session = await completer.future;
         final returnCode = await session.getReturnCode();
         if (ReturnCode.isSuccess(returnCode)) {
-          return AudioVerifyResult.ok(
-            codec: codec,
-            detail: 'ffmpeg 完整解码校验通过',
-          );
+          return AudioVerifyResult.ok(codec: codec, detail: 'ffmpeg 完整解码校验通过');
         }
         return AudioVerifyResult.fail(
           codec: codec,
           detail: 'ffmpeg 完整解码校验失败（返回码 $returnCode）',
         );
       } catch (e) {
-        return AudioVerifyResult.fail(
-          codec: codec,
-          detail: 'ffmpeg 解码校验异常：$e',
-        );
+        return AudioVerifyResult.fail(codec: codec, detail: 'ffmpeg 解码校验异常：$e');
       }
     }
 
     try {
-      final result = await Process.run(
-        'ffmpeg',
-        ['-v', 'error', '-i', path, '-f', 'null', '-'],
-      );
+      final result = await Process.run('ffmpeg', [
+        '-v',
+        'error',
+        '-i',
+        path,
+        '-f',
+        'null',
+        '-',
+      ]);
       if (result.exitCode == 0) {
-        return AudioVerifyResult.ok(
-          codec: codec,
-          detail: 'ffmpeg 完整解码校验通过',
-        );
+        return AudioVerifyResult.ok(codec: codec, detail: 'ffmpeg 完整解码校验通过');
       }
       final lines = '${result.stderr}'
           .trim()
@@ -313,7 +303,8 @@ class AudioIntegrityService {
         if (declaredEnd > fileLength) {
           return _WavStructure(
             isWav: true,
-            error: 'RIFF 声明长度 ${declaredEnd - 8} 超过实际文件长度 '
+            error:
+                'RIFF 声明长度 ${declaredEnd - 8} 超过实际文件长度 '
                 '${fileLength - 8}',
           );
         }
@@ -343,7 +334,8 @@ class AudioIntegrityService {
         if (payload + size > fileLength) {
           return _WavStructure(
             isWav: true,
-            error: '“$id”块声明 $size 字节，但文件只剩 '
+            error:
+                '“$id”块声明 $size 字节，但文件只剩 '
                 '${fileLength - payload} 字节',
           );
         }
@@ -398,7 +390,8 @@ class AudioIntegrityService {
         return const _WavStructure(isWav: true, error: 'data 块为空');
       }
 
-      final pcmLike = actualTag == 1 &&
+      final pcmLike =
+          actualTag == 1 &&
           (bitsPerSample == 8 ||
               bitsPerSample == 16 ||
               bitsPerSample == 24 ||
@@ -412,7 +405,8 @@ class AudioIntegrityService {
         return _WavStructure(
           isWav: true,
           pcm: true,
-          error: 'data 块长度 $dataBytes 不是帧对齐'
+          error:
+              'data 块长度 $dataBytes 不是帧对齐'
               '（blockAlign=$blockAlign）',
         );
       }
@@ -446,9 +440,7 @@ class AudioIntegrityService {
           _ascii(bytes, 8, 12) == 'WAVE') {
         return _wavCodecFromHeader(bytes);
       }
-      if (bytes.length >= 2 &&
-          bytes[0] == 0xFF &&
-          (bytes[1] & 0xF6) == 0xF0) {
+      if (bytes.length >= 2 && bytes[0] == 0xFF && (bytes[1] & 0xF6) == 0xF0) {
         return 'aac';
       }
       return null;
@@ -477,7 +469,8 @@ class AudioIntegrityService {
           validBits = _u16(bytes, payload + 18);
           actualTag = _u16(bytes, payload + 24);
         }
-        final pcmLike = actualTag == 1 &&
+        final pcmLike =
+            actualTag == 1 &&
             (bits == 8 || bits == 16 || bits == 24 || bits == 32) &&
             (validBits == 0 || validBits == bits) &&
             channels >= 1 &&
@@ -512,7 +505,9 @@ class AudioIntegrityService {
             }
           }
         }
-      } catch (_) {}
+      } catch (_) {
+        // Probe output is best-effort; fall back to the other probe paths.
+      }
       return null;
     }
 
@@ -542,8 +537,9 @@ class AudioIntegrityService {
                   final formatDuration = format is Map
                       ? double.tryParse(format['duration']?.toString() ?? '')
                       : null;
-                  final streamDuration =
-                      double.tryParse(stream['duration']?.toString() ?? '');
+                  final streamDuration = double.tryParse(
+                    stream['duration']?.toString() ?? '',
+                  );
                   return AudioProbeInfo(
                     codec: codec.toLowerCase(),
                     duration: streamDuration ?? formatDuration,
@@ -556,7 +552,9 @@ class AudioIntegrityService {
             }
           }
         }
-      } catch (_) {}
+      } catch (_) {
+        // Probe output is best-effort; fall back to the other probe paths.
+      }
       return null;
     }
     return null;

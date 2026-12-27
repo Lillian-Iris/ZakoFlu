@@ -4,10 +4,8 @@ import '../../l10n/app_localizations.dart';
 import '../utils/snackbar_util.dart';
 import 'load_subtitle_confirmation_dialog.dart';
 
-typedef ManualSubtitleLoadAction = Future<void> Function(
-  dynamic file, {
-  required int workId,
-});
+typedef ManualSubtitleLoadAction =
+    Future<void> Function(dynamic file, {required int workId});
 
 typedef ManualSubtitleMountedCheck = bool Function();
 

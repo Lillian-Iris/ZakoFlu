@@ -8,10 +8,7 @@ import 'sleep_timer_dialog.dart';
 class SleepTimerButton extends ConsumerWidget {
   final double? iconSize;
 
-  const SleepTimerButton({
-    super.key,
-    this.iconSize,
-  });
+  const SleepTimerButton({super.key, this.iconSize});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -53,9 +50,7 @@ class SleepTimerButton extends ConsumerWidget {
                     height: 1.0,
                     color: Theme.of(context).colorScheme.primary,
                     fontWeight: FontWeight.w500,
-                    fontFeatures: const [
-                      FontFeature.tabularFigures(),
-                    ],
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
             ],

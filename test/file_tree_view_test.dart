@@ -3,11 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kikoeru_flutter/l10n/app_localizations.dart';
 import 'package:kikoeru_flutter/src/widgets/file_tree_view.dart';
 
-Map<String, dynamic> fileItem(
-  String title, {
-  String? type,
-  String? hash,
-}) {
+Map<String, dynamic> fileItem(String title, {String? type, String? hash}) {
   return {
     'type': type ?? 'file',
     'title': title,
@@ -15,15 +11,8 @@ Map<String, dynamic> fileItem(
   };
 }
 
-Map<String, dynamic> folderItem(
-  String title,
-  List<dynamic> children,
-) {
-  return {
-    'type': 'folder',
-    'title': title,
-    'children': children,
-  };
+Map<String, dynamic> folderItem(String title, List<dynamic> children) {
+  return {'type': 'folder', 'title': title, 'children': children};
 }
 
 Widget _testApp(Widget child) {
@@ -35,8 +24,9 @@ Widget _testApp(Widget child) {
 }
 
 void main() {
-  testWidgets('FileTreeView expands folders and passes file tap context',
-      (tester) async {
+  testWidgets('FileTreeView expands folders and passes file tap context', (
+    tester,
+  ) async {
     final tree = [
       folderItem('Disc 1', [
         fileItem('track01.mp3', type: 'audio', hash: 'audio-hash'),
@@ -87,11 +77,10 @@ void main() {
     expect(tappedParent, 'Disc 1');
   });
 
-  testWidgets('FileTreeView renders metadata, trailing actions, and badges',
-      (tester) async {
-    final tree = [
-      fileItem('track01.mp3', type: 'audio', hash: 'audio-hash'),
-    ];
+  testWidgets('FileTreeView renders metadata, trailing actions, and badges', (
+    tester,
+  ) async {
+    final tree = [fileItem('track01.mp3', type: 'audio', hash: 'audio-hash')];
 
     await tester.pumpWidget(
       _testApp(

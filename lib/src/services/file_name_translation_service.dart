@@ -1,9 +1,7 @@
 import '../utils/file_tree_utils.dart';
 
-typedef FileNameTranslator = Future<String> Function(
-  String text, {
-  String? sourceLang,
-});
+typedef FileNameTranslator =
+    Future<String> Function(String text, {String? sourceLang});
 typedef FileNameTranslationDelay = Future<void> Function(Duration duration);
 typedef FileNameTranslationProgress = void Function(int current, int total);
 typedef FileNameTranslationError = void Function(int index, Object error);
@@ -39,16 +37,10 @@ class FileNameTranslationService {
   }) async {
     final names = FileTreeUtils.collectNames(fileTree);
     if (names.isEmpty) {
-      return const FileNameTranslationResult(
-        names: [],
-        translations: {},
-      );
+      return const FileNameTranslationResult(names: [], translations: {});
     }
 
-    final chunks = splitNamesIntoChunks(
-      names,
-      maxChunkSize: maxChunkSize,
-    );
+    final chunks = splitNamesIntoChunks(names, maxChunkSize: maxChunkSize);
     final translatedChunks = <String>[];
 
     for (var i = 0; i < chunks.length; i++) {
@@ -75,10 +67,7 @@ class FileNameTranslationService {
       translations[names[i]] = translatedNames[i];
     }
 
-    return FileNameTranslationResult(
-      names: names,
-      translations: translations,
-    );
+    return FileNameTranslationResult(names: names, translations: translations);
   }
 
   static List<String> splitNamesIntoChunks(

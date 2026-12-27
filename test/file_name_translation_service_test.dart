@@ -2,33 +2,27 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kikoeru_flutter/src/services/file_name_translation_service.dart';
 
 Map<String, dynamic> fileItem(String title) {
-  return {
-    'type': 'audio',
-    'title': title,
-    'hash': title,
-  };
+  return {'type': 'audio', 'title': title, 'hash': title};
 }
 
 Map<String, dynamic> folderItem(String title, List<dynamic> children) {
-  return {
-    'type': 'folder',
-    'title': title,
-    'children': children,
-  };
+  return {'type': 'folder', 'title': title, 'children': children};
 }
 
 void main() {
   group('FileNameTranslationService', () {
     test(
-        'splits names into newline chunks without exceeding limit when possible',
-        () {
-      final chunks = FileNameTranslationService.splitNamesIntoChunks(
-        ['aaaa', 'bbbb', 'cc'],
-        maxChunkSize: 9,
-      );
+      'splits names into newline chunks without exceeding limit when possible',
+      () {
+        final chunks = FileNameTranslationService.splitNamesIntoChunks([
+          'aaaa',
+          'bbbb',
+          'cc',
+        ], maxChunkSize: 9);
 
-      expect(chunks, ['aaaa\nbbbb', 'cc']);
-    });
+        expect(chunks, ['aaaa\nbbbb', 'cc']);
+      },
+    );
 
     test('translates collected file tree names and reports progress', () async {
       final translatedChunks = <String>[];
@@ -76,10 +70,7 @@ void main() {
       );
 
       final result = await service.translateFileTree(
-        fileTree: [
-          fileItem('good'),
-          fileItem('bad'),
-        ],
+        fileTree: [fileItem('good'), fileItem('bad')],
         maxChunkSize: 20,
         onChunkError: (index, error) {
           chunkErrors.add('$index:${error.runtimeType}');
@@ -87,10 +78,7 @@ void main() {
       );
 
       expect(chunkErrors, ['0:StateError']);
-      expect(result.translations, {
-        'good': 'good',
-        'bad': 'bad',
-      });
+      expect(result.translations, {'good': 'good', 'bad': 'bad'});
     });
 
     test('delays only between multiple chunks', () async {
@@ -103,11 +91,7 @@ void main() {
       );
 
       await service.translateFileTree(
-        fileTree: [
-          fileItem('aaaa'),
-          fileItem('bbbb'),
-          fileItem('cccc'),
-        ],
+        fileTree: [fileItem('aaaa'), fileItem('bbbb'), fileItem('cccc')],
         maxChunkSize: 4,
         throttleDelay: const Duration(milliseconds: 12),
       );

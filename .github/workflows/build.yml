@@ -70,17 +70,26 @@ jobs:
       - name: Get Dependencies
         run: flutter pub get
 
+      - name: Check formatting
+        run: |
+          set -euo pipefail
+          find lib test -name '*.dart' ! -name '*.g.dart' -print0 |
+            xargs -0 dart format --output=none --set-exit-if-changed
+
       - name: Static analysis
-        run: dart analyze lib test
+        run: dart analyze --fatal-infos lib test
 
       - name: Run tests
         # Network translation tests are skipped unless RUN_NETWORK_TESTS=1.
         run: flutter test --no-pub
 
-      - name: Verify generated localizations
+      - name: Verify generated localizations and model code
         run: |
+          set -euo pipefail
           flutter gen-l10n
           git diff --exit-code -- lib/l10n
+          dart run build_runner build --delete-conflicting-outputs
+          git diff --exit-code -- 'lib/src/models/*.g.dart'
 
   android:
     name: Android Build

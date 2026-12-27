@@ -453,7 +453,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
       }
 
       // 更新host时同步serverCookie配置
-      final cookie = StorageService.getString('server_cookie') ??
+      final cookie =
+          StorageService.getString('server_cookie') ??
           state.currentUser?.serverCookie;
       if (cookie != null && cookie.isNotEmpty) {
         await StorageService.setString('server_cookie', cookie);

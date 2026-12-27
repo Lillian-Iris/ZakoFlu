@@ -75,30 +75,17 @@ class WorkStatsSection extends StatelessWidget {
                 children: [
                   Text(
                     '(',
-                    style: TextStyle(
-                      color: Colors.grey[600],
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: Colors.grey[600], fontSize: 12),
                   ),
                   Text(
                     '${work.rateCount ?? 0}',
-                    style: TextStyle(
-                      color: Colors.grey[600],
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: Colors.grey[600], fontSize: 12),
                   ),
                   if (_hasRatingDetails)
-                    Icon(
-                      Icons.info_outline,
-                      size: 14,
-                      color: Colors.grey[600],
-                    ),
+                    Icon(Icons.info_outline, size: 14, color: Colors.grey[600]),
                   Text(
                     ')',
-                    style: TextStyle(
-                      color: Colors.grey[600],
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: Colors.grey[600], fontSize: 12),
                   ),
                 ],
               ),
@@ -116,10 +103,7 @@ class WorkStatsSection extends StatelessWidget {
       onTap: onShowProgress,
       borderRadius: BorderRadius.circular(12),
       child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 8,
-          vertical: 4,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
           color: colorScheme.primaryContainer,
           borderRadius: BorderRadius.circular(12),
@@ -127,17 +111,9 @@ class WorkStatsSection extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.person,
-              color: colorScheme.onPrimaryContainer,
-              size: 14,
-            ),
+            Icon(Icons.person, color: colorScheme.onPrimaryContainer, size: 14),
             const SizedBox(width: 4),
-            const Icon(
-              Icons.star,
-              color: Colors.amber,
-              size: 14,
-            ),
+            const Icon(Icons.star, color: Colors.amber, size: 14),
             const SizedBox(width: 2),
             Text(
               '$currentRating',
@@ -157,10 +133,10 @@ class WorkStatsSection extends StatelessWidget {
     return Text(
       S.of(context).priceInYen(work.price!),
       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: Colors.red[700],
-            fontWeight: FontWeight.w600,
-            fontSize: 12,
-          ),
+        color: Colors.red[700],
+        fontWeight: FontWeight.w600,
+        fontSize: 12,
+      ),
     );
   }
 
@@ -171,15 +147,12 @@ class WorkStatsSection extends StatelessWidget {
         const Icon(Icons.access_time, color: Colors.blue, size: 16),
         const SizedBox(width: 4),
         Text(
-          formatDurationSeconds(
-            work.duration,
-            padHours: false,
-          ),
+          formatDurationSeconds(work.duration, padHours: false),
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Colors.blue[700],
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-              ),
+            color: Colors.blue[700],
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+          ),
         ),
       ],
     );
@@ -188,10 +161,9 @@ class WorkStatsSection extends StatelessWidget {
   Widget _buildSales(BuildContext context) {
     return Text(
       S.of(context).soldCount(_formatNumber(context, work.dlCount!)),
-      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: Colors.grey[600],
-            fontSize: 12,
-          ),
+      style: Theme.of(
+        context,
+      ).textTheme.bodyMedium?.copyWith(color: Colors.grey[600], fontSize: 12),
     );
   }
 

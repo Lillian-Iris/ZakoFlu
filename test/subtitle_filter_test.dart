@@ -14,11 +14,7 @@ const _localSubtitleWork = Work(
   hasSubtitle: false,
 );
 
-const _noSubtitleWork = Work(
-  id: 3,
-  title: 'no subtitle',
-  hasSubtitle: false,
-);
+const _noSubtitleWork = Work(id: 3, title: 'no subtitle', hasSubtitle: false);
 
 void main() {
   test('subtitle filter cycles through available states', () {
@@ -39,11 +35,7 @@ void main() {
   });
 
   test('filters works by subtitle mode', () {
-    const works = [
-      _onlineSubtitleWork,
-      _localSubtitleWork,
-      _noSubtitleWork,
-    ];
+    const works = [_onlineSubtitleWork, _localSubtitleWork, _noSubtitleWork];
     const localSubtitleIds = {2};
 
     expect(
@@ -63,9 +55,12 @@ void main() {
       [1, 2],
     );
     expect(
-        filterWorksBySubtitleMode(works, localSubtitleIds, 2).map(
-          (work) => work.id,
-        ),
-        [1, 2, 3]);
+      filterWorksBySubtitleMode(
+        works,
+        localSubtitleIds,
+        2,
+      ).map((work) => work.id),
+      [1, 2, 3],
+    );
   });
 }

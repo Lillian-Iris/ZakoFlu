@@ -60,9 +60,9 @@ class _MainScreenState extends ConsumerState<MainScreen> {
         .instance
         .completionStream
         .listen((_) {
-      if (!mounted) return;
-      ref.read(transcodeRevisionProvider.notifier).state++;
-    });
+          if (!mounted) return;
+          ref.read(transcodeRevisionProvider.notifier).state++;
+        });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(_promptPendingTranscodes());
     });
@@ -76,10 +76,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
     try {
       pending = await PendingTranscodeStore.instance.loadPendingBatches();
     } catch (e) {
-      LogService.instance.error(
-        '[Transcode] 读取待恢复任务失败: $e',
-        tag: 'Transcode',
-      );
+      LogService.instance.error('[Transcode] 读取待恢复任务失败: $e', tag: 'Transcode');
       return;
     }
     if (!mounted || pending.isEmpty) return;
@@ -160,11 +157,11 @@ class _MainScreenState extends ConsumerState<MainScreen> {
         DownloadService.instance
             .resumePendingTranscodes(autoBatches)
             .catchError((Object e) {
-          LogService.instance.error(
-            '[Transcode] 恢复自动转码异常: $e',
-            tag: 'Transcode',
-          );
-        }),
+              LogService.instance.error(
+                '[Transcode] 恢复自动转码异常: $e',
+                tag: 'Transcode',
+              );
+            }),
       );
     }
 
@@ -173,8 +170,9 @@ class _MainScreenState extends ConsumerState<MainScreen> {
         .toList();
     for (final batch in manualBatches) {
       if (!mounted) return;
-      final remaining =
-          batch.entries.where((entry) => !entry.isCompleted).toList();
+      final remaining = batch.entries
+          .where((entry) => !entry.isCompleted)
+          .toList();
       if (remaining.isEmpty) {
         await PendingTranscodeStore.instance.removeBatch(batch.id);
         continue;
@@ -221,7 +219,9 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   }
 
   List<NavigationDestination> _buildDestinations(
-      BuildContext context, bool showUpdateBadge) {
+    BuildContext context,
+    bool showUpdateBadge,
+  ) {
     final s = S.of(context);
     return [
       NavigationDestination(
@@ -307,7 +307,8 @@ class _MainScreenState extends ConsumerState<MainScreen> {
                   child: SingleChildScrollView(
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
-                        minHeight: MediaQuery.of(context).size.height -
+                        minHeight:
+                            MediaQuery.of(context).size.height -
                             MediaQuery.of(context).padding.top -
                             MediaQuery.of(context).padding.bottom,
                       ),
@@ -324,8 +325,10 @@ class _MainScreenState extends ConsumerState<MainScreen> {
                                   ),
                                   builder: (context, ref, child) {
                                     return LiquidGlassContainer(
-                                      shape: const LiquidGlassShape
-                                          .roundedRectangle(28),
+                                      shape:
+                                          const LiquidGlassShape.roundedRectangle(
+                                            28,
+                                          ),
                                       fallbackIntensity: ref.watch(
                                         fallbackGlassTransparencyProvider,
                                       ),
@@ -345,7 +348,8 @@ class _MainScreenState extends ConsumerState<MainScreen> {
                   child: Consumer(
                     builder: (context, ref, child) {
                       final authState = ref.watch(authProvider);
-                      final isOfflineMode = authState.currentUser != null &&
+                      final isOfflineMode =
+                          authState.currentUser != null &&
                           !authState.isLoggedIn &&
                           authState.error != null;
 
@@ -406,7 +410,8 @@ class _MainScreenState extends ConsumerState<MainScreen> {
               child: Consumer(
                 builder: (context, ref, child) {
                   final authState = ref.watch(authProvider);
-                  final isOfflineMode = authState.currentUser != null &&
+                  final isOfflineMode =
+                      authState.currentUser != null &&
                       !authState.isLoggedIn &&
                       authState.error != null;
 
@@ -444,7 +449,9 @@ class _MainScreenState extends ConsumerState<MainScreen> {
                           },
                           style: TextButton.styleFrom(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 6, vertical: 2),
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
                             minimumSize: Size.zero,
                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           ),
@@ -495,8 +502,9 @@ class _MainScreenState extends ConsumerState<MainScreen> {
           onDestinationSelected: _handleDestinationSelected,
           destinations: destinations,
           liquidGlass: useLiquidGlass,
-          fallbackGlassTransparency:
-              ref.watch(fallbackGlassTransparencyProvider),
+          fallbackGlassTransparency: ref.watch(
+            fallbackGlassTransparencyProvider,
+          ),
           showUpdateBadge: showUpdateBadge,
           onLayoutExtentChanged: (extent) {
             if (_liquidDockExtent.value != extent) {
@@ -515,7 +523,8 @@ class _MainScreenState extends ConsumerState<MainScreen> {
           Consumer(
             builder: (context, ref, child) {
               final authState = ref.watch(authProvider);
-              final isOfflineMode = authState.currentUser != null &&
+              final isOfflineMode =
+                  authState.currentUser != null &&
                   !authState.isLoggedIn &&
                   authState.error != null;
 
@@ -524,9 +533,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
                 child: SafeArea(
                   top: false,
                   bottom: false,
-                  child: LiquidGlassDockMediaQuery(
-                    child: _buildPages(),
-                  ),
+                  child: LiquidGlassDockMediaQuery(child: _buildPages()),
                 ),
               );
             },
@@ -539,7 +546,8 @@ class _MainScreenState extends ConsumerState<MainScreen> {
             child: Consumer(
               builder: (context, ref, child) {
                 final authState = ref.watch(authProvider);
-                final isOfflineMode = authState.currentUser != null &&
+                final isOfflineMode =
+                    authState.currentUser != null &&
                     !authState.isLoggedIn &&
                     authState.error != null;
 
@@ -577,7 +585,9 @@ class _MainScreenState extends ConsumerState<MainScreen> {
                         },
                         style: TextButton.styleFrom(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 6, vertical: 2),
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
                           minimumSize: Size.zero,
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
@@ -597,12 +607,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
             ),
           ),
           if (useLiquidGlass)
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: bottomNavigation,
-            ),
+            Positioned(left: 0, right: 0, bottom: 0, child: bottomNavigation),
         ],
       ),
       bottomNavigationBar: useLiquidGlass ? null : bottomNavigation,
@@ -621,11 +626,13 @@ class _MainScreenState extends ConsumerState<MainScreen> {
       onDestinationSelected: _handleDestinationSelected,
       labelType: NavigationRailLabelType.selected,
       destinations: destinations
-          .map((dest) => NavigationRailDestination(
-                icon: dest.icon,
-                selectedIcon: dest.selectedIcon,
-                label: Text(dest.label),
-              ))
+          .map(
+            (dest) => NavigationRailDestination(
+              icon: dest.icon,
+              selectedIcon: dest.selectedIcon,
+              label: Text(dest.label),
+            ),
+          )
           .toList(),
     );
   }

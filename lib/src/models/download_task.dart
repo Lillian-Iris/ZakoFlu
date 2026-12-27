@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 enum DownloadStatus {
   pending,
   downloading,
+
   /// Download finished; the WAV file is being transcoded in place.
   converting,
   completed,
@@ -20,6 +21,7 @@ class DownloadTask extends Equatable {
   final String? hash;
   final int? totalBytes;
   final int downloadedBytes;
+
   /// Progress of the in-place transcode while [status] is
   /// [DownloadStatus.converting], from 0.0 to 1.0.
   final double? transcodeProgress;
@@ -152,20 +154,20 @@ class DownloadTask extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        workId,
-        workTitle,
-        fileName,
-        downloadUrl,
-        requestOwner,
-        hash,
-        totalBytes,
-        downloadedBytes,
-        transcodeProgress,
-        status,
-        error,
-        createdAt,
-        completedAt,
-        workMetadata,
-      ];
+    id,
+    workId,
+    workTitle,
+    fileName,
+    downloadUrl,
+    requestOwner,
+    hash,
+    totalBytes,
+    downloadedBytes,
+    transcodeProgress,
+    status,
+    error,
+    createdAt,
+    completedAt,
+    workMetadata,
+  ];
 }

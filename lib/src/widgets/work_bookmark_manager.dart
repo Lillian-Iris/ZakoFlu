@@ -13,10 +13,7 @@ class WorkBookmarkManager {
   final WidgetRef ref;
   final BuildContext context;
 
-  WorkBookmarkManager({
-    required this.ref,
-    required this.context,
-  });
+  WorkBookmarkManager({required this.ref, required this.context});
 
   /// 显示标记对话框并处理更新
   /// 返回包含进度和评分的Map（如果有变化）
@@ -90,7 +87,9 @@ class WorkBookmarkManager {
     } catch (e) {
       if (context.mounted) {
         SnackBarUtil.showError(
-            context, s.operationFailedWithError(e.toString()));
+          context,
+          s.operationFailedWithError(e.toString()),
+        );
       }
     }
 
@@ -105,13 +104,17 @@ class WorkBookmarkManager {
   }) {
     if (newProgress != null && newRating != null) {
       // 同时设置了进度和评分
-      final filterLabel =
-          ReviewProgressDialog.getProgressLabel(newProgress, context);
+      final filterLabel = ReviewProgressDialog.getProgressLabel(
+        newProgress,
+        context,
+      );
       return s.setProgressAndRating(filterLabel, newRating);
     } else if (newProgress != null) {
       // 只设置了进度
-      final filterLabel =
-          ReviewProgressDialog.getProgressLabel(newProgress, context);
+      final filterLabel = ReviewProgressDialog.getProgressLabel(
+        newProgress,
+        context,
+      );
       return s.setProgressTo(filterLabel);
     } else if (newRating != null) {
       // 只设置了评分

@@ -6,10 +6,7 @@ import 'package:kikoeru_flutter/src/widgets/work_detail/work_title_header.dart';
 Widget _host(Widget child) {
   return MaterialApp(
     home: Scaffold(
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: child,
-      ),
+      body: Padding(padding: const EdgeInsets.all(16), child: child),
     ),
   );
 }
@@ -22,8 +19,9 @@ Finder _richTextContaining(String text) {
 }
 
 void main() {
-  testWidgets('renders original title and triggers translate action',
-      (tester) async {
+  testWidgets('renders original title and triggers translate action', (
+    tester,
+  ) async {
     var translateCount = 0;
 
     await tester.pumpWidget(
@@ -44,8 +42,9 @@ void main() {
     expect(translateCount, 1);
   });
 
-  testWidgets('renders translated title and copies visible title',
-      (tester) async {
+  testWidgets('renders translated title and copies visible title', (
+    tester,
+  ) async {
     String? copiedTitle;
 
     await tester.pumpWidget(

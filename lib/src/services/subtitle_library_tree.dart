@@ -12,7 +12,8 @@ class SubtitleLibraryTree {
   /// Capture the selected kind before asking for deletion. Descendants of a
   /// selected directory are already covered by its recursive delete.
   static Map<String, bool> deletionTargets(
-    List<Map<String, dynamic>> items, Set<String> selection,
+    List<Map<String, dynamic>> items,
+    Set<String> selection,
   ) {
     final targets = <String, bool>{};
     void visit(List<Map<String, dynamic>> nodes) {
@@ -25,6 +26,7 @@ class SubtitleLibraryTree {
         }
       }
     }
+
     visit(items);
     return targets;
   }
@@ -48,23 +50,19 @@ class SubtitleLibraryTree {
     for (final file in files) {
       final isFolder = file['type'] == 'folder';
       final title = (file['title'] ?? '').toString();
-      final matches = unicode.nfc(title.toLowerCase()).contains(normalizedQuery);
+      final matches = unicode
+          .nfc(title.toLowerCase())
+          .contains(normalizedQuery);
 
       if (!isFolder) {
         if (matches) filtered.add(file);
         continue;
       }
 
-      final filteredChildren = filterFiles(
-        childrenOf(file) ?? const [],
-        query,
-      );
+      final filteredChildren = filterFiles(childrenOf(file) ?? const [], query);
 
       if (matches || filteredChildren.isNotEmpty) {
-        filtered.add({
-          ...file,
-          'children': filteredChildren,
-        });
+        filtered.add({...file, 'children': filteredChildren});
       }
     }
 

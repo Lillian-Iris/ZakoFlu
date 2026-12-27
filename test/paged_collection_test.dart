@@ -2,18 +2,24 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kikoeru_flutter/src/utils/paged_collection.dart';
 
 void main() {
-  test('append merges by stable identity without duplicating refreshed items',
-      () {
-    final merged = mergePagedItems<_Item, int>(
-      existing: const [_Item(1, 'old'), _Item(2, 'two')],
-      incoming: const [_Item(1, 'new'), _Item(3, 'three'), _Item(3, 'latest')],
-      idOf: (item) => item.id,
-    );
+  test(
+    'append merges by stable identity without duplicating refreshed items',
+    () {
+      final merged = mergePagedItems<_Item, int>(
+        existing: const [_Item(1, 'old'), _Item(2, 'two')],
+        incoming: const [
+          _Item(1, 'new'),
+          _Item(3, 'three'),
+          _Item(3, 'latest'),
+        ],
+        idOf: (item) => item.id,
+      );
 
-    expect(merged.map((item) => item.id), [1, 2, 3]);
-    expect(merged.first.label, 'new');
-    expect(merged.last.label, 'latest');
-  });
+      expect(merged.map((item) => item.id), [1, 2, 3]);
+      expect(merged.first.label, 'new');
+      expect(merged.last.label, 'latest');
+    },
+  );
 
   test('refresh replaces old pages and removes duplicates in the response', () {
     final merged = mergePagedItems<_Item, int>(

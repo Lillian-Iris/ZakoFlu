@@ -65,8 +65,9 @@ SubtitleLibraryTopBar _topBar({
 }
 
 void main() {
-  testWidgets('renders default actions, stats, and breadcrumb navigation',
-      (tester) async {
+  testWidgets('renders default actions, stats, and breadcrumb navigation', (
+    tester,
+  ) async {
     final controller = TextEditingController();
     addTearDown(controller.dispose);
 
@@ -81,11 +82,7 @@ void main() {
       _testApp(
         _topBar(
           searchController: controller,
-          stats: LibraryStats(
-            totalFiles: 2,
-            totalSize: 2048,
-            folderCount: 1,
-          ),
+          stats: LibraryStats(totalFiles: 2, totalSize: 2048, folderCount: 1),
           onRefresh: () => refreshCount++,
           onOpenFolder: () => openFolderCount++,
           onStartSearch: () => searchCount++,
@@ -122,8 +119,9 @@ void main() {
     expect(navigatedPaths, ['/library/parsed']);
   });
 
-  testWidgets('renders selection actions and dispatches callbacks',
-      (tester) async {
+  testWidgets('renders selection actions and dispatches callbacks', (
+    tester,
+  ) async {
     final controller = TextEditingController();
     addTearDown(controller.dispose);
 
@@ -157,8 +155,9 @@ void main() {
     expect(deleteCount, 1);
   });
 
-  testWidgets('renders search field and dispatches search callbacks',
-      (tester) async {
+  testWidgets('renders search field and dispatches search callbacks', (
+    tester,
+  ) async {
     final controller = TextEditingController(text: 'voice');
     addTearDown(controller.dispose);
 

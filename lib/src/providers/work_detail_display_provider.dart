@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../utils/preference_persistence.dart';
+
 /// 作品详情页显示设置
 class WorkDetailDisplaySettings {
   final bool showRating;
@@ -90,8 +92,8 @@ class WorkDetailDisplayNotifier
         showAgeRating: prefs.getBool(keyAgeRating) ?? false,
         showRecommendations: prefs.getBool(_keyRecommendations) ?? true,
       );
-    } catch (e) {
-      // 加载失败，使用默认值
+    } catch (error) {
+      PreferencePersistence.logReadFailure('work_detail_display', error);
     }
   }
 
@@ -162,25 +164,22 @@ class WorkDetailDisplayNotifier
   }
 
   Future<void> _saveSettings() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool(_keyRating, state.showRating);
-      await prefs.setBool(_keyPrice, state.showPrice);
-      await prefs.setBool(_keyDuration, state.showDuration);
-      await prefs.setBool(_keySales, state.showSales);
-      await prefs.setBool(_keyExternalLinks, state.showExternalLinks);
-      await prefs.setBool(_keyReleaseDate, state.showReleaseDate);
-      await prefs.setBool(_keyTranslateButton, state.showTranslateButton);
-      await prefs.setBool(_keySubtitleTag, state.showSubtitleTag);
-      await prefs.setBool(keyAgeRating, state.showAgeRating);
-      await prefs.setBool(_keyRecommendations, state.showRecommendations);
-    } catch (e) {
-      // 保存失败时静默处理
-    }
+    await PreferencePersistence.writeAll('work_detail_display', [
+      (prefs) => prefs.setBool(_keyRating, state.showRating),
+      (prefs) => prefs.setBool(_keyPrice, state.showPrice),
+      (prefs) => prefs.setBool(_keyDuration, state.showDuration),
+      (prefs) => prefs.setBool(_keySales, state.showSales),
+      (prefs) => prefs.setBool(_keyExternalLinks, state.showExternalLinks),
+      (prefs) => prefs.setBool(_keyReleaseDate, state.showReleaseDate),
+      (prefs) => prefs.setBool(_keyTranslateButton, state.showTranslateButton),
+      (prefs) => prefs.setBool(_keySubtitleTag, state.showSubtitleTag),
+      (prefs) => prefs.setBool(keyAgeRating, state.showAgeRating),
+      (prefs) => prefs.setBool(_keyRecommendations, state.showRecommendations),
+    ]);
   }
 }
 
 final workDetailDisplayProvider =
     StateNotifierProvider<WorkDetailDisplayNotifier, WorkDetailDisplaySettings>(
-  (ref) => WorkDetailDisplayNotifier(),
-);
+      (ref) => WorkDetailDisplayNotifier(),
+    );

@@ -63,43 +63,38 @@ void main() {
     expect(display.originalBytes, 6 * 1024 * 1024);
     expect(display.currentBytes, 3 * 1024 * 1024);
     expect(display.label(FileSizeResolver.formatBytes), '6.00 MB → 3.00 MB');
-    expect(
-      display.compactLabel(FileSizeResolver.formatBytes),
-      '6.00MB→3.00MB',
-    );
+    expect(display.compactLabel(FileSizeResolver.formatBytes), '6.00MB→3.00MB');
   });
 
-  test('authoritative metadata is shown even when conversion grew the file',
-      () {
-    final display = TranscodeSizeDisplay.forFile(
-      metadataBytes: 1024 * 1024,
-      resolvedBytes: 1024 * 1024,
-      marker: _entry(
-        size: 3 * 1024 * 1024,
-        originalSize: 1024 * 1024,
-      ),
-    );
+  test(
+    'authoritative metadata is shown even when conversion grew the file',
+    () {
+      final display = TranscodeSizeDisplay.forFile(
+        metadataBytes: 1024 * 1024,
+        resolvedBytes: 1024 * 1024,
+        marker: _entry(size: 3 * 1024 * 1024, originalSize: 1024 * 1024),
+      );
 
-    expect(display.originalBytes, 1024 * 1024);
-    expect(display.currentBytes, 3 * 1024 * 1024);
-    expect(display.label(FileSizeResolver.formatBytes), '1.00 MB → 3.00 MB');
-  });
+      expect(display.originalBytes, 1024 * 1024);
+      expect(display.currentBytes, 3 * 1024 * 1024);
+      expect(display.label(FileSizeResolver.formatBytes), '1.00 MB → 3.00 MB');
+    },
+  );
 
-  test('without metadata a smaller marker original is not presented as truth',
-      () {
-    final display = TranscodeSizeDisplay.forFile(
-      metadataBytes: null,
-      resolvedBytes: 3 * 1024 * 1024,
-      marker: _entry(
-        size: 3 * 1024 * 1024,
-        originalSize: 1024 * 1024,
-      ),
-    );
+  test(
+    'without metadata a smaller marker original is not presented as truth',
+    () {
+      final display = TranscodeSizeDisplay.forFile(
+        metadataBytes: null,
+        resolvedBytes: 3 * 1024 * 1024,
+        marker: _entry(size: 3 * 1024 * 1024, originalSize: 1024 * 1024),
+      );
 
-    expect(display.originalBytes, 3 * 1024 * 1024);
-    expect(display.currentBytes, 3 * 1024 * 1024);
-    expect(display.label(FileSizeResolver.formatBytes), '3.00 MB');
-  });
+      expect(display.originalBytes, 3 * 1024 * 1024);
+      expect(display.currentBytes, 3 * 1024 * 1024);
+      expect(display.label(FileSizeResolver.formatBytes), '3.00 MB');
+    },
+  );
 
   test(
     'downloaded card totals account for manual and automatic transcodes',
@@ -152,10 +147,7 @@ void main() {
     final display = TranscodeSizeDisplay.forTasks(
       tasks: [_task('disc/a.wav', 1024 * 1024)],
       markers: {
-        'disc/a.wav': _entry(
-          size: 3 * 1024 * 1024,
-          originalSize: 1024 * 1024,
-        ),
+        'disc/a.wav': _entry(size: 3 * 1024 * 1024, originalSize: 1024 * 1024),
       },
       workMetadata: {
         'children': [

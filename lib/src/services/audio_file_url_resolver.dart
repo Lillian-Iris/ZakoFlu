@@ -4,19 +4,13 @@ import 'download_file_path_service.dart';
 import '../utils/file_tree_utils.dart';
 import '../utils/local_file_url.dart';
 
-typedef AudioDownloadedPathResolver = Future<String?> Function(
-  int workId,
-  String hash,
-);
+typedef AudioDownloadedPathResolver =
+    Future<String?> Function(int workId, String hash);
 typedef AudioDownloadRootProvider = Future<String> Function();
 typedef CachedAudioPathResolver = Future<String?> Function(String hash);
 typedef AudioFileExists = Future<bool> Function(String path);
 
-enum OfflineAudioPlaybackTargetStatus {
-  ready,
-  missingId,
-  missingFile,
-}
+enum OfflineAudioPlaybackTargetStatus { ready, missingId, missingFile }
 
 class OfflineAudioPlaybackTarget {
   const OfflineAudioPlaybackTarget({
@@ -119,10 +113,7 @@ class AudioFileUrlResolver {
     final mediaStreamUrl = FileTreeUtils.property(file, 'mediaStreamUrl');
     if (mediaStreamUrl != null && mediaStreamUrl.toString().isNotEmpty) {
       return _withToken(
-        _absoluteMediaUrl(
-          mediaStreamUrl.toString(),
-          host,
-        ),
+        _absoluteMediaUrl(mediaStreamUrl.toString(), host),
         token,
       );
     }
@@ -131,8 +122,8 @@ class AudioFileUrlResolver {
 
     final normalizedHost =
         host.startsWith('http://') || host.startsWith('https://')
-            ? host
-            : 'https://$host';
+        ? host
+        : 'https://$host';
     return '$normalizedHost/api/media/stream/$fileHash?token=$token';
   }
 
@@ -174,13 +165,16 @@ class AudioFileUrlResolver {
       defaultValue: unknownTitle,
     );
 
-    final workDir = workDirPath ??
+    final workDir =
+        workDirPath ??
         DownloadFilePathService.localPathForRelativePath(
           rootPath: await downloadRootPath(),
           relativePath: workId.toString(),
         );
-    final explicitLocalPath =
-        FileTreeUtils.property(file, 'localPath')?.toString().trim();
+    final explicitLocalPath = FileTreeUtils.property(
+      file,
+      'localPath',
+    )?.toString().trim();
     final localPath = explicitLocalPath != null && explicitLocalPath.isNotEmpty
         ? explicitLocalPath
         : DownloadFilePathService.localPathForRelativePath(
@@ -202,8 +196,9 @@ class AudioFileUrlResolver {
       rootPath: workDir,
       relativePath: coverRelativePath ?? 'cover.jpg',
     );
-    final artworkUrl =
-        await fileExists(coverPath) ? LocalFileUrl.fromPath(coverPath) : null;
+    final artworkUrl = await fileExists(coverPath)
+        ? LocalFileUrl.fromPath(coverPath)
+        : null;
 
     return OfflineAudioPlaybackTargetResult.ready(
       OfflineAudioPlaybackTarget(

@@ -82,11 +82,7 @@ class AccountDatabase {
   Future<Account?> getAccount(int id) async {
     final db = await database;
 
-    final maps = await db.query(
-      'accounts',
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    final maps = await db.query('accounts', where: 'id = ?', whereArgs: [id]);
 
     if (maps.isNotEmpty) {
       return Account.fromMap(maps.first);
@@ -143,11 +139,7 @@ class AccountDatabase {
 
   Future<int> deleteAccount(int id) async {
     final db = await database;
-    return await db.delete(
-      'accounts',
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    return await db.delete('accounts', where: 'id = ?', whereArgs: [id]);
   }
 
   Future<int> setActiveAccount(int id) async {
@@ -161,10 +153,7 @@ class AccountDatabase {
       // Activate the selected account and update lastUsedAt
       result = await txn.update(
         'accounts',
-        {
-          'isActive': 1,
-          'lastUsedAt': DateTime.now().toIso8601String(),
-        },
+        {'isActive': 1, 'lastUsedAt': DateTime.now().toIso8601String()},
         where: 'id = ?',
         whereArgs: [id],
       );

@@ -42,6 +42,7 @@ class _CachedImageWidgetState extends State<CachedImageWidget> {
       final localFile = File(localPath);
 
       if (await localFile.exists()) {
+        if (!mounted) return;
         setState(() {
           _cachedFilePath = localPath;
           _isLoading = false;
@@ -49,6 +50,7 @@ class _CachedImageWidgetState extends State<CachedImageWidget> {
         return;
       } else {
         debugPrint('[Cache] 本地图片文件不存在: $localPath');
+        if (!mounted) return;
         setState(() => _isLoading = false);
         return;
       }
@@ -129,7 +131,7 @@ class _CachedImageWidgetState extends State<CachedImageWidget> {
           child: CircularProgressIndicator(
             value: loadingProgress.expectedTotalBytes != null
                 ? loadingProgress.cumulativeBytesLoaded /
-                    loadingProgress.expectedTotalBytes!
+                      loadingProgress.expectedTotalBytes!
                 : null,
           ),
         );

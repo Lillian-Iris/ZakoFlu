@@ -9,19 +9,15 @@ Future<bool> showFileDeleteConfirmationDialog(
 }) async {
   final confirmed = await showDialog<bool>(
     context: context,
-    builder: (context) => FileDeleteConfirmationDialog(
-      relativePath: relativePath,
-    ),
+    builder: (context) =>
+        FileDeleteConfirmationDialog(relativePath: relativePath),
   );
 
   return confirmed == true;
 }
 
 class FileDeleteConfirmationDialog extends StatelessWidget {
-  const FileDeleteConfirmationDialog({
-    super.key,
-    required this.relativePath,
-  });
+  const FileDeleteConfirmationDialog({super.key, required this.relativePath});
 
   final String relativePath;
 
@@ -39,10 +35,7 @@ class FileDeleteConfirmationDialog extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             relativePath,
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
-            ),
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
           ),
         ],
       ),

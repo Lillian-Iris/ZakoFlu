@@ -2,11 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../screens/search_result_screen.dart';
 
-enum MetadataChipTone {
-  primary,
-  secondary,
-  tertiary,
-}
+enum MetadataChipTone { primary, secondary, tertiary }
 
 class MetadataSearchChip extends StatelessWidget {
   final String label;
@@ -98,10 +94,12 @@ class MetadataSearchChip extends StatelessWidget {
       fontSize: compact ? compactFontSize : null,
       color: _labelColor(colors.onContainer),
     );
-    final effectivePadding =
-        compact ? const EdgeInsets.symmetric(horizontal: 4, vertical: 0) : null;
-    final tapTargetSize =
-        shrinkWrapTapTarget ? MaterialTapTargetSize.shrinkWrap : null;
+    final effectivePadding = compact
+        ? const EdgeInsets.symmetric(horizontal: 4, vertical: 0)
+        : null;
+    final tapTargetSize = shrinkWrapTapTarget
+        ? MaterialTapTargetSize.shrinkWrap
+        : null;
 
     if (onDeleted != null) {
       return InputChip(
@@ -131,24 +129,21 @@ class MetadataSearchChip extends StatelessWidget {
     );
   }
 
-  _MetadataChipColors _colorsFor(
-    BuildContext context,
-    MetadataChipTone tone,
-  ) {
+  _MetadataChipColors _colorsFor(BuildContext context, MetadataChipTone tone) {
     final colorScheme = Theme.of(context).colorScheme;
     return switch (tone) {
       MetadataChipTone.primary => _MetadataChipColors(
-          colorScheme.primaryContainer,
-          colorScheme.onPrimaryContainer,
-        ),
+        colorScheme.primaryContainer,
+        colorScheme.onPrimaryContainer,
+      ),
       MetadataChipTone.secondary => _MetadataChipColors(
-          colorScheme.secondaryContainer,
-          colorScheme.onSecondaryContainer,
-        ),
+        colorScheme.secondaryContainer,
+        colorScheme.onSecondaryContainer,
+      ),
       MetadataChipTone.tertiary => _MetadataChipColors(
-          colorScheme.tertiaryContainer,
-          colorScheme.onTertiaryContainer,
-        ),
+        colorScheme.tertiaryContainer,
+        colorScheme.onTertiaryContainer,
+      ),
     };
   }
 

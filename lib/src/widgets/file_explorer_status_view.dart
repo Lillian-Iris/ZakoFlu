@@ -53,10 +53,7 @@ class FileExplorerStatusView extends StatelessWidget {
     if (empty) {
       return AsyncStateView(
         icon: const Icon(Icons.folder_open, size: 64, color: Colors.grey),
-        message: Text(
-          emptyMessage,
-          style: const TextStyle(color: Colors.grey),
-        ),
+        message: Text(emptyMessage, style: const TextStyle(color: Colors.grey)),
         iconToTitleSpacing: UiSpacing.large,
       );
     }

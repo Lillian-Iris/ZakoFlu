@@ -4,9 +4,7 @@ import 'package:kikoeru_flutter/src/widgets/translation_toggle_button.dart';
 
 Widget _host(Widget child) {
   return MaterialApp(
-    home: Scaffold(
-      body: Center(child: child),
-    ),
+    home: Scaffold(body: Center(child: child)),
   );
 }
 
@@ -72,8 +70,9 @@ void main() {
     expect(tapCount, 0);
   });
 
-  testWidgets('InlineTranslationButton renders compact icon and handles taps',
-      (tester) async {
+  testWidgets('InlineTranslationButton renders compact icon and handles taps', (
+    tester,
+  ) async {
     var tapCount = 0;
 
     await tester.pumpWidget(
@@ -93,8 +92,9 @@ void main() {
     expect(tapCount, 1);
   });
 
-  testWidgets('InlineTranslationButton loading state disables taps',
-      (tester) async {
+  testWidgets('InlineTranslationButton loading state disables taps', (
+    tester,
+  ) async {
     var tapCount = 0;
 
     await tester.pumpWidget(
@@ -114,8 +114,9 @@ void main() {
     expect(tapCount, 0);
   });
 
-  testWidgets('TranslationToolbarButton keeps toolbar tap behavior',
-      (tester) async {
+  testWidgets('TranslationToolbarButton keeps toolbar tap behavior', (
+    tester,
+  ) async {
     var tapCount = 0;
 
     await tester.pumpWidget(
@@ -137,8 +138,9 @@ void main() {
     expect(tapCount, 1);
   });
 
-  testWidgets('TranslationToolbarButton loading state disables taps',
-      (tester) async {
+  testWidgets('TranslationToolbarButton loading state disables taps', (
+    tester,
+  ) async {
     var tapCount = 0;
 
     await tester.pumpWidget(

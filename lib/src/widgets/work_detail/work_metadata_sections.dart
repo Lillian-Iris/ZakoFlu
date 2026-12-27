@@ -15,11 +15,7 @@ const _chipFontSize = 12.0;
 const _chipFontWeight = FontWeight.w500;
 
 class WorkCreatorChipsSection extends StatelessWidget {
-  const WorkCreatorChipsSection({
-    super.key,
-    required this.work,
-    this.onCopy,
-  });
+  const WorkCreatorChipsSection({super.key, required this.work, this.onCopy});
 
   final Work work;
   final MetadataCopyCallback? onCopy;
@@ -144,10 +140,7 @@ class WorkTagChipsSection extends StatelessWidget {
                 ),
               ),
             ),
-            if (onAddTag != null)
-              _AddTagChip(
-                onTap: onAddTag!,
-              ),
+            if (onAddTag != null) _AddTagChip(onTap: onAddTag!),
           ],
         ),
         const SizedBox(height: 16),
@@ -157,11 +150,7 @@ class WorkTagChipsSection extends StatelessWidget {
 }
 
 class _AddTagChip extends StatelessWidget {
-  const _AddTagChip({
-    required this.onTap,
-    this.label,
-    this.showLabel = false,
-  });
+  const _AddTagChip({required this.onTap, this.label, this.showLabel = false});
 
   final VoidCallback onTap;
   final String? label;
@@ -173,11 +162,7 @@ class _AddTagChip extends StatelessWidget {
     final child = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(
-          Icons.add,
-          size: 16,
-          color: colorScheme.primary,
-        ),
+        Icon(Icons.add, size: 16, color: colorScheme.primary),
         if (showLabel && label != null) ...[
           const SizedBox(width: 4),
           Text(

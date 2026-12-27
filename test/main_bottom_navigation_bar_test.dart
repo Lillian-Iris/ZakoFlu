@@ -225,9 +225,7 @@ void main() {
     debugDefaultTargetPlatformOverride = null;
   });
 
-  testWidgets('dock bottom inset keeps the full system inset', (
-    tester,
-  ) async {
+  testWidgets('dock bottom inset keeps the full system inset', (tester) async {
     double? observedInset;
 
     Future<void> pumpInset({

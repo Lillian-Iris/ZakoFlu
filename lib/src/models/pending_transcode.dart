@@ -17,8 +17,7 @@ class PendingTranscodeEntry {
   final PendingTranscodeEntryStatus status;
   final String? error;
 
-  bool get isCompleted =>
-      status == PendingTranscodeEntryStatus.completed;
+  bool get isCompleted => status == PendingTranscodeEntryStatus.completed;
 
   PendingTranscodeEntry copyWith({
     String? relativePath,
@@ -36,11 +35,11 @@ class PendingTranscodeEntry {
   }
 
   Map<String, dynamic> toJson() => {
-        'relativePath': relativePath,
-        if (originalSize != null) 'originalSize': originalSize,
-        'status': status.name,
-        if (error != null) 'error': error,
-      };
+    'relativePath': relativePath,
+    if (originalSize != null) 'originalSize': originalSize,
+    'status': status.name,
+    if (error != null) 'error': error,
+  };
 
   static PendingTranscodeEntry? fromJson(dynamic json) {
     if (json is! Map) return null;
@@ -53,8 +52,9 @@ class PendingTranscodeEntry {
     );
     return PendingTranscodeEntry(
       relativePath: relativePath,
-      originalSize:
-          json['originalSize'] is int ? json['originalSize'] as int : null,
+      originalSize: json['originalSize'] is int
+          ? json['originalSize'] as int
+          : null,
       status: status,
       error: json['error'] is String ? json['error'] as String : null,
     );
@@ -113,15 +113,15 @@ class PendingTranscodeBatch {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'source': source.name,
-        'format': format.value,
-        'workDir': workDir,
-        if (downloadTaskId != null) 'downloadTaskId': downloadTaskId,
-        'entries': entries.map((entry) => entry.toJson()).toList(),
-        'createdAt': createdAt.toIso8601String(),
-        'updatedAt': updatedAt.toIso8601String(),
-      };
+    'id': id,
+    'source': source.name,
+    'format': format.value,
+    'workDir': workDir,
+    if (downloadTaskId != null) 'downloadTaskId': downloadTaskId,
+    'entries': entries.map((entry) => entry.toJson()).toList(),
+    'createdAt': createdAt.toIso8601String(),
+    'updatedAt': updatedAt.toIso8601String(),
+  };
 
   static PendingTranscodeBatch? fromJson(dynamic json) {
     if (json is! Map) return null;
@@ -156,7 +156,8 @@ class PendingTranscodeBatch {
           : null,
       entries: entries,
       createdAt: createdAt ?? DateTime.fromMillisecondsSinceEpoch(0),
-      updatedAt: updatedAt ?? createdAt ?? DateTime.fromMillisecondsSinceEpoch(0),
+      updatedAt:
+          updatedAt ?? createdAt ?? DateTime.fromMillisecondsSinceEpoch(0),
     );
   }
 }

@@ -1,8 +1,8 @@
 import 'dart:ui' as ui;
 import 'dart:io';
 import 'dart:typed_data';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
 import 'package:crypto/crypto.dart';
@@ -40,14 +40,27 @@ class ImageBlurUtil {
         imageData = await localFile.readAsBytes();
       } else {
         // 网络URL
-        final response = await http
-            .get(Uri.parse(imageUrl))
-            .timeout(const Duration(seconds: 30));
+        final dio = Dio(
+          BaseOptions(
+            connectTimeout: const Duration(seconds: 30),
+            sendTimeout: const Duration(seconds: 30),
+            receiveTimeout: const Duration(seconds: 30),
+          ),
+        );
+        final Response<List<int>> response;
+        try {
+          response = await dio.get<List<int>>(
+            imageUrl,
+            options: Options(responseType: ResponseType.bytes),
+          );
+        } finally {
+          dio.close();
+        }
         if (response.statusCode != 200) {
           debugPrint('下载图片失败: ${response.statusCode}');
           return null;
         }
-        imageData = response.bodyBytes;
+        imageData = Uint8List.fromList(response.data ?? const []);
       }
 
       // 解码图片
@@ -71,10 +84,7 @@ class ImageBlurUtil {
 
         // 转换为图片
         picture = recorder.endRecording();
-        blurredImage = await picture.toImage(
-          image.width,
-          image.height,
-        );
+        blurredImage = await picture.toImage(image.width, image.height);
 
         // 转换为PNG字节数据
         final ByteData? byteData = await blurredImage.toByteData(

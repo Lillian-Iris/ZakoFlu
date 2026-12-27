@@ -186,9 +186,11 @@ void main() {
           .map((entity) => p.basename(entity.path))
           .toList();
       expect(
-        leftovers.where((name) =>
-            name.startsWith('.zakoflu_tmp_') ||
-            name.startsWith('.zakoflu_orig_')),
+        leftovers.where(
+          (name) =>
+              name.startsWith('.zakoflu_tmp_') ||
+              name.startsWith('.zakoflu_orig_'),
+        ),
         isEmpty,
       );
     });
@@ -198,8 +200,9 @@ void main() {
       if (!Platform.isLinux) return;
       if (!await service.isAvailable()) return;
 
-      final workDir =
-          await Directory.systemTemp.createTemp('zakoflu_cancel_encode_');
+      final workDir = await Directory.systemTemp.createTemp(
+        'zakoflu_cancel_encode_',
+      );
       addTearDown(() async {
         if (await workDir.exists()) await workDir.delete(recursive: true);
       });
@@ -243,46 +246,53 @@ void main() {
       expect(await track.length(), originalLength);
       final header = await track.openRead(0, 4).first;
       expect(String.fromCharCodes(header), 'RIFF');
-      final marker =
-          await TranscodeMarkerService.instance.entryFor(workDir, 'long.wav');
+      final marker = await TranscodeMarkerService.instance.entryFor(
+        workDir,
+        'long.wav',
+      );
       expect(marker, isNull);
       final leftovers = await workDir
           .list()
           .map((entity) => p.basename(entity.path))
           .toList();
       expect(
-        leftovers.where((name) =>
-            name.startsWith('.zakoflu_tmp_') ||
-            name.startsWith('.zakoflu_orig_')),
+        leftovers.where(
+          (name) =>
+              name.startsWith('.zakoflu_tmp_') ||
+              name.startsWith('.zakoflu_orig_'),
+        ),
         isEmpty,
       );
     });
   });
 
-  test('listWavRelativePaths finds nested WAV files and skips dot files',
-      () async {
-    final workDir = await Directory.systemTemp.createTemp('zakoflu_scan_');
-    addTearDown(() async {
-      if (await workDir.exists()) await workDir.delete(recursive: true);
-    });
+  test(
+    'listWavRelativePaths finds nested WAV files and skips dot files',
+    () async {
+      final workDir = await Directory.systemTemp.createTemp('zakoflu_scan_');
+      addTearDown(() async {
+        if (await workDir.exists()) await workDir.delete(recursive: true);
+      });
 
-    Future<void> write(String relative, List<int> bytes) async {
-      final file = File(p.joinAll([workDir.path, ...relative.split('/')]));
-      await file.parent.create(recursive: true);
-      await file.writeAsBytes(bytes);
-    }
+      Future<void> write(String relative, List<int> bytes) async {
+        final file = File(p.joinAll([workDir.path, ...relative.split('/')]));
+        await file.parent.create(recursive: true);
+        await file.writeAsBytes(bytes);
+      }
 
-    await write('01.WAV', [1]);
-    await write('disc1/02.wav', [1, 2]);
-    await write('disc1/03.flac', [1]);
-    await write('.hidden.wav', [1]);
-    await write('.zakoflu_tmp_1.wav', [1]);
-    await write('disc1/notes.txt', [1]);
+      await write('01.WAV', [1]);
+      await write('disc1/02.wav', [1, 2]);
+      await write('disc1/03.flac', [1]);
+      await write('.hidden.wav', [1]);
+      await write('.zakoflu_tmp_1.wav', [1]);
+      await write('disc1/notes.txt', [1]);
 
-    final files =
-        await AudioTranscodeService.instance.listWavRelativePaths(workDir);
-    expect(files, ['01.WAV', 'disc1/02.wav']);
-  });
+      final files = await AudioTranscodeService.instance.listWavRelativePaths(
+        workDir,
+      );
+      expect(files, ['01.WAV', 'disc1/02.wav']);
+    },
+  );
 
   test('transcodeFileInPlace rejects unsupported / invalid inputs', () async {
     final workDir = await Directory.systemTemp.createTemp('zakoflu_guard_');
@@ -321,142 +331,150 @@ void main() {
     expect(await track.exists(), isTrue);
   });
 
-  test('transcodeFileInPlace keeps file name and writes validated marker',
-      () async {
-    final service = AudioTranscodeService.instance;
-    if (!service.isPlatformSupported) return;
-    if (!await service.isAvailable()) return;
+  test(
+    'transcodeFileInPlace keeps file name and writes validated marker',
+    () async {
+      final service = AudioTranscodeService.instance;
+      if (!service.isPlatformSupported) return;
+      if (!await service.isAvailable()) return;
 
-    final workDir = await Directory.systemTemp.createTemp('zakoflu_e2e_');
-    addTearDown(() async {
-      if (await workDir.exists()) await workDir.delete(recursive: true);
-    });
-    final track = File(p.join(workDir.path, '01.wav'));
-    final generated = await Process.run('ffmpeg', [
-      '-hide_banner',
-      '-loglevel',
-      'error',
-      '-f',
-      'lavfi',
-      '-i',
-      'sine=frequency=440:duration=1',
-      '-ar',
-      '44100',
-      '-ac',
-      '2',
-      track.path,
-    ]);
-    expect(generated.exitCode, 0, reason: generated.stderr.toString());
-    final originalSize = await track.length();
-    final progressValues = <double>[];
+      final workDir = await Directory.systemTemp.createTemp('zakoflu_e2e_');
+      addTearDown(() async {
+        if (await workDir.exists()) await workDir.delete(recursive: true);
+      });
+      final track = File(p.join(workDir.path, '01.wav'));
+      final generated = await Process.run('ffmpeg', [
+        '-hide_banner',
+        '-loglevel',
+        'error',
+        '-f',
+        'lavfi',
+        '-i',
+        'sine=frequency=440:duration=1',
+        '-ar',
+        '44100',
+        '-ac',
+        '2',
+        track.path,
+      ]);
+      expect(generated.exitCode, 0, reason: generated.stderr.toString());
+      final originalSize = await track.length();
+      final progressValues = <double>[];
 
-    final result = await service.transcodeFileInPlace(
-      workDir: workDir,
-      relativePath: '01.wav',
-      filePath: track.path,
-      format: TranscodeFormat.flac,
-      onProgress: progressValues.add,
-    );
-    expect(result.success, isTrue, reason: result.detail);
-    expect(progressValues, isNotEmpty);
-    expect(progressValues.last, 1.0);
-    for (var i = 1; i < progressValues.length; i++) {
-      expect(progressValues[i], greaterThanOrEqualTo(progressValues[i - 1]));
-    }
-    expect(p.basename(track.path), '01.wav');
-    expect(await track.exists(), isTrue);
-    final convertedSize = await track.length();
-    expect(convertedSize, lessThan(originalSize));
+      final result = await service.transcodeFileInPlace(
+        workDir: workDir,
+        relativePath: '01.wav',
+        filePath: track.path,
+        format: TranscodeFormat.flac,
+        onProgress: progressValues.add,
+      );
+      expect(result.success, isTrue, reason: result.detail);
+      expect(progressValues, isNotEmpty);
+      expect(progressValues.last, 1.0);
+      for (var i = 1; i < progressValues.length; i++) {
+        expect(progressValues[i], greaterThanOrEqualTo(progressValues[i - 1]));
+      }
+      expect(p.basename(track.path), '01.wav');
+      expect(await track.exists(), isTrue);
+      final convertedSize = await track.length();
+      expect(convertedSize, lessThan(originalSize));
 
-    final entry = await TranscodeMarkerService.instance.entryFor(
-      workDir,
-      '01.wav',
-    );
-    expect(entry, isNotNull);
-    expect(entry!.format, TranscodeFormat.flac);
-    expect(entry.size, convertedSize);
-    expect(entry.originalSize, originalSize);
+      final entry = await TranscodeMarkerService.instance.entryFor(
+        workDir,
+        '01.wav',
+      );
+      expect(entry, isNotNull);
+      expect(entry!.format, TranscodeFormat.flac);
+      expect(entry.size, convertedSize);
+      expect(entry.originalSize, originalSize);
 
-    final leftovers = await workDir
-        .list()
-        .map((entity) => p.basename(entity.path))
-        .toList();
-    expect(
-      leftovers.where((name) =>
-          name.startsWith('.zakoflu_tmp_') ||
-          name.startsWith('.zakoflu_orig_')),
-      isEmpty,
-    );
+      final leftovers = await workDir
+          .list()
+          .map((entity) => p.basename(entity.path))
+          .toList();
+      expect(
+        leftovers.where(
+          (name) =>
+              name.startsWith('.zakoflu_tmp_') ||
+              name.startsWith('.zakoflu_orig_'),
+        ),
+        isEmpty,
+      );
 
-    // Transcoding the same file to the same format again must be skipped via
-    // the marker instead of re-encoding the already-converted file.
-    final skipped = await service.transcodeFileInPlace(
-      workDir: workDir,
-      relativePath: '01.wav',
-      filePath: track.path,
-      format: TranscodeFormat.flac,
-    );
-    expect(skipped.success, isTrue, reason: skipped.detail);
-    expect(skipped.convertedSize, convertedSize);
-    expect(await track.length(), convertedSize);
-  });
+      // Transcoding the same file to the same format again must be skipped via
+      // the marker instead of re-encoding the already-converted file.
+      final skipped = await service.transcodeFileInPlace(
+        workDir: workDir,
+        relativePath: '01.wav',
+        filePath: track.path,
+        format: TranscodeFormat.flac,
+      );
+      expect(skipped.success, isTrue, reason: skipped.detail);
+      expect(skipped.convertedSize, convertedSize);
+      expect(await track.length(), convertedSize);
+    },
+  );
 
-  test('transcodeFileInPlace produces Ogg Opus content and records marker',
-      () async {
-    final service = AudioTranscodeService.instance;
-    if (!service.isPlatformSupported) return;
-    if (!await service.isAvailable()) return;
+  test(
+    'transcodeFileInPlace produces Ogg Opus content and records marker',
+    () async {
+      final service = AudioTranscodeService.instance;
+      if (!service.isPlatformSupported) return;
+      if (!await service.isAvailable()) return;
 
-    final workDir = await Directory.systemTemp.createTemp('zakoflu_opus_e2e_');
-    addTearDown(() async {
-      if (await workDir.exists()) await workDir.delete(recursive: true);
-    });
-    final track = File(p.join(workDir.path, '02.wav'));
-    final generated = await Process.run('ffmpeg', [
-      '-hide_banner',
-      '-loglevel',
-      'error',
-      '-f',
-      'lavfi',
-      '-i',
-      'sine=frequency=440:duration=1',
-      '-ar',
-      '48000',
-      '-ac',
-      '2',
-      track.path,
-    ]);
-    expect(generated.exitCode, 0, reason: generated.stderr.toString());
-    final originalSize = await track.length();
+      final workDir = await Directory.systemTemp.createTemp(
+        'zakoflu_opus_e2e_',
+      );
+      addTearDown(() async {
+        if (await workDir.exists()) await workDir.delete(recursive: true);
+      });
+      final track = File(p.join(workDir.path, '02.wav'));
+      final generated = await Process.run('ffmpeg', [
+        '-hide_banner',
+        '-loglevel',
+        'error',
+        '-f',
+        'lavfi',
+        '-i',
+        'sine=frequency=440:duration=1',
+        '-ar',
+        '48000',
+        '-ac',
+        '2',
+        track.path,
+      ]);
+      expect(generated.exitCode, 0, reason: generated.stderr.toString());
+      final originalSize = await track.length();
 
-    final result = await service.transcodeFileInPlace(
-      workDir: workDir,
-      relativePath: '02.wav',
-      filePath: track.path,
-      format: TranscodeFormat.opus,
-    );
-    expect(result.success, isTrue, reason: result.detail);
-    expect(p.basename(track.path), '02.wav');
-    expect(await track.exists(), isTrue);
+      final result = await service.transcodeFileInPlace(
+        workDir: workDir,
+        relativePath: '02.wav',
+        filePath: track.path,
+        format: TranscodeFormat.opus,
+      );
+      expect(result.success, isTrue, reason: result.detail);
+      expect(p.basename(track.path), '02.wav');
+      expect(await track.exists(), isTrue);
 
-    final bytes = await track.readAsBytes();
-    expect(String.fromCharCodes(bytes.take(4)), 'OggS');
-    expect(
-      String.fromCharCodes(bytes.take(128).toList()).contains('OpusHead'),
-      isTrue,
-    );
-    final convertedSize = bytes.length;
-    expect(convertedSize, lessThan(originalSize));
+      final bytes = await track.readAsBytes();
+      expect(String.fromCharCodes(bytes.take(4)), 'OggS');
+      expect(
+        String.fromCharCodes(bytes.take(128).toList()).contains('OpusHead'),
+        isTrue,
+      );
+      final convertedSize = bytes.length;
+      expect(convertedSize, lessThan(originalSize));
 
-    final entry = await TranscodeMarkerService.instance.entryFor(
-      workDir,
-      '02.wav',
-    );
-    expect(entry, isNotNull);
-    expect(entry!.format, TranscodeFormat.opus);
-    expect(entry.size, convertedSize);
-    expect(entry.originalSize, originalSize);
-  });
+      final entry = await TranscodeMarkerService.instance.entryFor(
+        workDir,
+        '02.wav',
+      );
+      expect(entry, isNotNull);
+      expect(entry!.format, TranscodeFormat.opus);
+      expect(entry.size, convertedSize);
+      expect(entry.originalSize, originalSize);
+    },
+  );
 
   test('AAC data with a .wav suffix is detected and handled', () async {
     final service = AudioTranscodeService.instance;
@@ -501,8 +519,10 @@ void main() {
     );
     expect(skipped.success, isTrue, reason: skipped.detail);
     expect(await track.readAsBytes(), originalBytes);
-    final aacEntry = await TranscodeMarkerService.instance
-        .entryFor(workDir, 'aac_track.wav');
+    final aacEntry = await TranscodeMarkerService.instance.entryFor(
+      workDir,
+      'aac_track.wav',
+    );
     expect(aacEntry, isNotNull);
     expect(aacEntry!.format, TranscodeFormat.aac);
     expect(aacEntry.size, originalBytes.length);
@@ -517,8 +537,10 @@ void main() {
       originalSizeHint: originalWavSize,
     );
     expect(repaired.success, isTrue, reason: repaired.detail);
-    final repairedEntry = await TranscodeMarkerService.instance
-        .entryFor(workDir, 'aac_track.wav');
+    final repairedEntry = await TranscodeMarkerService.instance.entryFor(
+      workDir,
+      'aac_track.wav',
+    );
     expect(repairedEntry!.originalSize, originalWavSize);
 
     // Target FLAC: decode the AAC content via ffmpeg (not libFLAC WAV path).
@@ -531,8 +553,10 @@ void main() {
     expect(converted.success, isTrue, reason: converted.detail);
     final flacHeader = (await track.readAsBytes()).take(4).toList();
     expect(String.fromCharCodes(flacHeader), 'fLaC');
-    final flacEntry = await TranscodeMarkerService.instance
-        .entryFor(workDir, 'aac_track.wav');
+    final flacEntry = await TranscodeMarkerService.instance.entryFor(
+      workDir,
+      'aac_track.wav',
+    );
     expect(flacEntry, isNotNull);
     expect(flacEntry!.format, TranscodeFormat.flac);
     expect(flacEntry.originalSize, originalWavSize);
@@ -578,8 +602,10 @@ void main() {
     expect(result.success, isFalse);
     expect(result.error, TranscodeError.sourceVerificationFailed);
     expect(await source.readAsBytes(), truncatedBytes);
-    final marker = await TranscodeMarkerService.instance
-        .entryFor(workDir, 'broken.wav');
+    final marker = await TranscodeMarkerService.instance.entryFor(
+      workDir,
+      'broken.wav',
+    );
     expect(marker, isNull);
   });
 }

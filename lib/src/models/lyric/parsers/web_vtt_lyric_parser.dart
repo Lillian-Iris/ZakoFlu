@@ -45,11 +45,13 @@ class WebVttLyricParser {
         }
 
         if (textLines.isNotEmpty) {
-          lyrics.add(LyricLine(
-            startTime: startTime,
-            endTime: endTime,
-            text: textLines.join('\n'),
-          ));
+          lyrics.add(
+            LyricLine(
+              startTime: startTime,
+              endTime: endTime,
+              text: textLines.join('\n'),
+            ),
+          );
         }
       } else {
         i++;

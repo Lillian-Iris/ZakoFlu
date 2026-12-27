@@ -43,8 +43,9 @@ class HistoryRecord extends Equatable {
       'work_id': work.id,
       'work_json': jsonEncode(work.toJson()),
       'last_played_time': lastPlayedTime.millisecondsSinceEpoch,
-      'last_track_json':
-          lastTrack != null ? jsonEncode(lastTrack!.toJson()) : null,
+      'last_track_json': lastTrack != null
+          ? jsonEncode(lastTrack!.toJson())
+          : null,
       'last_position_ms': lastPositionMs,
       'playlist_index': playlistIndex,
       'playlist_total': playlistTotal,
@@ -54,8 +55,9 @@ class HistoryRecord extends Equatable {
   factory HistoryRecord.fromMap(Map<String, dynamic> map) {
     return HistoryRecord(
       work: Work.fromJson(jsonDecode(map['work_json'])),
-      lastPlayedTime:
-          DateTime.fromMillisecondsSinceEpoch(map['last_played_time']),
+      lastPlayedTime: DateTime.fromMillisecondsSinceEpoch(
+        map['last_played_time'],
+      ),
       lastTrack: map['last_track_json'] != null
           ? AudioTrack.fromJson(jsonDecode(map['last_track_json']))
           : null,
@@ -67,11 +69,11 @@ class HistoryRecord extends Equatable {
 
   @override
   List<Object?> get props => [
-        work,
-        lastPlayedTime,
-        lastTrack,
-        lastPositionMs,
-        playlistIndex,
-        playlistTotal,
-      ];
+    work,
+    lastPlayedTime,
+    lastTrack,
+    lastPositionMs,
+    playlistIndex,
+    playlistTotal,
+  ];
 }

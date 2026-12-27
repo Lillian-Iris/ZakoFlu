@@ -47,11 +47,7 @@ class AssLyricParser {
 
       if (text.isEmpty) continue;
 
-      lyrics.add(LyricLine(
-        startTime: startTime,
-        endTime: endTime,
-        text: text,
-      ));
+      lyrics.add(LyricLine(startTime: startTime, endTime: endTime, text: text));
     }
 
     return LyricParserSupport.finalizeLyrics(lyrics);

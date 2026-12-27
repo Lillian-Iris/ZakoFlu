@@ -12,22 +12,26 @@ class LyricParserSupport {
 
     for (int i = 0; i < lyrics.length - 1; i++) {
       // 当前字幕的结束时间直接设置为下一行的开始时间
-      finalLyrics.add(LyricLine(
-        startTime: lyrics[i].startTime,
-        endTime: lyrics[i + 1].startTime,
-        text: lyrics[i].text,
-      ));
+      finalLyrics.add(
+        LyricLine(
+          startTime: lyrics[i].startTime,
+          endTime: lyrics[i + 1].startTime,
+          text: lyrics[i].text,
+        ),
+      );
     }
 
     // 最后一行
     final lastIndex = lyrics.length - 1;
-    finalLyrics.add(LyricLine(
-      startTime: lyrics[lastIndex].startTime,
-      endTime: lyrics[lastIndex].endTime == lyrics[lastIndex].startTime
-          ? lyrics[lastIndex].startTime + const Duration(seconds: 5)
-          : lyrics[lastIndex].endTime,
-      text: lyrics[lastIndex].text,
-    ));
+    finalLyrics.add(
+      LyricLine(
+        startTime: lyrics[lastIndex].startTime,
+        endTime: lyrics[lastIndex].endTime == lyrics[lastIndex].startTime
+            ? lyrics[lastIndex].startTime + const Duration(seconds: 5)
+            : lyrics[lastIndex].endTime,
+        text: lyrics[lastIndex].text,
+      ),
+    );
 
     return _mergeEmptyLines(finalLyrics);
   }

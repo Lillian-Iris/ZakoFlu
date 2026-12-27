@@ -2,7 +2,17 @@ import 'package:archive/archive.dart';
 
 class SubtitleLibraryRules {
   static const extensions = {
-    '.vtt', '.srt', '.lrc', '.txt', '.ass', '.ssa', '.sub', '.idx', '.sbv', '.dfxp', '.ttml',
+    '.vtt',
+    '.srt',
+    '.lrc',
+    '.txt',
+    '.ass',
+    '.ssa',
+    '.sub',
+    '.idx',
+    '.sbv',
+    '.dfxp',
+    '.ttml',
   };
   static const int maxPathLength = 240;
 
@@ -31,8 +41,10 @@ class SubtitleLibraryRules {
       return 'RJ$folderName';
     }
 
-    final prefixedPattern =
-        RegExp(r'^([rbv])j(\d{6,8})$', caseSensitive: false);
+    final prefixedPattern = RegExp(
+      r'^([rbv])j(\d{6,8})$',
+      caseSensitive: false,
+    );
     final match = prefixedPattern.firstMatch(folderName);
     if (match != null) {
       final prefix = match.group(1)!.toUpperCase();

@@ -6,20 +6,11 @@ Map<String, dynamic> _folder(
   String path,
   List<Map<String, dynamic>> children,
 ) {
-  return {
-    'type': 'folder',
-    'title': title,
-    'path': path,
-    'children': children,
-  };
+  return {'type': 'folder', 'title': title, 'path': path, 'children': children};
 }
 
 Map<String, dynamic> _file(String title, String path) {
-  return {
-    'type': 'text',
-    'title': title,
-    'path': path,
-  };
+  return {'type': 'text', 'title': title, 'path': path};
 }
 
 void main() {
@@ -52,23 +43,17 @@ void main() {
         ]),
       ];
 
-      expect(
-        SubtitleLibraryTree.collectPaths(tree),
-        {
-          '/root/RJ123456',
-          '/root/RJ123456/track.lrc',
-          '/root/RJ123456/nested',
-          '/root/RJ123456/nested/extra.srt',
-        },
-      );
-      expect(
-        SubtitleLibraryTree.collectChildPaths(tree.first),
-        {
-          '/root/RJ123456/track.lrc',
-          '/root/RJ123456/nested',
-          '/root/RJ123456/nested/extra.srt',
-        },
-      );
+      expect(SubtitleLibraryTree.collectPaths(tree), {
+        '/root/RJ123456',
+        '/root/RJ123456/track.lrc',
+        '/root/RJ123456/nested',
+        '/root/RJ123456/nested/extra.srt',
+      });
+      expect(SubtitleLibraryTree.collectChildPaths(tree.first), {
+        '/root/RJ123456/track.lrc',
+        '/root/RJ123456/nested',
+        '/root/RJ123456/nested/extra.srt',
+      });
     });
 
     test('filters matching files while preserving matching folder context', () {
@@ -86,10 +71,9 @@ void main() {
 
       expect(result, hasLength(1));
       expect(result.first['title'], 'RJ123456');
-      expect(
-        (result.first['children'] as List).map((item) => item['title']),
-        ['voice.lrc'],
-      );
+      expect((result.first['children'] as List).map((item) => item['title']), [
+        'voice.lrc',
+      ]);
     });
 
     test('keeps matching folders with filtered children only', () {

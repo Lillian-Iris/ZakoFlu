@@ -159,8 +159,7 @@ Future<DownloadResult> runIsolatedDownload({
               filePath: message['filePath'] as String,
               bytes: (message['bytes'] as num).toInt(),
               url: message['url'] as String,
-              resumedFrom:
-                  (message['resumedFrom'] as num?)?.toInt() ?? 0,
+              resumedFrom: (message['resumedFrom'] as num?)?.toInt() ?? 0,
             ),
           );
         }
@@ -246,35 +245,37 @@ Future<void> _runDownloadInIsolate(Map<String, dynamic> request) async {
 
     final dio = Dio();
     try {
-      final result = await ResumableDownloader(
-        dio: dio,
-        maxSegmentsPerFile:
-            (request['maxSegmentsPerFile'] as num?)?.toInt() ??
+      final result =
+          await ResumableDownloader(
+            dio: dio,
+            maxSegmentsPerFile:
+                (request['maxSegmentsPerFile'] as num?)?.toInt() ??
                 ResumableDownloader.defaultMaxSegmentsPerFile,
-      ).download(
-        url: request['url'] as String,
-        filePath: request['filePath'] as String,
-        cancelToken: cancelToken,
-        headers: Map<String, dynamic>.from(request['headers'] as Map),
-        expectedTotalBytes: (request['expectedTotalBytes'] as num?)?.toInt(),
-        onProgress: (downloaded, total) {
-          mainSendPort.send({
-            'type': 'progress',
-            'downloaded': downloaded,
-            'total': total,
-          });
-        },
-        urlRefresher: () async {
-          final id = nextRefreshId++;
-          final pending = Completer<String?>();
-          pendingRefreshes[id] = pending;
-          mainSendPort.send({'type': 'refresh', 'requestId': id});
-          return pending.future;
-        },
-        onUrlChanged: (newUrl) {
-          mainSendPort.send({'type': 'urlChanged', 'url': newUrl});
-        },
-      );
+          ).download(
+            url: request['url'] as String,
+            filePath: request['filePath'] as String,
+            cancelToken: cancelToken,
+            headers: Map<String, dynamic>.from(request['headers'] as Map),
+            expectedTotalBytes: (request['expectedTotalBytes'] as num?)
+                ?.toInt(),
+            onProgress: (downloaded, total) {
+              mainSendPort.send({
+                'type': 'progress',
+                'downloaded': downloaded,
+                'total': total,
+              });
+            },
+            urlRefresher: () async {
+              final id = nextRefreshId++;
+              final pending = Completer<String?>();
+              pendingRefreshes[id] = pending;
+              mainSendPort.send({'type': 'refresh', 'requestId': id});
+              return pending.future;
+            },
+            onUrlChanged: (newUrl) {
+              mainSendPort.send({'type': 'urlChanged', 'url': newUrl});
+            },
+          );
       mainSendPort.send({
         'type': 'result',
         'filePath': result.filePath,

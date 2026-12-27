@@ -8,8 +8,6 @@ String transcodeFormatOptionLabel(S l10n, TranscodeFormat format) {
     TranscodeFormat.flac => '${format.displayName} level 5',
     TranscodeFormat.opus => '${format.displayName} 192kbps',
     TranscodeFormat.aac => '${format.displayName} 256kbps',
-    TranscodeFormat.alac ||
-    TranscodeFormat.none =>
-      format.displayName,
+    TranscodeFormat.alac || TranscodeFormat.none => format.displayName,
   };
 }

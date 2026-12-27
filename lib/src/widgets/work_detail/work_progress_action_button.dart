@@ -40,8 +40,9 @@ class WorkProgressActionButton extends StatelessWidget {
 
   Widget _buildButton(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final activeColor =
-        progress != null ? colorScheme.primary : colorScheme.onSurface;
+    final activeColor = progress != null
+        ? colorScheme.primary
+        : colorScheme.onSurface;
 
     return TextButton(
       onPressed: onPressed,

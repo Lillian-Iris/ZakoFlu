@@ -100,5 +100,5 @@ class ThemeSettingsNotifier extends StateNotifier<ThemeSettings> {
 // 主题设置提供者
 final themeSettingsProvider =
     StateNotifierProvider<ThemeSettingsNotifier, ThemeSettings>((ref) {
-  return ThemeSettingsNotifier();
-});
+      return ThemeSettingsNotifier();
+    });

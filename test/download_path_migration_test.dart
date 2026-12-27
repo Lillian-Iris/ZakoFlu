@@ -106,7 +106,9 @@ void main() {
     final data = await writeFile('external/track.wav', 'original');
     final old = await Directory(p.join(root.path, 'old')).create();
     await Link(p.join(old.path, 'RJ01234567')).create(data.parent.path);
-    final result = await DownloadPathService.setCustomPath(p.join(root.path, 'new'));
+    final result = await DownloadPathService.setCustomPath(
+      p.join(root.path, 'new'),
+    );
     expect(result.success, isFalse);
     expect(DownloadPathService.getCustomPath(), old.path);
     expect(await data.readAsString(), 'original');

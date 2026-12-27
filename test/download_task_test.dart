@@ -15,11 +15,7 @@ void main() {
 
   test('hash-less task identity includes its relative path', () {
     expect(
-      DownloadTask.createId(
-        workId: 7,
-        hash: null,
-        fileName: 'disc1/track.mp3',
-      ),
+      DownloadTask.createId(workId: 7, hash: null, fileName: 'disc1/track.mp3'),
       '7:path:disc1/track.mp3',
     );
   });

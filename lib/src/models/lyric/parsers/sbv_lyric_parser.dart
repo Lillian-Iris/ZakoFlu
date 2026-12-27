@@ -9,10 +9,12 @@ class SbvLyricParser {
   );
 
   static bool matches(String content) {
-    return content.contains(RegExp(
-      r'^\d+:\d{2}:\d{2}\.\d{3},\d+:\d{2}:\d{2}\.\d{3}',
-      multiLine: true,
-    ));
+    return content.contains(
+      RegExp(
+        r'^\d+:\d{2}:\d{2}\.\d{3},\d+:\d{2}:\d{2}\.\d{3}',
+        multiLine: true,
+      ),
+    );
   }
 
   /// 解析 SBV 格式 (YouTube)
@@ -50,11 +52,13 @@ class SbvLyricParser {
         }
 
         if (textLines.isNotEmpty) {
-          lyrics.add(LyricLine(
-            startTime: startTime,
-            endTime: endTime,
-            text: textLines.join('\n'),
-          ));
+          lyrics.add(
+            LyricLine(
+              startTime: startTime,
+              endTime: endTime,
+              text: textLines.join('\n'),
+            ),
+          );
         }
       } else {
         i++;

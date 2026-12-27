@@ -10,9 +10,7 @@ void main() {
       expect(LocalWorkMetadataService.parseWorkIdFromName('123456'), 123456);
       expect(LocalWorkMetadataService.parseWorkIdFromName('RJ395908'), 395908);
       expect(
-        LocalWorkMetadataService.parseWorkIdFromName(
-          '[みやぢ屋][RJ334212]ガチ恋不可避',
-        ),
+        LocalWorkMetadataService.parseWorkIdFromName('[みやぢ屋][RJ334212]ガチ恋不可避'),
         334212,
       );
       expect(LocalWorkMetadataService.parseWorkIdFromName('notes'), isNull);
@@ -22,9 +20,7 @@ void main() {
       final tempDir = await Directory.systemTemp.createTemp('kikoflu_local_');
       addTearDown(() => tempDir.delete(recursive: true));
 
-      final workDir = Directory(
-        '${tempDir.path}/[みやぢ屋][RJ334212]ガチ恋不可避',
-      );
+      final workDir = Directory('${tempDir.path}/[みやぢ屋][RJ334212]ガチ恋不可避');
       await Directory('${workDir.path}/Disc 1').create(recursive: true);
       await File('${workDir.path}/cover.png').writeAsBytes([1, 2, 3]);
       await File('${workDir.path}/Disc 1/track01.mp3').writeAsBytes([1, 2]);
@@ -89,17 +85,17 @@ void main() {
       await File('${workDir.path}/folder.webp').writeAsBytes([1]);
       await File('${workDir.path}/track.wav').writeAsBytes([1, 2, 3]);
 
-      final metadata =
-          await const LocalWorkMetadataService().buildFallbackMetadata(
-        workId: 395908,
-        workDir: workDir,
-        directoryName: 'RJ395908',
-        existingMetadata: const {
-          'title': 'Existing title',
-          'source_id': 'custom',
-          'source_url': 'https://example.test/work',
-        },
-      );
+      final metadata = await const LocalWorkMetadataService()
+          .buildFallbackMetadata(
+            workId: 395908,
+            workDir: workDir,
+            directoryName: 'RJ395908',
+            existingMetadata: const {
+              'title': 'Existing title',
+              'source_id': 'custom',
+              'source_url': 'https://example.test/work',
+            },
+          );
 
       expect(metadata['title'], 'Existing title');
       expect(metadata['source_id'], 'custom');
@@ -118,36 +114,38 @@ void main() {
       ]);
     });
 
-    test('detects nested local cover when root has no cover candidate',
-        () async {
-      final tempDir = await Directory.systemTemp.createTemp('kikoflu_local_');
-      addTearDown(() => tempDir.delete(recursive: true));
+    test(
+      'detects nested local cover when root has no cover candidate',
+      () async {
+        final tempDir = await Directory.systemTemp.createTemp('kikoflu_local_');
+        addTearDown(() => tempDir.delete(recursive: true));
 
-      final workDir = Directory('${tempDir.path}/RJ123456');
-      await workDir.create(recursive: true);
-      await File('${workDir.path}/Scans/folder.png').create(recursive: true);
-      await File('${workDir.path}/Scans/cover.webp').writeAsBytes([1]);
-      await File('${workDir.path}/Disc 1/track.mp3').create(recursive: true);
+        final workDir = Directory('${tempDir.path}/RJ123456');
+        await workDir.create(recursive: true);
+        await File('${workDir.path}/Scans/folder.png').create(recursive: true);
+        await File('${workDir.path}/Scans/cover.webp').writeAsBytes([1]);
+        await File('${workDir.path}/Disc 1/track.mp3').create(recursive: true);
 
-      final metadata =
-          await const LocalWorkMetadataService().buildFallbackMetadata(
-        workId: 123456,
-        workDir: workDir,
-        directoryName: 'RJ123456',
-      );
+        final metadata = await const LocalWorkMetadataService()
+            .buildFallbackMetadata(
+              workId: 123456,
+              workDir: workDir,
+              directoryName: 'RJ123456',
+            );
 
-      expect(metadata['localCoverPath'], 'Scans/cover.webp');
+        expect(metadata['localCoverPath'], 'Scans/cover.webp');
 
-      final children = metadata['children'] as List<dynamic>;
-      final scanFolder = children.cast<Map<String, dynamic>>().singleWhere(
-            (item) => item['title'] == 'Scans',
-          );
-      final scanTitles = (scanFolder['children'] as List<dynamic>)
-          .cast<Map<String, dynamic>>()
-          .map((item) => item['title']);
+        final children = metadata['children'] as List<dynamic>;
+        final scanFolder = children.cast<Map<String, dynamic>>().singleWhere(
+          (item) => item['title'] == 'Scans',
+        );
+        final scanTitles = (scanFolder['children'] as List<dynamic>)
+            .cast<Map<String, dynamic>>()
+            .map((item) => item['title']);
 
-      expect(scanTitles, ['cover.webp', 'folder.png']);
-    });
+        expect(scanTitles, ['cover.webp', 'folder.png']);
+      },
+    );
 
     test('uses imported metadata aliases before directory fallback', () async {
       final tempDir = await Directory.systemTemp.createTemp('kikoflu_local_');
@@ -227,21 +225,22 @@ void main() {
 
       final workDir = Directory('${tempDir.path}/RJ111111');
       await workDir.create(recursive: true);
-      await File('${workDir.path}/metadata.json')
-          .writeAsString('{"title":"Root metadata"}');
+      await File(
+        '${workDir.path}/metadata.json',
+      ).writeAsString('{"title":"Root metadata"}');
       await File('${workDir.path}/Docs/info.json').create(recursive: true);
 
-      final metadata =
-          await const LocalWorkMetadataService().buildFallbackMetadata(
-        workId: 111111,
-        workDir: workDir,
-        directoryName: 'RJ111111',
-      );
+      final metadata = await const LocalWorkMetadataService()
+          .buildFallbackMetadata(
+            workId: 111111,
+            workDir: workDir,
+            directoryName: 'RJ111111',
+          );
 
       final children = metadata['children'] as List<dynamic>;
       final docsFolder = children.cast<Map<String, dynamic>>().singleWhere(
-            (item) => item['title'] == 'Docs',
-          );
+        (item) => item['title'] == 'Docs',
+      );
       expect(
         (docsFolder['children'] as List<dynamic>)
             .cast<Map<String, dynamic>>()

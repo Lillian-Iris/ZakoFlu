@@ -64,7 +64,7 @@ class _LocalDownloadsScreenState extends ConsumerState<LocalDownloadsScreen>
   SortOrder _sortOrder = SortOrder.downloadDate;
   SortDirection _sortDirection = SortDirection.desc;
   final Map<String, Future<Map<String, TranscodeMarkerEntry>>>
-      _transcodeMarkerCache = {};
+  _transcodeMarkerCache = {};
 
   void _showSnackBarSafe(SnackBar snackBar) {
     if (!mounted) return;
@@ -432,7 +432,8 @@ class _LocalDownloadsScreenState extends ConsumerState<LocalDownloadsScreen>
       'file=${task.fileName}, hasMetadata=${task.workMetadata != null}',
     );
 
-    final loadedMetadata = task.workMetadata ??
+    final loadedMetadata =
+        task.workMetadata ??
         await DownloadService.instance.getWorkMetadata(workId);
 
     if (!mounted) return;
@@ -480,8 +481,9 @@ class _LocalDownloadsScreenState extends ConsumerState<LocalDownloadsScreen>
               localCoverPath: localCoverPath,
               localCoverRelativePath: metadata['localCoverPath'] as String?,
               localWorkDirPath: workDir.path,
-              fileTree:
-                  rawChildren is List ? List<dynamic>.from(rawChildren) : null,
+              fileTree: rawChildren is List
+                  ? List<dynamic>.from(rawChildren)
+                  : null,
             ),
           ),
         );
@@ -550,8 +552,9 @@ class _LocalDownloadsScreenState extends ConsumerState<LocalDownloadsScreen>
       initialData: DownloadService.instance.tasks,
       builder: (context, snapshot) {
         final tasks = snapshot.data ?? [];
-        final completedTasks =
-            tasks.where((t) => t.status == DownloadStatus.completed).toList();
+        final completedTasks = tasks
+            .where((t) => t.status == DownloadStatus.completed)
+            .toList();
 
         // 按作品分组
         final Map<int, List<DownloadTask>> allGroupedTasks = {};
@@ -569,8 +572,8 @@ class _LocalDownloadsScreenState extends ConsumerState<LocalDownloadsScreen>
         final currentPage = totalPages == 0 || _currentPage < 1
             ? 1
             : _currentPage > totalPages
-                ? totalPages
-                : _currentPage;
+            ? totalPages
+            : _currentPage;
         final startIndex = (currentPage - 1) * _pageSize;
         final endIndex = (startIndex + _pageSize).clamp(0, totalCount);
         final currentPageWorkIds = sortedWorkIds.sublist(startIndex, endIndex);
@@ -711,15 +714,18 @@ class _LocalDownloadsScreenState extends ConsumerState<LocalDownloadsScreen>
               ),
             ),
             FloatingToolbarIconButton(
-              icon: _selectedWorkIds.length == groupedTasks.length &&
+              icon:
+                  _selectedWorkIds.length == groupedTasks.length &&
                       groupedTasks.isNotEmpty
                   ? Icons.deselect
                   : Icons.select_all,
-              tooltip: _selectedWorkIds.length == groupedTasks.length &&
+              tooltip:
+                  _selectedWorkIds.length == groupedTasks.length &&
                       groupedTasks.isNotEmpty
                   ? S.of(context).deselectAll
                   : S.of(context).selectAll,
-              onPressed: _selectedWorkIds.length == groupedTasks.length &&
+              onPressed:
+                  _selectedWorkIds.length == groupedTasks.length &&
                       groupedTasks.isNotEmpty
                   ? _deselectAll
                   : () => _selectAll(groupedTasks),
@@ -837,8 +843,9 @@ class _LocalDownloadsScreenState extends ConsumerState<LocalDownloadsScreen>
     required int revision,
   }) {
     final localDirName = task.workMetadata?['localWorkDirName']?.toString();
-    final taskSignature =
-        tasks.map((item) => '${item.id}:${item.totalBytes ?? 0}').join('|');
+    final taskSignature = tasks
+        .map((item) => '${item.id}:${item.totalBytes ?? 0}')
+        .join('|');
     final key = '$workId:$revision:${localDirName ?? ''}:$taskSignature';
     return _transcodeMarkerCache.putIfAbsent(key, () async {
       try {
@@ -1026,34 +1033,37 @@ class _LocalDownloadsScreenState extends ConsumerState<LocalDownloadsScreen>
                           ),
                           const SizedBox(width: 4),
                           Flexible(
-                            child: FutureBuilder<
-                                Map<String, TranscodeMarkerEntry>>(
-                              future: markersFuture,
-                              builder: (context, markerSnapshot) {
-                                final markers = markerSnapshot.data;
-                                final display = markers == null
-                                    ? TranscodeSizeDisplay(
-                                        originalBytes: totalSize,
-                                        currentBytes: totalSize,
-                                      )
-                                    : TranscodeSizeDisplay.forTasks(
-                                        tasks: workTasks,
-                                        markers: markers,
-                                        workMetadata: firstTask.workMetadata,
-                                      );
-                                return Text(
-                                  display.compactLabel(formatBytes),
-                                  maxLines: 1,
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onSurfaceVariant,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                );
-                              },
-                            ),
+                            child:
+                                FutureBuilder<
+                                  Map<String, TranscodeMarkerEntry>
+                                >(
+                                  future: markersFuture,
+                                  builder: (context, markerSnapshot) {
+                                    final markers = markerSnapshot.data;
+                                    final display = markers == null
+                                        ? TranscodeSizeDisplay(
+                                            originalBytes: totalSize,
+                                            currentBytes: totalSize,
+                                          )
+                                        : TranscodeSizeDisplay.forTasks(
+                                            tasks: workTasks,
+                                            markers: markers,
+                                            workMetadata:
+                                                firstTask.workMetadata,
+                                          );
+                                    return Text(
+                                      display.compactLabel(formatBytes),
+                                      maxLines: 1,
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.onSurfaceVariant,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    );
+                                  },
+                                ),
                           ),
                         ],
                       ),

@@ -6,16 +6,11 @@ import '../utils/string_utils.dart';
 import '../utils/subtitle_library_display.dart';
 import 'virtualized_sliver_collection.dart';
 
-typedef SubtitleLibrarySelectionToggle = void Function(
-  String path,
-  bool isFolder,
-  Map<String, dynamic> item,
-);
+typedef SubtitleLibrarySelectionToggle =
+    void Function(String path, bool isFolder, Map<String, dynamic> item);
 
-typedef SubtitleLibraryFileOptions = void Function(
-  Map<String, dynamic> item,
-  String path,
-);
+typedef SubtitleLibraryFileOptions =
+    void Function(Map<String, dynamic> item, String path);
 
 class SubtitleLibraryFileList extends StatelessWidget {
   const SubtitleLibraryFileList({
@@ -55,9 +50,7 @@ class SubtitleLibraryFileList extends StatelessWidget {
       itemId: (entry) => entry.path,
       pageStorageKey: const PageStorageKey('subtitle-library-files'),
       padding: const EdgeInsets.only(bottom: 80),
-      sliversBefore: [
-        if (header != null) SliverToBoxAdapter(child: header),
-      ],
+      sliversBefore: [if (header != null) SliverToBoxAdapter(child: header)],
       onRefresh: onRefresh,
       showEndIndicator: false,
       itemBuilder: (context, entry, index) {
@@ -97,12 +90,14 @@ class SubtitleLibraryFileList extends StatelessWidget {
     for (final item in currentItems) {
       final path = item['path'] as String;
       final isFolder = item['type'] == 'folder';
-      into.add(_SubtitleLibraryEntry(
-        item: item,
-        path: path,
-        level: level,
-        isFolder: isFolder,
-      ));
+      into.add(
+        _SubtitleLibraryEntry(
+          item: item,
+          path: path,
+          level: level,
+          isFolder: isFolder,
+        ),
+      );
 
       if (recursive && isFolder && item['children'] != null) {
         _flattenItems(
@@ -215,8 +210,10 @@ class _SubtitleLibraryFileRow extends StatelessWidget {
                     tooltip: S.of(context).loadAsSubtitle,
                     iconSize: 20,
                     padding: EdgeInsets.zero,
-                    constraints:
-                        const BoxConstraints(minWidth: 32, minHeight: 32),
+                    constraints: const BoxConstraints(
+                      minWidth: 32,
+                      minHeight: 32,
+                    ),
                   ),
                   IconButton(
                     onPressed: onPreviewFile,
@@ -225,18 +222,17 @@ class _SubtitleLibraryFileRow extends StatelessWidget {
                     tooltip: S.of(context).preview,
                     iconSize: 20,
                     padding: EdgeInsets.zero,
-                    constraints:
-                        const BoxConstraints(minWidth: 32, minHeight: 32),
+                    constraints: const BoxConstraints(
+                      minWidth: 32,
+                      minHeight: 32,
+                    ),
                   ),
                 ],
               )
             else if (isFolder)
               Text(
                 S.of(context).nItems((item['children'] as List?)?.length ?? 0),
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey[600],
-                ),
+                style: TextStyle(fontSize: 12, color: Colors.grey[600]),
               ),
             IconButton(
               icon: const Icon(Icons.more_vert, size: 18),

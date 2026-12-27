@@ -14,14 +14,18 @@ class CacheService {
   static final _log = LogService.instance;
   static final Map<String, _AudioCacheDownload> _audioCacheDownloads = {};
   // 缓存时长（过期后自动删除）
-  static const Duration workDetailCacheDuration =
-      Duration(hours: 24); // 作品详情缓存24小时（SharedPreferences）
-  static const Duration workTracksCacheDuration =
-      Duration(hours: 24); // 作品文件列表缓存24小时（包含URL，避免token过期）
-  static const Duration fileCacheDuration =
-      Duration(days: 30); // 文件资源（PDF等）缓存30天（基于hash，不受URL变化影响）
-  static const Duration audioCacheDuration =
-      Duration(days: 30); // 音频文件缓存30天（基于hash，不受URL变化影响）
+  static const Duration workDetailCacheDuration = Duration(
+    hours: 24,
+  ); // 作品详情缓存24小时（SharedPreferences）
+  static const Duration workTracksCacheDuration = Duration(
+    hours: 24,
+  ); // 作品文件列表缓存24小时（包含URL，避免token过期）
+  static const Duration fileCacheDuration = Duration(
+    days: 30,
+  ); // 文件资源（PDF等）缓存30天（基于hash，不受URL变化影响）
+  static const Duration audioCacheDuration = Duration(
+    days: 30,
+  ); // 音频文件缓存30天（基于hash，不受URL变化影响）
   // 注意：图片缓存由 cached_network_image 包自己管理过期时间（默认7天）
 
   static String _safeAudioHash(String hash) => hash.replaceAll('/', '_');
@@ -42,7 +46,9 @@ class CacheService {
     final safeHash = _safeAudioHash(hash);
     final prefs = await StorageService.getPrefs();
     await prefs.setInt(
-        'audio_cache_meta_$safeHash', DateTime.now().millisecondsSinceEpoch);
+      'audio_cache_meta_$safeHash',
+      DateTime.now().millisecondsSinceEpoch,
+    );
   }
 
   static Future<void> _removeAudioCacheMeta(String hash) async {
@@ -81,8 +87,10 @@ class CacheService {
     return p.equals(p.normalize(path), p.normalize(finalPath));
   }
 
-  static Future<bool> finalizeAudioCacheFile(String hash,
-      {required int expectedSize}) async {
+  static Future<bool> finalizeAudioCacheFile(
+    String hash, {
+    required int expectedSize,
+  }) async {
     final tempFile = await _audioTempFile(hash);
     if (!await tempFile.exists()) {
       return false;
@@ -131,7 +139,9 @@ class CacheService {
 
   // 缓存作品详情
   static Future<void> cacheWorkDetail(
-      int workId, Map<String, dynamic> workData) async {
+    int workId,
+    Map<String, dynamic> workData,
+  ) async {
     final prefs = await StorageService.getPrefs();
     final cacheKey = 'work_detail_$workId';
     final cacheTimeKey = 'work_detail_time_$workId';
@@ -233,16 +243,17 @@ class CacheService {
 
     final cancelToken = CancelToken();
     late final _AudioCacheDownload operation;
-    final future = _cacheAudioFile(
-      hash: hash,
-      url: url,
-      dio: dio,
-      cancelToken: cancelToken,
-    ).whenComplete(() {
-      if (identical(_audioCacheDownloads[key], operation)) {
-        _audioCacheDownloads.remove(key);
-      }
-    });
+    final future =
+        _cacheAudioFile(
+          hash: hash,
+          url: url,
+          dio: dio,
+          cancelToken: cancelToken,
+        ).whenComplete(() {
+          if (identical(_audioCacheDownloads[key], operation)) {
+            _audioCacheDownloads.remove(key);
+          }
+        });
     operation = _AudioCacheDownload(future, cancelToken);
     _audioCacheDownloads[key] = operation;
     return future;
@@ -626,8 +637,9 @@ class CacheService {
 
       // 3. 清除 just_audio 的旧缓存（如果存在）
       final appCacheDir = await getApplicationCacheDirectory();
-      final justAudioCacheDir =
-          Directory(p.join(appCacheDir.path, 'just_audio_cache'));
+      final justAudioCacheDir = Directory(
+        p.join(appCacheDir.path, 'just_audio_cache'),
+      );
       if (await justAudioCacheDir.exists()) {
         await justAudioCacheDir.delete(recursive: true);
         _log.captureOutput('[Cache] just_audio 缓存已清除');
@@ -641,8 +653,9 @@ class CacheService {
   static Future<void> clearImageCache() async {
     try {
       final appCacheDir = await getApplicationCacheDirectory();
-      final imageCacheDir =
-          Directory(p.join(appCacheDir.path, 'libCachedImageData'));
+      final imageCacheDir = Directory(
+        p.join(appCacheDir.path, 'libCachedImageData'),
+      );
 
       if (await imageCacheDir.exists()) {
         await imageCacheDir.delete(recursive: true);
@@ -705,8 +718,9 @@ class CacheService {
 
       // 2. 获取 just_audio 的旧缓存大小（如果存在）
       final appCacheDir = await getApplicationCacheDirectory();
-      final justAudioCacheDir =
-          Directory(p.join(appCacheDir.path, 'just_audio_cache'));
+      final justAudioCacheDir = Directory(
+        p.join(appCacheDir.path, 'just_audio_cache'),
+      );
       if (await justAudioCacheDir.exists()) {
         await for (final entity in justAudioCacheDir.list(recursive: true)) {
           if (entity is File) {
@@ -728,8 +742,9 @@ class CacheService {
       // cached_network_image 使用 flutter_cache_manager 管理缓存
       // 默认缓存目录名为 libCachedImageData
       final appCacheDir = await getApplicationCacheDirectory();
-      final imageCacheDir =
-          Directory(p.join(appCacheDir.path, 'libCachedImageData'));
+      final imageCacheDir = Directory(
+        p.join(appCacheDir.path, 'libCachedImageData'),
+      );
 
       if (!await imageCacheDir.exists()) {
         return 0;
@@ -839,7 +854,9 @@ class CacheService {
 
         // 更新最后检查时间
         await prefs.setInt(
-            lastCleanCheckTimeKey, DateTime.now().millisecondsSinceEpoch);
+          lastCleanCheckTimeKey,
+          DateTime.now().millisecondsSinceEpoch,
+        );
       }
 
       // 1. 先清理过期的缓存文件（基于时间）
@@ -852,7 +869,8 @@ class CacheService {
 
       if (currentSize > limitBytes) {
         _log.captureOutput(
-            '[Cache] 缓存大小 ${_formatBytes(currentSize)} 超过上限 ${limitMB}MB，开始清理...');
+          '[Cache] 缓存大小 ${_formatBytes(currentSize)} 超过上限 ${limitMB}MB，开始清理...',
+        );
         await _cleanOldCacheFiles(limitBytes);
       }
     } catch (e) {
@@ -908,8 +926,9 @@ class CacheService {
 
       // 清理旧的 just_audio 缓存（如果存在）
       final appCacheDir = await getApplicationCacheDirectory();
-      final audioCacheDir =
-          Directory(p.join(appCacheDir.path, 'just_audio_cache'));
+      final audioCacheDir = Directory(
+        p.join(appCacheDir.path, 'just_audio_cache'),
+      );
       if (await audioCacheDir.exists()) {
         await for (final entity in audioCacheDir.list(recursive: true)) {
           if (entity is File) {
@@ -949,8 +968,9 @@ class CacheService {
         if (key.startsWith('work_detail_time_')) {
           final cacheTime = prefs.getInt(key);
           if (cacheTime != null) {
-            final cacheDateTime =
-                DateTime.fromMillisecondsSinceEpoch(cacheTime);
+            final cacheDateTime = DateTime.fromMillisecondsSinceEpoch(
+              cacheTime,
+            );
             if (now.difference(cacheDateTime) > workDetailCacheDuration) {
               // 过期，删除缓存数据和时间戳
               final workId = key.replaceFirst('work_detail_time_', '');
@@ -964,8 +984,9 @@ class CacheService {
         else if (key.startsWith('work_tracks_time_')) {
           final cacheTime = prefs.getInt(key);
           if (cacheTime != null) {
-            final cacheDateTime =
-                DateTime.fromMillisecondsSinceEpoch(cacheTime);
+            final cacheDateTime = DateTime.fromMillisecondsSinceEpoch(
+              cacheTime,
+            );
             if (now.difference(cacheDateTime) > workTracksCacheDuration) {
               // 过期，删除缓存数据和时间戳
               final workId = key.replaceFirst('work_tracks_time_', '');
@@ -1016,8 +1037,9 @@ class CacheService {
       }
 
       final appCacheDir = await getApplicationCacheDirectory();
-      final audioCacheDir =
-          Directory(p.join(appCacheDir.path, 'just_audio_cache'));
+      final audioCacheDir = Directory(
+        p.join(appCacheDir.path, 'just_audio_cache'),
+      );
       if (await audioCacheDir.exists()) {
         await for (final entity in audioCacheDir.list(recursive: true)) {
           if (entity is File) {
@@ -1028,8 +1050,9 @@ class CacheService {
       }
 
       // 3. 收集图片缓存文件
-      final imageCacheDir =
-          Directory(p.join(appCacheDir.path, 'libCachedImageData'));
+      final imageCacheDir = Directory(
+        p.join(appCacheDir.path, 'libCachedImageData'),
+      );
       if (await imageCacheDir.exists()) {
         await for (final entity in imageCacheDir.list(recursive: true)) {
           if (entity is File) {
@@ -1075,7 +1098,8 @@ class CacheService {
       }
 
       _log.captureOutput(
-          '[Cache] 已删除 $deletedCount 个旧缓存文件，当前大小: ${_formatBytes(currentSize)}');
+        '[Cache] 已删除 $deletedCount 个旧缓存文件，当前大小: ${_formatBytes(currentSize)}',
+      );
     } catch (e) {
       _log.captureOutput('[Cache] 清理旧缓存文件失败: $e');
     }
@@ -1150,8 +1174,10 @@ class CacheService {
       }
 
       // 1. 先检查 DownloadService 管理的下载任务
-      final filePath =
-          await downloadService.getDownloadedFilePath(workId, actualHash);
+      final filePath = await downloadService.getDownloadedFilePath(
+        workId,
+        actualHash,
+      );
       if (filePath != null) {
         final file = File(filePath);
         if (await file.exists()) {
@@ -1163,15 +1189,17 @@ class CacheService {
       if (fileName != null && fileName.isNotEmpty) {
         try {
           final downloadDir = await downloadService.getDownloadDirectory();
-          final workDir =
-              Directory(p.join(downloadDir.path, workId.toString()));
+          final workDir = Directory(
+            p.join(downloadDir.path, workId.toString()),
+          );
 
           if (await workDir.exists()) {
             // 递归查找匹配文件名的文件
             await for (final entity in workDir.list(recursive: true)) {
               if (entity is File) {
-                final entityFileName =
-                    entity.path.split(Platform.pathSeparator).last;
+                final entityFileName = entity.path
+                    .split(Platform.pathSeparator)
+                    .last;
                 // 精确匹配文件名
                 if (entityFileName == fileName) {
                   _log.captureOutput('[Cache] 找到手动复制的文件: ${entity.path}');

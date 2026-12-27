@@ -6,8 +6,8 @@ import '../../l10n/app_localizations.dart';
 import '../services/subtitle_library_service.dart';
 import '../utils/subtitle_library_display.dart';
 
-typedef SubtitleLibraryFolderLoader = Future<List<Map<String, dynamic>>>
-    Function(String path);
+typedef SubtitleLibraryFolderLoader =
+    Future<List<Map<String, dynamic>>> Function(String path);
 
 class SubtitleLibraryFolderBrowserDialog extends StatefulWidget {
   const SubtitleLibraryFolderBrowserDialog({
@@ -149,8 +149,10 @@ class _SubtitleLibraryFolderBrowserDialogState
                             itemBuilder: (context, index) {
                               final folder = _currentFolders[index];
                               final name = folder['name'] as String;
-                              final displayName =
-                                  localizedSubtitleFolderTitle(context, name);
+                              final displayName = localizedSubtitleFolderTitle(
+                                context,
+                                name,
+                              );
                               final path = folder['path'] as String;
 
                               return ListTile(

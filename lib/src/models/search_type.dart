@@ -3,8 +3,7 @@ enum SearchType {
   tag('tag', '标签', '输入标签名...'),
   va('va', '声优', '输入声优名...'),
   circle('circle', '社团', '输入社团名...'),
-  rjNumber('rj', 'RJ号', '输入数字...'),
-  ;
+  rjNumber('rj', 'RJ号', '输入数字...');
 
   const SearchType(this.value, this.label, this.hint);
 
@@ -29,8 +28,7 @@ enum AgeRating {
   all('', '全部'),
   general('general', '全年龄'),
   r15('r15', 'R-15'),
-  adult('adult', '成人向'),
-  ;
+  adult('adult', '成人向');
 
   const AgeRating(this.value, this.label);
 
@@ -45,8 +43,7 @@ enum SalesRange {
   over500(500, '500+'),
   over700(700, '700+'),
   over1000(1000, '1000+'),
-  over2000(2000, '2000+'),
-  ;
+  over2000(2000, '2000+');
 
   const SalesRange(this.value, this.label);
 

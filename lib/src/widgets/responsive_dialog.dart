@@ -30,9 +30,11 @@ class ResponsiveDialog extends StatelessWidget {
 
     // 横屏时限制对话框最大宽度
     // 使用 ConstrainedBox 而不是直接设置 AlertDialog 的宽度，避免布局问题
-    final dialogMaxWidth = maxWidth ??
+    final dialogMaxWidth =
+        maxWidth ??
         (isLandscape
-            ? screenWidth * 0.6 // 横屏时最多占60%宽度
+            ? screenWidth *
+                  0.6 // 横屏时最多占60%宽度
             : screenWidth * 0.85); // 竖屏时最多占85%宽度
 
     return Dialog(
@@ -47,7 +49,8 @@ class ResponsiveDialog extends StatelessWidget {
           children: [
             if (title != null)
               Padding(
-                padding: titlePadding ??
+                padding:
+                    titlePadding ??
                     const EdgeInsets.fromLTRB(24.0, 24.0, 24.0, 0.0),
                 child: DefaultTextStyle(
                   style: Theme.of(context).textTheme.titleLarge!,
@@ -57,7 +60,8 @@ class ResponsiveDialog extends StatelessWidget {
             if (content != null)
               Flexible(
                 child: SingleChildScrollView(
-                  padding: contentPadding ??
+                  padding:
+                      contentPadding ??
                       const EdgeInsets.fromLTRB(24.0, 20.0, 24.0, 24.0),
                   child: DefaultTextStyle(
                     style: Theme.of(context).textTheme.bodyMedium!,
@@ -67,7 +71,8 @@ class ResponsiveDialog extends StatelessWidget {
               ),
             if (actions != null && actions!.isNotEmpty)
               Padding(
-                padding: actionsPadding ??
+                padding:
+                    actionsPadding ??
                     const EdgeInsets.only(left: 8.0, right: 8.0, bottom: 8.0),
                 child: OverflowBar(
                   alignment: MainAxisAlignment.end,
@@ -111,9 +116,11 @@ class ResponsiveAlertDialog extends StatelessWidget {
     final screenWidth = MediaQuery.of(context).size.width;
 
     // 横屏时限制对话框最大宽度
-    final dialogMaxWidth = maxWidth ??
+    final dialogMaxWidth =
+        maxWidth ??
         (isLandscape
-            ? screenWidth * 0.6 // 横屏时最多占60%宽度
+            ? screenWidth *
+                  0.6 // 横屏时最多占60%宽度
             : screenWidth * 0.85); // 竖屏时最多占85%宽度
 
     return AlertDialog(
@@ -227,9 +234,9 @@ class BottomSheetHeader extends StatelessWidget {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 if (subtitle != null) ...[
                   const SizedBox(height: 2),
@@ -238,8 +245,8 @@ class BottomSheetHeader extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ],
               ],

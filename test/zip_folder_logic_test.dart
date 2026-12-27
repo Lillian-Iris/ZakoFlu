@@ -18,8 +18,10 @@ void main() {
       const zipName = 'archive';
 
       expect(
-          SubtitleLibraryRules.shouldCreateNewFolder(rootItems, zipName), true,
-          reason: '多个根目录项应该创建文件夹');
+        SubtitleLibraryRules.shouldCreateNewFolder(rootItems, zipName),
+        true,
+        reason: '多个根目录项应该创建文件夹',
+      );
     });
 
     test('单个文件夹且名称与ZIP相同 - 不需要创建文件夹', () {
@@ -27,8 +29,10 @@ void main() {
       const zipName = 'RJ123456';
 
       expect(
-          SubtitleLibraryRules.shouldCreateNewFolder(rootItems, zipName), false,
-          reason: '文件夹名与ZIP名相同，应该直接解压');
+        SubtitleLibraryRules.shouldCreateNewFolder(rootItems, zipName),
+        false,
+        reason: '文件夹名与ZIP名相同，应该直接解压',
+      );
     });
 
     test('单个文件夹但名称与ZIP不同 - 需要创建文件夹', () {
@@ -36,16 +40,20 @@ void main() {
       const zipName = 'RJ123456';
 
       expect(
-          SubtitleLibraryRules.shouldCreateNewFolder(rootItems, zipName), true,
-          reason: '文件夹名与ZIP名不同，应该创建ZIP命名的文件夹');
+        SubtitleLibraryRules.shouldCreateNewFolder(rootItems, zipName),
+        true,
+        reason: '文件夹名与ZIP名不同，应该创建ZIP命名的文件夹',
+      );
     });
 
     test('实际场景1: RJ123456.zip包含RJ123456文件夹', () {
       final rootItems = ['RJ123456'];
       const zipName = 'RJ123456';
 
-      expect(SubtitleLibraryRules.shouldCreateNewFolder(rootItems, zipName),
-          false);
+      expect(
+        SubtitleLibraryRules.shouldCreateNewFolder(rootItems, zipName),
+        false,
+      );
       // 结果: 直接解压到 已解析/RJ123456/
     });
 
@@ -54,7 +62,9 @@ void main() {
       const zipName = 'RJ123456';
 
       expect(
-          SubtitleLibraryRules.shouldCreateNewFolder(rootItems, zipName), true);
+        SubtitleLibraryRules.shouldCreateNewFolder(rootItems, zipName),
+        true,
+      );
       // 结果: 创建 已解析/RJ123456/data/
     });
 
@@ -63,7 +73,9 @@ void main() {
       const zipName = 'collection';
 
       expect(
-          SubtitleLibraryRules.shouldCreateNewFolder(rootItems, zipName), true);
+        SubtitleLibraryRules.shouldCreateNewFolder(rootItems, zipName),
+        true,
+      );
       // 结果: 创建 未知作品/collection/ 然后递归处理内部
     });
 
@@ -72,7 +84,9 @@ void main() {
       const zipName = 'RJ123456';
 
       expect(
-          SubtitleLibraryRules.shouldCreateNewFolder(rootItems, zipName), true);
+        SubtitleLibraryRules.shouldCreateNewFolder(rootItems, zipName),
+        true,
+      );
       // 结果: 创建 已解析/RJ123456/Album/
     });
 
@@ -80,8 +94,10 @@ void main() {
       final rootItems = ['MyMusic'];
       const zipName = 'MyMusic';
 
-      expect(SubtitleLibraryRules.shouldCreateNewFolder(rootItems, zipName),
-          false);
+      expect(
+        SubtitleLibraryRules.shouldCreateNewFolder(rootItems, zipName),
+        false,
+      );
       // 结果: 直接解压到 未知作品/MyMusic/
     });
 
@@ -90,8 +106,10 @@ void main() {
       const zipName = 'archive';
 
       expect(
-          SubtitleLibraryRules.shouldCreateNewFolder(rootItems, zipName), true,
-          reason: '空根目录视为需要创建文件夹');
+        SubtitleLibraryRules.shouldCreateNewFolder(rootItems, zipName),
+        true,
+        reason: '空根目录视为需要创建文件夹',
+      );
     });
 
     test('大小写敏感测试', () {
@@ -99,8 +117,10 @@ void main() {
       const zipName = 'RJ123456';
 
       expect(
-          SubtitleLibraryRules.shouldCreateNewFolder(rootItems, zipName), true,
-          reason: '大小写不同视为不同名称');
+        SubtitleLibraryRules.shouldCreateNewFolder(rootItems, zipName),
+        true,
+        reason: '大小写不同视为不同名称',
+      );
     });
 
     test('从 Archive 提取根目录项', () {
@@ -110,10 +130,11 @@ void main() {
         'readme.txt',
       ]);
 
-      expect(
-        SubtitleLibraryRules.archiveRootItems(archive),
-        {'RJ111111', 'RJ222222', 'readme.txt'},
-      );
+      expect(SubtitleLibraryRules.archiveRootItems(archive), {
+        'RJ111111',
+        'RJ222222',
+        'readme.txt',
+      });
       expect(
         SubtitleLibraryRules.shouldCreateNewFolderForArchive(
           archive,
@@ -133,8 +154,10 @@ void main() {
 
       final rootItems = ['RJ123456'];
       const zipName = 'RJ123456';
-      final needFolder =
-          SubtitleLibraryRules.shouldCreateNewFolder(rootItems, zipName);
+      final needFolder = SubtitleLibraryRules.shouldCreateNewFolder(
+        rootItems,
+        zipName,
+      );
 
       expect(needFolder, false);
       debugPrint('✓ RJ123456.zip → 已解析/RJ123456/ (直接解压)');
@@ -147,8 +170,10 @@ void main() {
 
       final rootItems = ['Audio'];
       const zipName = 'RJ234567';
-      final needFolder =
-          SubtitleLibraryRules.shouldCreateNewFolder(rootItems, zipName);
+      final needFolder = SubtitleLibraryRules.shouldCreateNewFolder(
+        rootItems,
+        zipName,
+      );
 
       expect(needFolder, true);
       debugPrint('✓ RJ234567.zip → 已解析/RJ234567/Audio/ (创建文件夹)');
@@ -162,8 +187,10 @@ void main() {
 
       final rootItems = ['RJ111111', 'RJ222222', 'RJ333333'];
       const zipName = 'Collection';
-      final needFolder =
-          SubtitleLibraryRules.shouldCreateNewFolder(rootItems, zipName);
+      final needFolder = SubtitleLibraryRules.shouldCreateNewFolder(
+        rootItems,
+        zipName,
+      );
 
       expect(needFolder, true);
       debugPrint('✓ Collection.zip → 临时解压 → 递归识别各个RJ目录');

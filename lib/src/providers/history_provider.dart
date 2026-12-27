@@ -61,8 +61,9 @@ class HistoryState {
   }
 }
 
-final historyProvider =
-    StateNotifierProvider<HistoryNotifier, HistoryState>((ref) {
+final historyProvider = StateNotifierProvider<HistoryNotifier, HistoryState>((
+  ref,
+) {
   return HistoryNotifier(ref);
 });
 
@@ -156,8 +157,11 @@ class HistoryNotifier extends StateNotifier<HistoryState> {
   }
 
   /// 外部直接写入历史（例如 history_work_card 恢复播放时）
-  Future<void> addOrUpdate(Work work,
-      {AudioTrack? track, int? positionMs}) async {
+  Future<void> addOrUpdate(
+    Work work, {
+    AudioTrack? track,
+    int? positionMs,
+  }) async {
     final now = DateTime.now();
     final audioService = PlaybackHistoryService.instance;
 
@@ -182,10 +186,12 @@ class HistoryNotifier extends StateNotifier<HistoryState> {
         lastPlayedTime: now,
         lastTrack: track ?? existing.lastTrack,
         lastPositionMs: positionMs ?? existing.lastPositionMs,
-        playlistIndex:
-            playlistIndex > 0 ? playlistIndex : existing.playlistIndex,
-        playlistTotal:
-            playlistTotal > 0 ? playlistTotal : existing.playlistTotal,
+        playlistIndex: playlistIndex > 0
+            ? playlistIndex
+            : existing.playlistIndex,
+        playlistTotal: playlistTotal > 0
+            ? playlistTotal
+            : existing.playlistTotal,
       );
     } else {
       record = HistoryRecord(
@@ -225,15 +231,17 @@ class HistoryNotifier extends StateNotifier<HistoryState> {
 
   /// 监听 PlaybackHistoryService 的写入通知，节流刷新列表
   void _initHistoryUpdateListener() {
-    _historyUpdateSubscription =
-        PlaybackHistoryService.instance.historyUpdatedStream.listen((_) {
-      final now = DateTime.now();
-      // 节流：10 秒内最多刷新一次列表
-      if (now.difference(_lastRefreshTime).inSeconds >= 10) {
-        _lastRefreshTime = now;
-        refresh();
-      }
-    });
+    _historyUpdateSubscription = PlaybackHistoryService
+        .instance
+        .historyUpdatedStream
+        .listen((_) {
+          final now = DateTime.now();
+          // 节流：10 秒内最多刷新一次列表
+          if (now.difference(_lastRefreshTime).inSeconds >= 10) {
+            _lastRefreshTime = now;
+            refresh();
+          }
+        });
   }
 
   @override

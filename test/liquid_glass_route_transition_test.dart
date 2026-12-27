@@ -30,7 +30,9 @@ void main() {
           );
           await tester.pumpAndSettle();
           expect(find.byType(nativeViewType), findsOneWidget);
-          final originalNativeView = tester.element(find.byType(nativeViewType));
+          final originalNativeView = tester.element(
+            find.byType(nativeViewType),
+          );
 
           navigatorKey.currentState!.push(
             MaterialPageRoute<void>(builder: (_) => glassPage()),

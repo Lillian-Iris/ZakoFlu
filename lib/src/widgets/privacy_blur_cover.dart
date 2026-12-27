@@ -53,10 +53,7 @@ class PrivacyBlurCover extends ConsumerWidget {
     );
 
     if (borderRadius != null) {
-      return ClipRRect(
-        borderRadius: borderRadius!,
-        child: blurred,
-      );
+      return ClipRRect(borderRadius: borderRadius!, child: blurred);
     }
 
     return blurred;

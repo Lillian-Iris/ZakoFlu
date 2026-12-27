@@ -20,8 +20,8 @@ class AudioHapticAnalysis {
     final rawEnergies = value['energies'];
     final energies = rawEnergies is List
         ? rawEnergies
-            .map((item) => item is num ? item.toDouble() : 0.0)
-            .toList(growable: false)
+              .map((item) => item is num ? item.toDouble() : 0.0)
+              .toList(growable: false)
         : const <double>[];
 
     return AudioHapticAnalysis(
@@ -96,7 +96,8 @@ class AudioHapticPatternGenerator {
 
       final timeMs = i * frameMs;
       final canFire = timeMs - lastEventMs >= minEventIntervalMs;
-      final isTransient = energy >= activeThreshold &&
+      final isTransient =
+          energy >= activeThreshold &&
           onset + rise * 0.55 >= onsetThreshold &&
           canFire;
 
@@ -107,11 +108,13 @@ class AudioHapticPatternGenerator {
           rise: rise,
           userIntensity: userIntensity,
         );
-        events.add(AudioHapticEvent(
-          timeMs: timeMs,
-          intensity: intensity,
-          durationMs: _eventDuration(intensity),
-        ));
+        events.add(
+          AudioHapticEvent(
+            timeMs: timeMs,
+            intensity: intensity,
+            durationMs: _eventDuration(intensity),
+          ),
+        );
         lastEventMs = timeMs;
         lastSustainMs = timeMs;
       } else if (energy >= activeThreshold + 0.14 &&
@@ -119,12 +122,14 @@ class AudioHapticPatternGenerator {
           timeMs - lastEventMs >= minEventIntervalMs) {
         final intensity =
             (0.22 + (energy - activeThreshold) * 0.65).clamp(0.18, 0.72) *
-                userIntensity.clamp(0.2, 1.4);
-        events.add(AudioHapticEvent(
-          timeMs: timeMs,
-          intensity: intensity.clamp(0.12, 1.0),
-          durationMs: 38,
-        ));
+            userIntensity.clamp(0.2, 1.4);
+        events.add(
+          AudioHapticEvent(
+            timeMs: timeMs,
+            intensity: intensity.clamp(0.12, 1.0),
+            durationMs: 38,
+          ),
+        );
         lastEventMs = timeMs;
         lastSustainMs = timeMs;
       }
@@ -138,10 +143,9 @@ class AudioHapticPatternGenerator {
   static _RobustStats _robustStats(List<double> values) {
     final sorted = List<double>.from(values)..sort();
     final median = _median(sorted);
-    final deviations = values
-        .map((value) => (value - median).abs())
-        .toList(growable: false)
-      ..sort();
+    final deviations =
+        values.map((value) => (value - median).abs()).toList(growable: false)
+          ..sort();
     return _RobustStats(
       median: median,
       mad: math.max(_median(deviations), 0.0001),
@@ -173,10 +177,7 @@ class AudioHapticPatternGenerator {
 }
 
 class _RobustStats {
-  const _RobustStats({
-    required this.median,
-    required this.mad,
-  });
+  const _RobustStats({required this.median, required this.mad});
 
   final double median;
   final double mad;

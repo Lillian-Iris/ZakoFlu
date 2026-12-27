@@ -67,9 +67,10 @@ void main() {
 
       testCases.forEach((folderName, shouldMatch) {
         expect(
-            SubtitleLibraryRules.matchesWorkFolderName(folderName), shouldMatch,
-            reason:
-                '$folderName should ${shouldMatch ? "match" : "not match"}');
+          SubtitleLibraryRules.matchesWorkFolderName(folderName),
+          shouldMatch,
+          reason: '$folderName should ${shouldMatch ? "match" : "not match"}',
+        );
       });
     });
 
@@ -86,10 +87,7 @@ void main() {
         SubtitleLibraryRules.normalizeWorkFolderName('Bj1234567'),
         'BJ1234567',
       );
-      expect(
-        SubtitleLibraryRules.normalizeWorkFolderName('Audio'),
-        'Audio',
-      );
+      expect(SubtitleLibraryRules.normalizeWorkFolderName('Audio'), 'Audio');
     });
   });
 }

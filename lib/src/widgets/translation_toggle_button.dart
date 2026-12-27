@@ -8,7 +8,8 @@ class ClearTranslationIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = IconTheme.of(context).color ??
+    final color =
+        IconTheme.of(context).color ??
         Theme.of(context).iconTheme.color ??
         Colors.black;
     return SizedBox(
@@ -82,10 +83,7 @@ class TranslationToggleButton extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(6),
-            border: Border.all(
-              color: borderColor,
-              width: 1,
-            ),
+            border: Border.all(color: borderColor, width: 1),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -100,11 +98,7 @@ class TranslationToggleButton extends StatelessWidget {
                   ),
                 )
               else ...[
-                Icon(
-                  Icons.g_translate,
-                  size: 16,
-                  color: foregroundColor,
-                ),
+                Icon(Icons.g_translate, size: 16, color: foregroundColor),
                 const SizedBox(width: 4),
                 Text(
                   isTranslated ? originalLabel : translatedLabel,
@@ -169,20 +163,13 @@ class InlineTranslationButton extends StatelessWidget {
                     color: colorScheme.primary,
                   ),
                 )
-              : Icon(
-                  Icons.g_translate,
-                  size: iconSize,
-                  color: foregroundColor,
-                ),
+              : Icon(Icons.g_translate, size: iconSize, color: foregroundColor),
         ),
       ),
     );
 
     if (tooltip != null && tooltip!.isNotEmpty) {
-      child = Tooltip(
-        message: tooltip!,
-        child: child,
-      );
+      child = Tooltip(message: tooltip!, child: child);
     }
 
     return Semantics(

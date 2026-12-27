@@ -6,10 +6,7 @@ import 'responsive_dialog.dart';
 import 'settings_option_dialog.dart';
 
 class PlaylistAddWorksDialog extends StatefulWidget {
-  const PlaylistAddWorksDialog({
-    super.key,
-    required this.onAddWorks,
-  });
+  const PlaylistAddWorksDialog({super.key, required this.onAddWorks});
 
   final ValueChanged<List<String>> onAddWorks;
 

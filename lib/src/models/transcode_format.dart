@@ -7,6 +7,7 @@
 enum TranscodeFormat {
   none('none', 'WAV'),
   flac('flac', 'FLAC'),
+
   /// Legacy format: no longer offered for new conversions, but kept so old
   /// markers (`.zakoflu_transcode.json`) and UI badges keep their real codec.
   alac('alac', 'ALAC'),

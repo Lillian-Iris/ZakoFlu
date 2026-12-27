@@ -66,9 +66,9 @@ class FloatingLyricStyleScreen extends ConsumerWidget {
           children: [
             Text(
               S.of(context).preview,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             Center(
@@ -107,9 +107,9 @@ class FloatingLyricStyleScreen extends ConsumerWidget {
           children: [
             Text(
               S.of(context).presetStyles,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
             Wrap(
@@ -133,7 +133,10 @@ class FloatingLyricStyleScreen extends ConsumerWidget {
   }
 
   Widget _buildFontSizeCard(
-      BuildContext context, WidgetRef ref, FloatingLyricStyle style) {
+    BuildContext context,
+    WidgetRef ref,
+    FloatingLyricStyle style,
+  ) {
     return SettingsSectionCard(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -150,9 +153,9 @@ class FloatingLyricStyleScreen extends ConsumerWidget {
                 Text(
                   '${style.fontSize.toInt()}',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.primary,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    color: Theme.of(context).colorScheme.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ],
             ),
@@ -175,7 +178,10 @@ class FloatingLyricStyleScreen extends ConsumerWidget {
   }
 
   Widget _buildOpacityCard(
-      BuildContext context, WidgetRef ref, FloatingLyricStyle style) {
+    BuildContext context,
+    WidgetRef ref,
+    FloatingLyricStyle style,
+  ) {
     return SettingsSectionCard(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -192,9 +198,9 @@ class FloatingLyricStyleScreen extends ConsumerWidget {
                 Text(
                   '${(style.opacity * 100).toInt()}%',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.primary,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    color: Theme.of(context).colorScheme.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ],
             ),
@@ -217,7 +223,10 @@ class FloatingLyricStyleScreen extends ConsumerWidget {
   }
 
   Widget _buildColorsCard(
-      BuildContext context, WidgetRef ref, FloatingLyricStyle style) {
+    BuildContext context,
+    WidgetRef ref,
+    FloatingLyricStyle style,
+  ) {
     return SettingsSectionCard(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -226,9 +235,9 @@ class FloatingLyricStyleScreen extends ConsumerWidget {
           children: [
             Text(
               S.of(context).colorSettings,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             _buildColorPicker(
@@ -285,10 +294,7 @@ class FloatingLyricStyleScreen extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
+        Text(label, style: Theme.of(context).textTheme.bodyMedium),
         const SizedBox(height: 8),
         Wrap(
           spacing: 12,
@@ -312,10 +318,9 @@ class FloatingLyricStyleScreen extends ConsumerWidget {
                   boxShadow: isSelected
                       ? [
                           BoxShadow(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .primary
-                                .withValues(alpha: 0.4),
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.primary.withValues(alpha: 0.4),
                             blurRadius: 8,
                             spreadRadius: 2,
                           ),
@@ -340,7 +345,10 @@ class FloatingLyricStyleScreen extends ConsumerWidget {
   }
 
   Widget _buildShapeCard(
-      BuildContext context, WidgetRef ref, FloatingLyricStyle style) {
+    BuildContext context,
+    WidgetRef ref,
+    FloatingLyricStyle style,
+  ) {
     return SettingsSectionCard(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -349,22 +357,24 @@ class FloatingLyricStyleScreen extends ConsumerWidget {
           children: [
             Text(
               S.of(context).shapeSettings,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(S.of(context).cornerRadius,
-                    style: Theme.of(context).textTheme.bodyMedium),
+                Text(
+                  S.of(context).cornerRadius,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
                 Text(
                   '${style.cornerRadius.toInt()}',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.primary,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    color: Theme.of(context).colorScheme.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ],
             ),
@@ -384,14 +394,16 @@ class FloatingLyricStyleScreen extends ConsumerWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(S.of(context).horizontalPadding,
-                    style: Theme.of(context).textTheme.bodyMedium),
+                Text(
+                  S.of(context).horizontalPadding,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
                 Text(
                   '${style.paddingHorizontal.toInt()}',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.primary,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    color: Theme.of(context).colorScheme.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ],
             ),
@@ -411,14 +423,16 @@ class FloatingLyricStyleScreen extends ConsumerWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(S.of(context).verticalPadding,
-                    style: Theme.of(context).textTheme.bodyMedium),
+                Text(
+                  S.of(context).verticalPadding,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
                 Text(
                   '${style.paddingVertical.toInt()}',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.primary,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    color: Theme.of(context).colorScheme.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ],
             ),

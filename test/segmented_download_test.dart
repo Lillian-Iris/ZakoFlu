@@ -14,9 +14,7 @@ Uint8List _makeData(int length, {int seed = 1}) {
   );
 }
 
-ResumableDownloader _newDownloader({
-  DownloadConnectionBudget? budget,
-}) {
+ResumableDownloader _newDownloader({DownloadConnectionBudget? budget}) {
   return ResumableDownloader(
     maxAttempts: 4,
     retryBaseDelay: const Duration(milliseconds: 5),
@@ -99,10 +97,14 @@ void main() {
     expect(result.bytes, data.length);
     expect(result.resumedFrom, 0);
     expect(await File(filePath).readAsBytes(), data);
-    expect(await File(ResumableDownloader.partFilePath(filePath)).exists(),
-        isFalse);
-    expect(await File(ResumableDownloader.metaFilePath(filePath)).exists(),
-        isFalse);
+    expect(
+      await File(ResumableDownloader.partFilePath(filePath)).exists(),
+      isFalse,
+    );
+    expect(
+      await File(ResumableDownloader.metaFilePath(filePath)).exists(),
+      isFalse,
+    );
     expect(ranges.toSet(), {
       'bytes=0-0',
       'bytes=0-65535',
@@ -146,34 +148,32 @@ void main() {
     await raf.close();
 
     final meta = File(ResumableDownloader.metaFilePath(filePath));
-    await meta.writeAsString(jsonEncode({
-      'version': 2,
-      'url': url,
-      'totalBytes': data.length,
-      'segments': [
-        {
-          'start': 0,
-          'end': segmentLength - 1,
-          'downloaded': segmentLength,
-        },
-        {
-          'start': segmentLength,
-          'end': 2 * segmentLength - 1,
-          'downloaded': 8192,
-        },
-        {
-          'start': 2 * segmentLength,
-          'end': 3 * segmentLength - 1,
-          'downloaded': 0,
-        },
-        {
-          'start': 3 * segmentLength,
-          'end': 4 * segmentLength - 1,
-          'downloaded': segmentLength,
-        },
-      ],
-      'updatedAt': DateTime.now().toUtc().toIso8601String(),
-    }));
+    await meta.writeAsString(
+      jsonEncode({
+        'version': 2,
+        'url': url,
+        'totalBytes': data.length,
+        'segments': [
+          {'start': 0, 'end': segmentLength - 1, 'downloaded': segmentLength},
+          {
+            'start': segmentLength,
+            'end': 2 * segmentLength - 1,
+            'downloaded': 8192,
+          },
+          {
+            'start': 2 * segmentLength,
+            'end': 3 * segmentLength - 1,
+            'downloaded': 0,
+          },
+          {
+            'start': 3 * segmentLength,
+            'end': 4 * segmentLength - 1,
+            'downloaded': segmentLength,
+          },
+        ],
+        'updatedAt': DateTime.now().toUtc().toIso8601String(),
+      }),
+    );
 
     expect(
       await ResumableDownloader.downloadedBytes(filePath),
@@ -194,10 +194,14 @@ void main() {
       'bytes=${segmentLength + 8192}-${2 * segmentLength - 1}',
       'bytes=${2 * segmentLength}-${3 * segmentLength - 1}',
     });
-    expect(await File(ResumableDownloader.partFilePath(filePath)).exists(),
-        isFalse);
-    expect(await File(ResumableDownloader.metaFilePath(filePath)).exists(),
-        isFalse);
+    expect(
+      await File(ResumableDownloader.partFilePath(filePath)).exists(),
+      isFalse,
+    );
+    expect(
+      await File(ResumableDownloader.metaFilePath(filePath)).exists(),
+      isFalse,
+    );
   });
 
   test('global connection budget caps parallel segment requests', () async {
@@ -240,56 +244,58 @@ void main() {
     expect(budget.inUse, 0);
   });
 
-  test('segmented download shares a single URL refresh across segments',
-      () async {
-    final data = _makeData(128 * 1024, seed: 11);
-    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-    addTearDown(() => server.close(force: true));
-    server.listen((req) async {
-      final rangeHeader = req.headers.value('range');
-      final range = _parseRange(rangeHeader, data.length);
-      if (req.uri.path == '/old') {
-        if (rangeHeader == 'bytes=0-0' && range != null) {
-          await _sendRange(req, data, range);
-        } else {
-          req.response.statusCode = 403;
-          await req.response.close();
+  test(
+    'segmented download shares a single URL refresh across segments',
+    () async {
+      final data = _makeData(128 * 1024, seed: 11);
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => server.close(force: true));
+      server.listen((req) async {
+        final rangeHeader = req.headers.value('range');
+        final range = _parseRange(rangeHeader, data.length);
+        if (req.uri.path == '/old') {
+          if (rangeHeader == 'bytes=0-0' && range != null) {
+            await _sendRange(req, data, range);
+          } else {
+            req.response.statusCode = 403;
+            await req.response.close();
+          }
+          return;
         }
-        return;
-      }
-      if (range != null) {
-        await _sendRange(req, data, range);
-        return;
-      }
-      req.response.statusCode = 200;
-      req.response.headers.set('content-length', data.length);
-      req.response.add(data);
-      await req.response.close();
-    });
+        if (range != null) {
+          await _sendRange(req, data, range);
+          return;
+        }
+        req.response.statusCode = 200;
+        req.response.headers.set('content-length', data.length);
+        req.response.add(data);
+        await req.response.close();
+      });
 
-    final oldUrl = 'http://127.0.0.1:${server.port}/old';
-    final newUrl = 'http://127.0.0.1:${server.port}/new';
-    var refreshCalls = 0;
-    String? changedTo;
-    final result = await _newDownloader().download(
-      url: oldUrl,
-      filePath: filePath,
-      cancelToken: CancelToken(),
-      expectedTotalBytes: data.length,
-      urlRefresher: () async {
-        refreshCalls++;
-        await Future<void>.delayed(const Duration(milliseconds: 30));
-        return newUrl;
-      },
-      onUrlChanged: (url) => changedTo = url,
-    );
+      final oldUrl = 'http://127.0.0.1:${server.port}/old';
+      final newUrl = 'http://127.0.0.1:${server.port}/new';
+      var refreshCalls = 0;
+      String? changedTo;
+      final result = await _newDownloader().download(
+        url: oldUrl,
+        filePath: filePath,
+        cancelToken: CancelToken(),
+        expectedTotalBytes: data.length,
+        urlRefresher: () async {
+          refreshCalls++;
+          await Future<void>.delayed(const Duration(milliseconds: 30));
+          return newUrl;
+        },
+        onUrlChanged: (url) => changedTo = url,
+      );
 
-    expect(refreshCalls, 1);
-    expect(changedTo, newUrl);
-    expect(result.url, newUrl);
-    expect(result.bytes, data.length);
-    expect(await File(filePath).readAsBytes(), data);
-  });
+      expect(refreshCalls, 1);
+      expect(changedTo, newUrl);
+      expect(result.url, newUrl);
+      expect(result.bytes, data.length);
+      expect(await File(filePath).readAsBytes(), data);
+    },
+  );
 
   test('falls back to single stream when server ignores Range', () async {
     final data = _makeData(64 * 1024, seed: 13);
@@ -360,8 +366,10 @@ void main() {
     expect(result.bytes, data.length);
     expect(await File(filePath).readAsBytes(), data);
     expect(ranges, contains('bytes=${16 * 1024}-${32 * 1024 - 1}'));
-    expect(await File(ResumableDownloader.metaFilePath(filePath)).exists(),
-        isFalse);
+    expect(
+      await File(ResumableDownloader.metaFilePath(filePath)).exists(),
+      isFalse,
+    );
   });
 
   test('a failed refreshed URL does not refresh again', () async {
@@ -388,8 +396,11 @@ void main() {
         },
       ),
       throwsA(
-        isA<DownloadFailedException>()
-            .having((e) => e.statusCode, 'statusCode', 403),
+        isA<DownloadFailedException>().having(
+          (e) => e.statusCode,
+          'statusCode',
+          403,
+        ),
       ),
     );
 
@@ -421,10 +432,7 @@ void main() {
         'content-range',
         'bytes ${range.start}-${range.end}/${data.length}',
       );
-      req.response.headers.set(
-        'content-length',
-        range.end - range.start + 1,
-      );
+      req.response.headers.set('content-length', range.end - range.start + 1);
       for (var offset = range.start; offset <= range.end; offset += 8192) {
         final end = math.min(offset + 8192, range.end + 1);
         req.response.add(data.sublist(offset, end));

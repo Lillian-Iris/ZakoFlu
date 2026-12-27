@@ -64,8 +64,9 @@ class FloatingLyricStyle {
       fontSize: map['fontSize']?.toDouble() ?? 14.0,
       opacity: map['opacity']?.toDouble() ?? 0.95,
       textColor: Color(map['textColor'] ?? Colors.white.toARGB32()),
-      backgroundColor:
-          Color(map['backgroundColor'] ?? const Color(0xFF000000).toARGB32()),
+      backgroundColor: Color(
+        map['backgroundColor'] ?? const Color(0xFF000000).toARGB32(),
+      ),
       cornerRadius: map['cornerRadius']?.toDouble() ?? 16.0,
       paddingHorizontal: map['paddingHorizontal']?.toDouble() ?? 20.0,
       paddingVertical: map['paddingVertical']?.toDouble() ?? 10.0,
@@ -88,10 +89,11 @@ class FloatingLyricStyle {
 
 /// 悬浮字幕样式 Provider
 final floatingLyricStyleProvider =
-    StateNotifierProvider<FloatingLyricStyleNotifier, FloatingLyricStyle>(
-        (ref) {
-  return FloatingLyricStyleNotifier(ref);
-});
+    StateNotifierProvider<FloatingLyricStyleNotifier, FloatingLyricStyle>((
+      ref,
+    ) {
+      return FloatingLyricStyleNotifier(ref);
+    });
 
 class FloatingLyricStyleNotifier extends StateNotifier<FloatingLyricStyle>
     with WidgetsBindingObserver {
@@ -118,8 +120,10 @@ class FloatingLyricStyleNotifier extends StateNotifier<FloatingLyricStyle>
   }
 
   void _listenToThemeChanges() {
-    _themeSubscription = ref.listen<ThemeSettings>(themeSettingsProvider,
-        (previous, next) async {
+    _themeSubscription = ref.listen<ThemeSettings>(themeSettingsProvider, (
+      previous,
+      next,
+    ) async {
       if (previous == next) return;
       await _updateColorsFromThemeIfDefault();
     });
@@ -128,18 +132,22 @@ class FloatingLyricStyleNotifier extends StateNotifier<FloatingLyricStyle>
   Future<void> _updateColorsFromThemeIfDefault() async {
     final prefs = await SharedPreferences.getInstance();
     final hasCustomTextColor = prefs.containsKey('${_keyPrefix}textColor');
-    final hasCustomBackgroundColor =
-        prefs.containsKey('${_keyPrefix}backgroundColor');
+    final hasCustomBackgroundColor = prefs.containsKey(
+      '${_keyPrefix}backgroundColor',
+    );
 
     if (hasCustomTextColor && hasCustomBackgroundColor) return;
 
     final themeSettings = ref.read(themeSettingsProvider);
-    final isDark = themeSettings.themeMode == AppThemeMode.dark ||
+    final isDark =
+        themeSettings.themeMode == AppThemeMode.dark ||
         (themeSettings.themeMode == AppThemeMode.system &&
             WidgetsBinding.instance.platformDispatcher.platformBrightness ==
                 Brightness.dark);
-    final colorScheme =
-        AppTheme.getColorScheme(themeSettings.colorSchemeType, isDark);
+    final colorScheme = AppTheme.getColorScheme(
+      themeSettings.colorSchemeType,
+      isDark,
+    );
 
     var newState = state;
     if (!hasCustomTextColor) {
@@ -159,12 +167,15 @@ class FloatingLyricStyleNotifier extends StateNotifier<FloatingLyricStyle>
     final prefs = await SharedPreferences.getInstance();
 
     final themeSettings = ref.read(themeSettingsProvider);
-    final isDark = themeSettings.themeMode == AppThemeMode.dark ||
+    final isDark =
+        themeSettings.themeMode == AppThemeMode.dark ||
         (themeSettings.themeMode == AppThemeMode.system &&
             WidgetsBinding.instance.platformDispatcher.platformBrightness ==
                 Brightness.dark);
-    final colorScheme =
-        AppTheme.getColorScheme(themeSettings.colorSchemeType, isDark);
+    final colorScheme = AppTheme.getColorScheme(
+      themeSettings.colorSchemeType,
+      isDark,
+    );
 
     final fontSize = prefs.getDouble('${_keyPrefix}fontSize') ?? 14.0;
     final opacity = prefs.getDouble('${_keyPrefix}opacity') ?? 0.88;
@@ -201,13 +212,19 @@ class FloatingLyricStyleNotifier extends StateNotifier<FloatingLyricStyle>
     if (saveColors) {
       await prefs.setInt('${_keyPrefix}textColor', state.textColor.toARGB32());
       await prefs.setInt(
-          '${_keyPrefix}backgroundColor', state.backgroundColor.toARGB32());
+        '${_keyPrefix}backgroundColor',
+        state.backgroundColor.toARGB32(),
+      );
     }
     await prefs.setDouble('${_keyPrefix}cornerRadius', state.cornerRadius);
     await prefs.setDouble(
-        '${_keyPrefix}paddingHorizontal', state.paddingHorizontal);
+      '${_keyPrefix}paddingHorizontal',
+      state.paddingHorizontal,
+    );
     await prefs.setDouble(
-        '${_keyPrefix}paddingVertical', state.paddingVertical);
+      '${_keyPrefix}paddingVertical',
+      state.paddingVertical,
+    );
   }
 
   void applyStyle() {
@@ -268,12 +285,15 @@ class FloatingLyricStyleNotifier extends StateNotifier<FloatingLyricStyle>
   /// 重置为默认样式
   Future<void> reset() async {
     final themeSettings = ref.read(themeSettingsProvider);
-    final isDark = themeSettings.themeMode == AppThemeMode.dark ||
+    final isDark =
+        themeSettings.themeMode == AppThemeMode.dark ||
         (themeSettings.themeMode == AppThemeMode.system &&
             WidgetsBinding.instance.platformDispatcher.platformBrightness ==
                 Brightness.dark);
-    final colorScheme =
-        AppTheme.getColorScheme(themeSettings.colorSchemeType, isDark);
+    final colorScheme = AppTheme.getColorScheme(
+      themeSettings.colorSchemeType,
+      isDark,
+    );
 
     state = FloatingLyricStyle(
       textColor: colorScheme.onPrimary,
@@ -291,8 +311,10 @@ class FloatingLyricStyleNotifier extends StateNotifier<FloatingLyricStyle>
   }
 
   /// 应用预设样式
-  Future<void> applyPreset(FloatingLyricStylePreset preset,
-      [BuildContext? context]) async {
+  Future<void> applyPreset(
+    FloatingLyricStylePreset preset, [
+    BuildContext? context,
+  ]) async {
     state = preset.getStyle(context);
 
     if (preset == FloatingLyricStylePreset.dynamic) {

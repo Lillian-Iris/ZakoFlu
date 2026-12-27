@@ -64,26 +64,25 @@ class AudioTrack extends Equatable {
       workId: workId ?? this.workId,
       hash: hash ?? this.hash,
       sourcePath: sourcePath ?? this.sourcePath,
-      subtitleWorkDirPath:
-          subtitleWorkDirPath ?? this.subtitleWorkDirPath,
+      subtitleWorkDirPath: subtitleWorkDirPath ?? this.subtitleWorkDirPath,
     );
   }
 
   @override
   List<Object?> get props => [
-        id,
-        title,
-        url,
-        artist,
-        album,
-        artworkUrl,
-        duration,
-        lyricUrl,
-        workId,
-        hash,
-        sourcePath,
-        subtitleWorkDirPath,
-      ];
+    id,
+    title,
+    url,
+    artist,
+    album,
+    artworkUrl,
+    duration,
+    lyricUrl,
+    workId,
+    hash,
+    sourcePath,
+    subtitleWorkDirPath,
+  ];
 }
 
 @JsonSerializable()

@@ -93,7 +93,9 @@ void main() {
     expect(prefs.getInt('preload_next_custom_seconds'), 60);
   });
 
-  testWidgets('playback translation requires opt-in and persists', (tester) async {
+  testWidgets('playback translation requires opt-in and persists', (
+    tester,
+  ) async {
     await tester.pumpWidget(_testApp());
     await tester.pumpAndSettle();
     final tile = find.widgetWithText(

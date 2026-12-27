@@ -40,9 +40,8 @@ class ScrollableAppBar extends StatefulWidget implements PreferredSizeWidget {
   State<ScrollableAppBar> createState() => _ScrollableAppBarState();
 
   @override
-  Size get preferredSize => Size.fromHeight(
-        toolbarHeight + (bottom?.preferredSize.height ?? 0),
-      );
+  Size get preferredSize =>
+      Size.fromHeight(toolbarHeight + (bottom?.preferredSize.height ?? 0));
 }
 
 class _ScrollableAppBarState extends State<ScrollableAppBar> {
@@ -108,7 +107,8 @@ class _ScrollableAppBarState extends State<ScrollableAppBar> {
       titleSpacing: widget.titleSpacing,
       centerTitle: widget.centerTitle,
       clipBehavior: widget.clipBehavior,
-      bottom: widget.bottom ??
+      bottom:
+          widget.bottom ??
           PreferredSize(
             preferredSize: const Size.fromHeight(1),
             child: AnimatedContainer(

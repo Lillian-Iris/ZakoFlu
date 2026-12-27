@@ -338,13 +338,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         Consumer(
           builder: (context, ref, _) {
             final format = ref.watch(transcodeAfterDownloadProvider);
-            final supported = AudioTranscodeService.instance.isPlatformSupported;
+            final supported =
+                AudioTranscodeService.instance.isPlatformSupported;
             final subtitle = !supported
                 ? S.of(context).transcodeUnsupportedPlatform
                 : format.isEnabled
-                    ? '${S.of(context).transcodeTargetFormat}: '
-                        '${transcodeFormatOptionLabel(S.of(context), format)}'
-                    : S.of(context).transcodeKeepWav;
+                ? '${S.of(context).transcodeTargetFormat}: '
+                      '${transcodeFormatOptionLabel(S.of(context), format)}'
+                : S.of(context).transcodeKeepWav;
             return SettingsNavigationTile(
               icon: Icons.graphic_eq,
               title: S.of(context).transcodeAfterDownload,
@@ -372,9 +373,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       return;
     }
     Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => const TranscodeSettingsScreen(),
-      ),
+      MaterialPageRoute(builder: (context) => const TranscodeSettingsScreen()),
     );
   }
 
@@ -653,8 +652,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     try {
       await TranslationCacheStore.instance.enforceLimit();
       translationLimitMB = await TranslationCacheStore.instance.getLimitMB();
-      translationSizeBytes =
-          await TranslationCacheStore.instance.getSizeBytes();
+      translationSizeBytes = await TranslationCacheStore.instance
+          .getSizeBytes();
     } catch (_) {
       // The cache dialog should still open if the translation cache database
       // cannot be read.
@@ -826,10 +825,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       child: TextButton.icon(
                         onPressed: () => _confirmAndClearCache(context),
                         icon: const Icon(Icons.delete_outline),
-                        label: Text(
-                          s.clearCache,
-                          textAlign: TextAlign.center,
-                        ),
+                        label: Text(s.clearCache, textAlign: TextAlign.center),
                         style: clearButtonStyle,
                       ),
                     ),
@@ -856,9 +852,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 }
 
-String _formatCacheLimit(int mb) => mb < 1024
-    ? '${mb}MB'
-    : '${(mb / 1024).toStringAsFixed(1)}GB';
+String _formatCacheLimit(int mb) =>
+    mb < 1024 ? '${mb}MB' : '${(mb / 1024).toStringAsFixed(1)}GB';
 
 /// Shared cache summary card used by both the work cache and translation cache.
 class _CacheInfoCard extends StatelessWidget {
@@ -1099,15 +1094,12 @@ class _TranslationCacheLimitSectionState
         _CacheLimitSlider(
           title: s.translationCacheSizeLimit,
           value: _limitMB
-              .clamp(
-                TranslationCacheLimits.minMB,
-                TranslationCacheLimits.maxMB,
-              )
+              .clamp(TranslationCacheLimits.minMB, TranslationCacheLimits.maxMB)
               .toDouble(),
           min: TranslationCacheLimits.minMB.toDouble(),
           max: TranslationCacheLimits.maxMB.toDouble(),
-          divisions: (TranslationCacheLimits.maxMB -
-                  TranslationCacheLimits.minMB) ~/
+          divisions:
+              (TranslationCacheLimits.maxMB - TranslationCacheLimits.minMB) ~/
               TranslationCacheLimits.stepMB,
           label: _formatCacheLimit(_limitMB),
           valueText: _formatCacheLimit(_limitMB),

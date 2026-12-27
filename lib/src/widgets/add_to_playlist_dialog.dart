@@ -29,10 +29,8 @@ class AddToPlaylistDialog extends ConsumerStatefulWidget {
   }) {
     return showResponsiveBottomSheet<bool>(
       context: context,
-      builder: (context) => AddToPlaylistDialog(
-        workId: workId,
-        workTitle: workTitle,
-      ),
+      builder: (context) =>
+          AddToPlaylistDialog(workId: workId, workTitle: workTitle),
     );
   }
 
@@ -127,8 +125,7 @@ class _AddToPlaylistDialogState extends ConsumerState<AddToPlaylistDialog> {
               await _isWorkInPlaylist(apiService, playlist),
             );
           } catch (e) {
-            _log.debug('检查播放列表成员失败: ${playlist.name}, $e',
-                tag: 'Playlist');
+            _log.debug('检查播放列表成员失败: ${playlist.name}, $e', tag: 'Playlist');
             return MapEntry(playlist.id, false);
           }
         }),
@@ -200,15 +197,17 @@ class _AddToPlaylistDialogState extends ConsumerState<AddToPlaylistDialog> {
 
         SnackBarUtil.showSuccess(
           context,
-          S.of(context).addedToPlaylist(
-            playlist.localizedDisplayName(S.of(context)),
-          ),
+          S
+              .of(context)
+              .addedToPlaylist(playlist.localizedDisplayName(S.of(context))),
         );
       }
     } catch (e) {
       if (mounted) {
         SnackBarUtil.showError(
-            context, S.of(context).addFailedWithError(e.toString()));
+          context,
+          S.of(context).addFailedWithError(e.toString()),
+        );
       }
     } finally {
       if (mounted) {
@@ -244,15 +243,19 @@ class _AddToPlaylistDialogState extends ConsumerState<AddToPlaylistDialog> {
 
         SnackBarUtil.showSuccess(
           context,
-          S.of(context).removedFromPlaylist(
-            playlist.localizedDisplayName(S.of(context)),
-          ),
+          S
+              .of(context)
+              .removedFromPlaylist(
+                playlist.localizedDisplayName(S.of(context)),
+              ),
         );
       }
     } catch (e) {
       if (mounted) {
         SnackBarUtil.showError(
-            context, S.of(context).removeFailedWithError(e.toString()));
+          context,
+          S.of(context).removeFailedWithError(e.toString()),
+        );
       }
     } finally {
       if (mounted) {
@@ -350,9 +353,9 @@ class _AddToPlaylistDialogState extends ConsumerState<AddToPlaylistDialog> {
                           playlist.privacy == PlaylistPrivacy.private.value
                               ? Icons.lock
                               : playlist.privacy ==
-                                      PlaylistPrivacy.unlisted.value
-                                  ? Icons.link
-                                  : Icons.public,
+                                    PlaylistPrivacy.unlisted.value
+                              ? Icons.link
+                              : Icons.public,
                           color: isInPlaylist
                               ? Theme.of(context).colorScheme.primary
                               : null,
@@ -396,15 +399,14 @@ class _AddToPlaylistDialogState extends ConsumerState<AddToPlaylistDialog> {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color:
-                                Theme.of(context).colorScheme.primaryContainer,
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.primaryContainer,
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
                             S.of(context).alreadyFavorited,
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelSmall
+                            style: Theme.of(context).textTheme.labelSmall
                                 ?.copyWith(
                                   color: Theme.of(context).colorScheme.primary,
                                 ),
@@ -420,32 +422,32 @@ class _AddToPlaylistDialogState extends ConsumerState<AddToPlaylistDialog> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : isInPlaylist
-                          ? IconButton(
-                              icon: Icon(
-                                Icons.remove_circle_outline,
-                                color: Theme.of(context).colorScheme.error,
-                              ),
-                              onPressed: _isAdding
-                                  ? null
-                                  : () => _removeFromPlaylist(playlist),
-                              tooltip: S.of(context).removeFromPlaylist,
-                            )
-                          : IconButton(
-                              icon: Icon(
-                                Icons.add_circle_outline,
-                                color: Theme.of(context).colorScheme.primary,
-                              ),
-                              onPressed: _isAdding
-                                  ? null
-                                  : () => _addToPlaylist(playlist),
-                              tooltip: S.of(context).addToPlaylist,
-                            ),
+                      ? IconButton(
+                          icon: Icon(
+                            Icons.remove_circle_outline,
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                          onPressed: _isAdding
+                              ? null
+                              : () => _removeFromPlaylist(playlist),
+                          tooltip: S.of(context).removeFromPlaylist,
+                        )
+                      : IconButton(
+                          icon: Icon(
+                            Icons.add_circle_outline,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                          onPressed: _isAdding
+                              ? null
+                              : () => _addToPlaylist(playlist),
+                          tooltip: S.of(context).addToPlaylist,
+                        ),
                   enabled: !_isAdding,
                   onTap: _isAdding
                       ? null
                       : isInPlaylist
-                          ? () => _removeFromPlaylist(playlist)
-                          : () => _addToPlaylist(playlist),
+                      ? () => _removeFromPlaylist(playlist)
+                      : () => _addToPlaylist(playlist),
                 );
               },
             ),

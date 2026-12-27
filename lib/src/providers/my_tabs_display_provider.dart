@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../utils/preference_persistence.dart';
+
 /// "我的"界面标签页显示设置
 class MyTabsDisplaySettings {
   final bool showOnlineMarks;
@@ -47,8 +49,8 @@ class MyTabsDisplaySettingsNotifier
         showPlaylists: prefs.getBool(_playlistsKey) ?? true,
         showSubtitleLibrary: prefs.getBool(_subtitleLibraryKey) ?? true,
       );
-    } catch (e) {
-      // 加载失败，使用默认值
+    } catch (error) {
+      PreferencePersistence.logReadFailure('my_tabs_display', error);
       state = const MyTabsDisplaySettings();
     }
   }
@@ -80,18 +82,17 @@ class MyTabsDisplaySettingsNotifier
   }
 
   Future<void> _saveSetting(String key, bool value) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool(key, value);
-    } catch (e) {
-      // 保存失败时静默处理
-    }
+    await PreferencePersistence.write(
+      key,
+      (prefs) => prefs.setBool(key, value),
+    );
   }
 }
 
 /// "我的"界面标签页显示设置提供者
 final myTabsDisplayProvider =
     StateNotifierProvider<MyTabsDisplaySettingsNotifier, MyTabsDisplaySettings>(
-        (ref) {
-  return MyTabsDisplaySettingsNotifier();
-});
+      (ref) {
+        return MyTabsDisplaySettingsNotifier();
+      },
+    );

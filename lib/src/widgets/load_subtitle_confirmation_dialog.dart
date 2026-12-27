@@ -21,11 +21,7 @@ class LoadSubtitleConfirmationDialog extends StatelessWidget {
     return ResponsiveAlertDialog(
       title: Row(
         children: [
-          Icon(
-            Icons.subtitles,
-            color: colorScheme.primary,
-            size: 24,
-          ),
+          Icon(Icons.subtitles, color: colorScheme.primary, size: 24),
           const SizedBox(width: 12),
           Text(l10n.loadSubtitle),
         ],
@@ -82,10 +78,7 @@ class _SubtitleSelectionSummary extends StatelessWidget {
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: colorScheme.outlineVariant,
-          width: 1,
-        ),
+        border: Border.all(color: colorScheme.outlineVariant, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -98,10 +91,7 @@ class _SubtitleSelectionSummary extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             subtitleTitle,
-            style: const TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 14,
-            ),
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
           ),
           const SizedBox(height: 16),
           _SummaryLabel(
@@ -112,10 +102,7 @@ class _SubtitleSelectionSummary extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             currentAudioTitle,
-            style: const TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 14,
-            ),
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
           ),
         ],
       ),
@@ -138,11 +125,7 @@ class _SummaryLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(
-          icon,
-          size: 16,
-          color: color,
-        ),
+        Icon(icon, size: 16, color: color),
         const SizedBox(width: 8),
         Text(
           label,

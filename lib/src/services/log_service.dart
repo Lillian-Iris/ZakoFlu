@@ -32,7 +32,8 @@ class LogEntry {
   }
 
   String format() {
-    final time = '${timestamp.hour.toString().padLeft(2, '0')}:'
+    final time =
+        '${timestamp.hour.toString().padLeft(2, '0')}:'
         '${timestamp.minute.toString().padLeft(2, '0')}:'
         '${timestamp.second.toString().padLeft(2, '0')}.'
         '${timestamp.millisecond.toString().padLeft(3, '0')}';
@@ -203,12 +204,14 @@ class LogService {
       level = LogLevel.warning;
     }
 
-    _addEntry(LogEntry(
-      timestamp: DateTime.now(),
-      level: level,
-      message: message,
-      tag: tag,
-    ));
+    _addEntry(
+      LogEntry(
+        timestamp: DateTime.now(),
+        level: level,
+        message: message,
+        tag: tag,
+      ),
+    );
   }
 
   void clear() {
@@ -220,7 +223,8 @@ class LogService {
     buffer.writeln('=== KikoFlu Logs ===');
     buffer.writeln('Exported: ${DateTime.now().toIso8601String()}');
     buffer.writeln(
-        'Platform: ${Platform.operatingSystem} ${Platform.operatingSystemVersion}');
+      'Platform: ${Platform.operatingSystem} ${Platform.operatingSystemVersion}',
+    );
     buffer.writeln('Entries: ${_logs.length}');
     buffer.writeln('');
     for (final entry in _logs) {
@@ -230,8 +234,11 @@ class LogService {
   }
 
   Future<String> exportToFile([String? outputPath]) async {
-    final timestamp =
-        DateTime.now().toIso8601String().replaceAll(':', '-').split('.').first;
+    final timestamp = DateTime.now()
+        .toIso8601String()
+        .replaceAll(':', '-')
+        .split('.')
+        .first;
     final fileName = 'kikoflu_log_$timestamp.txt';
 
     if (outputPath != null) {
@@ -248,8 +255,11 @@ class LogService {
 
   /// 生成默认导出文件名
   String get exportFileName {
-    final timestamp =
-        DateTime.now().toIso8601String().replaceAll(':', '-').split('.').first;
+    final timestamp = DateTime.now()
+        .toIso8601String()
+        .replaceAll(':', '-')
+        .split('.')
+        .first;
     return 'kikoflu_log_$timestamp.txt';
   }
 }

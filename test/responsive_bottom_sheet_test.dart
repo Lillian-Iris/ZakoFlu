@@ -26,8 +26,9 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('responsive bottom sheet is dismissible by tapping the barrier',
-      (tester) async {
+  testWidgets('responsive bottom sheet is dismissible by tapping the barrier', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -60,8 +61,9 @@ void main() {
     expect(find.text('Sheet action'), findsNothing);
   });
 
-  testWidgets('download selector uses the shared sheet without nested dialog',
-      (tester) async {
+  testWidgets('download selector uses the shared sheet without nested dialog', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);

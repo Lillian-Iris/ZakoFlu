@@ -14,30 +14,32 @@ void main() {
       expect(controller.displayName('track02.mp3'), 'track02.mp3');
     });
 
-    test('reports missing display names only while translations are visible',
-        () {
-      final controller = FileNameTranslationController();
-      final queued = <String>[];
+    test(
+      'reports missing display names only while translations are visible',
+      () {
+        final controller = FileNameTranslationController();
+        final queued = <String>[];
 
-      expect(
-        controller.displayName(
+        expect(
+          controller.displayName(
+            'track01.mp3',
+            onMissingTranslation: queued.add,
+          ),
           'track01.mp3',
-          onMissingTranslation: queued.add,
-        ),
-        'track01.mp3',
-      );
-      expect(queued, isEmpty);
+        );
+        expect(queued, isEmpty);
 
-      controller.showTranslation = true;
-      expect(
-        controller.displayName(
+        controller.showTranslation = true;
+        expect(
+          controller.displayName(
+            'track01.mp3',
+            onMissingTranslation: queued.add,
+          ),
           'track01.mp3',
-          onMissingTranslation: queued.add,
-        ),
-        'track01.mp3',
-      );
-      expect(queued, ['track01.mp3']);
-    });
+        );
+        expect(queued, ['track01.mp3']);
+      },
+    );
 
     test('bulk translation ignores stale progress and completion', () {
       final controller = FileNameTranslationController();
@@ -47,10 +49,7 @@ void main() {
       expect(controller.progress, 'Preparing');
 
       final second = controller.beginBulkTranslation('Restarting');
-      expect(
-        controller.updateBulkProgress(first, 'Stale progress'),
-        isFalse,
-      );
+      expect(controller.updateBulkProgress(first, 'Stale progress'), isFalse);
       expect(controller.progress, 'Restarting');
       expect(
         controller.completeBulkTranslation(first, const {'old': 'stale'}),
@@ -58,13 +57,11 @@ void main() {
       );
       expect(controller.translations, isEmpty);
 
+      expect(controller.updateBulkProgress(second, 'Translating 1/1'), isTrue);
       expect(
-        controller.updateBulkProgress(second, 'Translating 1/1'),
-        isTrue,
-      );
-      expect(
-        controller
-            .completeBulkTranslation(second, const {'name': 'translated'}),
+        controller.completeBulkTranslation(second, const {
+          'name': 'translated',
+        }),
         isTrue,
       );
       expect(controller.isBulkTranslating, isFalse);
@@ -122,10 +119,9 @@ void main() {
       expect(controller.progress, isEmpty);
       expect(controller.updateBulkProgress(generation, 'Stale'), isFalse);
       expect(
-        controller.completeBulkTranslation(
-          generation,
-          const {'track01.mp3': 'stale'},
-        ),
+        controller.completeBulkTranslation(generation, const {
+          'track01.mp3': 'stale',
+        }),
         isFalse,
       );
     });

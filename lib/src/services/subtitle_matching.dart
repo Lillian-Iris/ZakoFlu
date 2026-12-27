@@ -1,10 +1,7 @@
 import 'package:unorm_dart/unorm_dart.dart' as unicode;
 
 class SubtitleMatchResult {
-  const SubtitleMatchResult({
-    required this.isMatch,
-    required this.score,
-  });
+  const SubtitleMatchResult({required this.isMatch, required this.score});
 
   final bool isMatch;
   final double score;
@@ -37,8 +34,10 @@ class SubtitleMatcher {
     String? subtitleContentName;
     for (final ext in _subtitleExtensions) {
       if (lowerSubtitle.endsWith(ext)) {
-        subtitleContentName =
-            lowerSubtitle.substring(0, lowerSubtitle.length - ext.length);
+        subtitleContentName = lowerSubtitle.substring(
+          0,
+          lowerSubtitle.length - ext.length,
+        );
         break;
       }
     }
@@ -65,8 +64,10 @@ class SubtitleMatcher {
       return const SubtitleMatchResult(isMatch: true, score: 1.0);
     }
 
-    final similarity =
-        _calculateSimilarity(normalizedAudio, normalizedSubtitle);
+    final similarity = _calculateSimilarity(
+      normalizedAudio,
+      normalizedSubtitle,
+    );
     final threshold = normalizedAudio.length < 10 ? 0.9 : 0.85;
 
     return SubtitleMatchResult(
@@ -173,8 +174,11 @@ class SubtitleMatcher {
 
       for (var j = 0; j < s2.length; j++) {
         final cost = s1.codeUnitAt(i) == s2.codeUnitAt(j) ? 0 : 1;
-        v1[j + 1] = [v1[j] + 1, v0[j + 1] + 1, v0[j] + cost]
-            .reduce((curr, next) => curr < next ? curr : next);
+        v1[j + 1] = [
+          v1[j] + 1,
+          v0[j + 1] + 1,
+          v0[j] + cost,
+        ].reduce((curr, next) => curr < next ? curr : next);
       }
 
       for (var j = 0; j <= s2.length; j++) {

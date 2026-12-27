@@ -5,11 +5,7 @@ import '../../models/work.dart';
 import 'work_detail_section_title.dart';
 
 class WorkReleaseDateSection extends StatelessWidget {
-  const WorkReleaseDateSection({
-    super.key,
-    this.release,
-    this.visible = true,
-  });
+  const WorkReleaseDateSection({super.key, this.release, this.visible = true});
 
   final String? release;
   final bool visible;
@@ -27,9 +23,7 @@ class WorkReleaseDateSection extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           release!.split('T').first,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                fontSize: 14,
-              ),
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: 14),
         ),
         const SizedBox(height: 16),
       ],
@@ -77,10 +71,7 @@ class OtherLanguageEditionsSection extends StatelessWidget {
 }
 
 class _OtherLanguageEditionChip extends StatelessWidget {
-  const _OtherLanguageEditionChip({
-    required this.edition,
-    this.onTap,
-  });
+  const _OtherLanguageEditionChip({required this.edition, this.onTap});
 
   final OtherLanguageEdition edition;
   final VoidCallback? onTap;
@@ -93,10 +84,7 @@ class _OtherLanguageEditionChip extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(6),
       child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 8,
-          vertical: 4,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
           color: colorScheme.secondaryContainer.withValues(alpha: 0.7),
           borderRadius: BorderRadius.circular(6),

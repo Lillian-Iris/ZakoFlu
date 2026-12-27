@@ -10,9 +10,9 @@ class WorkDetailSectionTitle extends StatelessWidget {
     return Text(
       text,
       style: Theme.of(context).textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.bold,
-            fontSize: 14,
-          ),
+        fontWeight: FontWeight.bold,
+        fontSize: 14,
+      ),
     );
   }
 }

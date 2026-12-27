@@ -296,9 +296,9 @@ class _OfflineWorkDetailScreenState
                   Text(
                     widget.work.displayId,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 18,
-                        ),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 18,
+                    ),
                   ),
                   if (widget.isOffline) ...[
                     const SizedBox(width: 8),
@@ -356,7 +356,8 @@ class _OfflineWorkDetailScreenState
     final coverUrl = widget.localCoverPath != null
         ? 'file://${widget.localCoverPath}'
         : '$host/api/cover/${work.id}';
-    final hasLocalCover = widget.localCoverPath != null &&
+    final hasLocalCover =
+        widget.localCoverPath != null &&
         File(widget.localCoverPath!).existsSync();
     final displaySettings = ref.watch(workDetailDisplayProvider);
 
@@ -393,7 +394,8 @@ class _OfflineWorkDetailScreenState
             work: work,
             localWorkDirPath: widget.localWorkDirPath,
             localCoverRelativePath: widget.localCoverRelativePath,
-            fileTree: widget.fileTree ??
+            fileTree:
+                widget.fileTree ??
                 work.children?.map((e) {
                   if (e is Map<String, dynamic>) {
                     return e;

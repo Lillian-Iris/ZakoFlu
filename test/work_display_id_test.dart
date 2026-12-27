@@ -16,11 +16,7 @@ void main() {
     });
 
     test('trims source_id before displaying it', () {
-      const work = Work(
-        id: 654321,
-        title: 'Trim me',
-        sourceId: '  BJ654321  ',
-      );
+      const work = Work(id: 654321, title: 'Trim me', sourceId: '  BJ654321  ');
 
       expect(work.displayId, 'BJ654321');
     });

@@ -24,33 +24,36 @@ void main() {
     LiquidGlass.debugOverrideCapabilities(null);
   });
 
-  test('defaults off on Android and Linux regardless of Apple capabilities', () {
-    const supported = LiquidGlassCapabilities(
-      nativeGlass: true,
-      reduceTransparency: false,
-      osMajorVersion: 26,
-    );
-    const fallbackOnly = LiquidGlassCapabilities(
-      nativeGlass: false,
-      reduceTransparency: false,
-      osMajorVersion: 18,
-    );
+  test(
+    'defaults off on Android and Linux regardless of Apple capabilities',
+    () {
+      const supported = LiquidGlassCapabilities(
+        nativeGlass: true,
+        reduceTransparency: false,
+        osMajorVersion: 26,
+      );
+      const fallbackOnly = LiquidGlassCapabilities(
+        nativeGlass: false,
+        reduceTransparency: false,
+        osMajorVersion: 18,
+      );
 
-    debugDefaultTargetPlatformOverride = TargetPlatform.android;
-    expect(
-      LiquidGlassNavigationNotifier.defaultForCapabilities(supported),
-      isFalse,
-    );
-    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
-    expect(
-      LiquidGlassNavigationNotifier.defaultForCapabilities(supported),
-      isFalse,
-    );
-    expect(
-      LiquidGlassNavigationNotifier.defaultForCapabilities(fallbackOnly),
-      isFalse,
-    );
-  });
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      expect(
+        LiquidGlassNavigationNotifier.defaultForCapabilities(supported),
+        isFalse,
+      );
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      expect(
+        LiquidGlassNavigationNotifier.defaultForCapabilities(supported),
+        isFalse,
+      );
+      expect(
+        LiquidGlassNavigationNotifier.defaultForCapabilities(fallbackOnly),
+        isFalse,
+      );
+    },
+  );
 
   test('saved opt-in remains enabled on a fallback-only Apple OS', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
@@ -91,28 +94,30 @@ void main() {
     expect(container.read(liquidGlassNavigationProvider), isFalse);
   });
 
-  test('liquid glass navigation loads and persists the selected value',
-      () async {
-    SharedPreferences.setMockInitialValues({
-      LiquidGlassNavigationNotifier.preferenceKey: false,
-    });
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
+  test(
+    'liquid glass navigation loads and persists the selected value',
+    () async {
+      SharedPreferences.setMockInitialValues({
+        LiquidGlassNavigationNotifier.preferenceKey: false,
+      });
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
 
-    await _pumpAsyncPreferenceLoad();
-    expect(container.read(liquidGlassNavigationProvider), isFalse);
+      await _pumpAsyncPreferenceLoad();
+      expect(container.read(liquidGlassNavigationProvider), isFalse);
 
-    await container
-        .read(liquidGlassNavigationProvider.notifier)
-        .setEnabled(true);
-    expect(container.read(liquidGlassNavigationProvider), isTrue);
+      await container
+          .read(liquidGlassNavigationProvider.notifier)
+          .setEnabled(true);
+      expect(container.read(liquidGlassNavigationProvider), isTrue);
 
-    final prefs = await SharedPreferences.getInstance();
-    expect(
-      prefs.getBool(LiquidGlassNavigationNotifier.preferenceKey),
-      isTrue,
-    );
-  });
+      final prefs = await SharedPreferences.getInstance();
+      expect(
+        prefs.getBool(LiquidGlassNavigationNotifier.preferenceKey),
+        isTrue,
+      );
+    },
+  );
 
   test('immediate navigation style change wins over async load', () async {
     SharedPreferences.setMockInitialValues({
@@ -129,8 +134,7 @@ void main() {
     expect(container.read(liquidGlassNavigationProvider), isTrue);
   });
 
-  test('fallback glass transparency loads, normalizes, and persists',
-      () async {
+  test('fallback glass transparency loads, normalizes, and persists', () async {
     SharedPreferences.setMockInitialValues({
       FallbackGlassTransparencyNotifier.preferenceKey: 0.4,
     });

@@ -44,60 +44,59 @@ Widget _testApp({
 }
 
 void main() {
-  testWidgets('loads folders, filters excluded paths, and selects current path',
-      (tester) async {
-    const parsedPath = '/root/${SubtitleLibraryService.parsedFolderName}';
-    final calls = <String>[];
-    String? selectedPath;
+  testWidgets(
+    'loads folders, filters excluded paths, and selects current path',
+    (tester) async {
+      const parsedPath = '/root/${SubtitleLibraryService.parsedFolderName}';
+      final calls = <String>[];
+      String? selectedPath;
 
-    await tester.pumpWidget(
-      _testApp(
-        excludePath: '/root/excluded',
-        onSelected: (path) => selectedPath = path,
-        folderLoader: (path) async {
-          calls.add(path);
-          if (path == '/root') {
-            return [
-              _folder(SubtitleLibraryService.parsedFolderName, parsedPath),
-              _folder('excluded', '/root/excluded'),
-              _folder('nested', '/root/excluded/nested'),
-            ];
-          }
-          if (path == parsedPath) {
-            return [_folder('Deep', '$parsedPath/Deep')];
-          }
-          return [];
-        },
-      ),
-    );
+      await tester.pumpWidget(
+        _testApp(
+          excludePath: '/root/excluded',
+          onSelected: (path) => selectedPath = path,
+          folderLoader: (path) async {
+            calls.add(path);
+            if (path == '/root') {
+              return [
+                _folder(SubtitleLibraryService.parsedFolderName, parsedPath),
+                _folder('excluded', '/root/excluded'),
+                _folder('nested', '/root/excluded/nested'),
+              ];
+            }
+            if (path == parsedPath) {
+              return [_folder('Deep', '$parsedPath/Deep')];
+            }
+            return [];
+          },
+        ),
+      );
 
-    await tester.tap(find.text('Open'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
 
-    expect(calls, ['/root']);
-    expect(find.text('Parsed'), findsOneWidget);
-    expect(find.text('excluded'), findsNothing);
-    expect(find.text('nested'), findsNothing);
+      expect(calls, ['/root']);
+      expect(find.text('Parsed'), findsOneWidget);
+      expect(find.text('excluded'), findsNothing);
+      expect(find.text('nested'), findsNothing);
 
-    await tester.tap(find.text('Parsed'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Parsed'));
+      await tester.pumpAndSettle();
 
-    expect(calls, ['/root', parsedPath]);
-    expect(find.text('Deep'), findsOneWidget);
+      expect(calls, ['/root', parsedPath]);
+      expect(find.text('Deep'), findsOneWidget);
 
-    await tester.tap(find.byType(ElevatedButton).last);
-    await tester.pumpAndSettle();
+      await tester.tap(find.byType(ElevatedButton).last);
+      await tester.pumpAndSettle();
 
-    expect(selectedPath, parsedPath);
-  });
+      expect(selectedPath, parsedPath);
+    },
+  );
 
-  testWidgets('shows an empty state when loader returns no folders',
-      (tester) async {
-    await tester.pumpWidget(
-      _testApp(
-        folderLoader: (_) async => [],
-      ),
-    );
+  testWidgets('shows an empty state when loader returns no folders', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_testApp(folderLoader: (_) async => []));
 
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();

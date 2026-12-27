@@ -232,7 +232,9 @@ class TranscodeMarkerService {
       // Windows cannot rename over an existing file.
       try {
         if (await marker.exists()) await marker.delete();
-      } catch (_) {}
+      } catch (_) {
+        // Best-effort removal before the Windows rename fallback.
+      }
       await tmp.rename(marker.path);
     }
   }

@@ -20,9 +20,7 @@ class OfflineLocalFileScanResult {
 }
 
 class OfflineLocalFileScanner {
-  const OfflineLocalFileScanner({
-    this.fileExists = _defaultFileExists,
-  });
+  const OfflineLocalFileScanner({this.fileExists = _defaultFileExists});
 
   final OfflineFileExists fileExists;
 
@@ -47,10 +45,7 @@ class OfflineLocalFileScanner {
     );
     FileTreeUtils.sortItemsByTitle(files);
 
-    return OfflineLocalFileScanResult(
-      files: files,
-      fileExists: existingFiles,
-    );
+    return OfflineLocalFileScanResult(files: files, fileExists: existingFiles);
   }
 
   Future<List<dynamic>> _filterItems(
@@ -99,8 +94,10 @@ class OfflineLocalFileScanner {
     if (children == null || children.isEmpty) return null;
 
     final title = FileTreeUtils.titleOf(item, defaultValue: 'unknown');
-    final folderPath =
-        DownloadFilePathService.localRelativePathForItem(item, parentPath);
+    final folderPath = DownloadFilePathService.localRelativePathForItem(
+      item,
+      parentPath,
+    );
     final filteredChildren = await _filterItems(
       children,
       workDirPath,
@@ -130,8 +127,10 @@ class OfflineLocalFileScanner {
     Set<String> knownRelativePaths,
   ) async {
     final title = FileTreeUtils.titleOf(item, defaultValue: 'unknown');
-    final relativePath =
-        DownloadFilePathService.localRelativePathForItem(item, parentPath);
+    final relativePath = DownloadFilePathService.localRelativePathForItem(
+      item,
+      parentPath,
+    );
     final filePath = DownloadFilePathService.localPathForRelativePath(
       rootPath: workDirPath,
       relativePath: relativePath,
@@ -142,7 +141,8 @@ class OfflineLocalFileScanner {
     if (!exists || isDownloading) return null;
 
     final normalizedRelativePath = _normalizeRelativePath(relativePath);
-    final hash = FileTreeUtils.property(item, 'hash')?.toString() ??
+    final hash =
+        FileTreeUtils.property(item, 'hash')?.toString() ??
         'local:$normalizedRelativePath';
 
     knownRelativePaths.add(normalizedRelativePath);

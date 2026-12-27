@@ -4,7 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kikoeru_flutter/l10n/app_localizations.dart';
 import 'package:kikoeru_flutter/src/models/search_type.dart';
 import 'package:kikoeru_flutter/src/models/work.dart';
-import 'package:kikoeru_flutter/src/screens/search_screen.dart' show SearchCondition;
+import 'package:kikoeru_flutter/src/screens/search_screen.dart'
+    show SearchCondition;
 import 'package:kikoeru_flutter/src/widgets/circle_chip.dart';
 import 'package:kikoeru_flutter/src/widgets/metadata_search_chip.dart';
 import 'package:kikoeru_flutter/src/widgets/tag_chip.dart';
@@ -16,10 +17,7 @@ Widget _testApp(Widget child) {
     localizationsDelegates: S.localizationsDelegates,
     supportedLocales: S.supportedLocales,
     home: Scaffold(
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: child,
-      ),
+      body: Padding(padding: const EdgeInsets.all(16), child: child),
     ),
   );
 }
@@ -34,8 +32,9 @@ const _work = Work(
 );
 
 void main() {
-  testWidgets('WorkCreatorChipsSection renders circle and VA copy actions',
-      (tester) async {
+  testWidgets('WorkCreatorChipsSection renders circle and VA copy actions', (
+    tester,
+  ) async {
     final copied = <String>[];
 
     await tester.pumpWidget(
@@ -77,11 +76,11 @@ void main() {
     );
     expect(chip.searchKeyword, r'$circle:あくあぽけっと$');
     String condition(bool exclude) => SearchCondition(
-          id: 'circle',
-          type: SearchType.circle,
-          value: 'あくあぽけっと',
-          isExclude: exclude,
-        ).toSearchString();
+      id: 'circle',
+      type: SearchType.circle,
+      value: 'あくあぽけっと',
+      isExclude: exclude,
+    ).toSearchString();
     expect(chip.searchKeyword, condition(false));
     expect(condition(true), r'$-circle:あくあぽけっと$');
     expect(chip.searchParams['conditions'], [
@@ -89,13 +88,12 @@ void main() {
     ]);
   });
 
-  testWidgets('WorkCreatorChipsSection hides when no creators exist',
-      (tester) async {
+  testWidgets('WorkCreatorChipsSection hides when no creators exist', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       _testApp(
-        const WorkCreatorChipsSection(
-          work: Work(id: 2, title: 'No creators'),
-        ),
+        const WorkCreatorChipsSection(work: Work(id: 2, title: 'No creators')),
       ),
     );
 
@@ -103,8 +101,9 @@ void main() {
     expect(find.byType(VaChip), findsNothing);
   });
 
-  testWidgets('WorkTagChipsSection renders tag actions and add button',
-      (tester) async {
+  testWidgets('WorkTagChipsSection renders tag actions and add button', (
+    tester,
+  ) async {
     Tag? longPressedTag;
     Tag? secondaryTappedTag;
     var addCount = 0;
@@ -125,25 +124,23 @@ void main() {
 
     await tester.longPress(find.text('Custom Tag'));
     await tester.tap(find.byIcon(Icons.add));
-    await tester.tapAt(tester.getCenter(find.text('Custom Tag')),
-        buttons: kSecondaryMouseButton);
+    await tester.tapAt(
+      tester.getCenter(find.text('Custom Tag')),
+      buttons: kSecondaryMouseButton,
+    );
 
     expect(longPressedTag?.name, 'Custom Tag');
     expect(secondaryTappedTag?.name, 'Custom Tag');
     expect(addCount, 1);
   });
 
-  testWidgets('WorkTagChipsSection shows labeled add button when empty',
-      (tester) async {
+  testWidgets('WorkTagChipsSection shows labeled add button when empty', (
+    tester,
+  ) async {
     var addCount = 0;
 
     await tester.pumpWidget(
-      _testApp(
-        WorkTagChipsSection(
-          tags: const [],
-          onAddTag: () => addCount++,
-        ),
-      ),
+      _testApp(WorkTagChipsSection(tags: const [], onAddTag: () => addCount++)),
     );
 
     expect(find.byType(TagChip), findsNothing);

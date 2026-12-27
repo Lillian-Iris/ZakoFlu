@@ -63,14 +63,29 @@ jobs:
       - name: Get Dependencies
         run: flutter pub get
 
+      - name: Check formatting
+        run: |
+          set -euo pipefail
+          find lib test -name '*.dart' ! -name '*.g.dart' -print0 |
+            xargs -0 dart format --output=none --set-exit-if-changed
+
       - name: Static analysis and tests
         # Network translation tests are skipped by default; run them locally
         # with RUN_NETWORK_TESTS=1. This includes the subtitle path migration
         # suite (SQLite, ZIP import and the runner's filesystem).
         run: |
-          dart analyze lib test
+          set -euo pipefail
+          dart analyze --fatal-infos lib test
           flutter test --no-pub
           python3 -m unittest discover -s tools -p 'test_audit_subtitle_backup.py'
+
+      - name: Verify generated localizations and model code
+        run: |
+          set -euo pipefail
+          flutter gen-l10n
+          git diff --exit-code -- lib/l10n
+          dart run build_runner build --delete-conflicting-outputs
+          git diff --exit-code -- 'lib/src/models/*.g.dart'
 
       - name: Build Android APK
         run: |

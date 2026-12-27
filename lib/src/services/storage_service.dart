@@ -93,14 +93,17 @@ class StorageService {
     Future<void> Function() activate,
   ) async {
     if (_previousSession != null) throw StateError('正在切换会话');
-    final previous = {for (final key in fields.keys) key: _prefs.getString(key)};
+    final previous = {
+      for (final key in fields.keys) key: _prefs.getString(key),
+    };
     _previousSession = previous;
     Future<void> write(Map<String, String?> values) async {
       if (_prefs.getString('auth_token') != null) {
         await saveStringChecked('auth_token', null);
       }
       for (final entry in values.entries) {
-        if (entry.key != 'auth_token' && _prefs.getString(entry.key) != entry.value) {
+        if (entry.key != 'auth_token' &&
+            _prefs.getString(entry.key) != entry.value) {
           await saveStringChecked(entry.key, entry.value);
         }
       }

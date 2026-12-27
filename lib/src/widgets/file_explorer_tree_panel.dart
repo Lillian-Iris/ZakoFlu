@@ -60,10 +60,7 @@ class FileExplorerTreePanel extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            FileExplorerHeader(
-              title: title,
-              trailing: trailing,
-            ),
+            FileExplorerHeader(title: title, trailing: trailing),
             if (progressMessage != null && progressMessage!.isNotEmpty)
               FileExplorerProgressBanner(message: progressMessage!),
             FileTreeView(

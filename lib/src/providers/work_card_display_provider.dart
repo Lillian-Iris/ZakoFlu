@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../utils/preference_persistence.dart';
+
 enum WorkCardSize {
   normal('normal', 0),
   large('large', 1),
@@ -11,10 +13,7 @@ enum WorkCardSize {
   final String value;
   final int columnReduction;
 
-  int applyToCrossAxisCount(
-    int crossAxisCount, {
-    int minCrossAxisCount = 1,
-  }) {
+  int applyToCrossAxisCount(int crossAxisCount, {int minCrossAxisCount = 1}) {
     final minCount = minCrossAxisCount.clamp(1, crossAxisCount).toInt();
     return (crossAxisCount - columnReduction)
         .clamp(minCount, crossAxisCount)
@@ -101,10 +100,7 @@ class WorkCardDisplaySettings {
     );
   }
 
-  int applyCardSize(
-    int crossAxisCount, {
-    int minCrossAxisCount = 1,
-  }) {
+  int applyCardSize(int crossAxisCount, {int minCrossAxisCount = 1}) {
     return cardSize.applyToCrossAxisCount(
       crossAxisCount,
       minCrossAxisCount: minCrossAxisCount,
@@ -163,21 +159,25 @@ class WorkCardDisplayNotifier extends StateNotifier<WorkCardDisplaySettings> {
         showRating: _dirtyKeys.contains(_keyRating) ? state.showRating : null,
         showPrice: _dirtyKeys.contains(_keyPrice) ? state.showPrice : null,
         showSales: _dirtyKeys.contains(_keySales) ? state.showSales : null,
-        showReleaseDate:
-            _dirtyKeys.contains(_keyReleaseDate) ? state.showReleaseDate : null,
+        showReleaseDate: _dirtyKeys.contains(_keyReleaseDate)
+            ? state.showReleaseDate
+            : null,
         showCircle: _dirtyKeys.contains(_keyCircle) ? state.showCircle : null,
-        showDuration:
-            _dirtyKeys.contains(_keyDuration) ? state.showDuration : null,
-        showSubtitleTag:
-            _dirtyKeys.contains(_keySubtitleTag) ? state.showSubtitleTag : null,
-        showAgeRating:
-            _dirtyKeys.contains(keyAgeRating) ? state.showAgeRating : null,
+        showDuration: _dirtyKeys.contains(_keyDuration)
+            ? state.showDuration
+            : null,
+        showSubtitleTag: _dirtyKeys.contains(_keySubtitleTag)
+            ? state.showSubtitleTag
+            : null,
+        showAgeRating: _dirtyKeys.contains(keyAgeRating)
+            ? state.showAgeRating
+            : null,
         cardSize: _dirtyKeys.contains(keyCardSize) ? state.cardSize : null,
         fontScale: _dirtyKeys.contains(keyFontScale) ? state.fontScale : null,
       );
       _dirtyKeys.clear();
-    } catch (e) {
-      // 加载失败，使用默认值
+    } catch (error) {
+      PreferencePersistence.logReadFailure('work_card_display', error);
     }
   }
 
@@ -195,18 +195,12 @@ class WorkCardDisplayNotifier extends StateNotifier<WorkCardDisplaySettings> {
   }
 
   Future<void> togglePrice() async {
-    _applyLocalChange(
-      state.copyWith(showPrice: !state.showPrice),
-      _keyPrice,
-    );
+    _applyLocalChange(state.copyWith(showPrice: !state.showPrice), _keyPrice);
     await _saveSettings();
   }
 
   Future<void> toggleSales() async {
-    _applyLocalChange(
-      state.copyWith(showSales: !state.showSales),
-      _keySales,
-    );
+    _applyLocalChange(state.copyWith(showSales: !state.showSales), _keySales);
     await _saveSettings();
   }
 
@@ -278,25 +272,22 @@ class WorkCardDisplayNotifier extends StateNotifier<WorkCardDisplaySettings> {
   }
 
   Future<void> _saveSettings() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool(_keyRating, state.showRating);
-      await prefs.setBool(_keyPrice, state.showPrice);
-      await prefs.setBool(_keySales, state.showSales);
-      await prefs.setBool(_keyReleaseDate, state.showReleaseDate);
-      await prefs.setBool(_keyCircle, state.showCircle);
-      await prefs.setBool(_keyDuration, state.showDuration);
-      await prefs.setBool(_keySubtitleTag, state.showSubtitleTag);
-      await prefs.setBool(keyAgeRating, state.showAgeRating);
-      await prefs.setString(keyCardSize, state.cardSize.value);
-      await prefs.setString(keyFontScale, state.fontScale.value);
-    } catch (e) {
-      // 保存失败时静默处理
-    }
+    await PreferencePersistence.writeAll('work_card_display', [
+      (prefs) => prefs.setBool(_keyRating, state.showRating),
+      (prefs) => prefs.setBool(_keyPrice, state.showPrice),
+      (prefs) => prefs.setBool(_keySales, state.showSales),
+      (prefs) => prefs.setBool(_keyReleaseDate, state.showReleaseDate),
+      (prefs) => prefs.setBool(_keyCircle, state.showCircle),
+      (prefs) => prefs.setBool(_keyDuration, state.showDuration),
+      (prefs) => prefs.setBool(_keySubtitleTag, state.showSubtitleTag),
+      (prefs) => prefs.setBool(keyAgeRating, state.showAgeRating),
+      (prefs) => prefs.setString(keyCardSize, state.cardSize.value),
+      (prefs) => prefs.setString(keyFontScale, state.fontScale.value),
+    ]);
   }
 }
 
 final workCardDisplayProvider =
     StateNotifierProvider<WorkCardDisplayNotifier, WorkCardDisplaySettings>(
-  (ref) => WorkCardDisplayNotifier(),
-);
+      (ref) => WorkCardDisplayNotifier(),
+    );

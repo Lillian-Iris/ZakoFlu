@@ -197,15 +197,14 @@ void main() {
       size: 32,
     );
 
-    final entry =
-        await TranscodeMarkerService.instance.entryFor(workDir, 'old.wav');
+    final entry = await TranscodeMarkerService.instance.entryFor(
+      workDir,
+      'old.wav',
+    );
     expect(entry?.codec, 'alac');
     expect(entry?.format, TranscodeFormat.alac);
     expect(TranscodeFormat.targets, isNot(contains(TranscodeFormat.alac)));
-    expect(
-      TranscodeFormat.fromPreferenceValue('alac'),
-      TranscodeFormat.flac,
-    );
+    expect(TranscodeFormat.fromPreferenceValue('alac'), TranscodeFormat.flac);
     expect(TranscodeFormat.fromPreferenceValue('opus'), TranscodeFormat.opus);
   });
 }

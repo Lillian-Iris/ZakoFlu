@@ -47,8 +47,9 @@ class _LoadButton extends StatelessWidget {
 bool _alwaysMounted() => true;
 
 void main() {
-  testWidgets('warns and skips loading when no audio is playing',
-      (tester) async {
+  testWidgets('warns and skips loading when no audio is playing', (
+    tester,
+  ) async {
     var loadCount = 0;
 
     await tester.pumpWidget(

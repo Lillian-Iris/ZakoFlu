@@ -66,8 +66,11 @@ class PlayerCoverWidget extends StatelessWidget {
                         borderRadius: BorderRadius.circular(16),
                         child: _isLocalFile(workCoverUrl ?? track.artworkUrl)
                             ? Image.file(
-                                File(_getLocalPath(
-                                    (workCoverUrl ?? track.artworkUrl)!)),
+                                File(
+                                  _getLocalPath(
+                                    (workCoverUrl ?? track.artworkUrl)!,
+                                  ),
+                                ),
                                 fit: BoxFit.contain,
                                 errorBuilder: (context, error, stackTrace) {
                                   return Padding(
@@ -109,10 +112,7 @@ class PlayerCoverWidget extends StatelessWidget {
                     )
                   : Padding(
                       padding: const EdgeInsets.all(40),
-                      child: Icon(
-                        Icons.album,
-                        size: isLandscape ? 80 : 120,
-                      ),
+                      child: Icon(Icons.album, size: isLandscape ? 80 : 120),
                     ),
             ),
           ),

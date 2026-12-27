@@ -75,11 +75,17 @@ class PlayerLyricSettingsNotifier extends StateNotifier<PlayerLyricSettings> {
     await prefs.setDouble('${_keyPrefix}miniLineHeight', state.miniLineHeight);
     await prefs.setDouble('${_keyPrefix}smallFontSize', state.smallFontSize);
     await prefs.setDouble(
-        '${_keyPrefix}smallLineHeight', state.smallLineHeight);
+      '${_keyPrefix}smallLineHeight',
+      state.smallLineHeight,
+    );
     await prefs.setDouble(
-        '${_keyPrefix}fullActiveFontSize', state.fullActiveFontSize);
+      '${_keyPrefix}fullActiveFontSize',
+      state.fullActiveFontSize,
+    );
     await prefs.setDouble(
-        '${_keyPrefix}fullInactiveFontSize', state.fullInactiveFontSize);
+      '${_keyPrefix}fullInactiveFontSize',
+      state.fullInactiveFontSize,
+    );
     await prefs.setDouble('${_keyPrefix}fullLineHeight', state.fullLineHeight);
   }
 
@@ -125,7 +131,8 @@ class PlayerLyricSettingsNotifier extends StateNotifier<PlayerLyricSettings> {
 }
 
 final playerLyricSettingsProvider =
-    StateNotifierProvider<PlayerLyricSettingsNotifier, PlayerLyricSettings>(
-        (ref) {
-  return PlayerLyricSettingsNotifier();
-});
+    StateNotifierProvider<PlayerLyricSettingsNotifier, PlayerLyricSettings>((
+      ref,
+    ) {
+      return PlayerLyricSettingsNotifier();
+    });

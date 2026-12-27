@@ -13,8 +13,9 @@ Widget _testApp(Widget child) {
 }
 
 void main() {
-  testWidgets('renders header, progress, and file tree when ready',
-      (tester) async {
+  testWidgets('renders header, progress, and file tree when ready', (
+    tester,
+  ) async {
     String? tappedTitle;
     String? toggledPath;
 
@@ -35,11 +36,7 @@ void main() {
               'type': 'folder',
               'title': 'Disc 1',
               'children': [
-                {
-                  'type': 'text',
-                  'title': 'script.txt',
-                  'hash': 'text',
-                },
+                {'type': 'text', 'title': 'script.txt', 'hash': 'text'},
               ],
             },
           ],

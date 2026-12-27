@@ -15,15 +15,15 @@ final _log = LogService.instance;
 /// 使用后台 Stream 监听机制自动更新，无需依赖 UI Provider
 final floatingLyricEnabledProvider =
     StateNotifierProvider<FloatingLyricEnabledNotifier, bool>((ref) {
-  return FloatingLyricEnabledNotifier(ref);
-});
+      return FloatingLyricEnabledNotifier(ref);
+    });
 
 /// 悬浮字幕触摸开关（默认允许触摸）。
 /// 在桌面端关闭触摸后，悬浮字幕会进入点击穿透模式。
 final floatingLyricTouchEnabledProvider =
     StateNotifierProvider<FloatingLyricTouchEnabledNotifier, bool>((ref) {
-  return FloatingLyricTouchEnabledNotifier(ref);
-});
+      return FloatingLyricTouchEnabledNotifier(ref);
+    });
 
 class FloatingLyricTouchEnabledNotifier extends StateNotifier<bool> {
   static const _key = 'floating_lyric_touch_enabled';
@@ -50,14 +50,15 @@ class FloatingLyricTouchEnabledNotifier extends StateNotifier<bool> {
     if (!Platform.isAndroid) return;
 
     _touchEnabledSubscription = FloatingLyricService
-        .instance.onTouchEnabledChanged
+        .instance
+        .onTouchEnabledChanged
         .listen((enabled) async {
-      if (state == enabled) return;
+          if (state == enabled) return;
 
-      state = enabled;
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool(_key, enabled);
-    });
+          state = enabled;
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setBool(_key, enabled);
+        });
   }
 
   Future<void> setEnabled(bool enabled, {bool applyToWindow = true}) async {
@@ -98,8 +99,9 @@ class FloatingLyricEnabledNotifier extends StateNotifier<bool> {
   }
 
   void _listenToCloseEvent() {
-    _closeSubscription =
-        FloatingLyricService.instance.onClose.listen((_) async {
+    _closeSubscription = FloatingLyricService.instance.onClose.listen((
+      _,
+    ) async {
       if (state) {
         state = false;
         _stopBackgroundUpdate();
@@ -153,8 +155,10 @@ class FloatingLyricEnabledNotifier extends StateNotifier<bool> {
       } catch (e) {
         // Still attempt to hide the window if persistence is temporarily
         // unavailable; the next launch can recover from the failed write.
-        _log.error('保存悬浮字幕关闭状态失败: $e',
-            tag: 'FloatingLyric.${Platform.operatingSystem}');
+        _log.error(
+          '保存悬浮字幕关闭状态失败: $e',
+          tag: 'FloatingLyric.${Platform.operatingSystem}',
+        );
       }
       _log.info(
         '悬浮字幕已持久化为关闭，开始隐藏窗口',
@@ -232,16 +236,19 @@ class FloatingLyricEnabledNotifier extends StateNotifier<bool> {
     });
 
     // 监听播放状态变化
-    _playingSubscription =
-        AudioPlayerService.instance.playerStateStream.listen((_) {
-      _updateLyricInBackground();
-    });
+    _playingSubscription = AudioPlayerService.instance.playerStateStream.listen(
+      (_) {
+        _updateLyricInBackground();
+      },
+    );
 
     // 监听音轨变化
-    _trackSubscription =
-        AudioPlayerService.instance.currentTrackStream.listen((track) {
+    _trackSubscription = AudioPlayerService.instance.currentTrackStream.listen((
+      track,
+    ) {
       _log.captureOutput(
-          '[FloatingLyric] 收到音轨事件: id=${track?.id}, title=${track?.title}, lastId=$_lastTrackId');
+        '[FloatingLyric] 收到音轨事件: id=${track?.id}, title=${track?.title}, lastId=$_lastTrackId',
+      );
       if (track?.id != _lastTrackId) {
         _lastTrackId = track?.id;
         _log.captureOutput('[FloatingLyric] ✓ 音轨切换确认: ${track?.title}');
@@ -253,14 +260,11 @@ class FloatingLyricEnabledNotifier extends StateNotifier<bool> {
           final fileListState = ref.read(fileListControllerProvider);
           if (fileListState.matches(track)) {
             _log.captureOutput('[FloatingLyric] 主动触发字幕加载');
-            ref.read(lyricControllerProvider.notifier).loadLyricForTrack(
-                  track,
-                  fileListState.files,
-                );
+            ref
+                .read(lyricControllerProvider.notifier)
+                .loadLyricForTrack(track, fileListState.files);
           } else {
-            _log.captureOutput(
-              '[FloatingLyric] 当前字幕文件树不匹配，等待自动恢复',
-            );
+            _log.captureOutput('[FloatingLyric] 当前字幕文件树不匹配，等待自动恢复');
           }
         }
       } else {
@@ -269,21 +273,21 @@ class FloatingLyricEnabledNotifier extends StateNotifier<bool> {
     });
 
     // 监听字幕状态变化 - 当字幕加载完成或变化时更新
-    _lyricStateSubscription = ref.listen<LyricState>(
-      lyricControllerProvider,
-      (previous, next) {
-        // 当字幕加载完成（isLoading 从 true 变为 false）时更新
-        if (previous?.isLoading == true && next.isLoading == false) {
-          _log.captureOutput('[FloatingLyric] 字幕加载完成，更新悬浮窗');
-          _updateLyricInBackground();
-        }
-        // 或者字幕内容发生变化时也更新
-        else if (previous?.lyrics != next.lyrics && !next.isLoading) {
-          _log.captureOutput('[FloatingLyric] 字幕内容变化，更新悬浮窗');
-          _updateLyricInBackground();
-        }
-      },
-    );
+    _lyricStateSubscription = ref.listen<LyricState>(lyricControllerProvider, (
+      previous,
+      next,
+    ) {
+      // 当字幕加载完成（isLoading 从 true 变为 false）时更新
+      if (previous?.isLoading == true && next.isLoading == false) {
+        _log.captureOutput('[FloatingLyric] 字幕加载完成，更新悬浮窗');
+        _updateLyricInBackground();
+      }
+      // 或者字幕内容发生变化时也更新
+      else if (previous?.lyrics != next.lyrics && !next.isLoading) {
+        _log.captureOutput('[FloatingLyric] 字幕内容变化，更新悬浮窗');
+        _updateLyricInBackground();
+      }
+    });
   }
 
   /// 停止后台更新监听
@@ -310,8 +314,10 @@ class FloatingLyricEnabledNotifier extends StateNotifier<bool> {
     } else if (lyricState.lyrics.isNotEmpty) {
       // 使用显示用歌词（翻译后 > 原文）
       final displayLyrics = lyricState.displayLyrics;
-      final currentLyric =
-          LyricParser.getCurrentLyric(displayLyrics, currentPosition);
+      final currentLyric = LyricParser.getCurrentLyric(
+        displayLyrics,
+        currentPosition,
+      );
 
       if (currentLyric != null && currentLyric.trim().isNotEmpty) {
         displayText = currentLyric;

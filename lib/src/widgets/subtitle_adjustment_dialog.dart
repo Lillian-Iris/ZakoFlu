@@ -81,8 +81,9 @@ class _SubtitleAdjustmentDialogState
 
       // 生成文件名
       final trackTitle = currentTrack.title;
-      final audioNameWithoutExt =
-          SubtitleLibraryService.removeAudioExtension(trackTitle);
+      final audioNameWithoutExt = SubtitleLibraryService.removeAudioExtension(
+        trackTitle,
+      );
 
       // 获取导出内容
       final lyricController = ref.read(lyricControllerProvider.notifier);
@@ -110,7 +111,9 @@ class _SubtitleAdjustmentDialogState
     } catch (e) {
       if (mounted) {
         SnackBarUtil.showError(
-          context, s.saveFailedWithError(subtitleStorageErrorText(s, e)));
+          context,
+          s.saveFailedWithError(subtitleStorageErrorText(s, e)),
+        );
       }
     } finally {
       if (mounted) {
@@ -132,8 +135,9 @@ class _SubtitleAdjustmentDialogState
 
       // 生成文件名
       final trackTitle = currentTrack.title;
-      final audioNameWithoutExt =
-          SubtitleLibraryService.removeAudioExtension(trackTitle);
+      final audioNameWithoutExt = SubtitleLibraryService.removeAudioExtension(
+        trackTitle,
+      );
 
       // 获取导出内容
       final lyricController = ref.read(lyricControllerProvider.notifier);
@@ -154,7 +158,9 @@ class _SubtitleAdjustmentDialogState
     } catch (e) {
       if (mounted) {
         SnackBarUtil.showError(
-          context, s.saveFailedWithError(subtitleStorageErrorText(s, e)));
+          context,
+          s.saveFailedWithError(subtitleStorageErrorText(s, e)),
+        );
       }
     } finally {
       if (mounted) {
@@ -192,8 +198,8 @@ class _SubtitleAdjustmentDialogState
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final offsetSeconds =
-        (_currentOffset.inMilliseconds / 1000).toStringAsFixed(2);
+    final offsetSeconds = (_currentOffset.inMilliseconds / 1000)
+        .toStringAsFixed(2);
     final isAdjusted = _currentOffset != Duration.zero;
     final mediaQuery = MediaQuery.of(context);
     final isLandscape = mediaQuery.orientation == Orientation.landscape;
@@ -254,24 +260,22 @@ class _SubtitleAdjustmentDialogState
             // 标题行
             Row(
               children: [
-                Icon(
-                  Icons.tune,
-                  color: colorScheme.primary,
-                  size: 22,
-                ),
+                Icon(Icons.tune, color: colorScheme.primary, size: 22),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     S.of(context).subtitleTimingAdjustment,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 // 当前偏移显示
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: isAdjusted
                         ? colorScheme.primaryContainer
@@ -281,11 +285,11 @@ class _SubtitleAdjustmentDialogState
                   child: Text(
                     '$offsetSeconds s',
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: isAdjusted
-                              ? colorScheme.primary
-                              : colorScheme.onSurfaceVariant,
-                        ),
+                      fontWeight: FontWeight.bold,
+                      color: isAdjusted
+                          ? colorScheme.primary
+                          : colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
               ],
@@ -302,9 +306,10 @@ class _SubtitleAdjustmentDialogState
                 ),
                 Expanded(
                   child: Slider(
-                    value: _currentOffset.inMilliseconds
-                        .toDouble()
-                        .clamp(-5000, 5000),
+                    value: _currentOffset.inMilliseconds.toDouble().clamp(
+                      -5000,
+                      5000,
+                    ),
                     min: -5000,
                     max: 5000,
                     divisions: 200,
@@ -405,10 +410,7 @@ class _CompactButton extends StatelessWidget {
   final String label;
   final VoidCallback onPressed;
 
-  const _CompactButton({
-    required this.label,
-    required this.onPressed,
-  });
+  const _CompactButton({required this.label, required this.onPressed});
 
   @override
   Widget build(BuildContext context) {
@@ -418,10 +420,7 @@ class _CompactButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         minimumSize: const Size(60, 32),
       ),
-      child: Text(
-        label,
-        style: const TextStyle(fontSize: 13),
-      ),
+      child: Text(label, style: const TextStyle(fontSize: 13)),
     );
   }
 }

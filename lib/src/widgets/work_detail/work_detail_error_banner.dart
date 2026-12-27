@@ -3,11 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../l10n/app_localizations.dart';
 
 class WorkDetailErrorBanner extends StatelessWidget {
-  const WorkDetailErrorBanner({
-    super.key,
-    this.message,
-    this.onRetry,
-  });
+  const WorkDetailErrorBanner({super.key, this.message, this.onRetry});
 
   final String? message;
   final VoidCallback? onRetry;
@@ -24,19 +20,12 @@ class WorkDetailErrorBanner extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
-          Icon(
-            Icons.error_outline,
-            size: 16,
-            color: colorScheme.error,
-          ),
+          Icon(Icons.error_outline, size: 16, color: colorScheme.error),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               message!,
-              style: TextStyle(
-                color: colorScheme.error,
-                fontSize: 12,
-              ),
+              style: TextStyle(color: colorScheme.error, fontSize: 12),
             ),
           ),
           if (onRetry != null)

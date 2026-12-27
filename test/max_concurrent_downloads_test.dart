@@ -6,8 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('max concurrent downloads defaults to 5 and clamps to 1..10',
-      () async {
+  test('max concurrent downloads defaults to 5 and clamps to 1..10', () async {
     SharedPreferences.setMockInitialValues({});
     final notifier = MaxConcurrentDownloadsNotifier();
     await Future<void>.delayed(Duration.zero);

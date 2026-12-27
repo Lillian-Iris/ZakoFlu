@@ -37,7 +37,7 @@ class RecommendationNotifier extends StateNotifier<RecommendationState> {
   final int workId;
 
   RecommendationNotifier(this.ref, this.workId)
-      : super(const RecommendationState());
+    : super(const RecommendationState());
 
   /// 加载推荐作品
   Future<void> loadRecommendations(Work work) async {
@@ -52,21 +52,19 @@ class RecommendationNotifier extends StateNotifier<RecommendationState> {
 
       // 1. 按标签搜索（并行）
       if (searchTags.isNotEmpty) {
-        final tagFutures = searchTags.map((tag) => _fetchWorksByTag(
-              apiService,
-              tag.id,
-            ));
-        final results = await Future.wait(
-          tagFutures,
-          eagerError: false,
+        final tagFutures = searchTags.map(
+          (tag) => _fetchWorksByTag(apiService, tag.id),
         );
+        final results = await Future.wait(tagFutures, eagerError: false);
         for (final works in results) {
           allCandidates.addAll(works);
         }
       }
 
       // 2. 如果标签搜索结果不足，fallback 到同声优搜索
-      if (allCandidates.length < 5 && work.vas != null && work.vas!.isNotEmpty) {
+      if (allCandidates.length < 5 &&
+          work.vas != null &&
+          work.vas!.isNotEmpty) {
         final va = work.vas!.first;
         final vaWorks = await _fetchWorksByVa(apiService, va.id);
         allCandidates.addAll(vaWorks);
@@ -121,10 +119,7 @@ class RecommendationNotifier extends StateNotifier<RecommendationState> {
   }
 
   /// 获取标签最相关的作品（仅请求20条，按评分排序）
-  Future<List<Work>> _fetchWorksByTag(
-    KikoeruApiService api,
-    int tagId,
-  ) async {
+  Future<List<Work>> _fetchWorksByTag(KikoeruApiService api, int tagId) async {
     try {
       final data = await api.getWorksByTag(
         tagId: tagId,
@@ -140,10 +135,7 @@ class RecommendationNotifier extends StateNotifier<RecommendationState> {
   }
 
   /// 获取声优相关作品
-  Future<List<Work>> _fetchWorksByVa(
-    KikoeruApiService api,
-    String vaId,
-  ) async {
+  Future<List<Work>> _fetchWorksByVa(KikoeruApiService api, String vaId) async {
     try {
       final data = await api.getWorksByVa(
         vaId: vaId,
@@ -169,7 +161,7 @@ class RecommendationNotifier extends StateNotifier<RecommendationState> {
 }
 
 /// 按 workId 区分的推荐 Provider（自动缓存）
-final recommendationProvider = StateNotifierProvider.family<
-    RecommendationNotifier, RecommendationState, int>(
-  (ref, workId) => RecommendationNotifier(ref, workId),
-);
+final recommendationProvider = StateNotifierProvider.autoDispose
+    .family<RecommendationNotifier, RecommendationState, int>(
+      (ref, workId) => RecommendationNotifier(ref, workId),
+    );

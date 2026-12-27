@@ -1,11 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kikoeru_flutter/src/services/file_preview_resolver.dart';
 
-Map<String, dynamic> fileItem(
-  String title, {
-  String? type,
-  String? hash,
-}) {
+Map<String, dynamic> fileItem(String title, {String? type, String? hash}) {
   return {
     'type': type ?? 'file',
     'title': title,
@@ -13,15 +9,8 @@ Map<String, dynamic> fileItem(
   };
 }
 
-Map<String, dynamic> folderItem(
-  String title,
-  List<dynamic> children,
-) {
-  return {
-    'type': 'folder',
-    'title': title,
-    'children': children,
-  };
+Map<String, dynamic> folderItem(String title, List<dynamic> children) {
+  return {'type': 'folder', 'title': title, 'children': children};
 }
 
 void main() {
@@ -59,24 +48,26 @@ void main() {
       expect(url, 'file:///downloads/123/Disc 1/cover.jpg');
     });
 
-    test('online resolver falls back to network when local file is unavailable',
-        () async {
-      final resolver = FilePreviewResolver(
-        downloadRootPath: () async => '/downloads',
-        fileExists: (_) async => false,
-      );
+    test(
+      'online resolver falls back to network when local file is unavailable',
+      () async {
+        final resolver = FilePreviewResolver(
+          downloadRootPath: () async => '/downloads',
+          fileExists: (_) async => false,
+        );
 
-      final url = await resolver.resolveOnlineUrl(
-        workId: 123,
-        hash: 'img',
-        host: 'example.test',
-        token: 'token',
-        downloadedFiles: const {'img': true},
-        fileRelativePaths: const {'img': 'Disc 1/cover.jpg'},
-      );
+        final url = await resolver.resolveOnlineUrl(
+          workId: 123,
+          hash: 'img',
+          host: 'example.test',
+          token: 'token',
+          downloadedFiles: const {'img': true},
+          fileRelativePaths: const {'img': 'Disc 1/cover.jpg'},
+        );
 
-      expect(url, 'https://example.test/api/media/stream/img?token=token');
-    });
+        expect(url, 'https://example.test/api/media/stream/img?token=token');
+      },
+    );
 
     test('online document target exposes ready preview details', () async {
       final resolver = FilePreviewResolver(
@@ -171,9 +162,7 @@ void main() {
         downloadRootPath: () async => '/downloads',
         fileExists: (_) async => false,
       );
-      final imageFiles = [
-        fileItem('cover.jpg', type: 'image', hash: 'cover'),
-      ];
+      final imageFiles = [fileItem('cover.jpg', type: 'image', hash: 'cover')];
 
       final missingHost = await resolver.buildOnlineImageGalleryTarget(
         selectedFile: imageFiles.single,
@@ -203,135 +192,151 @@ void main() {
       );
     });
 
-    test('online video target prefers local files and reports failures',
-        () async {
-      final resolver = FilePreviewResolver(
-        downloadRootPath: () async => '/downloads',
-        fileExists: (path) async => path.endsWith('movie.mp4'),
-      );
+    test(
+      'online video target prefers local files and reports failures',
+      () async {
+        final resolver = FilePreviewResolver(
+          downloadRootPath: () async => '/downloads',
+          fileExists: (path) async => path.endsWith('movie.mp4'),
+        );
 
-      final local = await resolver.resolveOnlineVideoTarget(
-        file: fileItem('movie.mp4', type: 'video', hash: 'movie'),
-        workId: 123,
-        host: '',
-        token: '',
-        downloadedFiles: const {'movie': true},
-        fileRelativePaths: const {'movie': 'Disc 1/movie.mp4'},
-      );
-      final missingParams = await resolver.resolveOnlineVideoTarget(
-        file: fileItem('remote.mp4', type: 'video', hash: 'remote'),
-        workId: 123,
-        host: '',
-        token: '',
-        downloadedFiles: const {},
-        fileRelativePaths: const {},
-      );
-      final missingId = await resolver.resolveOnlineVideoTarget(
-        file: fileItem('unknown.mp4', type: 'video'),
-        workId: 123,
-        host: 'example.test',
-        token: 'token',
-        downloadedFiles: const {},
-        fileRelativePaths: const {},
-      );
+        final local = await resolver.resolveOnlineVideoTarget(
+          file: fileItem('movie.mp4', type: 'video', hash: 'movie'),
+          workId: 123,
+          host: '',
+          token: '',
+          downloadedFiles: const {'movie': true},
+          fileRelativePaths: const {'movie': 'Disc 1/movie.mp4'},
+        );
+        final missingParams = await resolver.resolveOnlineVideoTarget(
+          file: fileItem('remote.mp4', type: 'video', hash: 'remote'),
+          workId: 123,
+          host: '',
+          token: '',
+          downloadedFiles: const {},
+          fileRelativePaths: const {},
+        );
+        final missingId = await resolver.resolveOnlineVideoTarget(
+          file: fileItem('unknown.mp4', type: 'video'),
+          workId: 123,
+          host: 'example.test',
+          token: 'token',
+          downloadedFiles: const {},
+          fileRelativePaths: const {},
+        );
 
-      expect(local.status, PreviewVideoTargetStatus.ready);
-      expect(
-          local.requireTarget.source, 'file:///downloads/123/Disc 1/movie.mp4');
-      expect(local.requireTarget.localPath, '/downloads/123/Disc 1/movie.mp4');
-      expect(missingParams.status, PreviewVideoTargetStatus.missingParams);
-      expect(missingId.status, PreviewVideoTargetStatus.missingId);
-    });
+        expect(local.status, PreviewVideoTargetStatus.ready);
+        expect(
+          local.requireTarget.source,
+          'file:///downloads/123/Disc 1/movie.mp4',
+        );
+        expect(
+          local.requireTarget.localPath,
+          '/downloads/123/Disc 1/movie.mp4',
+        );
+        expect(missingParams.status, PreviewVideoTargetStatus.missingParams);
+        expect(missingId.status, PreviewVideoTargetStatus.missingId);
+      },
+    );
 
-    test('online video target falls back to remote source when possible',
-        () async {
-      final resolver = FilePreviewResolver(
-        downloadRootPath: () async => '/downloads',
-        fileExists: (_) async => false,
-      );
+    test(
+      'online video target falls back to remote source when possible',
+      () async {
+        final resolver = FilePreviewResolver(
+          downloadRootPath: () async => '/downloads',
+          fileExists: (_) async => false,
+        );
 
-      final result = await resolver.resolveOnlineVideoTarget(
-        file: fileItem('movie.mp4', type: 'video', hash: 'movie'),
-        workId: 123,
-        host: 'example.test',
-        token: 'token',
-        downloadedFiles: const {},
-        fileRelativePaths: const {},
-      );
+        final result = await resolver.resolveOnlineVideoTarget(
+          file: fileItem('movie.mp4', type: 'video', hash: 'movie'),
+          workId: 123,
+          host: 'example.test',
+          token: 'token',
+          downloadedFiles: const {},
+          fileRelativePaths: const {},
+        );
 
-      expect(result.status, PreviewVideoTargetStatus.ready);
-      expect(
-        result.requireTarget.source,
-        'https://example.test/api/media/stream/movie?token=token',
-      );
-      expect(result.requireTarget.localPath, isNull);
-    });
+        expect(result.status, PreviewVideoTargetStatus.ready);
+        expect(
+          result.requireTarget.source,
+          'https://example.test/api/media/stream/movie?token=token',
+        );
+        expect(result.requireTarget.localPath, isNull);
+      },
+    );
 
-    test('offline resolver distinguishes missing path from missing file',
-        () async {
-      final resolver = FilePreviewResolver(
-        downloadRootPath: () async => '/downloads',
-        fileExists: (_) async => false,
-      );
-      final tree = [
-        folderItem('Disc 1', [
-          fileItem('book.pdf', type: 'pdf', hash: 'pdf'),
-        ]),
-      ];
+    test(
+      'offline resolver distinguishes missing path from missing file',
+      () async {
+        final resolver = FilePreviewResolver(
+          downloadRootPath: () async => '/downloads',
+          fileExists: (_) async => false,
+        );
+        final tree = [
+          folderItem('Disc 1', [
+            fileItem('book.pdf', type: 'pdf', hash: 'pdf'),
+          ]),
+        ];
 
-      final found = await resolver.resolveOfflineLocalFile(
-        fileTree: tree,
-        workId: 123,
-        hash: 'pdf',
-      );
-      final missing = await resolver.resolveOfflineLocalFile(
-        fileTree: tree,
-        workId: 123,
-        hash: 'missing',
-      );
+        final found = await resolver.resolveOfflineLocalFile(
+          fileTree: tree,
+          workId: 123,
+          hash: 'pdf',
+        );
+        final missing = await resolver.resolveOfflineLocalFile(
+          fileTree: tree,
+          workId: 123,
+          hash: 'missing',
+        );
 
-      expect(found?.relativePath, 'Disc 1/book.pdf');
-      expect(found?.path, '/downloads/123/Disc 1/book.pdf');
-      expect(found?.exists, isFalse);
-      expect(missing, isNull);
-    });
+        expect(found?.relativePath, 'Disc 1/book.pdf');
+        expect(found?.path, '/downloads/123/Disc 1/book.pdf');
+        expect(found?.exists, isFalse);
+        expect(missing, isNull);
+      },
+    );
 
-    test('offline resolver uses localRelativePath for sanitized downloads',
-        () async {
-      final resolver = FilePreviewResolver(
-        downloadRootPath: () async => '/downloads',
-        fileExists: (path) async => path == '/downloads/123/docs_/book_.pdf',
-      );
-      final tree = [
-        folderItem('docs?', [
-          {
-            'type': 'pdf',
-            'title': 'book?.pdf',
-            'hash': 'pdf',
-            'localRelativePath': 'docs_/book_.pdf',
-          },
-        ]),
-      ];
+    test(
+      'offline resolver uses localRelativePath for sanitized downloads',
+      () async {
+        final resolver = FilePreviewResolver(
+          downloadRootPath: () async => '/downloads',
+          fileExists: (path) async => path == '/downloads/123/docs_/book_.pdf',
+        );
+        final tree = [
+          folderItem('docs?', [
+            {
+              'type': 'pdf',
+              'title': 'book?.pdf',
+              'hash': 'pdf',
+              'localRelativePath': 'docs_/book_.pdf',
+            },
+          ]),
+        ];
 
-      final local = await resolver.resolveOfflineLocalFile(
-        fileTree: tree,
-        workId: 123,
-        hash: 'pdf',
-      );
-      final target = await resolver.resolveOfflineDocumentTarget(
-        file: fileItem('book?.pdf', type: 'pdf', hash: 'pdf'),
-        fileTree: tree,
-        workId: 123,
-        unknownTitle: 'unknown',
-      );
+        final local = await resolver.resolveOfflineLocalFile(
+          fileTree: tree,
+          workId: 123,
+          hash: 'pdf',
+        );
+        final target = await resolver.resolveOfflineDocumentTarget(
+          file: fileItem('book?.pdf', type: 'pdf', hash: 'pdf'),
+          fileTree: tree,
+          workId: 123,
+          unknownTitle: 'unknown',
+        );
 
-      expect(local?.relativePath, 'docs_/book_.pdf');
-      expect(local?.path, '/downloads/123/docs_/book_.pdf');
-      expect(local?.exists, isTrue);
-      expect(target.status, PreviewDocumentTargetStatus.ready);
-      expect(target.requireTarget.title, 'book?.pdf');
-      expect(target.requireTarget.url, 'file:///downloads/123/docs_/book_.pdf');
-    });
+        expect(local?.relativePath, 'docs_/book_.pdf');
+        expect(local?.path, '/downloads/123/docs_/book_.pdf');
+        expect(local?.exists, isTrue);
+        expect(target.status, PreviewDocumentTargetStatus.ready);
+        expect(target.requireTarget.title, 'book?.pdf');
+        expect(
+          target.requireTarget.url,
+          'file:///downloads/123/docs_/book_.pdf',
+        );
+      },
+    );
 
     test('offline resolver can use an imported RJ work directory', () async {
       const workDir = '/downloads/[circle][RJ123456]Title';
@@ -340,9 +345,7 @@ void main() {
         fileExists: (path) async => path == '$workDir/docs/book.pdf',
       );
       final tree = [
-        folderItem('docs', [
-          fileItem('book.pdf', type: 'pdf', hash: 'pdf'),
-        ]),
+        folderItem('docs', [fileItem('book.pdf', type: 'pdf', hash: 'pdf')]),
       ];
 
       final local = await resolver.resolveOfflineLocalFile(
@@ -366,52 +369,56 @@ void main() {
     });
 
     test(
-        'offline document target distinguishes failure states and ready target',
-        () async {
-      final resolver = FilePreviewResolver(
-        downloadRootPath: () async => '/downloads',
-        fileExists: (path) async => path.endsWith('ready.pdf'),
-      );
-      final tree = [
-        folderItem('Disc 1', [
-          fileItem('missing.pdf', type: 'pdf', hash: 'missing'),
-          fileItem('ready.pdf', type: 'pdf', hash: 'ready'),
-        ]),
-      ];
+      'offline document target distinguishes failure states and ready target',
+      () async {
+        final resolver = FilePreviewResolver(
+          downloadRootPath: () async => '/downloads',
+          fileExists: (path) async => path.endsWith('ready.pdf'),
+        );
+        final tree = [
+          folderItem('Disc 1', [
+            fileItem('missing.pdf', type: 'pdf', hash: 'missing'),
+            fileItem('ready.pdf', type: 'pdf', hash: 'ready'),
+          ]),
+        ];
 
-      final missingId = await resolver.resolveOfflineDocumentTarget(
-        file: fileItem('unknown.pdf', type: 'pdf'),
-        fileTree: tree,
-        workId: 123,
-        unknownTitle: 'unknown',
-      );
-      final missingPath = await resolver.resolveOfflineDocumentTarget(
-        file: fileItem('ghost.pdf', type: 'pdf', hash: 'ghost'),
-        fileTree: tree,
-        workId: 123,
-        unknownTitle: 'unknown',
-      );
-      final missingFile = await resolver.resolveOfflineDocumentTarget(
-        file: fileItem('missing.pdf', type: 'pdf', hash: 'missing'),
-        fileTree: tree,
-        workId: 123,
-        unknownTitle: 'unknown',
-      );
-      final ready = await resolver.resolveOfflineDocumentTarget(
-        file: fileItem('ready.pdf', type: 'pdf', hash: 'ready'),
-        fileTree: tree,
-        workId: 123,
-        unknownTitle: 'unknown',
-      );
+        final missingId = await resolver.resolveOfflineDocumentTarget(
+          file: fileItem('unknown.pdf', type: 'pdf'),
+          fileTree: tree,
+          workId: 123,
+          unknownTitle: 'unknown',
+        );
+        final missingPath = await resolver.resolveOfflineDocumentTarget(
+          file: fileItem('ghost.pdf', type: 'pdf', hash: 'ghost'),
+          fileTree: tree,
+          workId: 123,
+          unknownTitle: 'unknown',
+        );
+        final missingFile = await resolver.resolveOfflineDocumentTarget(
+          file: fileItem('missing.pdf', type: 'pdf', hash: 'missing'),
+          fileTree: tree,
+          workId: 123,
+          unknownTitle: 'unknown',
+        );
+        final ready = await resolver.resolveOfflineDocumentTarget(
+          file: fileItem('ready.pdf', type: 'pdf', hash: 'ready'),
+          fileTree: tree,
+          workId: 123,
+          unknownTitle: 'unknown',
+        );
 
-      expect(missingId.status, PreviewDocumentTargetStatus.missingId);
-      expect(missingPath.status, PreviewDocumentTargetStatus.missingPath);
-      expect(missingFile.status, PreviewDocumentTargetStatus.missingFile);
-      expect(missingFile.title, 'missing.pdf');
-      expect(ready.status, PreviewDocumentTargetStatus.ready);
-      expect(ready.requireTarget.url, 'file:///downloads/123/Disc 1/ready.pdf');
-      expect(ready.requireTarget.hash, 'ready');
-    });
+        expect(missingId.status, PreviewDocumentTargetStatus.missingId);
+        expect(missingPath.status, PreviewDocumentTargetStatus.missingPath);
+        expect(missingFile.status, PreviewDocumentTargetStatus.missingFile);
+        expect(missingFile.title, 'missing.pdf');
+        expect(ready.status, PreviewDocumentTargetStatus.ready);
+        expect(
+          ready.requireTarget.url,
+          'file:///downloads/123/Disc 1/ready.pdf',
+        );
+        expect(ready.requireTarget.hash, 'ready');
+      },
+    );
 
     test('offline image builder includes only existing local images', () async {
       final resolver = FilePreviewResolver(
@@ -444,87 +451,91 @@ void main() {
       ]);
     });
 
-    test('offline image gallery target adjusts index after missing files',
-        () async {
-      final resolver = FilePreviewResolver(
-        downloadRootPath: () async => '/downloads',
-        fileExists: (path) => Future.value(
-          path.endsWith('cover.jpg') || path.endsWith('page2.png'),
-        ),
-      );
-      final tree = [
-        folderItem('Disc 1', [
+    test(
+      'offline image gallery target adjusts index after missing files',
+      () async {
+        final resolver = FilePreviewResolver(
+          downloadRootPath: () async => '/downloads',
+          fileExists: (path) => Future.value(
+            path.endsWith('cover.jpg') || path.endsWith('page2.png'),
+          ),
+        );
+        final tree = [
+          folderItem('Disc 1', [
+            fileItem('cover.jpg', type: 'image', hash: 'cover'),
+            fileItem('missing.png', type: 'image', hash: 'missing'),
+            fileItem('page2.png', type: 'image', hash: 'page2'),
+          ]),
+        ];
+        final imageFiles = [
           fileItem('cover.jpg', type: 'image', hash: 'cover'),
           fileItem('missing.png', type: 'image', hash: 'missing'),
           fileItem('page2.png', type: 'image', hash: 'page2'),
-        ]),
-      ];
-      final imageFiles = [
-        fileItem('cover.jpg', type: 'image', hash: 'cover'),
-        fileItem('missing.png', type: 'image', hash: 'missing'),
-        fileItem('page2.png', type: 'image', hash: 'page2'),
-      ];
+        ];
 
-      final result = await resolver.buildOfflineImageGalleryTarget(
-        selectedFile: imageFiles.last,
-        imageFiles: imageFiles,
-        fileTree: tree,
-        workId: 123,
-        unknownTitle: 'unknown',
-      );
+        final result = await resolver.buildOfflineImageGalleryTarget(
+          selectedFile: imageFiles.last,
+          imageFiles: imageFiles,
+          fileTree: tree,
+          workId: 123,
+          unknownTitle: 'unknown',
+        );
 
-      expect(result.status, PreviewImageGalleryStatus.ready);
-      expect(result.requireTarget.initialIndex, 1);
-      expect(result.requireTarget.toGalleryMaps(), [
-        {
-          'url': 'file:///downloads/123/Disc 1/cover.jpg',
-          'title': 'cover.jpg',
-          'hash': 'cover',
-        },
-        {
-          'url': 'file:///downloads/123/Disc 1/page2.png',
-          'title': 'page2.png',
-          'hash': 'page2',
-        },
-      ]);
-    });
+        expect(result.status, PreviewImageGalleryStatus.ready);
+        expect(result.requireTarget.initialIndex, 1);
+        expect(result.requireTarget.toGalleryMaps(), [
+          {
+            'url': 'file:///downloads/123/Disc 1/cover.jpg',
+            'title': 'cover.jpg',
+            'hash': 'cover',
+          },
+          {
+            'url': 'file:///downloads/123/Disc 1/page2.png',
+            'title': 'page2.png',
+            'hash': 'page2',
+          },
+        ]);
+      },
+    );
 
-    test('offline image gallery target reports missing and empty states',
-        () async {
-      final resolver = FilePreviewResolver(
-        downloadRootPath: () async => '/downloads',
-        fileExists: (_) async => false,
-      );
-      final tree = [
-        folderItem('Disc 1', [
+    test(
+      'offline image gallery target reports missing and empty states',
+      () async {
+        final resolver = FilePreviewResolver(
+          downloadRootPath: () async => '/downloads',
+          fileExists: (_) async => false,
+        );
+        final tree = [
+          folderItem('Disc 1', [
+            fileItem('cover.jpg', type: 'image', hash: 'cover'),
+          ]),
+        ];
+        final imageFiles = [
           fileItem('cover.jpg', type: 'image', hash: 'cover'),
-        ]),
-      ];
-      final imageFiles = [
-        fileItem('cover.jpg', type: 'image', hash: 'cover'),
-      ];
+        ];
 
-      final missingSelected = await resolver.buildOfflineImageGalleryTarget(
-        selectedFile: fileItem('page.png', type: 'image', hash: 'page'),
-        imageFiles: imageFiles,
-        fileTree: tree,
-        workId: 123,
-        unknownTitle: 'unknown',
-      );
-      final empty = await resolver.buildOfflineImageGalleryTarget(
-        selectedFile: imageFiles.single,
-        imageFiles: imageFiles,
-        fileTree: tree,
-        workId: 123,
-        unknownTitle: 'unknown',
-      );
+        final missingSelected = await resolver.buildOfflineImageGalleryTarget(
+          selectedFile: fileItem('page.png', type: 'image', hash: 'page'),
+          imageFiles: imageFiles,
+          fileTree: tree,
+          workId: 123,
+          unknownTitle: 'unknown',
+        );
+        final empty = await resolver.buildOfflineImageGalleryTarget(
+          selectedFile: imageFiles.single,
+          imageFiles: imageFiles,
+          fileTree: tree,
+          workId: 123,
+          unknownTitle: 'unknown',
+        );
 
-      expect(
-        missingSelected.status,
-        PreviewImageGalleryStatus.missingSelectedImage,
-      );
-      expect(empty.status, PreviewImageGalleryStatus.empty);
-    });
+        expect(
+          missingSelected.status,
+          PreviewImageGalleryStatus.missingSelectedImage,
+        );
+        expect(empty.status, PreviewImageGalleryStatus.empty);
+      },
+    );
 
     test('offline video target distinguishes local file states', () async {
       final resolver = FilePreviewResolver(
@@ -564,7 +575,9 @@ void main() {
       expect(missingFile.status, PreviewVideoTargetStatus.missingFile);
       expect(ready.status, PreviewVideoTargetStatus.ready);
       expect(
-          ready.requireTarget.source, 'file:///downloads/123/Disc 1/ready.mp4');
+        ready.requireTarget.source,
+        'file:///downloads/123/Disc 1/ready.mp4',
+      );
       expect(ready.requireTarget.localPath, '/downloads/123/Disc 1/ready.mp4');
     });
   });

@@ -5,11 +5,12 @@ import 'subtitle_library_service.dart';
 
 typedef SubtitleLibraryDirectoryProvider = Future<Directory> Function();
 
-typedef SubtitleMatchFinder = Future<Set<String>> Function({
-  required Directory libraryDir,
-  required int workId,
-  required List<dynamic> fileTree,
-});
+typedef SubtitleMatchFinder =
+    Future<Set<String>> Function({
+      required Directory libraryDir,
+      required int workId,
+      required List<dynamic> fileTree,
+    });
 
 class SubtitleMatchLoader {
   const SubtitleMatchLoader({

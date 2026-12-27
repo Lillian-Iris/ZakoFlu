@@ -102,6 +102,7 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
 
   Future<void> _checkAndShowLyricHint() async {
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     final hasShown = prefs.getBool('lyric_hint_has_shown') ?? false;
 
     if (!hasShown) {
@@ -240,9 +241,7 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
 
     // 全屏锁定模式：隐藏所有UI，只显示歌词
     if (_isLyricLocked) {
-      return Scaffold(
-        body: _buildPortraitLyricView(),
-      );
+      return Scaffold(body: _buildPortraitLyricView());
     }
 
     return Scaffold(
@@ -347,17 +346,17 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
               });
             }
 
-            final workCoverUrl =
-                _buildWorkCoverUrl(track.workId, track.artworkUrl);
+            final workCoverUrl = _buildWorkCoverUrl(
+              track.workId,
+              track.artworkUrl,
+            );
 
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
               child: Column(
                 children: [
                   if (_showLyricView)
-                    Expanded(
-                      child: _buildPortraitLyricView(),
-                    )
+                    Expanded(child: _buildPortraitLyricView())
                   else ...[
                     Flexible(
                       child: Consumer(
@@ -402,9 +401,7 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
                                   style: Theme.of(context)
                                       .textTheme
                                       .headlineSmall
-                                      ?.copyWith(
-                                        fontWeight: FontWeight.bold,
-                                      ),
+                                      ?.copyWith(fontWeight: FontWeight.bold),
                                   textAlign: TextAlign.center,
                                   maxLines: 3,
                                   overflow: TextOverflow.ellipsis,
@@ -413,13 +410,11 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
                                 if (track.artist != null)
                                   Text(
                                     track.artist!,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodyLarge
+                                    style: Theme.of(context).textTheme.bodyLarge
                                         ?.copyWith(
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .onSurfaceVariant,
+                                          color: Theme.of(
+                                            context,
+                                          ).colorScheme.onSurfaceVariant,
                                         ),
                                     textAlign: TextAlign.center,
                                     maxLines: 2,
@@ -447,8 +442,11 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
                     workId: track.workId,
                     currentProgress: _currentProgress,
                     onMarkPressed: track.workId != null
-                        ? () =>
-                            _showMarkDialog(context, track.workId!, track.title)
+                        ? () => _showMarkDialog(
+                            context,
+                            track.workId!,
+                            track.title,
+                          )
                         : null,
                     onDetailPressed: track.workId != null
                         ? () => _navigateToWorkDetail(context, track.workId!)
@@ -460,7 +458,8 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
           },
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (error, stack) => Center(
-              child: Text(S.of(context).errorWithMessage(error.toString()))),
+            child: Text(S.of(context).errorWithMessage(error.toString())),
+          ),
         ),
         if (_showLyricHint) _buildLyricHintBanner(),
         if (isTrackLoading) _buildTrackLoadingOverlay(context),
@@ -518,7 +517,8 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
                       minSpacing1 + minSpacing2 + minSpacing3;
 
                   // 固定元素总高度
-                  final fixedHeight = padding +
+                  final fixedHeight =
+                      padding +
                       titleHeight +
                       (track.artist != null ? artistHeight : 0.0) +
                       controlsHeight +
@@ -529,18 +529,23 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
 
                   // 封面最大高度限制
                   final maxCoverHeight = constraints.maxHeight * 0.6;
-                  final coverHeight =
-                      availableForCover.clamp(120.0, maxCoverHeight);
+                  final coverHeight = availableForCover.clamp(
+                    120.0,
+                    maxCoverHeight,
+                  );
 
                   // 计算剩余可分配的空间
-                  final usedHeight = padding +
+                  final usedHeight =
+                      padding +
                       coverHeight +
                       titleHeight +
                       (track.artist != null ? artistHeight : 0.0) +
                       controlsHeight +
                       minTotalSpacing;
-                  final extraSpace = (constraints.maxHeight - usedHeight)
-                      .clamp(0.0, double.infinity);
+                  final extraSpace = (constraints.maxHeight - usedHeight).clamp(
+                    0.0,
+                    double.infinity,
+                  );
 
                   // 将额外空间分配到间距上
                   final spacing1 = minSpacing1 + (extraSpace * 0.4);
@@ -573,10 +578,8 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
                         // 标题
                         Text(
                           track.title,
-                          style:
-                              Theme.of(context).textTheme.titleLarge?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(fontWeight: FontWeight.bold),
                           textAlign: TextAlign.center,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -585,13 +588,11 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
                           SizedBox(height: spacing2),
                           Text(
                             track.artist!,
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyMedium
+                            style: Theme.of(context).textTheme.bodyMedium
                                 ?.copyWith(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurfaceVariant,
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurfaceVariant,
                                 ),
                             textAlign: TextAlign.center,
                             maxLines: 1,
@@ -614,11 +615,16 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
                           currentProgress: _currentProgress,
                           onMarkPressed: track.workId != null
                               ? () => _showMarkDialog(
-                                  context, track.workId!, track.title)
+                                  context,
+                                  track.workId!,
+                                  track.title,
+                                )
                               : null,
                           onDetailPressed: track.workId != null
-                              ? () =>
-                                  _navigateToWorkDetail(context, track.workId!)
+                              ? () => _navigateToWorkDetail(
+                                  context,
+                                  track.workId!,
+                                )
                               : null,
                         ),
                       ],
@@ -657,12 +663,12 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
                           const SizedBox(height: 16),
                           Text(
                             S.of(context).noSubtitlesAvailable,
-                            style:
-                                Theme.of(context).textTheme.bodyLarge?.copyWith(
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSurfaceVariant,
-                                    ),
+                            style: Theme.of(context).textTheme.bodyLarge
+                                ?.copyWith(
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurfaceVariant,
+                                ),
                           ),
                         ],
                       ),
@@ -671,9 +677,7 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
 
                   return Stack(
                     children: [
-                      FullLyricDisplay(
-                        seekingPosition: _seekingPosition,
-                      ),
+                      FullLyricDisplay(seekingPosition: _seekingPosition),
                     ],
                   );
                 },
@@ -683,8 +687,8 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
         );
       },
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (error, stack) => Center(
-          child: Text(S.of(context).errorWithMessage(error.toString()))),
+      error: (error, stack) =>
+          Center(child: Text(S.of(context).errorWithMessage(error.toString()))),
     );
     return _buildTrackLoadingState(
       context: context,
@@ -699,12 +703,7 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
     required bool isLoading,
   }) {
     if (!isLoading) return child;
-    return Stack(
-      children: [
-        child,
-        _buildTrackLoadingOverlay(context),
-      ],
-    );
+    return Stack(children: [child, _buildTrackLoadingOverlay(context)]);
   }
 
   Widget _buildTrackLoadingOverlay(BuildContext context) {
@@ -844,18 +843,16 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
         final isTranslated = lyricState.isTranslated;
         final showTranslated = lyricState.showTranslated;
         final total = lyricState.translationTotal;
-        final completed =
-            total > 0 ? lyricState.translatedCount.clamp(0, total).toInt() : 0;
+        final completed = total > 0
+            ? lyricState.translatedCount.clamp(0, total).toInt()
+            : 0;
         final progressValue = total > 0 ? completed / total : null;
         final progressLabel = total > 0 ? '$completed/$total' : null;
 
         final String tooltip;
         if (isTranslating) {
           tooltip = total > 0
-              ? S.of(context).translatingProgress(
-                    completed,
-                    total,
-                  )
+              ? S.of(context).translatingProgress(completed, total)
               : S.of(context).translatingLyrics;
         } else if (isTranslated && showTranslated) {
           tooltip = S.of(context).showOriginalLyrics;
@@ -870,20 +867,22 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
               ? null
               : () async {
                   try {
-                    final controller =
-                        ref.read(lyricControllerProvider.notifier);
+                    final controller = ref.read(
+                      lyricControllerProvider.notifier,
+                    );
 
                     if (isTranslated) {
                       await controller.toggleTranslation();
                       return;
                     }
 
-                    final confirmed =
-                        await _confirmLyricTranslationIfNeeded(context);
+                    final confirmed = await _confirmLyricTranslationIfNeeded(
+                      context,
+                    );
                     if (!confirmed) return;
 
-                    final savedPath =
-                        await controller.translateAndSaveCurrentLyrics();
+                    final savedPath = await controller
+                        .translateAndSaveCurrentLyrics();
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
@@ -930,9 +929,7 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
                             fit: BoxFit.scaleDown,
                             child: Text(
                               progressLabel,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .labelSmall
+                              style: Theme.of(context).textTheme.labelSmall
                                   ?.copyWith(
                                     fontSize: 8,
                                     fontWeight: FontWeight.w700,
@@ -969,10 +966,7 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
           return Material(
             color: Colors.transparent,
             child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 8,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.primaryContainer,
                 boxShadow: [
@@ -995,10 +989,8 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
                     child: Text(
                       S.of(context).lyricHintTapCover,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onPrimaryContainer,
-                          ),
+                        color: Theme.of(context).colorScheme.onPrimaryContainer,
+                      ),
                     ),
                   ),
                   IconButton(
@@ -1025,7 +1017,10 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
   }
 
   Future<void> _showMarkDialog(
-      BuildContext context, int workId, String? workTitle) async {
+    BuildContext context,
+    int workId,
+    String? workTitle,
+  ) async {
     final manager = WorkBookmarkManager(ref: ref, context: context);
 
     await manager.showMarkDialog(
@@ -1050,9 +1045,8 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
         showDialog(
           context: context,
           barrierDismissible: false,
-          builder: (context) => const Center(
-            child: CircularProgressIndicator(),
-          ),
+          builder: (context) =>
+              const Center(child: CircularProgressIndicator()),
         );
       }
 
@@ -1064,9 +1058,7 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
         Navigator.of(context).pop();
 
         Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (context) => WorkDetailScreen(work: work),
-          ),
+          MaterialPageRoute(builder: (context) => WorkDetailScreen(work: work)),
         );
       }
     } catch (e) {
@@ -1075,7 +1067,8 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text(S.of(context).loadFailedWithError(e.toString()))),
+            content: Text(S.of(context).loadFailedWithError(e.toString())),
+          ),
         );
       }
     }

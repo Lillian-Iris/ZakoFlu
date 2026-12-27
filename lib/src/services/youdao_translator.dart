@@ -8,8 +8,11 @@ class YoudaoTranslator {
   static const String _url = 'https://dict.youdao.com/dicttranslate';
   static const String _key = 'cybibtzhdwayqjmrncst';
 
-  Future<String> translate(String text,
-      {String? sourceLang, String targetLang = 'zh-CHS'}) async {
+  Future<String> translate(
+    String text, {
+    String? sourceLang,
+    String targetLang = 'zh-CHS',
+  }) async {
     if (text.isEmpty) return text;
 
     final timestamp = DateTime.now().millisecondsSinceEpoch.toString();

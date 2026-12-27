@@ -158,9 +158,7 @@ class FloatingLyricService {
         }
 
         final controller = await WindowController.create(
-          WindowConfiguration(
-            arguments: jsonEncode(args),
-          ),
+          WindowConfiguration(arguments: jsonEncode(args)),
         );
         _windowId = controller.windowId;
         // Linux configures its transparent GTK surface inside the secondary
@@ -179,10 +177,7 @@ class FloatingLyricService {
       }
       final result = await _platform.invokeMethod('show', args);
       final shown = result == true;
-      _log.info(
-        '悬浮窗启动结果: $shown',
-        tag: 'FloatingLyric',
-      );
+      _log.info('悬浮窗启动结果: $shown', tag: 'FloatingLyric');
       return shown;
     } catch (e) {
       _log.captureOutput('[FloatingLyric] 显示悬浮窗失败: $e');
@@ -244,9 +239,7 @@ class FloatingLyricService {
         try {
           // _log.captureOutput('[FloatingLyric] Updating text for window $_windowId: $text');
           final controller = WindowController.fromWindowId(_windowId!);
-          await controller.invokeMethod('updateText', {
-            'text': text,
-          });
+          await controller.invokeMethod('updateText', {'text': text});
           return true;
         } catch (e) {
           _log.captureOutput('[FloatingLyric] Desktop更新文本失败: $e');
@@ -261,9 +254,7 @@ class FloatingLyricService {
     }
 
     try {
-      final result = await _platform.invokeMethod('updateText', {
-        'text': text,
-      });
+      final result = await _platform.invokeMethod('updateText', {'text': text});
       return result == true;
     } catch (e) {
       _log.captureOutput('[FloatingLyric] 更新文本失败: $e');

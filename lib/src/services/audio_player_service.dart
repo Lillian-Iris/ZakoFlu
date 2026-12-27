@@ -823,6 +823,11 @@ class AudioPlayerService {
     await persistPlaybackSession();
   }
 
+  /// Moves the item at [oldIndex] to [newIndex].
+  ///
+  /// [newIndex] is the final insertion index, matching
+  /// [ReorderableListView.onReorderItem]; callers do not need to adjust it for
+  /// the removed item.
   Future<void> moveTrack(int oldIndex, int newIndex) async {
     if (oldIndex < 0 || oldIndex >= _queue.length) return;
 
@@ -830,10 +835,6 @@ class AudioPlayerService {
       newIndex = 0;
     } else if (newIndex > _queue.length) {
       newIndex = _queue.length;
-    }
-
-    if (newIndex > oldIndex) {
-      newIndex -= 1;
     }
 
     if (oldIndex == newIndex) return;

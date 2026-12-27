@@ -1,5 +1,7 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'preference_persistence.dart';
+
 class PersistentEnumPreference<T extends Enum> {
   PersistentEnumPreference({
     required this.key,
@@ -23,18 +25,17 @@ class PersistentEnumPreference<T extends Enum> {
         (value) => value.name == savedValue,
         orElse: () => fallback,
       );
-    } catch (_) {
+    } catch (error) {
+      PreferencePersistence.logReadFailure(key, error);
       return null;
     }
   }
 
   Future<void> save(T value) async {
     _changedLocally = true;
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(key, value.name);
-    } catch (_) {
-      // Keep the in-memory selection when preferences are unavailable.
-    }
+    await PreferencePersistence.write(
+      key,
+      (prefs) => prefs.setString(key, value.name),
+    );
   }
 }

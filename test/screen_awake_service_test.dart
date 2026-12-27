@@ -13,22 +13,25 @@ void main() {
     ScreenAwakeService.debugReset();
   });
 
-  test('sends screen awake updates to platform channel once per state',
-      () async {
-    final calls = <MethodCall>[];
-    binding.defaultBinaryMessenger.setMockMethodCallHandler(channel,
-        (call) async {
-      calls.add(call);
-      return true;
-    });
+  test(
+    'sends screen awake updates to platform channel once per state',
+    () async {
+      final calls = <MethodCall>[];
+      binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+        call,
+      ) async {
+        calls.add(call);
+        return true;
+      });
 
-    await ScreenAwakeService.setEnabled(true);
-    await ScreenAwakeService.setEnabled(true);
-    await ScreenAwakeService.setEnabled(false);
+      await ScreenAwakeService.setEnabled(true);
+      await ScreenAwakeService.setEnabled(true);
+      await ScreenAwakeService.setEnabled(false);
 
-    expect(calls, hasLength(2));
-    expect(calls[0].method, 'setKeepScreenOn');
-    expect(calls[0].arguments, {'enabled': true});
-    expect(calls[1].arguments, {'enabled': false});
-  });
+      expect(calls, hasLength(2));
+      expect(calls[0].method, 'setKeepScreenOn');
+      expect(calls[0].arguments, {'enabled': true});
+      expect(calls[1].arguments, {'enabled': false});
+    },
+  );
 }

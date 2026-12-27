@@ -337,11 +337,12 @@ Map<int, Map<String, String>> _decodeTagData() {
     final decompressed = zlib.decode(bytes);
     final jsonStr = utf8.decode(decompressed);
     final Map<String, dynamic> raw = jsonDecode(jsonStr);
-    return raw.map((key, value) => MapEntry(
-          int.parse(key),
-          (value as Map<String, dynamic>)
-              .map((k, v) => MapEntry(k, v as String)),
-        ));
+    return raw.map(
+      (key, value) => MapEntry(
+        int.parse(key),
+        (value as Map<String, dynamic>).map((k, v) => MapEntry(k, v as String)),
+      ),
+    );
   } catch (e) {
     logOutput('Failed to decode tag translations: \$e');
     return {};

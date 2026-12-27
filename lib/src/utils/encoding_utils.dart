@@ -81,7 +81,8 @@ class EncodingUtils {
     }
     try {
       final decoded = shiftJis.decode(bytes);
-      if (!decoded.contains('\uFFFD') && _hasReasonableContent(decoded) &&
+      if (!decoded.contains('\uFFFD') &&
+          _hasReasonableContent(decoded) &&
           (chinese == null ||
               (RegExp(r'[ぁ-ゖァ-ヺー]{2,}').hasMatch(decoded) &&
                   _matchesBytes(bytes, shiftJis.encode(decoded))))) {
@@ -120,18 +121,18 @@ class EncodingUtils {
 
     for (final codeUnit in content.codeUnits) {
       if (
-          // ASCII 可打印字符
-          (codeUnit >= 0x20 && codeUnit <= 0x7E) ||
-              // 常见中日韩字符
-              (codeUnit >= 0x4E00 && codeUnit <= 0x9FFF) ||
-              // 日文平假名
-              (codeUnit >= 0x3040 && codeUnit <= 0x309F) ||
-              // 日文片假名
-              (codeUnit >= 0x30A0 && codeUnit <= 0x30FF) ||
-              // 换行符
-              codeUnit == 0x0A ||
-              codeUnit == 0x0D ||
-              codeUnit == 0x09) {
+      // ASCII 可打印字符
+      (codeUnit >= 0x20 && codeUnit <= 0x7E) ||
+          // 常见中日韩字符
+          (codeUnit >= 0x4E00 && codeUnit <= 0x9FFF) ||
+          // 日文平假名
+          (codeUnit >= 0x3040 && codeUnit <= 0x309F) ||
+          // 日文片假名
+          (codeUnit >= 0x30A0 && codeUnit <= 0x30FF) ||
+          // 换行符
+          codeUnit == 0x0A ||
+          codeUnit == 0x0D ||
+          codeUnit == 0x09) {
         validChars++;
       }
     }
@@ -143,7 +144,8 @@ class EncodingUtils {
   /// 从文件读取内容，自动检测编码
   /// 返回 (解码后的字符串, 检测到的编码名称)
   static Future<(String content, String encoding)> readFileWithEncoding(
-      File file) async {
+    File file,
+  ) async {
     final bytes = await file.readAsBytes();
     return decodeBytes(bytes);
   }

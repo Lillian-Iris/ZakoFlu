@@ -65,11 +65,7 @@ class FileTreeUtils {
     return order != 0 ? order : a.compareTo(b);
   }
 
-  static dynamic property(
-    dynamic item,
-    String key, {
-    dynamic defaultValue,
-  }) {
+  static dynamic property(dynamic item, String key, {dynamic defaultValue}) {
     if (item == null) return defaultValue;
 
     if (item is Map) {
@@ -216,10 +212,7 @@ class FileTreeUtils {
       }
     }
 
-    return FileTreeFolderStats(
-      audioCount: audioCount,
-      textCount: textCount,
-    );
+    return FileTreeFolderStats(audioCount: audioCount, textCount: textCount);
   }
 
   static FileTreeMainFolder? identifyMainFolder(

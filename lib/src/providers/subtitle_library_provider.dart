@@ -3,9 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../services/subtitle_library_service.dart';
 import '../services/log_service.dart';
 
-final subtitleLibraryProvider = StateNotifierProvider<SubtitleLibraryNotifier, Set<int>>((ref) {
-  return SubtitleLibraryNotifier();
-});
+final subtitleLibraryProvider =
+    StateNotifierProvider<SubtitleLibraryNotifier, Set<int>>((ref) {
+      return SubtitleLibraryNotifier();
+    });
 
 class SubtitleLibraryNotifier extends StateNotifier<Set<int>> {
   StreamSubscription? _subscription;
@@ -24,7 +25,8 @@ class SubtitleLibraryNotifier extends StateNotifier<Set<int>> {
   Future<void> refresh() async {
     try {
       final ids = await SubtitleLibraryService.withStorage(
-        (storage) => storage.database.getDistinctWorkIds());
+        (storage) => storage.database.getDistinctWorkIds(),
+      );
       if (mounted) {
         state = ids;
       }

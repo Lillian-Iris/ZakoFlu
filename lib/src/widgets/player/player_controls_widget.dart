@@ -56,18 +56,16 @@ class PlayerControlsWidget extends ConsumerStatefulWidget {
 class _PlayerControlsWidgetState extends ConsumerState<PlayerControlsWidget> {
   Color? _repeatColor(BuildContext context) =>
       widget.audioState.repeatMode == PlaybackRepeatMode.off
-          ? null
-          : Theme.of(context).colorScheme.primary;
+      ? null
+      : Theme.of(context).colorScheme.primary;
 
-  Icon _repeatIcon(BuildContext context) => Icon(
-    switch (widget.audioState.repeatMode) {
-      PlaybackRepeatMode.off => Icons.repeat,
-      PlaybackRepeatMode.one => Icons.repeat_one,
-      PlaybackRepeatMode.all => Icons.repeat_on,
-      PlaybackRepeatMode.shuffle => Icons.shuffle,
-    },
-    color: _repeatColor(context),
-  );
+  Icon _repeatIcon(BuildContext context) =>
+      Icon(switch (widget.audioState.repeatMode) {
+        PlaybackRepeatMode.off => Icons.repeat,
+        PlaybackRepeatMode.one => Icons.repeat_one,
+        PlaybackRepeatMode.all => Icons.repeat_on,
+        PlaybackRepeatMode.shuffle => Icons.shuffle,
+      }, color: _repeatColor(context));
 
   String _repeatLabel(BuildContext context) {
     final l10n = S.of(context);
@@ -80,7 +78,10 @@ class _PlayerControlsWidgetState extends ConsumerState<PlayerControlsWidget> {
   }
 
   void _showSpeedDialog(
-      BuildContext context, WidgetRef ref, double currentSpeed) {
+    BuildContext context,
+    WidgetRef ref,
+    double currentSpeed,
+  ) {
     double localSpeed = currentSpeed;
 
     showDialog(
@@ -136,7 +137,11 @@ class _PlayerControlsWidgetState extends ConsumerState<PlayerControlsWidget> {
           children: [
             ...moreButtons.map((buttonType) {
               return _buildMenuItemForButton(
-                  context, ref, buttonType, setState);
+                context,
+                ref,
+                buttonType,
+                setState,
+              );
             }),
           ],
         ),
@@ -145,8 +150,11 @@ class _PlayerControlsWidgetState extends ConsumerState<PlayerControlsWidget> {
   }
 
   Widget _buildMenuItemForButton(
-      BuildContext context, WidgetRef ref, PlayerButtonType buttonType,
-      [StateSetter? setState]) {
+    BuildContext context,
+    WidgetRef ref,
+    PlayerButtonType buttonType, [
+    StateSetter? setState,
+  ]) {
     switch (buttonType) {
       case PlayerButtonType.seekBackward:
         return ListTile(
@@ -184,8 +192,8 @@ class _PlayerControlsWidgetState extends ConsumerState<PlayerControlsWidget> {
               ? Text(
                   timerState.formattedTime,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
                 )
               : null,
           onTap: () {
@@ -200,8 +208,8 @@ class _PlayerControlsWidgetState extends ConsumerState<PlayerControlsWidget> {
           trailing: Text(
             '${widget.audioState.speed.toStringAsFixed(1)}x',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                ),
+              color: Theme.of(context).colorScheme.primary,
+            ),
           ),
           onTap: () {
             Navigator.pop(context);
@@ -214,9 +222,9 @@ class _PlayerControlsWidgetState extends ConsumerState<PlayerControlsWidget> {
           title: Text(S.of(context).repeatMode),
           trailing: Text(
             _repeatLabel(context),
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: _repeatColor(context),
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: _repeatColor(context)),
           ),
           onTap: () {
             ref.read(audioPlayerControllerProvider.notifier).cycleRepeatMode();
@@ -271,8 +279,8 @@ class _PlayerControlsWidgetState extends ConsumerState<PlayerControlsWidget> {
               trailing: Text(
                 '${(currentVolume * 100).round()}%',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
+                  color: Theme.of(context).colorScheme.primary,
+                ),
               ),
             ),
             Padding(
@@ -321,8 +329,8 @@ class _PlayerControlsWidgetState extends ConsumerState<PlayerControlsWidget> {
               ? Text(
                   '${lyricState.timelineOffset.inMilliseconds}ms',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
                 )
               : null,
           onTap: () {
@@ -363,8 +371,12 @@ class _PlayerControlsWidgetState extends ConsumerState<PlayerControlsWidget> {
     }
   }
 
-  Widget _buildButton(BuildContext context, WidgetRef ref,
-      PlayerButtonType buttonType, bool isLandscape) {
+  Widget _buildButton(
+    BuildContext context,
+    WidgetRef ref,
+    PlayerButtonType buttonType,
+    bool isLandscape,
+  ) {
     final iconSize = isLandscape ? 24.0 : null;
 
     switch (buttonType) {
@@ -453,9 +465,7 @@ class _PlayerControlsWidgetState extends ConsumerState<PlayerControlsWidget> {
                       height: 1.0,
                       color: Theme.of(context).colorScheme.primary,
                       fontWeight: FontWeight.w500,
-                      fontFeatures: const [
-                        FontFeature.tabularFigures(),
-                      ],
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
                 if (widget.audioState.speed == 1.0)
@@ -569,26 +579,25 @@ class _PlayerControlsWidgetState extends ConsumerState<PlayerControlsWidget> {
           children: [
             Consumer(
               builder: (context, ref, child) {
-                final pos =
-                    ref.watch(positionProvider).value ?? Duration.zero;
+                final pos = ref.watch(positionProvider).value ?? Duration.zero;
                 final dur = widget.duration.value ?? Duration.zero;
 
                 return SliderTheme(
                   data: SliderTheme.of(context).copyWith(
                     // 增强未播放部分的可见度，使其与背景区分
-                    inactiveTrackColor: Theme.of(context)
-                        .colorScheme
-                        .onSurfaceVariant
-                        .withValues(alpha: 0.15),
+                    inactiveTrackColor: Theme.of(
+                      context,
+                    ).colorScheme.onSurfaceVariant.withValues(alpha: 0.15),
                     trackShape: const RoundedRectSliderTrackShape(),
                   ),
                   child: Slider(
-                    value: (widget.isSeekingManually
-                            ? widget.seekValue
-                            : dur.inMilliseconds > 0
+                    value:
+                        (widget.isSeekingManually
+                                ? widget.seekValue
+                                : dur.inMilliseconds > 0
                                 ? pos.inMilliseconds / dur.inMilliseconds
                                 : 0.0)
-                        .clamp(0.0, 1.0),
+                            .clamp(0.0, 1.0),
                     onChanged: widget.onSeekChanged,
                     onChangeEnd: widget.onSeekEnd,
                   ),
@@ -598,14 +607,14 @@ class _PlayerControlsWidgetState extends ConsumerState<PlayerControlsWidget> {
             // Time labels
             Consumer(
               builder: (context, ref, child) {
-                final pos =
-                    ref.watch(positionProvider).value ?? Duration.zero;
+                final pos = ref.watch(positionProvider).value ?? Duration.zero;
                 final dur = widget.duration.value ?? Duration.zero;
 
                 final displayPos = widget.isSeekingManually
                     ? Duration(
-                        milliseconds:
-                            (widget.seekValue * dur.inMilliseconds).round())
+                        milliseconds: (widget.seekValue * dur.inMilliseconds)
+                            .round(),
+                      )
                     : pos;
 
                 return Padding(
@@ -674,8 +683,9 @@ class _PlayerControlsWidgetState extends ConsumerState<PlayerControlsWidget> {
                   final baseColor = Theme.of(context).colorScheme.onSurface;
                   return Icon(
                     Icons.skip_next,
-                    color:
-                        canSkipNext ? null : baseColor.withValues(alpha: 0.3),
+                    color: canSkipNext
+                        ? null
+                        : baseColor.withValues(alpha: 0.3),
                   );
                 },
               ),
@@ -696,8 +706,10 @@ class _PlayerControlsWidgetState extends ConsumerState<PlayerControlsWidget> {
             return Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                ...visibleButtons.map((type) =>
-                    _buildButton(context, ref, type, widget.isLandscape)),
+                ...visibleButtons.map(
+                  (type) =>
+                      _buildButton(context, ref, type, widget.isLandscape),
+                ),
                 // More menu button (always visible)
                 Column(
                   mainAxisSize: MainAxisSize.min,
@@ -709,22 +721,28 @@ class _PlayerControlsWidgetState extends ConsumerState<PlayerControlsWidget> {
                       icon: Builder(
                         builder: (context) {
                           final moreButtons = config.getMoreButtons(isDesktop);
-                          final hasSpeedInMore =
-                              moreButtons.contains(PlayerButtonType.speed);
-                          final hasRepeatInMore =
-                              moreButtons.contains(PlayerButtonType.repeat);
-                          final hasSleepTimerInMore =
-                              moreButtons.contains(PlayerButtonType.sleepTimer);
+                          final hasSpeedInMore = moreButtons.contains(
+                            PlayerButtonType.speed,
+                          );
+                          final hasRepeatInMore = moreButtons.contains(
+                            PlayerButtonType.repeat,
+                          );
+                          final hasSleepTimerInMore = moreButtons.contains(
+                            PlayerButtonType.sleepTimer,
+                          );
                           final hasSubtitleAdjustmentInMore = moreButtons
                               .contains(PlayerButtonType.subtitleAdjustment);
-                          final hasFloatingLyricInMore = moreButtons
-                              .contains(PlayerButtonType.floatingLyric);
+                          final hasFloatingLyricInMore = moreButtons.contains(
+                            PlayerButtonType.floatingLyric,
+                          );
                           final timerState = ref.watch(sleepTimerProvider);
                           final lyricState = ref.watch(lyricControllerProvider);
-                          final isFloatingLyricEnabled =
-                              ref.watch(floatingLyricEnabledProvider);
+                          final isFloatingLyricEnabled = ref.watch(
+                            floatingLyricEnabledProvider,
+                          );
 
-                          final shouldShowBadge = (hasSpeedInMore &&
+                          final shouldShowBadge =
+                              (hasSpeedInMore &&
                                   widget.audioState.speed != 1.0) ||
                               (hasRepeatInMore &&
                                   widget.audioState.repeatMode !=
@@ -737,8 +755,9 @@ class _PlayerControlsWidgetState extends ConsumerState<PlayerControlsWidget> {
 
                           return Badge(
                             isLabelVisible: shouldShowBadge,
-                            backgroundColor:
-                                Theme.of(context).colorScheme.primary,
+                            backgroundColor: Theme.of(
+                              context,
+                            ).colorScheme.primary,
                             child: const Icon(Icons.more_horiz),
                           );
                         },

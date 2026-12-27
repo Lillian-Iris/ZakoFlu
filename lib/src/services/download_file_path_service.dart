@@ -215,11 +215,13 @@ class DownloadFilePathService {
   }) {
     return items.map((item) {
       final title = FileTreeUtils.titleOf(item, defaultValue: 'download');
-      final displayPath =
-          displayParentPath.isEmpty ? title : '$displayParentPath/$title';
+      final displayPath = displayParentPath.isEmpty
+          ? title
+          : '$displayParentPath/$title';
       final safeTitle = safePathSegment(title);
-      final localPath =
-          localParentPath.isEmpty ? safeTitle : '$localParentPath/$safeTitle';
+      final localPath = localParentPath.isEmpty
+          ? safeTitle
+          : '$localParentPath/$safeTitle';
 
       if (FileTreeUtils.isFolder(item)) {
         final children = FileTreeUtils.childrenOf(item) ?? const <dynamic>[];
@@ -263,8 +265,9 @@ class DownloadFilePathService {
     if (seenPaths.add(normalized)) return normalized;
 
     final parent = parentPathOf(normalized) ?? '';
-    final name =
-        parent.isEmpty ? normalized : normalized.substring(parent.length + 1);
+    final name = parent.isEmpty
+        ? normalized
+        : normalized.substring(parent.length + 1);
     final extension = p.extension(name);
     final baseName = extension.isEmpty
         ? name
@@ -280,8 +283,9 @@ class DownloadFilePathService {
       final candidateName = safePathSegment(
         '${prefix.trimRight()}$suffix${room > 0 ? extension : ''}',
       );
-      final candidate =
-          parent.isEmpty ? candidateName : '$parent/$candidateName';
+      final candidate = parent.isEmpty
+          ? candidateName
+          : '$parent/$candidateName';
       if (seenPaths.add(candidate)) return candidate;
       index++;
     }

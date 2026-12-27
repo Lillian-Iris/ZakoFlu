@@ -3,19 +3,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kikoeru_flutter/src/widgets/work_detail/work_detail_responsive_layout.dart';
 import 'package:kikoeru_flutter/src/widgets/liquid_glass_layout.dart';
 
-Widget _testApp({
-  required Orientation orientation,
-  required Widget child,
-}) {
+Widget _testApp({required Orientation orientation, required Widget child}) {
   final size = orientation == Orientation.landscape
       ? const Size(900, 500)
       : const Size(400, 800);
 
   return MaterialApp(
     home: MediaQuery(
-      data: MediaQueryData(
-        size: size,
-      ),
+      data: MediaQueryData(size: size),
       child: Scaffold(body: child),
     ),
   );
@@ -59,8 +54,9 @@ void main() {
     expect(find.byType(SingleChildScrollView), findsOneWidget);
   });
 
-  testWidgets('wraps the active scroll view with refresh when provided',
-      (tester) async {
+  testWidgets('wraps the active scroll view with refresh when provided', (
+    tester,
+  ) async {
     var refreshCount = 0;
 
     await tester.pumpWidget(

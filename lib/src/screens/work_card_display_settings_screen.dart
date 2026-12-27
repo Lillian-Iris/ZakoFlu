@@ -48,8 +48,9 @@ class WorkCardDisplaySettingsScreen extends ConsumerWidget {
                 options: {
                   WorkCardFontScale.normal: S.of(context).fontSizeNormal,
                   WorkCardFontScale.large: S.of(context).fontSizeLarge,
-                  WorkCardFontScale.extraLarge:
-                      S.of(context).fontSizeExtraLarge,
+                  WorkCardFontScale.extraLarge: S
+                      .of(context)
+                      .fontSizeExtraLarge,
                 },
                 onSelected: notifier.updateFontScale,
               ),
@@ -142,10 +143,7 @@ class _SegmentedSettingTile<T> extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ListTile(
-            leading: Icon(
-              icon,
-              color: Theme.of(context).colorScheme.primary,
-            ),
+            leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
             title: Text(title),
             subtitle: Text(subtitle),
           ),

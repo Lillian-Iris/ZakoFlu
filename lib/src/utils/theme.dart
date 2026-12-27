@@ -22,48 +22,83 @@ class AppTheme {
       ];
       return const TextTheme(
         displayLarge: TextStyle(
-            fontFamilyFallback: fallback, fontWeight: FontWeight.w400),
+          fontFamilyFallback: fallback,
+          fontWeight: FontWeight.w400,
+        ),
         displayMedium: TextStyle(
-            fontFamilyFallback: fallback, fontWeight: FontWeight.w400),
+          fontFamilyFallback: fallback,
+          fontWeight: FontWeight.w400,
+        ),
         displaySmall: TextStyle(
-            fontFamilyFallback: fallback, fontWeight: FontWeight.w400),
+          fontFamilyFallback: fallback,
+          fontWeight: FontWeight.w400,
+        ),
         headlineLarge: TextStyle(
-            fontFamilyFallback: fallback, fontWeight: FontWeight.w400),
+          fontFamilyFallback: fallback,
+          fontWeight: FontWeight.w400,
+        ),
         headlineMedium: TextStyle(
-            fontFamilyFallback: fallback, fontWeight: FontWeight.w400),
+          fontFamilyFallback: fallback,
+          fontWeight: FontWeight.w400,
+        ),
         headlineSmall: TextStyle(
-            fontFamilyFallback: fallback, fontWeight: FontWeight.w400),
+          fontFamilyFallback: fallback,
+          fontWeight: FontWeight.w400,
+        ),
         titleLarge: TextStyle(
-            fontFamilyFallback: fallback, fontWeight: FontWeight.w500),
+          fontFamilyFallback: fallback,
+          fontWeight: FontWeight.w500,
+        ),
         titleMedium: TextStyle(
-            fontFamilyFallback: fallback, fontWeight: FontWeight.w500),
+          fontFamilyFallback: fallback,
+          fontWeight: FontWeight.w500,
+        ),
         titleSmall: TextStyle(
-            fontFamilyFallback: fallback, fontWeight: FontWeight.w500),
+          fontFamilyFallback: fallback,
+          fontWeight: FontWeight.w500,
+        ),
         bodyLarge: TextStyle(
-            fontFamilyFallback: fallback, fontWeight: FontWeight.w400),
+          fontFamilyFallback: fallback,
+          fontWeight: FontWeight.w400,
+        ),
         bodyMedium: TextStyle(
-            fontFamilyFallback: fallback, fontWeight: FontWeight.w400),
+          fontFamilyFallback: fallback,
+          fontWeight: FontWeight.w400,
+        ),
         bodySmall: TextStyle(
-            fontFamilyFallback: fallback, fontWeight: FontWeight.w400),
+          fontFamilyFallback: fallback,
+          fontWeight: FontWeight.w400,
+        ),
         labelLarge: TextStyle(
-            fontFamilyFallback: fallback, fontWeight: FontWeight.w500),
+          fontFamilyFallback: fallback,
+          fontWeight: FontWeight.w500,
+        ),
         labelMedium: TextStyle(
-            fontFamilyFallback: fallback, fontWeight: FontWeight.w500),
+          fontFamilyFallback: fallback,
+          fontWeight: FontWeight.w500,
+        ),
         labelSmall: TextStyle(
-            fontFamilyFallback: fallback, fontWeight: FontWeight.w500),
+          fontFamilyFallback: fallback,
+          fontWeight: FontWeight.w500,
+        ),
       );
     }
     return null;
   }
 
-  static ThemeData lightTheme(ColorScheme? lightDynamic,
-      [ColorSchemeType? themeType, Locale? locale]) {
+  static ThemeData lightTheme(
+    ColorScheme? lightDynamic, [
+    ColorSchemeType? themeType,
+    Locale? locale,
+  ]) {
     final ColorScheme colorScheme;
     if (lightDynamic != null) {
       colorScheme = lightDynamic;
     } else {
-      colorScheme =
-          _getColorScheme(themeType ?? ColorSchemeType.oceanBlue, false);
+      colorScheme = _getColorScheme(
+        themeType ?? ColorSchemeType.oceanBlue,
+        false,
+      );
     }
 
     return ThemeData(
@@ -112,14 +147,19 @@ class AppTheme {
     );
   }
 
-  static ThemeData darkTheme(ColorScheme? darkDynamic,
-      [ColorSchemeType? themeType, Locale? locale]) {
+  static ThemeData darkTheme(
+    ColorScheme? darkDynamic, [
+    ColorSchemeType? themeType,
+    Locale? locale,
+  ]) {
     final ColorScheme colorScheme;
     if (darkDynamic != null) {
       colorScheme = darkDynamic;
     } else {
-      colorScheme =
-          _getColorScheme(themeType ?? ColorSchemeType.oceanBlue, true);
+      colorScheme = _getColorScheme(
+        themeType ?? ColorSchemeType.oceanBlue,
+        true,
+      );
     }
 
     return ThemeData(

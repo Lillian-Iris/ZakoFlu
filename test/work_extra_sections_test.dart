@@ -10,10 +10,7 @@ Widget _testApp(Widget child) {
     localizationsDelegates: S.localizationsDelegates,
     supportedLocales: S.supportedLocales,
     home: Scaffold(
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: child,
-      ),
+      body: Padding(padding: const EdgeInsets.all(16), child: child),
     ),
   );
 }
@@ -38,43 +35,37 @@ const _editions = [
 ];
 
 void main() {
-  testWidgets('WorkReleaseDateSection renders localized title and date',
-      (tester) async {
+  testWidgets('WorkReleaseDateSection renders localized title and date', (
+    tester,
+  ) async {
     await tester.pumpWidget(
-      _testApp(
-        const WorkReleaseDateSection(
-          release: '2024-01-02T15:30:00Z',
-        ),
-      ),
+      _testApp(const WorkReleaseDateSection(release: '2024-01-02T15:30:00Z')),
     );
 
     expect(find.text('Release Date'), findsOneWidget);
     expect(find.text('2024-01-02'), findsOneWidget);
   });
 
-  testWidgets('WorkReleaseDateSection hides when disabled or missing release',
-      (tester) async {
+  testWidgets('WorkReleaseDateSection hides when disabled or missing release', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       _testApp(
-        const WorkReleaseDateSection(
-          release: '2024-01-02',
-          visible: false,
-        ),
+        const WorkReleaseDateSection(release: '2024-01-02', visible: false),
       ),
     );
 
     expect(find.text('Release Date'), findsNothing);
     expect(find.text('2024-01-02'), findsNothing);
 
-    await tester.pumpWidget(
-      _testApp(const WorkReleaseDateSection()),
-    );
+    await tester.pumpWidget(_testApp(const WorkReleaseDateSection()));
 
     expect(find.text('Release Date'), findsNothing);
   });
 
-  testWidgets('OtherLanguageEditionsSection renders chips and handles taps',
-      (tester) async {
+  testWidgets('OtherLanguageEditionsSection renders chips and handles taps', (
+    tester,
+  ) async {
     OtherLanguageEdition? selectedEdition;
 
     await tester.pumpWidget(
@@ -96,8 +87,9 @@ void main() {
     expect(selectedEdition, _editions.last);
   });
 
-  testWidgets('OtherLanguageEditionsSection hides without editions',
-      (tester) async {
+  testWidgets('OtherLanguageEditionsSection hides without editions', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       _testApp(const OtherLanguageEditionsSection(editions: [])),
     );

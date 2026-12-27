@@ -17,11 +17,7 @@ void main() {
     var tapCount = 0;
 
     await tester.pumpWidget(
-      _testApp(
-        WorkProgressActionButton(
-          onPressed: () => tapCount++,
-        ),
-      ),
+      _testApp(WorkProgressActionButton(onPressed: () => tapCount++)),
     );
 
     expect(find.text('Mark'), findsOneWidget);
@@ -34,9 +30,7 @@ void main() {
 
   testWidgets('renders selected progress label and icon', (tester) async {
     await tester.pumpWidget(
-      _testApp(
-        const WorkProgressActionButton(progress: 'listening'),
-      ),
+      _testApp(const WorkProgressActionButton(progress: 'listening')),
     );
 
     expect(find.text('Listening'), findsOneWidget);
@@ -46,10 +40,7 @@ void main() {
   testWidgets('renders loading state instead of action', (tester) async {
     await tester.pumpWidget(
       _testApp(
-        const WorkProgressActionButton(
-          progress: 'listened',
-          isLoading: true,
-        ),
+        const WorkProgressActionButton(progress: 'listened', isLoading: true),
       ),
     );
 

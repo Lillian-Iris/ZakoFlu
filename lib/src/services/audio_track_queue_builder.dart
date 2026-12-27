@@ -5,10 +5,7 @@ import '../utils/file_tree_utils.dart';
 typedef AudioUrlResolver = Future<String?> Function(dynamic file);
 
 class AudioTrackQueueResult {
-  const AudioTrackQueueResult({
-    required this.tracks,
-    required this.startIndex,
-  });
+  const AudioTrackQueueResult({required this.tracks, required this.startIndex});
 
   final List<AudioTrack> tracks;
   final int startIndex;
@@ -45,25 +42,31 @@ class AudioTrackQueueBuilder {
         continue;
       }
 
-      tracks.add(AudioTrack(
-        id: hash ?? title,
-        url: url,
-        title: title,
-        artist: artist,
-        album: albumTitle,
-        artworkUrl: artworkUrl,
-        duration: _parseDuration(FileTreeUtils.property(file, 'duration')),
-        workId: workId,
-        hash: hash,
-        sourcePath: _sourcePathFromUrl(url),
-        subtitleWorkDirPath: subtitleWorkDirPath,
-      ));
+      tracks.add(
+        AudioTrack(
+          id: hash ?? title,
+          url: url,
+          title: title,
+          artist: artist,
+          album: albumTitle,
+          artworkUrl: artworkUrl,
+          duration: _parseDuration(FileTreeUtils.property(file, 'duration')),
+          workId: workId,
+          hash: hash,
+          sourcePath: _sourcePathFromUrl(url),
+          subtitleWorkDirPath: subtitleWorkDirPath,
+        ),
+      );
     }
 
-    final selectedHash =
-        FileTreeUtils.property(selectedFile, 'hash')?.toString();
-    final selectedTitle =
-        FileTreeUtils.titleOf(selectedFile, defaultValue: unknownTitle);
+    final selectedHash = FileTreeUtils.property(
+      selectedFile,
+      'hash',
+    )?.toString();
+    final selectedTitle = FileTreeUtils.titleOf(
+      selectedFile,
+      defaultValue: unknownTitle,
+    );
     final selectedId = selectedHash ?? selectedTitle;
     final matchedIndex = tracks.indexWhere((track) => track.id == selectedId);
 

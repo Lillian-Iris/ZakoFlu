@@ -115,9 +115,7 @@ class SubtitleLibraryTopBar extends StatelessWidget {
                   Expanded(
                     child: SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: buildBreadcrumbs(context),
-                      ),
+                      child: Row(children: buildBreadcrumbs(context)),
                     ),
                   ),
                 ],
@@ -321,10 +319,7 @@ class _SearchToolbar extends StatelessWidget {
           ),
         ),
         if (searchQuery.isNotEmpty)
-          IconButton(
-            icon: const Icon(Icons.clear),
-            onPressed: onClearSearch,
-          ),
+          IconButton(icon: const Icon(Icons.clear), onPressed: onClearSearch),
         SizedBox(width: horizontalPadding - 8),
       ],
     );
@@ -407,10 +402,9 @@ class _DefaultToolbar extends StatelessWidget {
                 borderRadius: BorderRadius.circular(4),
               ),
               child: Text(
-                S.of(context).nFilesWithSize(
-                      stats!.totalFiles,
-                      stats!.sizeFormatted,
-                    ),
+                S
+                    .of(context)
+                    .nFilesWithSize(stats!.totalFiles, stats!.sizeFormatted),
                 style: TextStyle(
                   fontSize: 12,
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -425,8 +419,9 @@ class _DefaultToolbar extends StatelessWidget {
   ButtonStyle _toolbarButtonStyle(BuildContext context) {
     return TextButton.styleFrom(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      backgroundColor:
-          Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.5),
+      backgroundColor: Theme.of(
+        context,
+      ).colorScheme.primaryContainer.withValues(alpha: 0.5),
     );
   }
 }

@@ -7,11 +7,7 @@ void main() {
       const builder = FileDeleteRequestBuilder();
 
       final request = builder.build(
-        file: const {
-          'type': 'audio',
-          'title': 'track01.mp3',
-          'hash': 'audio',
-        },
+        file: const {'type': 'audio', 'title': 'track01.mp3', 'hash': 'audio'},
         parentPath: 'Disc 1',
         unknownTitle: 'unknown',
       );
@@ -42,10 +38,7 @@ void main() {
       const builder = FileDeleteRequestBuilder();
 
       final request = builder.build(
-        file: const {
-          'type': 'file',
-          'hash': 'missing-title',
-        },
+        file: const {'type': 'file', 'hash': 'missing-title'},
         parentPath: '',
         unknownTitle: 'unknown file',
       );

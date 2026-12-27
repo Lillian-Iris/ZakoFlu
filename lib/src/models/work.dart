@@ -39,7 +39,7 @@ class Work extends Equatable {
   final int? duration;
 
   final String?
-      progress; // 收藏状态: marked, listening, listened, replay, postponed
+  progress; // 收藏状态: marked, listening, listened, replay, postponed
 
   @JsonKey(name: 'userRating')
   final int? userRating; // 用户评分: 1-5星
@@ -219,31 +219,31 @@ class Work extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        title,
-        circleId,
-        name,
-        vas,
-        tags,
-        age,
-        release,
-        dlCount,
-        price,
-        reviewCount,
-        rateCount,
-        rateAverage,
-        hasSubtitle,
-        duration,
-        progress,
-        userRating,
-        rateCountDetail,
-        images,
-        description,
-        children,
-        sourceUrl,
-        sourceId,
-        otherLanguageEditions,
-      ];
+    id,
+    title,
+    circleId,
+    name,
+    vas,
+    tags,
+    age,
+    release,
+    dlCount,
+    price,
+    reviewCount,
+    rateCount,
+    rateAverage,
+    hasSubtitle,
+    duration,
+    progress,
+    userRating,
+    rateCountDetail,
+    images,
+    description,
+    children,
+    sourceUrl,
+    sourceId,
+    otherLanguageEditions,
+  ];
 }
 
 @JsonSerializable()
@@ -276,8 +276,14 @@ class OtherLanguageEdition extends Equatable {
   Map<String, dynamic> toJson() => _$OtherLanguageEditionToJson(this);
 
   @override
-  List<Object?> get props =>
-      [id, lang, title, sourceId, isOriginal, sourceType];
+  List<Object?> get props => [
+    id,
+    lang,
+    title,
+    sourceId,
+    isOriginal,
+    sourceType,
+  ];
 }
 
 @JsonSerializable()
@@ -437,6 +443,13 @@ class AudioFile extends Equatable {
   }
 
   @override
-  List<Object?> get props =>
-      [title, type, hash, children, mediaDownloadUrl, size, duration];
+  List<Object?> get props => [
+    title,
+    type,
+    hash,
+    children,
+    mediaDownloadUrl,
+    size,
+    duration,
+  ];
 }

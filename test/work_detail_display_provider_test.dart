@@ -20,10 +20,7 @@ void main() {
     final container = ProviderContainer();
     addTearDown(container.dispose);
 
-    expect(
-      container.read(workDetailDisplayProvider).showAgeRating,
-      isFalse,
-    );
+    expect(container.read(workDetailDisplayProvider).showAgeRating, isFalse);
     await _pumpAsyncPreferenceLoad();
 
     final notifier = container.read(workDetailDisplayProvider.notifier);
@@ -31,10 +28,7 @@ void main() {
 
     expect(container.read(workDetailDisplayProvider).showAgeRating, isTrue);
     final prefs = await SharedPreferences.getInstance();
-    expect(
-      prefs.getBool(WorkDetailDisplayNotifier.keyAgeRating),
-      isTrue,
-    );
+    expect(prefs.getBool(WorkDetailDisplayNotifier.keyAgeRating), isTrue);
 
     await notifier.resetToDefault();
     expect(container.read(workDetailDisplayProvider).showAgeRating, isFalse);

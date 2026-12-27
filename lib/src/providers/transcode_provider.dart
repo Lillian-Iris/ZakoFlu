@@ -3,15 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/transcode_format.dart';
 import '../services/storage_service.dart';
 import '../services/transcode_task_manager.dart';
+import '../utils/preference_persistence.dart';
 
 /// Persisted setting for automatic WAV transcoding after download.
 class TranscodeAfterDownloadNotifier extends StateNotifier<TranscodeFormat> {
   TranscodeAfterDownloadNotifier()
-      : super(
-          TranscodeFormat.fromPreferenceValue(
-            StorageService.getString(TranscodeFormat.preferenceKey),
-          ),
-        ) {
+    : super(
+        TranscodeFormat.fromPreferenceValue(
+          StorageService.getString(TranscodeFormat.preferenceKey),
+        ),
+      ) {
     _load();
   }
 
@@ -24,27 +25,28 @@ class TranscodeAfterDownloadNotifier extends StateNotifier<TranscodeFormat> {
       state = TranscodeFormat.fromPreferenceValue(
         prefs.getString(TranscodeFormat.preferenceKey),
       );
-    } catch (_) {
-      // Keep the default value when preferences are unavailable.
+    } catch (error) {
+      PreferencePersistence.logReadFailure(
+        TranscodeFormat.preferenceKey,
+        error,
+      );
     }
   }
 
   Future<void> setFormat(TranscodeFormat format) async {
     _changedLocally = true;
     state = format;
-    try {
-      final prefs = await StorageService.getPrefs();
-      await prefs.setString(TranscodeFormat.preferenceKey, format.value);
-    } catch (_) {
-      // Ignore preference write errors; the in-memory value still applies.
-    }
+    await PreferencePersistence.write(
+      TranscodeFormat.preferenceKey,
+      (prefs) => prefs.setString(TranscodeFormat.preferenceKey, format.value),
+    );
   }
 }
 
 final transcodeAfterDownloadProvider =
     StateNotifierProvider<TranscodeAfterDownloadNotifier, TranscodeFormat>(
-  (ref) => TranscodeAfterDownloadNotifier(),
-);
+      (ref) => TranscodeAfterDownloadNotifier(),
+    );
 
 /// Bumped when a transcode succeeds so open offline views can refresh their
 /// transcode badges without reloading the whole page.

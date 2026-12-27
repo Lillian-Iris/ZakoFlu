@@ -39,8 +39,11 @@ class SearchResultScreen extends StatelessWidget {
         searchResultProvider.overrideWith((ref) {
           final apiService = ref.watch(kikoeruApiServiceProvider);
           final pageSize = ref.read(pageSizeProvider);
-          final notifier =
-              SearchResultNotifier(apiService, ref, initialPageSize: pageSize);
+          final notifier = SearchResultNotifier(
+            apiService,
+            ref,
+            initialPageSize: pageSize,
+          );
 
           ref.listen(pageSizeProvider, (previous, next) {
             if (previous != next) {
@@ -83,12 +86,16 @@ class _SearchResultContentState extends ConsumerState<_SearchResultContent> {
   void initState() {
     super.initState();
     logOutput(
-        '[SearchResult] Screen initialized with keyword: ${widget.keyword}, type: ${widget.searchTypeLabel}');
+      '[SearchResult] Screen initialized with keyword: ${widget.keyword}, type: ${widget.searchTypeLabel}',
+    );
     // Load initial data
     WidgetsBinding.instance.addPostFrameCallback((_) {
       logOutput(
-          '[SearchResult] Starting search with params: ${widget.searchParams}');
-      ref.read(searchResultProvider.notifier).initializeSearch(
+        '[SearchResult] Starting search with params: ${widget.searchParams}',
+      );
+      ref
+          .read(searchResultProvider.notifier)
+          .initializeSearch(
             keyword: widget.keyword,
             searchParams: widget.searchParams,
           );
@@ -109,8 +116,10 @@ class _SearchResultContentState extends ConsumerState<_SearchResultContent> {
         currentOption: state.sortOption,
         currentDirection: state.sortDirection,
         availableOptions: SortOrder.values
-            .where((option) =>
-                option != SortOrder.nsfw && option != SortOrder.updatedAt)
+            .where(
+              (option) =>
+                  option != SortOrder.nsfw && option != SortOrder.updatedAt,
+            )
             .toList(),
         onSort: (option, direction) {
           ref.read(searchResultProvider.notifier).updateSort(option, direction);
@@ -156,8 +165,9 @@ class _SearchResultContentState extends ConsumerState<_SearchResultContent> {
     final horizontalPadding = FloatingToolbarLayout.horizontalPadding(context);
 
     final topPadding = MediaQuery.paddingOf(context).top;
-    final systemOverlayStyle =
-        transparentSystemBarsForBrightness(Theme.of(context).brightness);
+    final systemOverlayStyle = transparentSystemBarsForBrightness(
+      Theme.of(context).brightness,
+    );
 
     return GlobalAudioPlayerWrapper(
       child: AnnotatedRegion(
@@ -199,7 +209,8 @@ class _SearchResultContentState extends ConsumerState<_SearchResultContent> {
                           ),
                           FloatingToolbarIconButton(
                             icon: _getSubtitleFilterIcon(
-                                searchState.subtitleFilter),
+                              searchState.subtitleFilter,
+                            ),
                             tooltip: SubtitleFilterMode.fromValue(
                               searchState.subtitleFilter,
                             ).localizedTooltip(context),
@@ -385,8 +396,8 @@ class _SearchResultContentState extends ConsumerState<_SearchResultContent> {
         message: Text(
           searchState.error!,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
           textAlign: TextAlign.center,
         ),
         action: ElevatedButton.icon(
@@ -446,12 +457,12 @@ class _SearchResultContentState extends ConsumerState<_SearchResultContent> {
         endMessage: S.of(context).reachedEnd,
         extraBuilder: searchState.rawWorks.length > searchState.works.length
             ? (context) => Text(
-                  '${searchState.rawWorks.length - searchState.works.length} filtered',
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    fontSize: 12,
-                  ),
-                )
+                '${searchState.rawWorks.length - searchState.works.length} filtered',
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  fontSize: 12,
+                ),
+              )
             : null,
       ),
       sliversBefore: [

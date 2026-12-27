@@ -21,9 +21,13 @@ void main() {
     addTearDown(container.dispose);
 
     expect(
-        container.read(workCardDisplayProvider).cardSize, WorkCardSize.normal);
-    expect(container.read(workCardDisplayProvider).fontScale,
-        WorkCardFontScale.normal);
+      container.read(workCardDisplayProvider).cardSize,
+      WorkCardSize.normal,
+    );
+    expect(
+      container.read(workCardDisplayProvider).fontScale,
+      WorkCardFontScale.normal,
+    );
     expect(container.read(workCardDisplayProvider).showAgeRating, isFalse);
     await _pumpAsyncPreferenceLoad();
 
@@ -41,7 +45,9 @@ void main() {
     addTearDown(container.dispose);
 
     expect(
-        container.read(workCardDisplayProvider).cardSize, WorkCardSize.normal);
+      container.read(workCardDisplayProvider).cardSize,
+      WorkCardSize.normal,
+    );
     await _pumpAsyncPreferenceLoad();
 
     var settings = container.read(workCardDisplayProvider);
@@ -61,39 +67,53 @@ void main() {
 
     expect(settings.cardSize, WorkCardSize.extraLarge);
     expect(settings.fontScale, WorkCardFontScale.large);
-    expect(prefs.getString(WorkCardDisplayNotifier.keyCardSize),
-        WorkCardSize.extraLarge.value);
-    expect(prefs.getString(WorkCardDisplayNotifier.keyFontScale),
-        WorkCardFontScale.large.value);
+    expect(
+      prefs.getString(WorkCardDisplayNotifier.keyCardSize),
+      WorkCardSize.extraLarge.value,
+    );
+    expect(
+      prefs.getString(WorkCardDisplayNotifier.keyFontScale),
+      WorkCardFontScale.large.value,
+    );
   });
 
-  test('card size can move back from default to large sizes repeatedly',
-      () async {
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
-    await _pumpAsyncPreferenceLoad();
+  test(
+    'card size can move back from default to large sizes repeatedly',
+    () async {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      await _pumpAsyncPreferenceLoad();
 
-    final notifier = container.read(workCardDisplayProvider.notifier);
+      final notifier = container.read(workCardDisplayProvider.notifier);
 
-    await notifier.updateCardSize(WorkCardSize.large);
-    expect(
-        container.read(workCardDisplayProvider).cardSize, WorkCardSize.large);
-    expect(container.read(workCardDisplayProvider).applyCardSize(2), 1);
+      await notifier.updateCardSize(WorkCardSize.large);
+      expect(
+        container.read(workCardDisplayProvider).cardSize,
+        WorkCardSize.large,
+      );
+      expect(container.read(workCardDisplayProvider).applyCardSize(2), 1);
 
-    await notifier.updateCardSize(WorkCardSize.normal);
-    expect(
-        container.read(workCardDisplayProvider).cardSize, WorkCardSize.normal);
-    expect(container.read(workCardDisplayProvider).applyCardSize(2), 2);
+      await notifier.updateCardSize(WorkCardSize.normal);
+      expect(
+        container.read(workCardDisplayProvider).cardSize,
+        WorkCardSize.normal,
+      );
+      expect(container.read(workCardDisplayProvider).applyCardSize(2), 2);
 
-    await notifier.updateCardSize(WorkCardSize.extraLarge);
-    expect(container.read(workCardDisplayProvider).cardSize,
-        WorkCardSize.extraLarge);
-    expect(container.read(workCardDisplayProvider).applyCardSize(3), 1);
+      await notifier.updateCardSize(WorkCardSize.extraLarge);
+      expect(
+        container.read(workCardDisplayProvider).cardSize,
+        WorkCardSize.extraLarge,
+      );
+      expect(container.read(workCardDisplayProvider).applyCardSize(3), 1);
 
-    final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString(WorkCardDisplayNotifier.keyCardSize),
-        WorkCardSize.extraLarge.value);
-  });
+      final prefs = await SharedPreferences.getInstance();
+      expect(
+        prefs.getString(WorkCardDisplayNotifier.keyCardSize),
+        WorkCardSize.extraLarge.value,
+      );
+    },
+  );
 
   test('reset restores and persists all work card defaults', () async {
     final container = ProviderContainer();

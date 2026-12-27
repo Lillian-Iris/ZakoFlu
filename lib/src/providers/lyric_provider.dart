@@ -205,14 +205,14 @@ class LyricController extends StateNotifier<LyricState> {
 
   // 根据音频轨道查找并加载字幕
   Future<void> loadLyricForTrack(
-      AudioTrack track, List<dynamic> allFiles) async {
+    AudioTrack track,
+    List<dynamic> allFiles,
+  ) async {
     final requestId = _beginLoadRequest();
     _log.captureOutput(
-        '[Lyric] 尝试加载: track="${track.title}", workId=${track.workId}, 文件数=${allFiles.length}');
-    _setStateForLoadRequest(
-      requestId,
-      _loadingStatePreservingCurrentLyrics(),
+      '[Lyric] 尝试加载: track="${track.title}", workId=${track.workId}, 文件数=${allFiles.length}',
     );
+    _setStateForLoadRequest(requestId, _loadingStatePreservingCurrentLyrics());
 
     try {
       final session = ServerLyricService.trackIndex(track) == null
@@ -252,7 +252,11 @@ class LyricController extends StateNotifier<LyricState> {
           }
         }
 
-        final serverLoaded = await _loadLyricFromServer(track, requestId, session);
+        final serverLoaded = await _loadLyricFromServer(
+          track,
+          requestId,
+          session,
+        );
         if (!_isCurrentLoadRequest(requestId)) return;
         if (serverLoaded) return;
 
@@ -265,7 +269,8 @@ class LyricController extends StateNotifier<LyricState> {
       }
 
       _log.captureOutput(
-          '[Lyric] 找到匹配字幕: title="${lyricFile['title']}", type="${lyricFile['type']}", hash=${lyricFile['hash']}');
+        '[Lyric] 找到匹配字幕: title="${lyricFile['title']}", type="${lyricFile['type']}", hash=${lyricFile['hash']}',
+      );
 
       final localPath = _localPathOf(lyricFile);
       if (localPath != null) {
@@ -283,7 +288,11 @@ class LyricController extends StateNotifier<LyricState> {
 
       if (hash == null || host.isEmpty || workId == null) {
         // 命中了本地文件但无法流式取回：再尝试服务器歌词（含 AI 歌词）
-        final serverLoaded = await _loadLyricFromServer(track, requestId, session);
+        final serverLoaded = await _loadLyricFromServer(
+          track,
+          requestId,
+          session,
+        );
         if (!_isCurrentLoadRequest(requestId)) return;
         if (serverLoaded) return;
         _setStateForLoadRequest(
@@ -329,8 +338,9 @@ class LyricController extends StateNotifier<LyricState> {
 
         if (response.statusCode == 200) {
           // 使用智能编码检测解码字节
-          final (decodedContent, encoding) =
-              EncodingUtils.decodeBytes(response.data!);
+          final (decodedContent, encoding) = EncodingUtils.decodeBytes(
+            response.data!,
+          );
           _log.captureOutput('[Lyric] 网络字幕编码: $encoding');
           content = decodedContent;
 
@@ -359,25 +369,19 @@ class LyricController extends StateNotifier<LyricState> {
       _log.captureOutput('[Lyric] 解析完成: ${lyrics.length} 行字幕');
       _setStateForLoadRequest(
         requestId,
-        LyricState(
-          lyrics: lyrics,
-          isLoading: false,
-          lyricUrl: lyricUrl,
-        ),
+        LyricState(lyrics: lyrics, isLoading: false, lyricUrl: lyricUrl),
       );
     } catch (e) {
       _log.captureOutput('[Lyric] 加载失败: $e');
       _setStateForLoadRequest(
         requestId,
-        LyricState(
-          lyrics: [],
-          isLoading: false,
-          error: '加载字幕失败: $e',
-        ),
+        LyricState(lyrics: [], isLoading: false, error: '加载字幕失败: $e'),
       );
     } finally {
-      if (_isCurrentLoadRequest(requestId) && !state.isLoading &&
-          state.lyrics.isNotEmpty && state.error == null) {
+      if (_isCurrentLoadRequest(requestId) &&
+          !state.isLoading &&
+          state.lyrics.isNotEmpty &&
+          state.error == null) {
         unawaited(_autoTranslate(track, requestId));
       }
     }
@@ -385,10 +389,15 @@ class LyricController extends StateNotifier<LyricState> {
 
   Future<void> _autoTranslate(AudioTrack track, int requestId) async {
     try {
-      final enabled = await ref.read(autoTranslateLyricsProvider.notifier).resolvedEnabled();
+      final enabled = await ref
+          .read(autoTranslateLyricsProvider.notifier)
+          .resolvedEnabled();
       if (!enabled || !_isCurrentLoadRequest(requestId)) return;
-      final locale = await ref.read(lyricTranslationServiceProvider).targetLocale();
-      if (!_isCurrentLoadRequest(requestId) || state.isTranslated ||
+      final locale = await ref
+          .read(lyricTranslationServiceProvider)
+          .targetLocale();
+      if (!_isCurrentLoadRequest(requestId) ||
+          state.isTranslated ||
           !ref.read(autoTranslateLyricsProvider) ||
           !_isSameTrack(track, ref.read(currentTrackProvider).value) ||
           (locale != null && !state.needsTranslation(locale))) {
@@ -401,25 +410,36 @@ class LyricController extends StateNotifier<LyricState> {
   }
 
   Future<bool> _loadLyricFromServer(
-      AudioTrack track, int requestId, AuthState? session) async {
+    AudioTrack track,
+    int requestId,
+    AuthState? session,
+  ) async {
     if (session == null || !session.isLoggedIn) return false;
     final api = ref.read(kikoeruApiServiceProvider);
     bool current() {
       if (!_isCurrentLoadRequest(requestId)) return false;
-      if (!_isSameTrack(ref.read(currentTrackProvider).value, track)) return false;
+      if (!_isSameTrack(ref.read(currentTrackProvider).value, track)) {
+        return false;
+      }
       final auth = ref.read(authProvider);
-      return auth.isLoggedIn && auth.host == session.host &&
-          auth.token == session.token && auth.currentUser?.name == session.currentUser?.name &&
-          api.currentHost == session.host && api.currentToken == session.token;
+      return auth.isLoggedIn &&
+          auth.host == session.host &&
+          auth.token == session.token &&
+          auth.currentUser?.name == session.currentUser?.name &&
+          api.currentHost == session.host &&
+          api.currentToken == session.token;
     }
 
     final result = await ServerLyricService.load(api, track, current);
     if (result == null || !current()) return false;
-    _setStateForLoadRequest(requestId, LyricState(
-      lyrics: result.lines,
-      lyricUrl: result.url,
-      isAILyric: result.isAI,
-    ));
+    _setStateForLoadRequest(
+      requestId,
+      LyricState(
+        lyrics: result.lines,
+        lyricUrl: result.url,
+        isAILyric: result.isAI,
+      ),
+    );
     return true;
   }
 
@@ -431,28 +451,35 @@ class LyricController extends StateNotifier<LyricState> {
         final workId = track.workId;
 
         _log.captureOutput(
-            '[Lyric] 在字幕库中查找: track="$trackTitle", workId=$workId');
+          '[Lyric] 在字幕库中查找: track="$trackTitle", workId=$workId',
+        );
 
         // 优先级1: 通过 workId 查询数据库
         if (workId != null) {
-          final records =
-              await SubtitleDatabase.instance.getFilesByWorkId(workId);
+          final records = await SubtitleDatabase.instance.getFilesByWorkId(
+            workId,
+          );
           if (records.isNotEmpty) {
             String? bestMatchPath;
             double bestScore = 0.0;
 
             for (final record in records) {
               final (isMatch, score) = SubtitleLibraryService.checkMatch(
-                  record.fileName, trackTitle);
+                record.fileName,
+                trackTitle,
+              );
               if (isMatch && score > bestScore) {
-                final absolutePath = await storage.existingFile(record.relativePath);
+                final absolutePath = await storage.existingFile(
+                  record.relativePath,
+                );
                 // 验证文件是否仍存在（DB 可能过期）
                 if (absolutePath == null) continue;
                 bestScore = score;
                 bestMatchPath = absolutePath;
                 if (score == 1.0) {
                   _log.captureOutput(
-                      '[Lyric] 在数据库中找到完美匹配 (workId=$workId): ${record.fileName}');
+                    '[Lyric] 在数据库中找到完美匹配 (workId=$workId): ${record.fileName}',
+                  );
                   return absolutePath;
                 }
               }
@@ -460,24 +487,30 @@ class LyricController extends StateNotifier<LyricState> {
 
             if (bestMatchPath != null) {
               _log.captureOutput(
-                  '[Lyric] 在数据库中找到最佳匹配 (workId=$workId, score=$bestScore)');
+                '[Lyric] 在数据库中找到最佳匹配 (workId=$workId, score=$bestScore)',
+              );
               return bestMatchPath;
             }
           }
         }
 
         // 优先级2: 在"已保存"分类中查找
-        final savedRecords = await SubtitleDatabase.instance
-            .getFilesByCategory(SubtitleLibraryService.savedFolderName);
+        final savedRecords = await SubtitleDatabase.instance.getFilesByCategory(
+          SubtitleLibraryService.savedFolderName,
+        );
         if (savedRecords.isNotEmpty) {
           String? bestMatchPath;
           double bestScore = 0.0;
 
           for (final record in savedRecords) {
-            final (isMatch, score) =
-                SubtitleLibraryService.checkMatch(record.fileName, trackTitle);
+            final (isMatch, score) = SubtitleLibraryService.checkMatch(
+              record.fileName,
+              trackTitle,
+            );
             if (isMatch && score > bestScore) {
-              final absolutePath = await storage.existingFile(record.relativePath);
+              final absolutePath = await storage.existingFile(
+                record.relativePath,
+              );
               if (absolutePath == null) continue;
               bestScore = score;
               bestMatchPath = absolutePath;
@@ -527,8 +560,9 @@ class LyricController extends StateNotifier<LyricState> {
         final fileName = file['title'] ?? file['name'] ?? '';
 
         if (fileType == 'folder' && file['children'] != null) {
-          final path =
-              currentPath.isEmpty ? fileName : '$currentPath/$fileName';
+          final path = currentPath.isEmpty
+              ? fileName
+              : '$currentPath/$fileName';
           final result = findAudioPath(file['children'], path);
           if (result != null) return result;
         } else {
@@ -560,14 +594,17 @@ class LyricController extends StateNotifier<LyricState> {
 
         // 如果是文件夹，递归搜索
         if (fileType == 'folder' && file['children'] != null) {
-          final path =
-              currentPath.isEmpty ? fileName : '$currentPath/$fileName';
+          final path = currentPath.isEmpty
+              ? fileName
+              : '$currentPath/$fileName';
           searchInFiles(file['children'], path);
           continue;
         }
 
-        final (isMatch, score) =
-            SubtitleLibraryService.checkMatch(fileName, trackTitle);
+        final (isMatch, score) = SubtitleLibraryService.checkMatch(
+          fileName,
+          trackTitle,
+        );
 
         if (isMatch) {
           // 检查是否是"真完美匹配"：分数1.0 且 路径相同
@@ -590,7 +627,8 @@ class LyricController extends StateNotifier<LyricState> {
             bestScore = score;
             bestMatchFile = file;
             _log.captureOutput(
-                '[Lyric] 找到更佳匹配: lyric="$fileName", score=$score');
+              '[Lyric] 找到更佳匹配: lyric="$fileName", score=$score',
+            );
           } else if (score == 1.0 && bestScore == 1.0) {
             // 已经有一个完美匹配了，但不是同目录的（否则上面就return了）
             // 当前这个也是完美匹配，也不是同目录的（否则上面就return了）
@@ -604,7 +642,8 @@ class LyricController extends StateNotifier<LyricState> {
 
     if (bestMatchFile != null) {
       _log.captureOutput(
-          '[Lyric] 最终匹配: track="${track.title}", lyric="${bestMatchFile['title'] ?? bestMatchFile['name']}", score=$bestScore, isTruePerfect=$foundTruePerfectMatch');
+        '[Lyric] 最终匹配: track="${track.title}", lyric="${bestMatchFile['title'] ?? bestMatchFile['name']}", score=$bestScore, isTruePerfect=$foundTruePerfectMatch',
+      );
     }
 
     return bestMatchFile;
@@ -639,7 +678,9 @@ class LyricController extends StateNotifier<LyricState> {
   }
 
   /// 翻译当前播放字幕，完成后立即显示翻译，并按偏好设置保存到字幕库。
-  Future<String?> translateAndSaveCurrentLyrics({bool automatic = false}) async {
+  Future<String?> translateAndSaveCurrentLyrics({
+    bool automatic = false,
+  }) async {
     if (state.lyrics.isEmpty || state.isTranslating) return null;
 
     if (state.isTranslated) {
@@ -680,22 +721,24 @@ class LyricController extends StateNotifier<LyricState> {
 
       if (textsToTranslate.isEmpty || !stillCurrent()) return null;
 
-      final translatedTexts = await SubtitleTranslation(translationService).translateCues(
-        textsToTranslate,
-        isCurrent: stillCurrent,
-        onProgress: (current, total) {
-          if (_isCurrentTranslationRequest(requestId)) {
-            state = state.copyWith(
-              translatedCount: current,
-              translationTotal: total,
-            );
-          }
-        },
-      );
+      final translatedTexts = await SubtitleTranslation(translationService)
+          .translateCues(
+            textsToTranslate,
+            isCurrent: stillCurrent,
+            onProgress: (current, total) {
+              if (_isCurrentTranslationRequest(requestId)) {
+                state = state.copyWith(
+                  translatedCount: current,
+                  translationTotal: total,
+                );
+              }
+            },
+          );
       if (!stillCurrent()) return null;
 
       if (translatedTexts.asMap().entries.every(
-          (entry) => entry.value.trim() == textsToTranslate[entry.key].trim())) {
+        (entry) => entry.value.trim() == textsToTranslate[entry.key].trim(),
+      )) {
         throw const FormatException('翻译服务返回了原文');
       }
 
@@ -714,8 +757,8 @@ class LyricController extends StateNotifier<LyricState> {
       final savedPath = shouldAutoSave
           ? await _saveTranslatedLyricsToLibrary(
               translated,
-              isCurrentRequest: () => stillCurrent() &&
-                  ref.read(autoSaveTranslatedLyricsProvider),
+              isCurrentRequest: () =>
+                  stillCurrent() && ref.read(autoSaveTranslatedLyricsProvider),
               currentTrack: currentTrack,
               timelineOffset: sourceOffset,
             )
@@ -751,9 +794,13 @@ class LyricController extends StateNotifier<LyricState> {
       return null;
     }
 
-    final name = SubtitleLibraryService.removeAudioExtension(currentTrack.title);
+    final name = SubtitleLibraryService.removeAudioExtension(
+      currentTrack.title,
+    );
     // LRC 的一条时间戳只能承载一行，多行译文用 VTT 保留原来的段落。
-    final format = lyrics.any((line) => line.text.contains('\n')) ? 'vtt' : 'lrc';
+    final format = lyrics.any((line) => line.text.contains('\n'))
+        ? 'vtt'
+        : 'lrc';
     final content = _exportLyricLines(
       lyrics,
       format: format,
@@ -810,8 +857,8 @@ class LyricController extends StateNotifier<LyricState> {
     final adjustedLyrics = timelineOffset == Duration.zero
         ? sourceLyrics
         : sourceLyrics
-            .map((lyric) => lyric.applyOffset(timelineOffset))
-            .toList();
+              .map((lyric) => lyric.applyOffset(timelineOffset))
+              .toList();
     if (adjustedLyrics.isEmpty) return '';
 
     final buffer = StringBuffer();
@@ -825,7 +872,8 @@ class LyricController extends StateNotifier<LyricState> {
         final centiseconds = (lyric.startTime.inMilliseconds % 1000) ~/ 10;
         final line = lyric.text.replaceAll(RegExp(r'[\r\n]+'), ' ');
         buffer.writeln(
-            '[${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}.${centiseconds.toString().padLeft(2, '0')}]$line');
+          '[${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}.${centiseconds.toString().padLeft(2, '0')}]$line',
+        );
       }
     } else if (format == 'vtt') {
       // WebVTT 格式
@@ -833,7 +881,8 @@ class LyricController extends StateNotifier<LyricState> {
       for (final lyric in adjustedLyrics) {
         if (lyric.text.isEmpty) continue; // 跳过占位符
         buffer.writeln(
-            '${_formatWebVTTTime(lyric.startTime)} --> ${_formatWebVTTTime(lyric.endTime)}');
+          '${_formatWebVTTTime(lyric.startTime)} --> ${_formatWebVTTTime(lyric.endTime)}',
+        );
         buffer.writeln(lyric.text);
         buffer.writeln();
       }
@@ -857,14 +906,8 @@ class LyricController extends StateNotifier<LyricState> {
     await _loadLyricFromLocalFile(filePath, requestId);
   }
 
-  Future<void> _loadLyricFromLocalFile(
-    String filePath,
-    int requestId,
-  ) async {
-    _setStateForLoadRequest(
-      requestId,
-      _loadingStatePreservingCurrentLyrics(),
-    );
+  Future<void> _loadLyricFromLocalFile(String filePath, int requestId) async {
+    _setStateForLoadRequest(requestId, _loadingStatePreservingCurrentLyrics());
 
     try {
       _log.captureOutput('[Lyric] 从本地文件加载字幕: $filePath');
@@ -893,11 +936,7 @@ class LyricController extends StateNotifier<LyricState> {
       if (!_isCurrentLoadRequest(requestId)) return;
       _setStateForLoadRequest(
         requestId,
-        LyricState(
-          lyrics: [],
-          isLoading: false,
-          error: '加载字幕失败: $e',
-        ),
+        LyricState(lyrics: [], isLoading: false, error: '加载字幕失败: $e'),
       );
       rethrow;
     }
@@ -905,10 +944,7 @@ class LyricController extends StateNotifier<LyricState> {
 
   Future<void> loadLyricManually(dynamic lyricFile, {int? workId}) async {
     final requestId = _beginLoadRequest();
-    _setStateForLoadRequest(
-      requestId,
-      _loadingStatePreservingCurrentLyrics(),
-    );
+    _setStateForLoadRequest(requestId, _loadingStatePreservingCurrentLyrics());
 
     try {
       final localPath = _localPathOf(lyricFile);
@@ -926,11 +962,7 @@ class LyricController extends StateNotifier<LyricState> {
       if (hash == null || host.isEmpty) {
         _setStateForLoadRequest(
           requestId,
-          LyricState(
-            lyrics: [],
-            isLoading: false,
-            error: '缺少必要信息',
-          ),
+          LyricState(lyrics: [], isLoading: false, error: '缺少必要信息'),
         );
         return;
       }
@@ -988,8 +1020,9 @@ class LyricController extends StateNotifier<LyricState> {
 
         if (response.statusCode == 200) {
           // 使用智能编码检测解码字节
-          final (decodedContent, encoding) =
-              EncodingUtils.decodeBytes(response.data!);
+          final (decodedContent, encoding) = EncodingUtils.decodeBytes(
+            response.data!,
+          );
           _log.captureOutput('[Lyric] 手动加载 - 网络字幕编码: $encoding');
           content = decodedContent;
 
@@ -1019,21 +1052,13 @@ class LyricController extends StateNotifier<LyricState> {
       final lyrics = LyricParser.parse(content);
       _setStateForLoadRequest(
         requestId,
-        LyricState(
-          lyrics: lyrics,
-          isLoading: false,
-          lyricUrl: lyricUrl,
-        ),
+        LyricState(lyrics: lyrics, isLoading: false, lyricUrl: lyricUrl),
       );
     } catch (e) {
       if (!_isCurrentLoadRequest(requestId)) return;
       _setStateForLoadRequest(
         requestId,
-        LyricState(
-          lyrics: [],
-          isLoading: false,
-          error: '加载字幕失败: $e',
-        ),
+        LyricState(lyrics: [], isLoading: false, error: '加载字幕失败: $e'),
       );
       rethrow;
     }
@@ -1049,81 +1074,80 @@ class LyricController extends StateNotifier<LyricState> {
   }
 }
 
-typedef PlaybackLyricFileTreeLoader = Future<List<dynamic>> Function(
-  AudioTrack track,
-);
+typedef PlaybackLyricFileTreeLoader =
+    Future<List<dynamic>> Function(AudioTrack track);
 
 final playbackLyricFileTreeLoaderProvider =
     Provider<PlaybackLyricFileTreeLoader>((ref) {
-  final apiService = ref.watch(kikoeruApiServiceProvider);
-  // The player may restore before AuthNotifier finishes loading persisted
-  // credentials. Recreate the loader when the API session becomes ready so a
-  // transient startup race does not permanently skip online subtitles.
-  ref.watch(
-    authProvider.select(
-      (state) => (state.host, state.token, state.isLoggedIn),
-    ),
-  );
-  final inFlight = <String, Future<List<dynamic>>>{};
+      final apiService = ref.watch(kikoeruApiServiceProvider);
+      // The player may restore before AuthNotifier finishes loading persisted
+      // credentials. Recreate the loader when the API session becomes ready so a
+      // transient startup race does not permanently skip online subtitles.
+      ref.watch(
+        authProvider.select(
+          (state) => (state.host, state.token, state.isLoggedIn),
+        ),
+      );
+      final inFlight = <String, Future<List<dynamic>>>{};
 
-  return (track) async {
-    final workId = track.workId;
-    if (workId == null) return const [];
+      return (track) async {
+        final workId = track.workId;
+        if (workId == null) return const [];
 
-    final contextKey = track.subtitleWorkDirPath == null
-        ? 'online:$workId'
-        : 'offline:$workId:${path.normalize(track.subtitleWorkDirPath!)}';
-    final pending = inFlight[contextKey];
-    if (pending != null) return pending;
+        final contextKey = track.subtitleWorkDirPath == null
+            ? 'online:$workId'
+            : 'offline:$workId:${path.normalize(track.subtitleWorkDirPath!)}';
+        final pending = inFlight[contextKey];
+        if (pending != null) return pending;
 
-    final load = () async {
-      final offlineWorkDirPath = track.subtitleWorkDirPath;
-      if (offlineWorkDirPath != null && offlineWorkDirPath.isNotEmpty) {
-        return _loadOfflineLyricFileTree(
-          workId: workId,
-          workDirPath: offlineWorkDirPath,
-        );
-      }
-
-      try {
-        return await apiService.getWorkTracks(workId);
-      } catch (error) {
-        // Sessions saved before subtitleWorkDirPath was introduced have no
-        // explicit source marker. Only fall back to disk when the restored
-        // audio path is actually inside this work's local directory.
-        final sourcePath = track.sourcePath;
-        if (sourcePath != null && sourcePath.isNotEmpty) {
-          final workDir = await DownloadService.instance.getWorkDirectory(
-            workId,
-          );
-          final normalizedWorkDir = path.normalize(workDir.path);
-          final normalizedSourcePath = path.normalize(sourcePath);
-          if (normalizedSourcePath == normalizedWorkDir ||
-              path.isWithin(normalizedWorkDir, normalizedSourcePath)) {
-            _log.captureOutput(
-              '[Lyric] 在线文件树恢复失败，尝试旧版离线会话目录: '
-              'workId=$workId, error=$error',
-            );
+        final load = () async {
+          final offlineWorkDirPath = track.subtitleWorkDirPath;
+          if (offlineWorkDirPath != null && offlineWorkDirPath.isNotEmpty) {
             return _loadOfflineLyricFileTree(
               workId: workId,
-              workDirPath: workDir.path,
+              workDirPath: offlineWorkDirPath,
             );
           }
-        }
-        rethrow;
-      }
-    }();
 
-    inFlight[contextKey] = load;
-    try {
-      return await load;
-    } finally {
-      if (identical(inFlight[contextKey], load)) {
-        inFlight.remove(contextKey);
-      }
-    }
-  };
-});
+          try {
+            return await apiService.getWorkTracks(workId);
+          } catch (error) {
+            // Sessions saved before subtitleWorkDirPath was introduced have no
+            // explicit source marker. Only fall back to disk when the restored
+            // audio path is actually inside this work's local directory.
+            final sourcePath = track.sourcePath;
+            if (sourcePath != null && sourcePath.isNotEmpty) {
+              final workDir = await DownloadService.instance.getWorkDirectory(
+                workId,
+              );
+              final normalizedWorkDir = path.normalize(workDir.path);
+              final normalizedSourcePath = path.normalize(sourcePath);
+              if (normalizedSourcePath == normalizedWorkDir ||
+                  path.isWithin(normalizedWorkDir, normalizedSourcePath)) {
+                _log.captureOutput(
+                  '[Lyric] 在线文件树恢复失败，尝试旧版离线会话目录: '
+                  'workId=$workId, error=$error',
+                );
+                return _loadOfflineLyricFileTree(
+                  workId: workId,
+                  workDirPath: workDir.path,
+                );
+              }
+            }
+            rethrow;
+          }
+        }();
+
+        inFlight[contextKey] = load;
+        try {
+          return await load;
+        } finally {
+          if (identical(inFlight[contextKey], load)) {
+            inFlight.remove(contextKey);
+          }
+        }
+      };
+    });
 
 Future<List<dynamic>> _loadOfflineLyricFileTree({
   required int workId,
@@ -1150,7 +1174,8 @@ Future<List<dynamic>> _loadOfflineLyricFileTree({
     }
   }
 
-  final fileTree = storedFileTree ??
+  final fileTree =
+      storedFileTree ??
       await const LocalWorkMetadataService().buildFileTree(workDir);
   final scanResult = await const OfflineLocalFileScanner().scan(
     fileTree: fileTree,
@@ -1165,11 +1190,7 @@ class FileListState {
   final int? workId;
   final String? subtitleWorkDirPath;
 
-  FileListState({
-    this.files = const [],
-    this.workId,
-    this.subtitleWorkDirPath,
-  });
+  FileListState({this.files = const [], this.workId, this.subtitleWorkDirPath});
 
   bool matches(AudioTrack track) {
     if (files.isEmpty || workId == null || workId != track.workId) {
@@ -1221,14 +1242,14 @@ class FileListController extends StateNotifier<FileListState> {
 
 final fileListControllerProvider =
     StateNotifierProvider<FileListController, FileListState>((ref) {
-  return FileListController();
-});
+      return FileListController();
+    });
 
 // Provider
 final lyricControllerProvider =
     StateNotifierProvider<LyricController, LyricState>((ref) {
-  return LyricController(ref);
-});
+      return LyricController(ref);
+    });
 
 // 监听曲目变化，自动重新加载字幕
 final lyricAutoLoaderProvider = Provider<void>((ref) {
@@ -1246,10 +1267,9 @@ final lyricAutoLoaderProvider = Provider<void>((ref) {
     if (fileListState.matches(track)) {
       Future.microtask(() {
         if (ref.read(currentTrackProvider).value != track) return;
-        ref.read(lyricControllerProvider.notifier).loadLyricForTrack(
-              track,
-              fileListState.files,
-            );
+        ref
+            .read(lyricControllerProvider.notifier)
+            .loadLyricForTrack(track, fileListState.files);
       });
       return;
     }
@@ -1265,7 +1285,9 @@ final lyricAutoLoaderProvider = Provider<void>((ref) {
         if (ref.read(currentTrackProvider).value != track) return;
 
         if (files.isNotEmpty && track.workId != null) {
-          ref.read(fileListControllerProvider.notifier).updateFiles(
+          ref
+              .read(fileListControllerProvider.notifier)
+              .updateFiles(
                 files,
                 workId: track.workId!,
                 subtitleWorkDirPath: track.subtitleWorkDirPath,

@@ -67,6 +67,7 @@ class _PdfPreviewScreenState extends State<PdfPreviewScreen> {
         if (await localFile.exists()) {
           if (!mounted) return;
           if (await _openDesktopPdf(localPath)) return;
+          if (!mounted) return;
 
           setState(() {
             _localFilePath = localPath;
@@ -95,6 +96,7 @@ class _PdfPreviewScreenState extends State<PdfPreviewScreen> {
 
         if (cachedPath != null) {
           if (await _openDesktopPdf(cachedPath)) return;
+          if (!mounted) return;
 
           setState(() {
             _localFilePath = cachedPath;
@@ -117,6 +119,7 @@ class _PdfPreviewScreenState extends State<PdfPreviewScreen> {
 
         if (newCachedPath != null) {
           if (await _openDesktopPdf(newCachedPath)) return;
+          if (!mounted) return;
 
           setState(() {
             _localFilePath = newCachedPath;
@@ -152,6 +155,7 @@ class _PdfPreviewScreenState extends State<PdfPreviewScreen> {
         throw Exception(s.cannotOpenPdf);
       }
 
+      if (!mounted) return;
       setState(() {
         _localFilePath = filePath;
         _isLoading = false;
@@ -189,10 +193,7 @@ class _PdfPreviewScreenState extends State<PdfPreviewScreen> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              widget.title,
-              style: const TextStyle(fontSize: 16),
-            ),
+            Text(widget.title, style: const TextStyle(fontSize: 16)),
             if (_totalPages > 0)
               Text(
                 S.of(context).pdfPageOfTotal(_currentPage + 1, _totalPages),
@@ -245,11 +246,7 @@ class _PdfPreviewScreenState extends State<PdfPreviewScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(
-                Icons.error_outline,
-                size: 64,
-                color: Colors.red,
-              ),
+              const Icon(Icons.error_outline, size: 64, color: Colors.red),
               const SizedBox(height: 16),
               Text(
                 _errorMessage!,
@@ -276,8 +273,11 @@ class _PdfPreviewScreenState extends State<PdfPreviewScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.desktop_access_disabled,
-                size: 64, color: Colors.grey),
+            const Icon(
+              Icons.desktop_access_disabled,
+              size: 64,
+              color: Colors.grey,
+            ),
             const SizedBox(height: 16),
             Text(S.of(context).desktopPdfPreviewNotSupported),
             const SizedBox(height: 16),
@@ -319,8 +319,9 @@ class _PdfPreviewScreenState extends State<PdfPreviewScreen> {
         });
       },
       onError: (error) {
-        setState(() =>
-            _errorMessage = S.of(context).renderPdfFailed(error.toString()));
+        setState(
+          () => _errorMessage = S.of(context).renderPdfFailed(error.toString()),
+        );
       },
     );
   }

@@ -14,10 +14,7 @@ import '../widgets/settings_option_dialog.dart';
 import 'playlist_detail_screen.dart';
 
 class PlaylistsScreen extends ConsumerStatefulWidget {
-  const PlaylistsScreen({
-    super.key,
-    this.topInset = 0,
-  });
+  const PlaylistsScreen({super.key, this.topInset = 0});
 
   final double topInset;
 
@@ -577,8 +574,7 @@ class _PlaylistsScreenState extends ConsumerState<PlaylistsScreen>
             MaterialPageRoute(
               builder: (context) => PlaylistDetailScreen(
                 playlistId: playlist.id,
-                playlistName:
-                    playlist.localizedDisplayName(S.of(context)),
+                playlistName: playlist.localizedDisplayName(S.of(context)),
               ),
             ),
           );

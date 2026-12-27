@@ -2,11 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kikoeru_flutter/src/services/download_file_path_service.dart';
 import 'package:path/path.dart' as p;
 
-Map<String, dynamic> fileItem(
-  String title, {
-  String? type,
-  String? hash,
-}) {
+Map<String, dynamic> fileItem(String title, {String? type, String? hash}) {
   return {
     'type': type ?? 'file',
     'title': title,
@@ -14,15 +10,8 @@ Map<String, dynamic> fileItem(
   };
 }
 
-Map<String, dynamic> folderItem(
-  String title,
-  List<dynamic> children,
-) {
-  return {
-    'type': 'folder',
-    'title': title,
-    'children': children,
-  };
+Map<String, dynamic> folderItem(String title, List<dynamic> children) {
+  return {'type': 'folder', 'title': title, 'children': children};
 }
 
 void main() {
@@ -32,8 +21,9 @@ void main() {
       final items = DownloadFilePathService.annotateFileTreeWithLocalPaths([
         for (var i = 0; i < 15; i++) fileItem('$prefix$i.wav'),
       ]);
-      final names = items.map((item) =>
-          DownloadFilePathService.localRelativePathOf(item)!).toList();
+      final names = items
+          .map((item) => DownloadFilePathService.localRelativePathOf(item)!)
+          .toList();
       expect(names.toSet(), hasLength(15));
       expect(names.map(DownloadFilePathService.safeRelativePath), names);
       expect(names, everyElement(endsWith('.wav')));
@@ -50,19 +40,21 @@ void main() {
       expect(DownloadFilePathService.safeRelativePath('aux.txt'), '_aux.txt');
     });
 
-    test('normalizes stored relative paths without allowing rooted segments',
-        () {
-      expect(
-        DownloadFilePathService.normalizeRelativePath(
-          r'..\C:\tmp//Disc 1\.\track.mp3',
-        ),
-        'C_/tmp/Disc 1/track.mp3',
-      );
-      expect(
-        DownloadFilePathService.normalizeRelativePath(r'\\server\share\file'),
-        'server/share/file',
-      );
-    });
+    test(
+      'normalizes stored relative paths without allowing rooted segments',
+      () {
+        expect(
+          DownloadFilePathService.normalizeRelativePath(
+            r'..\C:\tmp//Disc 1\.\track.mp3',
+          ),
+          'C_/tmp/Disc 1/track.mp3',
+        );
+        expect(
+          DownloadFilePathService.normalizeRelativePath(r'\\server\share\file'),
+          'server/share/file',
+        );
+      },
+    );
 
     test('joins stored relative paths with platform path separators', () {
       final windows = p.Context(style: p.Style.windows);
@@ -103,38 +95,36 @@ void main() {
     });
 
     test('truncates long path segments while keeping extensions', () {
-      final safe = DownloadFilePathService.safePathSegment(
-        '${'很长' * 60}.flac',
-      );
+      final safe = DownloadFilePathService.safePathSegment('${'很长' * 60}.flac');
 
       expect(safe.length, lessThanOrEqualTo(80));
       expect(safe.endsWith('.flac'), isTrue);
     });
 
-    test('annotates file tree with safe local paths and deduplicates clashes',
-        () {
-      final annotated = DownloadFilePathService.annotateFileTreeWithLocalPaths([
-        folderItem('Disc:1', [
-          fileItem('track?.mp3', hash: 'a'),
-          fileItem('track*.mp3', hash: 'b'),
-        ]),
-      ]);
+    test(
+      'annotates file tree with safe local paths and deduplicates clashes',
+      () {
+        final annotated =
+            DownloadFilePathService.annotateFileTreeWithLocalPaths([
+              folderItem('Disc:1', [
+                fileItem('track?.mp3', hash: 'a'),
+                fileItem('track*.mp3', hash: 'b'),
+              ]),
+            ]);
 
-      final folder = annotated.single as Map<String, dynamic>;
-      final children = folder['children'] as List<dynamic>;
+        final folder = annotated.single as Map<String, dynamic>;
+        final children = folder['children'] as List<dynamic>;
 
-      expect(folder['title'], 'Disc:1');
-      expect(folder['localRelativePath'], 'Disc_1');
-      expect(children.first['title'], 'track?.mp3');
-      expect(children.first['localRelativePath'], 'Disc_1/track_.mp3');
-      expect(children.last['localRelativePath'], 'Disc_1/track_ (2).mp3');
-      expect(
-        DownloadFilePathService.localRelativePathsByHash(annotated),
-        {
+        expect(folder['title'], 'Disc:1');
+        expect(folder['localRelativePath'], 'Disc_1');
+        expect(children.first['title'], 'track?.mp3');
+        expect(children.first['localRelativePath'], 'Disc_1/track_.mp3');
+        expect(children.last['localRelativePath'], 'Disc_1/track_ (2).mp3');
+        expect(DownloadFilePathService.localRelativePathsByHash(annotated), {
           'a': 'Disc_1/track_.mp3',
           'b': 'Disc_1/track_ (2).mp3',
-        },
-      );
-    });
+        });
+      },
+    );
   });
 }

@@ -132,19 +132,19 @@ class Playlist extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        userName,
-        privacy,
-        locale,
-        playbackCount,
-        name,
-        description,
-        createdAt,
-        updatedAt,
-        worksCount,
-        latestWorkID,
-        mainCoverUrl,
-      ];
+    id,
+    userName,
+    privacy,
+    locale,
+    playbackCount,
+    name,
+    description,
+    createdAt,
+    updatedAt,
+    worksCount,
+    latestWorkID,
+    mainCoverUrl,
+  ];
 }
 
 /// 播放列表分页信息
@@ -175,10 +175,7 @@ class PlaylistResponse extends Equatable {
   final List<Playlist> playlists;
   final PlaylistPagination pagination;
 
-  const PlaylistResponse({
-    required this.playlists,
-    required this.pagination,
-  });
+  const PlaylistResponse({required this.playlists, required this.pagination});
 
   factory PlaylistResponse.fromJson(Map<String, dynamic> json) =>
       _$PlaylistResponseFromJson(json);

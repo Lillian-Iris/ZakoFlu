@@ -288,9 +288,8 @@ class PreferencesScreen extends ConsumerWidget {
       confirmLabel: S.of(context).confirm,
       initialValue: initialValue,
       icon: Icons.language,
-      validator: (value) => value.isEmpty
-          ? S.of(context).translationCustomLanguageHint
-          : null,
+      validator: (value) =>
+          value.isEmpty ? S.of(context).translationCustomLanguageHint : null,
     );
     return result?.trim().isEmpty == true ? null : result?.trim();
   }
@@ -340,13 +339,12 @@ class PreferencesScreen extends ConsumerWidget {
         icon: Icons.download_for_offline_outlined,
         value: current,
         options: [
-          for (var n = DownloadService.minConcurrentDownloads;
-              n <= DownloadService.maxConcurrentDownloadsCap;
-              n++)
-            RadioOption<int>(
-              value: n,
-              title: Text('$n'),
-            ),
+          for (
+            var n = DownloadService.minConcurrentDownloads;
+            n <= DownloadService.maxConcurrentDownloadsCap;
+            n++
+          )
+            RadioOption<int>(value: n, title: Text('$n')),
         ],
         onChanged: (value) async {
           await ref
@@ -458,7 +456,9 @@ class PreferencesScreen extends ConsumerWidget {
               SettingsNavigationTile(
                 icon: Icons.language,
                 title: S.of(context).translationTargetLanguage,
-                subtitle: S.of(context).currentSettingLabel(
+                subtitle: S
+                    .of(context)
+                    .currentSettingLabel(
                       _targetLanguageLabel(
                         context,
                         translationLanguagePreferences,
@@ -574,8 +574,7 @@ class PreferencesScreen extends ConsumerWidget {
                     '${S.of(context).maxConcurrentDownloadsSubtitle} · '
                     '${ref.watch(maxConcurrentDownloadsProvider)} / '
                     '${DownloadService.maxConcurrentDownloadsCap}',
-                onTap: () =>
-                    _showMaxConcurrentDownloadsDialog(context, ref),
+                onTap: () => _showMaxConcurrentDownloadsDialog(context, ref),
               ),
               if (_supportsAudioGain(Theme.of(context).platform))
                 _AudioGainSettingsTile(ref: ref),

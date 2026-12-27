@@ -44,8 +44,9 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('settings subpage puts restore defaults in the app bar',
-      (tester) async {
+  testWidgets('settings subpage puts restore defaults in the app bar', (
+    tester,
+  ) async {
     var resetCount = 0;
 
     await tester.pumpWidget(
@@ -65,8 +66,9 @@ void main() {
     expect(resetCount, 1);
   });
 
-  testWidgets('reorderable settings page reports the new order immediately',
-      (tester) async {
+  testWidgets('reorderable settings page reports the new order immediately', (
+    tester,
+  ) async {
     List<String>? updatedOrder;
 
     await tester.pumpWidget(
@@ -87,14 +89,15 @@ void main() {
     final list = tester.widget<ReorderableListView>(
       find.byType(ReorderableListView),
     );
-    list.onReorder!(0, 3);
+    list.onReorderItem!(0, 2);
 
     expect(updatedOrder, ['b', 'c', 'a']);
     expect(find.text('Save Settings'), findsNothing);
   });
 
-  testWidgets('player button reorder auto-saves without a save button',
-      (tester) async {
+  testWidgets('player button reorder auto-saves without a save button', (
+    tester,
+  ) async {
     final container = ProviderContainer();
     addTearDown(container.dispose);
     final provider = !Platform.isAndroid && !Platform.isIOS
@@ -115,7 +118,7 @@ void main() {
     final list = tester.widget<ReorderableListView>(
       find.byType(ReorderableListView),
     );
-    list.onReorder!(0, 2);
+    list.onReorderItem!(0, 1);
     await tester.pump();
     await tester.runAsync(_pumpPreferences);
 
@@ -131,8 +134,9 @@ void main() {
     );
   });
 
-  testWidgets('audio format reorder auto-saves without a save button',
-      (tester) async {
+  testWidgets('audio format reorder auto-saves without a save button', (
+    tester,
+  ) async {
     final container = ProviderContainer();
     addTearDown(container.dispose);
 
@@ -147,7 +151,7 @@ void main() {
     final list = tester.widget<ReorderableListView>(
       find.byType(ReorderableListView),
     );
-    list.onReorder!(0, 2);
+    list.onReorderItem!(0, 1);
     await tester.pump();
     await tester.runAsync(_pumpPreferences);
 
@@ -163,8 +167,9 @@ void main() {
     );
   });
 
-  testWidgets('preferences selects and persists the audio tap playlist mode',
-      (tester) async {
+  testWidgets('preferences selects and persists the audio tap playlist mode', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(390, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -221,9 +226,7 @@ void main() {
   });
 
   testWidgets('lyric style restores defaults from the app bar', (tester) async {
-    SharedPreferences.setMockInitialValues({
-      'player_lyric_miniFontSize': 18.0,
-    });
+    SharedPreferences.setMockInitialValues({'player_lyric_miniFontSize': 18.0});
     final container = ProviderContainer();
     addTearDown(container.dispose);
 
@@ -252,8 +255,9 @@ void main() {
     );
   });
 
-  testWidgets('theme settings restores defaults from the app bar',
-      (tester) async {
+  testWidgets('theme settings restores defaults from the app bar', (
+    tester,
+  ) async {
     LiquidGlass.debugOverrideCapabilities(LiquidGlassCapabilities.none);
     addTearDown(() => LiquidGlass.debugOverrideCapabilities(null));
     SharedPreferences.setMockInitialValues({
@@ -295,8 +299,9 @@ void main() {
     );
   });
 
-  testWidgets('page settings group player and content options separately',
-      (tester) async {
+  testWidgets('page settings group player and content options separately', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(390, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -326,38 +331,40 @@ void main() {
     expect(playerCard.evaluate().single, isNot(contentCard.evaluate().single));
   });
 
-  test('immediate reorder wins over asynchronous stored preference loading',
-      () async {
-    SharedPreferences.setMockInitialValues({
-      'player_buttons_config': 'speed,repeat,seek_backward',
-      'audio_format_preference': ['wav', 'flac', 'mp3'],
-    });
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
+  test(
+    'immediate reorder wins over asynchronous stored preference loading',
+    () async {
+      SharedPreferences.setMockInitialValues({
+        'player_buttons_config': 'speed,repeat,seek_backward',
+        'audio_format_preference': ['wav', 'flac', 'mp3'],
+      });
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
 
-    const buttonOrder = [
-      PlayerButtonType.mark,
-      PlayerButtonType.seekForward,
-      PlayerButtonType.seekBackward,
-    ];
-    const formatOrder = [AudioFormat.opus, AudioFormat.mp3, AudioFormat.flac];
-    await container
-        .read(playerButtonsConfigMobileProvider.notifier)
-        .updateButtonOrder(buttonOrder);
-    await container
-        .read(audioFormatPreferenceProvider.notifier)
-        .updatePriority(formatOrder);
-    await _pumpPreferences();
+      const buttonOrder = [
+        PlayerButtonType.mark,
+        PlayerButtonType.seekForward,
+        PlayerButtonType.seekBackward,
+      ];
+      const formatOrder = [AudioFormat.opus, AudioFormat.mp3, AudioFormat.flac];
+      await container
+          .read(playerButtonsConfigMobileProvider.notifier)
+          .updateButtonOrder(buttonOrder);
+      await container
+          .read(audioFormatPreferenceProvider.notifier)
+          .updatePriority(formatOrder);
+      await _pumpPreferences();
 
-    expect(
-      container.read(playerButtonsConfigMobileProvider).buttonOrder,
-      buttonOrder,
-    );
-    expect(
-      container.read(audioFormatPreferenceProvider).priority,
-      formatOrder,
-    );
-  });
+      expect(
+        container.read(playerButtonsConfigMobileProvider).buttonOrder,
+        buttonOrder,
+      );
+      expect(
+        container.read(audioFormatPreferenceProvider).priority,
+        formatOrder,
+      );
+    },
+  );
 
   test('theme and audio haptics reset to persisted defaults', () async {
     SharedPreferences.setMockInitialValues({
@@ -387,10 +394,7 @@ void main() {
 
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getInt('theme_mode'), AppThemeMode.system.index);
-    expect(
-      prefs.getInt('color_scheme_type'),
-      ColorSchemeType.oceanBlue.index,
-    );
+    expect(prefs.getInt('color_scheme_type'), ColorSchemeType.oceanBlue.index);
     expect(prefs.getBool('audio_haptics_enabled'), isFalse);
     expect(
       prefs.getDouble('audio_haptics_intensity'),
@@ -398,27 +402,29 @@ void main() {
     );
   });
 
-  test('immediate settings reset wins over asynchronous preference loading',
-      () async {
-    SharedPreferences.setMockInitialValues({
-      'theme_mode': AppThemeMode.dark.index,
-      'color_scheme_type': ColorSchemeType.dynamic.index,
-      'audio_haptics_enabled': true,
-      'audio_haptics_intensity': 0.4,
-    });
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
+  test(
+    'immediate settings reset wins over asynchronous preference loading',
+    () async {
+      SharedPreferences.setMockInitialValues({
+        'theme_mode': AppThemeMode.dark.index,
+        'color_scheme_type': ColorSchemeType.dynamic.index,
+        'audio_haptics_enabled': true,
+        'audio_haptics_intensity': 0.4,
+      });
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
 
-    await container.read(themeSettingsProvider.notifier).resetToDefault();
-    await container
-        .read(audioHapticsSettingsProvider.notifier)
-        .resetToDefault();
-    await _pumpPreferences();
+      await container.read(themeSettingsProvider.notifier).resetToDefault();
+      await container
+          .read(audioHapticsSettingsProvider.notifier)
+          .resetToDefault();
+      await _pumpPreferences();
 
-    expect(
-      container.read(themeSettingsProvider).themeMode,
-      AppThemeMode.system,
-    );
-    expect(container.read(audioHapticsSettingsProvider).enabled, isFalse);
-  });
+      expect(
+        container.read(themeSettingsProvider).themeMode,
+        AppThemeMode.system,
+      );
+      expect(container.read(audioHapticsSettingsProvider).enabled, isFalse);
+    },
+  );
 }

@@ -16,9 +16,15 @@ void main() {
       expect(lyrics[0].text, '第一行歌词');
       expect(lyrics[0].startTime, Duration.zero);
       expect(lyrics[1].text, '第二行歌词');
-      expect(lyrics[1].startTime, const Duration(seconds: 5, milliseconds: 500));
+      expect(
+        lyrics[1].startTime,
+        const Duration(seconds: 5, milliseconds: 500),
+      );
       expect(lyrics[2].text, '第三行歌词');
-      expect(lyrics[2].startTime, const Duration(seconds: 10, milliseconds: 200));
+      expect(
+        lyrics[2].startTime,
+        const Duration(seconds: 10, milliseconds: 200),
+      );
     });
 
     test('LRC endTime 自动设置为下一行 startTime', () {
@@ -139,8 +145,10 @@ At one hour thirty minutes''';
 
       final lyrics = LyricParser.parse(vtt);
       expect(lyrics[0].startTime, const Duration(hours: 1, minutes: 30));
-      expect(lyrics[0].endTime,
-          const Duration(hours: 1, minutes: 30, seconds: 5));
+      expect(
+        lyrics[0].endTime,
+        const Duration(hours: 1, minutes: 30, seconds: 5),
+      );
     });
 
     test('WebVTT 无小时前缀 (mm:ss.mmm)', () {
@@ -235,17 +243,11 @@ This is VTT''';
 
     test('无法解析的格式抛出 FormatException', () {
       const garbage = 'This is just plain text\nwith no timestamps';
-      expect(
-        () => LyricParser.parse(garbage),
-        throwsA(isA<FormatException>()),
-      );
+      expect(() => LyricParser.parse(garbage), throwsA(isA<FormatException>()));
     });
 
     test('空内容抛出 FormatException', () {
-      expect(
-        () => LyricParser.parse(''),
-        throwsA(isA<FormatException>()),
-      );
+      expect(() => LyricParser.parse(''), throwsA(isA<FormatException>()));
     });
   });
 
@@ -287,10 +289,7 @@ This is VTT''';
     });
 
     test('正好在 startTime 时返回该行', () {
-      expect(
-        LyricParser.getCurrentLyric(lyrics, Duration.zero),
-        'Line 1',
-      );
+      expect(LyricParser.getCurrentLyric(lyrics, Duration.zero), 'Line 1');
       expect(
         LyricParser.getCurrentLyric(lyrics, const Duration(seconds: 3)),
         'Line 2',
@@ -315,7 +314,9 @@ This is VTT''';
       // 在 3.0s ~ 3.5s 间隔内（<1s），应延续前一行
       expect(
         LyricParser.getCurrentLyric(
-            shortGapLyrics, const Duration(seconds: 3, milliseconds: 200)),
+          shortGapLyrics,
+          const Duration(seconds: 3, milliseconds: 200),
+        ),
         'A',
       );
     });
@@ -343,7 +344,10 @@ This is VTT''';
     });
 
     test('空歌词列表返回 null', () {
-      expect(LyricParser.getCurrentLyric([], const Duration(seconds: 1)), isNull);
+      expect(
+        LyricParser.getCurrentLyric([], const Duration(seconds: 1)),
+        isNull,
+      );
     });
   });
 
@@ -439,7 +443,10 @@ Third subtitle''';
       expect(lyrics[0].text, 'Hello world');
       expect(lyrics[0].startTime, const Duration(seconds: 1));
       expect(lyrics[1].text, 'Second subtitle');
-      expect(lyrics[1].startTime, const Duration(seconds: 5, milliseconds: 500));
+      expect(
+        lyrics[1].startTime,
+        const Duration(seconds: 5, milliseconds: 500),
+      );
       expect(lyrics[2].text, 'Third subtitle');
       expect(lyrics[2].startTime, const Duration(seconds: 10));
     });
@@ -477,8 +484,10 @@ Line two''';
 Precise timing''';
 
       final lyrics = LyricParser.parse(srt);
-      expect(lyrics[0].startTime,
-          const Duration(minutes: 1, seconds: 30, milliseconds: 456));
+      expect(
+        lyrics[0].startTime,
+        const Duration(minutes: 1, seconds: 30, milliseconds: 456),
+      );
     });
 
     test('SRT 单条字幕', () {
@@ -518,7 +527,10 @@ Dialogue: 0,0:00:10.00,0:00:13.50,Default,,0,0,0,,Third subtitle''';
       expect(lyrics[0].text, 'Hello world');
       expect(lyrics[0].startTime, const Duration(seconds: 1));
       expect(lyrics[1].text, 'Second subtitle');
-      expect(lyrics[1].startTime, const Duration(seconds: 5, milliseconds: 500));
+      expect(
+        lyrics[1].startTime,
+        const Duration(seconds: 5, milliseconds: 500),
+      );
       expect(lyrics[2].text, 'Third subtitle');
       expect(lyrics[2].startTime, const Duration(seconds: 10));
     });
@@ -563,8 +575,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 Dialogue: 0,1:30:15.50,1:30:20.00,Default,,0,0,0,,At 1h30m15.5s''';
 
       final lyrics = LyricParser.parse(ass);
-      expect(lyrics[0].startTime,
-          const Duration(hours: 1, minutes: 30, seconds: 15, milliseconds: 500));
+      expect(
+        lyrics[0].startTime,
+        const Duration(hours: 1, minutes: 30, seconds: 15, milliseconds: 500),
+      );
     });
   });
 
@@ -611,7 +625,10 @@ Third subtitle''';
       expect(lyrics[0].text, 'Hello world');
       expect(lyrics[0].startTime, const Duration(seconds: 1));
       expect(lyrics[1].text, 'Second subtitle');
-      expect(lyrics[1].startTime, const Duration(seconds: 5, milliseconds: 500));
+      expect(
+        lyrics[1].startTime,
+        const Duration(seconds: 5, milliseconds: 500),
+      );
     });
 
     test('SBV 多行文本', () {
@@ -660,7 +677,10 @@ Line two''';
       expect(lyrics[0].text, 'Hello world');
       expect(lyrics[0].startTime, const Duration(seconds: 1));
       expect(lyrics[1].text, 'Second subtitle');
-      expect(lyrics[1].startTime, const Duration(seconds: 5, milliseconds: 500));
+      expect(
+        lyrics[1].startTime,
+        const Duration(seconds: 5, milliseconds: 500),
+      );
     });
 
     test('DFXP 格式 (TTML 旧称)', () {
@@ -705,8 +725,10 @@ Line two''';
 </tt>''';
 
       final lyrics = LyricParser.parse(ttml);
-      expect(lyrics[0].startTime,
-          const Duration(hours: 1, minutes: 30, seconds: 15, milliseconds: 500));
+      expect(
+        lyrics[0].startTime,
+        const Duration(hours: 1, minutes: 30, seconds: 15, milliseconds: 500),
+      );
     });
   });
 
@@ -745,7 +767,10 @@ Only one cue''';
       const lrc = '[00:01.99]Precise timing';
       final lyrics = LyricParser.parse(lrc);
       // 99 centiseconds = 990 ms
-      expect(lyrics[0].startTime, const Duration(seconds: 1, milliseconds: 990));
+      expect(
+        lyrics[0].startTime,
+        const Duration(seconds: 1, milliseconds: 990),
+      );
     });
 
     test('WebVTT 毫秒精度', () {
@@ -755,7 +780,10 @@ Only one cue''';
 Precise''';
 
       final lyrics = LyricParser.parse(vtt);
-      expect(lyrics[0].startTime, const Duration(seconds: 1, milliseconds: 123));
+      expect(
+        lyrics[0].startTime,
+        const Duration(seconds: 1, milliseconds: 123),
+      );
       expect(lyrics[0].endTime, const Duration(seconds: 2, milliseconds: 456));
     });
 

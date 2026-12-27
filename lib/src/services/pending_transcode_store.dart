@@ -245,8 +245,9 @@ class PendingTranscodeStore {
     if (ids.isEmpty) return Future<void>.value();
     return _serialize(() async {
       final batches = await _readRaw();
-      final remaining =
-          batches.where((batch) => !ids.contains(batch.id)).toList();
+      final remaining = batches
+          .where((batch) => !ids.contains(batch.id))
+          .toList();
       if (remaining.length != batches.length) {
         await _write(remaining);
       }

@@ -3,14 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kikoeru_flutter/src/widgets/file_explorer_header.dart';
 
 Widget _testApp(Widget child) {
-  return MaterialApp(
-    home: Scaffold(body: child),
-  );
+  return MaterialApp(home: Scaffold(body: child));
 }
 
 void main() {
-  testWidgets('FileExplorerHeader renders title and trailing action',
-      (tester) async {
+  testWidgets('FileExplorerHeader renders title and trailing action', (
+    tester,
+  ) async {
     var tapCount = 0;
 
     await tester.pumpWidget(
@@ -33,14 +32,11 @@ void main() {
     expect(tapCount, 1);
   });
 
-  testWidgets('FileExplorerProgressBanner renders spinner and message',
-      (tester) async {
+  testWidgets('FileExplorerProgressBanner renders spinner and message', (
+    tester,
+  ) async {
     await tester.pumpWidget(
-      _testApp(
-        const FileExplorerProgressBanner(
-          message: 'Translating 2/4',
-        ),
-      ),
+      _testApp(const FileExplorerProgressBanner(message: 'Translating 2/4')),
     );
 
     expect(find.byType(CircularProgressIndicator), findsOneWidget);

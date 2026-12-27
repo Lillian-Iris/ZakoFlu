@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../utils/preference_persistence.dart';
+
 enum ProxyMode { direct, system, manual }
 
 /// 全局代理配置
@@ -68,7 +70,8 @@ class ProxyConfig {
     SharedPreferences? prefs;
     try {
       prefs = await SharedPreferences.getInstance();
-    } catch (_) {
+    } catch (error) {
+      PreferencePersistence.logReadFailure('proxy_config', error);
       // Preferences may be unavailable during a platform bootstrap. Keep the
       // new system default and still attempt native proxy discovery below.
     }
@@ -88,11 +91,8 @@ class ProxyConfig {
       mode = migratedManual ? ProxyMode.manual : ProxyMode.system;
       address = migratedManual ? storedAddress : '';
       if (prefs != null) {
-        try {
-          await _persist(prefs);
-        } catch (_) {
-          // A migration write failure must not prevent the app from starting.
-        }
+        // A migration write failure must not prevent the app from starting.
+        await _persist();
       }
     }
 
@@ -103,12 +103,7 @@ class ProxyConfig {
   static Future<void> saveMode(ProxyMode newMode, String newAddress) async {
     mode = newMode;
     address = normalizeAddress(newAddress) ?? '';
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await _persist(prefs);
-    } catch (_) {
-      // 保存失败不影响本次会话
-    }
+    await _persist();
   }
 
   /// Compatibility API for callers using the old boolean setting.
@@ -197,15 +192,17 @@ class ProxyConfig {
     };
   }
 
-  static Future<void> _persist(SharedPreferences prefs) async {
-    await prefs.setString(_keyMode, mode.name);
-    // Keep legacy keys coherent so downgrading cannot unexpectedly enable an
-    // old manually configured proxy after the user chose system or direct.
-    await prefs.setBool(
-      _keyEnabled,
-      mode == ProxyMode.manual && address.isNotEmpty,
-    );
-    await prefs.setString(_keyAddress, address);
+  static Future<bool> _persist() {
+    return PreferencePersistence.writeAll('proxy_config', [
+      (prefs) => prefs.setString(_keyMode, mode.name),
+      // Keep legacy keys coherent so downgrading cannot unexpectedly enable an
+      // old manually configured proxy after the user chose system or direct.
+      (prefs) => prefs.setBool(
+        _keyEnabled,
+        mode == ProxyMode.manual && address.isNotEmpty,
+      ),
+      (prefs) => prefs.setString(_keyAddress, address),
+    ]);
   }
 
   static void _parseSystemProxy(Object? raw) {

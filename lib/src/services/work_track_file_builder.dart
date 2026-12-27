@@ -1,18 +1,12 @@
 import '../models/work.dart';
 
 class WorkTrackFileBuilder {
-  const WorkTrackFileBuilder({
-    required this.host,
-    required this.token,
-  });
+  const WorkTrackFileBuilder({required this.host, required this.token});
 
   final String host;
   final String token;
 
-  Work withTracks({
-    required Work work,
-    required List<dynamic> files,
-  }) {
+  Work withTracks({required Work work, required List<dynamic> files}) {
     return work.copyWith(children: toAudioFiles(files));
   }
 

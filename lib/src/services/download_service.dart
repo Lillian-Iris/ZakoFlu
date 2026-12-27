@@ -12,6 +12,7 @@ import '../utils/file_icon_utils.dart';
 import '../utils/transcode_size_display.dart';
 import 'audio_integrity_service.dart';
 import 'audio_transcode_service.dart';
+import 'app_state_storage.dart';
 import 'cache_service.dart';
 import 'storage_service.dart';
 import 'kikoeru_api_service.dart';
@@ -41,6 +42,9 @@ class DownloadService {
   // Prevent two rapid addTask calls for the same file from both passing the
   // duplicate check while either call is waiting on the cache/filesystem.
   final Map<String, Future<DownloadTask>> _pendingTaskAdds = {};
+  // 同一作品的元数据可能由下载完成、封面补全、文件树同步和旧目录迁移并发写入。
+  // 按文件路径串行化，并统一走原子替换，避免进程中断留下半截 JSON。
+  final Map<String, Future<void>> _metadataWriteTails = {};
   final StreamController<List<DownloadTask>> _tasksController =
       StreamController<List<DownloadTask>>.broadcast();
   // 只在任务状态/结构变化时广播，过滤纯进度更新，避免已下载页等无谓重建。
@@ -83,7 +87,8 @@ class DownloadService {
   int get _maxConcurrentDownloads {
     int stored;
     try {
-      stored = StorageService.getInt(maxConcurrentDownloadsKey) ??
+      stored =
+          StorageService.getInt(maxConcurrentDownloadsKey) ??
           defaultConcurrentDownloads;
     } catch (_) {
       // Storage may not be initialized yet (for example during a settings
@@ -101,8 +106,7 @@ class DownloadService {
   bool _needsSave = false;
 
   // 进度广播合并
-  static const Duration _progressNotifyInterval =
-      Duration(milliseconds: 300);
+  static const Duration _progressNotifyInterval = Duration(milliseconds: 300);
   Timer? _progressNotifyTimer;
   bool _progressNotifyPending = false;
 
@@ -110,15 +114,14 @@ class DownloadService {
 
   /// 仅状态/结构变化（新增、暂停、恢复、完成、失败、删除、链接刷新等），
   /// 不含下载进度的字节数更新。已下载列表、角标等只需订阅此流。
-  Stream<List<DownloadTask>> get taskStateStream =>
-      _taskStateController.stream;
+  Stream<List<DownloadTask>> get taskStateStream => _taskStateController.stream;
   List<DownloadTask> get tasks => List.unmodifiable(_tasks);
 
   void _onAutoTaskConverted(String downloadTaskId, int newSize) {
     final task = _tasks.cast<DownloadTask?>().firstWhere(
-          (candidate) => candidate?.id == downloadTaskId,
-          orElse: () => null,
-        );
+      (candidate) => candidate?.id == downloadTaskId,
+      orElse: () => null,
+    );
     if (task == null) return;
     if (task.totalBytes == newSize && task.downloadedBytes == newSize) return;
     _updateTask(
@@ -213,6 +216,27 @@ class DownloadService {
     );
   }
 
+  Future<void> _writeWorkMetadataFile(
+    File file,
+    Map<String, dynamic> metadata,
+  ) {
+    final key = file.path;
+    final previous = _metadataWriteTails[key];
+    final completer = Completer<void>();
+    _metadataWriteTails[key] = completer.future;
+    return () async {
+      try {
+        if (previous != null) await previous;
+        await writeTextFileAtomically(file, jsonEncode(metadata));
+      } finally {
+        completer.complete();
+        if (identical(_metadataWriteTails[key], completer.future)) {
+          _metadataWriteTails.remove(key);
+        }
+      }
+    }();
+  }
+
   Directory _workDirectoryForMetadata(
     Directory downloadDir,
     int workId,
@@ -297,14 +321,19 @@ class DownloadService {
   static Options downloadOptions(String url, {required String? owner}) {
     final host = Uri.tryParse(StorageService.getString('server_host') ?? '');
     final target = Uri.tryParse(url);
-    final sameSite = host != null && target != null &&
-        host.host.isNotEmpty && target.host == host.host &&
-        host.scheme == target.scheme && host.port == target.port;
+    final sameSite =
+        host != null &&
+        target != null &&
+        host.host.isNotEmpty &&
+        target.host == host.host &&
+        host.scheme == target.scheme &&
+        host.port == target.port;
     final token = target?.queryParameters['token'];
     final signed = token != null && token.isNotEmpty;
     // 旧任务没有站点和账号摘要，只有链接中的登录标识匹配时才能附加 Cookie。
     final sameOwner = owner == null ? signed : owner == currentRequestOwner();
-    final sameToken = !signed || token == StorageService.getString('auth_token');
+    final sameToken =
+        !signed || token == StorageService.getString('auth_token');
     return Options(
       headers: sameSite && sameOwner && sameToken
           ? StorageService.serverCookieHeaders
@@ -335,9 +364,7 @@ class DownloadService {
       }
 
       // 下载图片
-      await _dio.download(
-        coverUrl, coverFile.path, options: options,
-      );
+      await _dio.download(coverUrl, coverFile.path, options: options);
       return coverFile.path;
     } catch (e) {
       _log.error('下载封面图片失败: $e', tag: 'Download');
@@ -363,7 +390,7 @@ class DownloadService {
       );
 
       final metadataFile = _workMetadataFile(workDir);
-      await metadataFile.writeAsString(jsonEncode(metadataToSave), flush: true);
+      await _writeWorkMetadataFile(metadataFile, metadataToSave);
       _log.debug(
         '已保存作品元数据: workId=$workId, path=${metadataFile.path}, '
         'children=${(metadataToSave['children'] as List?)?.length ?? 0}',
@@ -404,9 +431,7 @@ class DownloadService {
     try {
       final updatedMetadata = Map<String, dynamic>.from(metadata)
         ..['localCoverPath'] = 'cover.jpg';
-      await _workMetadataFile(
-        workDir,
-      ).writeAsString(jsonEncode(updatedMetadata), flush: true);
+      await _writeWorkMetadataFile(_workMetadataFile(workDir), updatedMetadata);
       _log.debug('已更新作品封面元数据: workId=$workId', tag: 'Download');
     } catch (e) {
       _log.error('更新作品封面元数据失败: $e', tag: 'Download');
@@ -449,9 +474,13 @@ class DownloadService {
           if (coverPath != null && p.isAbsolute(coverPath)) {
             // 如果包含路径分隔符，说明是绝对路径，转换为相对路径
             metadata['localCoverPath'] = 'cover.jpg';
-            // 保存更新后的元数据
-            await metadataFile.writeAsString(jsonEncode(metadata));
-            _log.info('已迁移作品 $workId 的封面路径为相对路径', tag: 'Download');
+            // 迁移写盘失败不应让已经读出的元数据失效。
+            try {
+              await _writeWorkMetadataFile(metadataFile, metadata);
+              _log.info('已迁移作品 $workId 的封面路径为相对路径', tag: 'Download');
+            } catch (e) {
+              _log.warning('迁移作品 $workId 的封面路径保存失败: $e', tag: 'Download');
+            }
           }
         }
 
@@ -680,11 +709,7 @@ class DownloadService {
         }
 
         final task = DownloadTask(
-          id: _taskIdentity(
-            workId: workId,
-            hash: hash,
-            fileName: fileName,
-          ),
+          id: _taskIdentity(workId: workId, hash: hash, fileName: fileName),
           workId: workId,
           workTitle: workTitle,
           fileName: fileName, // 使用包含路径的完整文件名
@@ -721,11 +746,7 @@ class DownloadService {
     }
 
     final task = DownloadTask(
-      id: _taskIdentity(
-        workId: workId,
-        hash: hash,
-        fileName: fileName,
-      ),
+      id: _taskIdentity(workId: workId, hash: hash, fileName: fileName),
       workId: workId,
       workTitle: workTitle,
       fileName: fileName,
@@ -838,15 +859,18 @@ class DownloadService {
 
   /// Best-effort: keep the task's saved byte progress in sync with the part
   /// file so a failed task shows how much is already resumable.
-  Future<void> _refreshFailedTaskProgress(String taskId, String filePath) async {
+  Future<void> _refreshFailedTaskProgress(
+    String taskId,
+    String filePath,
+  ) async {
     try {
       final part = File(ResumableDownloader.partFilePath(filePath));
       if (!await part.exists()) return;
       final size = await ResumableDownloader.downloadedBytes(filePath);
       final currentTask = _tasks.cast<DownloadTask?>().firstWhere(
-            (candidate) => candidate?.id == taskId,
-            orElse: () => null,
-          );
+        (candidate) => candidate?.id == taskId,
+        orElse: () => null,
+      );
       if (currentTask != null &&
           currentTask.status == DownloadStatus.downloading &&
           currentTask.downloadedBytes != size) {
@@ -855,7 +879,9 @@ class DownloadService {
           progressOnly: true,
         );
       }
-    } catch (_) {}
+    } catch (_) {
+      // Progress refresh is best-effort; keep the last known byte count.
+    }
   }
 
   /// Re-fetches /api/tracks/{workId} after a 403/404/410 on the stored
@@ -887,7 +913,8 @@ class DownloadService {
         if (hostRaw.isNotEmpty && hash.isNotEmpty) {
           var host = hostRaw;
           if (!host.startsWith('http://') && !host.startsWith('https://')) {
-            final local = host.startsWith('localhost') ||
+            final local =
+                host.startsWith('localhost') ||
                 host.startsWith('127.0.0.1') ||
                 host.startsWith('192.168.');
             host = local ? 'http://$host' : 'https://$host';
@@ -911,7 +938,10 @@ class DownloadService {
     }
   }
 
-  Map<dynamic, dynamic>? _findTrackByTitle(List<dynamic> tracks, String fileName) {
+  Map<dynamic, dynamic>? _findTrackByTitle(
+    List<dynamic> tracks,
+    String fileName,
+  ) {
     final base = p.basename(fileName);
     for (final raw in tracks) {
       if (raw is! Map) continue;
@@ -968,10 +998,7 @@ class DownloadService {
           detail: '文件大小不一致：期望 $expectedBytes 字节，实际 $length 字节',
         );
       }
-      _log.info(
-        '[Verify] 非音频文件校验通过: $filePath ($length 字节)',
-        tag: 'Verify',
-      );
+      _log.info('[Verify] 非音频文件校验通过: $filePath ($length 字节)', tag: 'Verify');
       return AudioVerifyResult.ok(detail: '非音频文件大小校验通过');
     } catch (e) {
       return AudioVerifyResult.fail(detail: '校验异常：$e');
@@ -989,12 +1016,13 @@ class DownloadService {
     String? pendingBatchId,
   }) async {
     DownloadTask? findCurrent() => _tasks.cast<DownloadTask?>().firstWhere(
-          (candidate) => candidate?.id == baseTask.id,
-          orElse: () => null,
-        );
+      (candidate) => candidate?.id == baseTask.id,
+      orElse: () => null,
+    );
 
     var current = findCurrent() ?? baseTask;
-    final format = formatOverride ??
+    final format =
+        formatOverride ??
         TranscodeFormat.fromPreferenceValue(
           StorageService.getString(TranscodeFormat.preferenceKey),
         );
@@ -1004,8 +1032,8 @@ class DownloadService {
         AudioTranscodeService.instance.isPlatformSupported) {
       final originalSizeHint =
           TranscodeSizeDisplay.originalSizesFromWorkMetadata(
-        baseTask.workMetadata,
-      )[DownloadFilePathService.normalizeRelativePath(baseTask.fileName)];
+            baseTask.workMetadata,
+          )[DownloadFilePathService.normalizeRelativePath(baseTask.fileName)];
       var batchId = pendingBatchId;
       if (batchId == null) {
         try {
@@ -1022,10 +1050,7 @@ class DownloadService {
             tag: 'Transcode',
           );
         } catch (e) {
-          _log.warning(
-            '[Transcode] 保存待转任务失败: $e',
-            tag: 'Transcode',
-          );
+          _log.warning('[Transcode] 保存待转任务失败: $e', tag: 'Transcode');
         }
       }
       _updateTask(
@@ -1095,10 +1120,7 @@ class DownloadService {
         try {
           await PendingTranscodeStore.instance.removeBatch(batchId);
         } catch (e) {
-          _log.warning(
-            '[Transcode] 清除待恢复任务失败: $e',
-            tag: 'Transcode',
-          );
+          _log.warning('[Transcode] 清除待恢复任务失败: $e', tag: 'Transcode');
         }
       }
       final after = findCurrent() ?? current;
@@ -1209,9 +1231,9 @@ class DownloadService {
       return;
     }
     final task = _tasks.cast<DownloadTask?>().firstWhere(
-          (candidate) => candidate?.id == batch.downloadTaskId,
-          orElse: () => null,
-        );
+      (candidate) => candidate?.id == batch.downloadTaskId,
+      orElse: () => null,
+    );
     if (task != null) {
       _log.info(
         '[Transcode] 恢复自动转码: ${task.fileName} -> '
@@ -1270,7 +1292,7 @@ class DownloadService {
         result.success
             ? '[Transcode] 恢复自动转码完成: ${entry.relativePath}'
             : '[Transcode] 恢复自动转码失败: ${entry.relativePath}: '
-                '${result.detail ?? result.error?.name}',
+                  '${result.detail ?? result.error?.name}',
         tag: 'Transcode',
       );
     } catch (e) {
@@ -1286,10 +1308,7 @@ class DownloadService {
       try {
         await PendingTranscodeStore.instance.removeBatch(batch.id);
       } catch (e) {
-        _log.warning(
-          '[Transcode] 清除待恢复任务失败: $e',
-          tag: 'Transcode',
-        );
+        _log.warning('[Transcode] 清除待恢复任务失败: $e', tag: 'Transcode');
       }
     }
   }
@@ -1304,7 +1323,9 @@ class DownloadService {
   }) async {
     try {
       await ResumableDownloader.cleanup(filePath);
-    } catch (_) {}
+    } catch (_) {
+      // Cleanup of a corrupt download is best-effort; deletion is verified next.
+    }
     try {
       final file = File(filePath);
       if (await file.exists()) await file.delete();
@@ -1317,10 +1338,7 @@ class DownloadService {
         current.fileName,
       );
     } catch (e) {
-      _log.warning(
-        '清理损坏文件的转码标记失败: ${current.fileName}: $e',
-        tag: 'Download',
-      );
+      _log.warning('清理损坏文件的转码标记失败: ${current.fileName}: $e', tag: 'Download');
     }
     final failed = current.copyWith(
       status: DownloadStatus.failed,
@@ -1415,7 +1433,9 @@ class DownloadService {
               await ResumableDownloader.cleanup(filePath);
               try {
                 if (await file.exists()) await file.delete();
-              } catch (_) {}
+              } catch (_) {
+                // The cached copy may already be gone; fall back to the network.
+              }
             } else {
               final completedTask = await _completeDownloadedFile(
                 baseTask: task.copyWith(
@@ -1425,8 +1445,7 @@ class DownloadService {
                 workDir: workDir,
                 filePath: filePath,
               );
-              _log.debug('缓存复制完成: ${completedTask.fileName}',
-                  tag: 'Download');
+              _log.debug('缓存复制完成: ${completedTask.fileName}', tag: 'Download');
               if (identical(_cancelTokens[task.id], cancelToken)) {
                 _cancelTokens.remove(task.id);
               }
@@ -1448,9 +1467,9 @@ class DownloadService {
           if (now - lastUpdateTime <= updateInterval) return;
           lastUpdateTime = now;
           final currentTask = _tasks.cast<DownloadTask?>().firstWhere(
-                (candidate) => candidate?.id == task.id,
-                orElse: () => null,
-              );
+            (candidate) => candidate?.id == task.id,
+            orElse: () => null,
+          );
           if (currentTask?.status == DownloadStatus.downloading) {
             _updateTask(
               currentTask!.copyWith(downloadedBytes: downloaded),
@@ -1482,9 +1501,9 @@ class DownloadService {
         if (now - lastUpdateTime > updateInterval || downloaded >= total) {
           lastUpdateTime = now;
           final currentTask = _tasks.cast<DownloadTask?>().firstWhere(
-                (candidate) => candidate?.id == task.id,
-                orElse: () => null,
-              );
+            (candidate) => candidate?.id == task.id,
+            orElse: () => null,
+          );
           if (currentTask?.status == DownloadStatus.downloading) {
             _updateTask(
               currentTask!.copyWith(
@@ -1512,14 +1531,11 @@ class DownloadService {
         urlRefresher: () => _refreshDownloadUrl(task),
         onUrlChanged: (newUrl) {
           final current = _tasks.cast<DownloadTask?>().firstWhere(
-                (candidate) => candidate?.id == task.id,
-                orElse: () => null,
-              );
+            (candidate) => candidate?.id == task.id,
+            orElse: () => null,
+          );
           if (current != null && current.downloadUrl != newUrl) {
-            _log.info(
-              '下载链接已更新: ${task.fileName}',
-              tag: 'Download',
-            );
+            _log.info('下载链接已更新: ${task.fileName}', tag: 'Download');
             _updateTask(current.copyWith(downloadUrl: newUrl), immediate: true);
           }
         },
@@ -1533,9 +1549,9 @@ class DownloadService {
 
       // 从 _tasks 获取当前版本以保留进度数据，并在需要时原地转码（文件名不变）
       final latestTask = _tasks.cast<DownloadTask?>().firstWhere(
-            (candidate) => candidate?.id == task.id,
-            orElse: () => null,
-          );
+        (candidate) => candidate?.id == task.id,
+        orElse: () => null,
+      );
       if (latestTask != null &&
           latestTask.status == DownloadStatus.downloading) {
         _updateTask(
@@ -1571,7 +1587,9 @@ class DownloadService {
             if (await part.exists()) {
               downloaded = await ResumableDownloader.downloadedBytes(filePath);
             }
-          } catch (_) {}
+          } catch (_) {
+            // The part file may already be gone; keep the last known progress.
+          }
           _updateTask(
             currentTask.copyWith(
               status: DownloadStatus.paused,
@@ -1581,10 +1599,7 @@ class DownloadService {
           );
         }
       } else if (e is DownloadFailedException) {
-        _log.error(
-          '下载失败: ${task.fileName}, error=$e',
-          tag: 'Download',
-        );
+        _log.error('下载失败: ${task.fileName}, error=$e', tag: 'Download');
         await _refreshFailedTaskProgress(task.id, filePath);
         _markTaskFailedIfCurrent(task.id, e);
       } else if (e is PathNotFoundException) {
@@ -1766,7 +1781,9 @@ class DownloadService {
         relativePath: task.fileName,
       );
       await ResumableDownloader.cleanup(filePath);
-    } catch (_) {}
+    } catch (_) {
+      // Deleting a task should proceed even if cleanup fails.
+    }
     await _saveTasks();
     _emitTasksSnapshot(stateChanged: true);
   }
@@ -1829,12 +1846,15 @@ class DownloadService {
         try {
           final dir = Directory(workDir);
           final contents = await dir.list(followLinks: false).toList();
-          if (contents.every((entry) => entry is File &&
-              {
-                LocalWorkMetadataService.metadataFileName,
-                'cover.jpg',
-                TranscodeMarkerService.markerFileName,
-              }.contains(p.basename(entry.path)))) {
+          if (contents.every(
+            (entry) =>
+                entry is File &&
+                {
+                  LocalWorkMetadataService.metadataFileName,
+                  'cover.jpg',
+                  TranscodeMarkerService.markerFileName,
+                }.contains(p.basename(entry.path)),
+          )) {
             for (final entry in contents) {
               await entry.delete();
             }
@@ -2005,7 +2025,7 @@ class DownloadService {
           workDir.path,
         );
         workData['localCoverPath'] = 'cover.jpg';
-        await metadataFile.writeAsString(jsonEncode(workData));
+        await _writeWorkMetadataFile(metadataFile, workData);
         _log.info('已保存作品元数据: RJ$workId', tag: 'Download');
 
         // 下载封面（使用高清封面 URL）
@@ -2047,7 +2067,7 @@ class DownloadService {
                 directoryName: p.basename(workDir.path),
                 existingMetadata: importedMetadata,
               );
-          await metadataFile.writeAsString(jsonEncode(fallbackMetadata));
+          await _writeWorkMetadataFile(metadataFile, fallbackMetadata);
           _log.info('已生成本地作品基础元数据: RJ$workId', tag: 'Download');
         } catch (fallbackError) {
           _log.error(
@@ -2286,7 +2306,9 @@ class DownloadService {
       int? fileSize;
       try {
         fileSize = await file.length();
-      } catch (_) {}
+      } catch (_) {
+        // Size is optional metadata; keep the entry if stat fails.
+      }
 
       final fileEntry = <String, dynamic>{
         'type': fileType,
@@ -2337,7 +2359,7 @@ class DownloadService {
 
     if (newFiles.isNotEmpty || metadataCreated || metadataChanged) {
       metadata['children'] = mutableChildren;
-      await metadataFile.writeAsString(jsonEncode(metadata));
+      await _writeWorkMetadataFile(metadataFile, metadata);
       _log.info(
         '已更新作品文件树: RJ$workId, 新增 ${newFiles.length} 个文件',
         tag: 'Download',
@@ -2575,10 +2597,12 @@ class DownloadService {
                   downloadedBytes: stat.size,
                   createdAt: modified,
                   completedAt: modified,
-                  workMetadata: metadata ?? {
-                    LocalWorkMetadataService.localWorkDirNameKey:
-                        p.basename(workDir.path),
-                  },
+                  workMetadata:
+                      metadata ??
+                      {
+                        LocalWorkMetadataService.localWorkDirNameKey: p
+                            .basename(workDir.path),
+                      },
                 );
                 newTasks.add(newTask);
                 taskKeys.add(taskKey);

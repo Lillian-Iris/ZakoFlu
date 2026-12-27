@@ -10,10 +10,7 @@ Widget _testApp(Widget child) {
     localizationsDelegates: S.localizationsDelegates,
     supportedLocales: S.supportedLocales,
     home: Scaffold(
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: child,
-      ),
+      body: Padding(padding: const EdgeInsets.all(16), child: child),
     ),
   );
 }
@@ -23,17 +20,16 @@ const _work = Work(
   title: 'Work',
   rateAverage: 4.5,
   rateCount: 12,
-  rateCountDetail: [
-    RatingDetail(reviewPoint: 5, count: 10, ratio: 83),
-  ],
+  rateCountDetail: [RatingDetail(reviewPoint: 5, count: 10, ratio: 83)],
   price: 770,
   duration: 65,
   dlCount: 12345,
 );
 
 void main() {
-  testWidgets('renders configured rating, price, duration and sales',
-      (tester) async {
+  testWidgets('renders configured rating, price, duration and sales', (
+    tester,
+  ) async {
     var detailTapCount = 0;
     var progressTapCount = 0;
 
@@ -62,8 +58,9 @@ void main() {
     expect(progressTapCount, 1);
   });
 
-  testWidgets('hides optional stats when switches are disabled',
-      (tester) async {
+  testWidgets('hides optional stats when switches are disabled', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       _testApp(
         const WorkStatsSection(
@@ -88,12 +85,7 @@ void main() {
     await tester.pumpWidget(
       _testApp(
         const WorkStatsSection(
-          work: Work(
-            id: 2,
-            title: 'No details',
-            rateAverage: 0,
-            rateCount: 0,
-          ),
+          work: Work(id: 2, title: 'No details', rateAverage: 0, rateCount: 0),
         ),
       ),
     );

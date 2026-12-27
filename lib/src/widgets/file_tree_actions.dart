@@ -90,10 +90,7 @@ class FileTreeActions extends StatelessWidget {
 
     if (actions.isEmpty) return const SizedBox.shrink();
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: actions,
-    );
+    return Row(mainAxisSize: MainAxisSize.min, children: actions);
   }
 
   Widget? _buildPlaybackAction(dynamic item) {

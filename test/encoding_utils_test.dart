@@ -349,8 +349,9 @@ void main() {
       // 全角标点在 GBK 中编码后，_hasReasonableContent 可能因字符范围判定不通过
       // 测试使用半角或常见标点
       const text = '你好,世界!这是测试内容.';
-      final (content, encoding) =
-          EncodingUtils.decodeBytes(_gbkPunctuationBytes);
+      final (content, encoding) = EncodingUtils.decodeBytes(
+        _gbkPunctuationBytes,
+      );
       expect(encoding, 'GBK');
       expect(content, text);
     });
@@ -489,7 +490,8 @@ void main() {
       final buf = StringBuffer();
       for (int i = 0; i < 5000; i++) {
         buf.writeln(
-            '[${(i ~/ 60).toString().padLeft(2, '0')}:${(i % 60).toString().padLeft(2, '0')}.00]这是第$i行歌词内容');
+          '[${(i ~/ 60).toString().padLeft(2, '0')}:${(i % 60).toString().padLeft(2, '0')}.00]这是第$i行歌词内容',
+        );
       }
       final bytes = utf8.encode(buf.toString());
 

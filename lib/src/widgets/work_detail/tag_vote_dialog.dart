@@ -98,8 +98,8 @@ class _TagVoteDialogState extends ConsumerState<TagVoteDialog> {
               newStatus == 0
                   ? S.of(context).voteRemoved
                   : newStatus == 1
-                      ? S.of(context).votedUp
-                      : S.of(context).votedDown,
+                  ? S.of(context).votedUp
+                  : S.of(context).votedDown,
             ),
             duration: const Duration(seconds: 1),
             behavior: SnackBarBehavior.floating,
@@ -129,7 +129,10 @@ class _TagVoteDialogState extends ConsumerState<TagVoteDialog> {
     return ResponsiveAlertDialog(
       title: Text(
         TagLocalizer.localize(
-            _currentTag.id, _currentTag.name, Localizations.localeOf(context)),
+          _currentTag.id,
+          _currentTag.name,
+          Localizations.localeOf(context),
+        ),
         style: const TextStyle(fontSize: 16),
       ),
       content: Column(
@@ -201,11 +204,7 @@ class _TagVoteDialogState extends ConsumerState<TagVoteDialog> {
         ),
         child: Row(
           children: [
-            Icon(
-              icon,
-              color: isActive ? activeColor : Colors.grey,
-              size: 22,
-            ),
+            Icon(icon, color: isActive ? activeColor : Colors.grey, size: 22),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
@@ -278,7 +277,9 @@ class _TagVoteDialogState extends ConsumerState<TagVoteDialog> {
         Future.delayed(const Duration(seconds: 3), () {
           try {
             controller.close();
-          } catch (_) {}
+          } catch (_) {
+            // The dialog may already be closed by the time the timer fires.
+          }
         });
       },
       borderRadius: BorderRadius.circular(8),
@@ -287,25 +288,16 @@ class _TagVoteDialogState extends ConsumerState<TagVoteDialog> {
         decoration: BoxDecoration(
           color: Colors.grey.withValues(alpha: 0.05),
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: Colors.grey.withValues(alpha: 0.3),
-          ),
+          border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
         ),
         child: Row(
           children: [
-            const Icon(
-              Icons.block,
-              color: Colors.red,
-              size: 22,
-            ),
+            const Icon(Icons.block, color: Colors.red, size: 22),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
                 S.of(context).blockThisTag,
-                style: const TextStyle(
-                  fontSize: 15,
-                  color: Colors.red,
-                ),
+                style: const TextStyle(fontSize: 15, color: Colors.red),
               ),
             ),
           ],

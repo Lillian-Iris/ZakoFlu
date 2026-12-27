@@ -75,11 +75,14 @@ class MicrosoftTranslator {
     136,
     85,
     216,
-    23
+    23,
   ];
 
-  Future<String> translate(String text,
-      {String? sourceLang, String targetLang = 'zh-Hans'}) async {
+  Future<String> translate(
+    String text, {
+    String? sourceLang,
+    String targetLang = 'zh-Hans',
+  }) async {
     if (text.isEmpty) return text;
 
     final from = sourceLang != null ? '&from=$sourceLang' : '';
@@ -95,7 +98,7 @@ class MicrosoftTranslator {
       final response = await _dio.post(
         'https://$urlPath',
         data: [
-          {'Text': text}
+          {'Text': text},
         ],
         options: Options(
           headers: {
@@ -133,7 +136,8 @@ class MicrosoftTranslator {
     final escapedUrl = Uri.encodeComponent(url);
 
     final bytesStr = utf8.encode(
-        'MSTranslatorAndroidApp$escapedUrl$dateTime$guid'.toLowerCase());
+      'MSTranslatorAndroidApp$escapedUrl$dateTime$guid'.toLowerCase(),
+    );
 
     final hmacSha256 = Hmac(sha256, _privateKey);
     final digest = hmacSha256.convert(bytesStr);

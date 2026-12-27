@@ -14,7 +14,8 @@ void main() {
     expect(
       offenders,
       isEmpty,
-      reason: r'Use directory.path or p.join(...), not "$workDir/..." style '
+      reason:
+          r'Use directory.path or p.join(...), not "$workDir/..." style '
           'interpolation. Interpolating a Directory produces paths like '
           '"Directory: \'/tmp/foo\'/file".',
     );
@@ -29,7 +30,8 @@ void main() {
     expect(
       offenders,
       isEmpty,
-      reason: r'Use p.join(parent.path, child) instead of "${dir.path}/child" '
+      reason:
+          r'Use p.join(parent.path, child) instead of "${dir.path}/child" '
           'so filesystem paths stay portable across platforms.',
     );
   });

@@ -50,10 +50,6 @@ List<Work> filterWorksBySubtitleMode(
   int subtitleFilter,
 ) {
   return works.where((work) {
-    return workMatchesSubtitleFilter(
-      work,
-      localSubtitleIds,
-      subtitleFilter,
-    );
+    return workMatchesSubtitleFilter(work, localSubtitleIds, subtitleFilter);
   }).toList();
 }

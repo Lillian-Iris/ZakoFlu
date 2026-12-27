@@ -103,10 +103,7 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
         scrolledUnderElevation: 0,
         title: _isSelectionMode
             ? Text(S.of(context).selectedCount(_selectedTaskIds.length))
-            : Text(
-                S.of(context).downloadTasks,
-                style: UiTextStyles.pageTitle,
-              ),
+            : Text(S.of(context).downloadTasks, style: UiTextStyles.pageTitle),
         leading: _isSelectionMode
             ? IconButton(
                 icon: const Icon(Icons.close),
@@ -285,7 +282,7 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
               task.transcodeProgress == null
                   ? S.of(context).transcodeInProgress
                   : '${S.of(context).transcodeInProgress} '
-                      '${(task.transcodeProgress! * 100).toStringAsFixed(1)}%',
+                        '${(task.transcodeProgress! * 100).toStringAsFixed(1)}%',
               style: const TextStyle(fontSize: 11),
             ),
           ] else if (task.totalBytes != null && task.totalBytes! > 0) ...[
@@ -407,7 +404,9 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(S.of(context).deleteFailedWithError('$error'))),
+          SnackBar(
+            content: Text(S.of(context).deleteFailedWithError('$error')),
+          ),
         );
       }
       return false;

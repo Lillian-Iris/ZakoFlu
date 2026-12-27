@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../utils/preference_persistence.dart';
+
 /// 播放器按钮类型
 enum PlayerButtonType {
   seekBackward('后退10秒', 'seek_backward'),
@@ -23,9 +25,7 @@ enum PlayerButtonType {
 class PlayerButtonsConfig {
   final List<PlayerButtonType> buttonOrder;
 
-  const PlayerButtonsConfig({
-    required this.buttonOrder,
-  });
+  const PlayerButtonsConfig({required this.buttonOrder});
 
   /// 默认配置 - 移动端
   static const defaultMobile = PlayerButtonsConfig(
@@ -74,27 +74,23 @@ class PlayerButtonsConfig {
   factory PlayerButtonsConfig.fromJson(Map<String, dynamic> json) {
     final orderKeys = (json['buttonOrder'] as List<dynamic>).cast<String>();
     final buttonOrder = orderKeys
-        .map((key) => PlayerButtonType.values.firstWhere(
-              (type) => type.key == key,
-              orElse: () => PlayerButtonType.seekBackward,
-            ))
+        .map(
+          (key) => PlayerButtonType.values.firstWhere(
+            (type) => type.key == key,
+            orElse: () => PlayerButtonType.seekBackward,
+          ),
+        )
         .toList();
     return PlayerButtonsConfig(buttonOrder: buttonOrder);
   }
 
   /// 转换为JSON
   Map<String, dynamic> toJson() {
-    return {
-      'buttonOrder': buttonOrder.map((type) => type.key).toList(),
-    };
+    return {'buttonOrder': buttonOrder.map((type) => type.key).toList()};
   }
 
-  PlayerButtonsConfig copyWith({
-    List<PlayerButtonType>? buttonOrder,
-  }) {
-    return PlayerButtonsConfig(
-      buttonOrder: buttonOrder ?? this.buttonOrder,
-    );
+  PlayerButtonsConfig copyWith({List<PlayerButtonType>? buttonOrder}) {
+    return PlayerButtonsConfig(buttonOrder: buttonOrder ?? this.buttonOrder);
   }
 }
 
@@ -107,9 +103,11 @@ class PlayerButtonsConfigController extends StateNotifier<PlayerButtonsConfig> {
   bool _changedLocally = false;
 
   PlayerButtonsConfigController(this._isDesktop)
-      : super(_isDesktop
+    : super(
+        _isDesktop
             ? PlayerButtonsConfig.defaultDesktop
-            : PlayerButtonsConfig.defaultMobile) {
+            : PlayerButtonsConfig.defaultMobile,
+      ) {
     _loadConfig();
   }
 
@@ -122,10 +120,12 @@ class PlayerButtonsConfigController extends StateNotifier<PlayerButtonsConfig> {
 
       if (jsonString != null) {
         final savedOrder = (jsonString.split(','))
-            .map((key) => PlayerButtonType.values.firstWhere(
-                  (type) => type.key == key,
-                  orElse: () => PlayerButtonType.seekBackward,
-                ))
+            .map(
+              (key) => PlayerButtonType.values.firstWhere(
+                (type) => type.key == key,
+                orElse: () => PlayerButtonType.seekBackward,
+              ),
+            )
             .toList();
 
         // 获取默认配置，用于合并新按钮
@@ -148,8 +148,11 @@ class PlayerButtonsConfigController extends StateNotifier<PlayerButtonsConfig> {
           await _saveConfig();
         }
       }
-    } catch (e) {
-      // 如果加载失败，使用默认配置
+    } catch (error) {
+      PreferencePersistence.logReadFailure(
+        _isDesktop ? _prefKeyDesktop : _prefKey,
+        error,
+      );
       state = _isDesktop
           ? PlayerButtonsConfig.defaultDesktop
           : PlayerButtonsConfig.defaultMobile;
@@ -163,14 +166,12 @@ class PlayerButtonsConfigController extends StateNotifier<PlayerButtonsConfig> {
   }
 
   Future<void> _saveConfig() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final key = _isDesktop ? _prefKeyDesktop : _prefKey;
-      final orderString = state.buttonOrder.map((type) => type.key).join(',');
-      await prefs.setString(key, orderString);
-    } catch (e) {
-      // 保存失败时静默处理
-    }
+    final key = _isDesktop ? _prefKeyDesktop : _prefKey;
+    final orderString = state.buttonOrder.map((type) => type.key).join(',');
+    await PreferencePersistence.write(
+      key,
+      (prefs) => prefs.setString(key, orderString),
+    );
   }
 
   Future<void> resetToDefault() async {
@@ -185,11 +186,11 @@ class PlayerButtonsConfigController extends StateNotifier<PlayerButtonsConfig> {
 /// 移动端按钮配置Provider
 final playerButtonsConfigMobileProvider =
     StateNotifierProvider<PlayerButtonsConfigController, PlayerButtonsConfig>(
-  (ref) => PlayerButtonsConfigController(false),
-);
+      (ref) => PlayerButtonsConfigController(false),
+    );
 
 /// 桌面端按钮配置Provider
 final playerButtonsConfigDesktopProvider =
     StateNotifierProvider<PlayerButtonsConfigController, PlayerButtonsConfig>(
-  (ref) => PlayerButtonsConfigController(true),
-);
+      (ref) => PlayerButtonsConfigController(true),
+    );

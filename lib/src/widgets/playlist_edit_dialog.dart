@@ -44,8 +44,9 @@ class _PlaylistEditDialogState extends State<PlaylistEditDialog> {
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.initialName);
-    _descriptionController =
-        TextEditingController(text: widget.initialDescription);
+    _descriptionController = TextEditingController(
+      text: widget.initialDescription,
+    );
     _selectedPrivacy = widget.initialPrivacy;
   }
 

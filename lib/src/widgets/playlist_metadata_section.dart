@@ -51,18 +51,15 @@ class PlaylistMetadataSection extends StatelessWidget {
                   children: [
                     Text(
                       metadata.localizedDisplayName(S.of(context)),
-                      style:
-                          Theme.of(context).textTheme.headlineSmall?.copyWith(
-                                fontWeight: FontWeight.w600,
-                              ),
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       metadata.userName,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color:
-                                Theme.of(context).colorScheme.onSurfaceVariant,
-                          ),
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
@@ -81,8 +78,8 @@ class PlaylistMetadataSection extends StatelessWidget {
             Text(
               metadata.description,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ],
           const SizedBox(height: 16),
@@ -97,8 +94,8 @@ class PlaylistMetadataSection extends StatelessWidget {
               Text(
                 S.of(context).nWorksCount(metadata.worksCount),
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
               if (metadata.playbackCount > 0) ...[
                 const SizedBox(width: 16),
@@ -111,8 +108,8 @@ class PlaylistMetadataSection extends StatelessWidget {
                 Text(
                   S.of(context).nPlaysCount(metadata.playbackCount),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
               const Spacer(),
@@ -120,8 +117,8 @@ class PlaylistMetadataSection extends StatelessWidget {
                 Text(
                   '$dateLabel: $displayDate',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
             ],
           ),
@@ -137,8 +134,9 @@ class PlaylistMetadataSection extends StatelessWidget {
   }
 
   String _displayDate() {
-    final dateText =
-        _usesUpdatedDate() ? metadata.updatedAt : metadata.createdAt;
+    final dateText = _usesUpdatedDate()
+        ? metadata.updatedAt
+        : metadata.createdAt;
     if (dateText.isEmpty) return '';
 
     try {

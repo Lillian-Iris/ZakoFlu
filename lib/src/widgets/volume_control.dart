@@ -137,9 +137,8 @@ class _VolumeControlState extends State<VolumeControl> {
                     Text(
                       '${(widget.volume * 100).round()}%',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color:
-                                Theme.of(context).colorScheme.onSurfaceVariant,
-                          ),
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
