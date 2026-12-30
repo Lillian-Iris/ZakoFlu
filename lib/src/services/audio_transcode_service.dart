@@ -218,6 +218,12 @@ class AudioTranscodeService {
   final LogService _log = LogService.instance;
   final AudioIntegrityService _integrity = AudioIntegrityService.instance;
   static const int flacCompressionLevel = 5;
+  static const int opusComplexity = 10;
+  static const int opusFrameDurationMs = 20;
+  static const int opusKbpsPerChannel = 96;
+  static const int aacKbpsPerChannel = 128;
+  static const int maxAacSampleRate = 48000;
+  static const int soxrPrecisionBits = 28;
   static const int flacConcurrency = 1;
   static const int otherFormatConcurrency = 4;
   static const MethodChannel _flacChannel = MethodChannel(
@@ -244,6 +250,7 @@ class AudioTranscodeService {
 
   bool? _desktopFfmpegAvailable;
   bool? _desktopFlacAvailable;
+  bool? _desktopSoxrAvailable;
 
   /// Serializes every operation that mutates the same target file.
   ///
@@ -315,8 +322,12 @@ class AudioTranscodeService {
   static List<String> buildFfmpegArgs(
     TranscodeFormat format,
     String input,
-    String output,
-  ) {
+    String output, {
+    int? channels,
+    int? sampleRate,
+    bool useSoxr = true,
+  }) {
+    final resampleFilter = resampleTo48kFilter(useSoxr: useSoxr);
     switch (format) {
       case TranscodeFormat.flac:
         return [
@@ -336,21 +347,66 @@ class AudioTranscodeService {
         return [
           '-i',
           input,
+          '-af',
+          resampleFilter,
           '-c:a',
           'libopus',
           '-b:a',
-          '192k',
+          '${targetBitrateKbps(format, channels)}k',
+          '-application',
+          'audio',
+          '-vbr',
+          'on',
+          '-compression_level',
+          '$opusComplexity',
+          '-frame_duration',
+          '$opusFrameDurationMs',
           '-f',
           'ogg',
           '-y',
           output,
         ];
       case TranscodeFormat.aac:
-        return ['-i', input, '-c:a', 'aac', '-b:a', '256k', '-y', output];
+        final needsResample =
+            sampleRate != null && sampleRate > maxAacSampleRate;
+        return [
+          '-i',
+          input,
+          if (needsResample) ...['-af', resampleFilter],
+          '-c:a',
+          'aac',
+          '-b:a',
+          '${targetBitrateKbps(format, channels)}k',
+          '-profile:a',
+          'aac_low',
+          '-f',
+          'mp4',
+          '-y',
+          output,
+        ];
       case TranscodeFormat.none:
         return const [];
     }
   }
+
+  /// Target bitrate in kbps. Stereo and mono keep the original 192k/256k
+  /// targets; multichannel sources scale proportionally so every channel gets
+  /// the same generous budget instead of sharing a fixed stereo bitrate.
+  static int targetBitrateKbps(TranscodeFormat format, int? channels) {
+    final effectiveChannels = channels != null && channels > 2 ? channels : 2;
+    return switch (format) {
+      TranscodeFormat.opus => opusKbpsPerChannel * effectiveChannels,
+      TranscodeFormat.aac => aacKbpsPerChannel * effectiveChannels,
+      TranscodeFormat.flac || TranscodeFormat.alac || TranscodeFormat.none => 0,
+    };
+  }
+
+  /// High-precision 48 kHz resampling filter shared by Opus (which requires
+  /// 48 kHz) and AAC sources above 48 kHz. Falls back to the default swr
+  /// resampler when the ffmpeg build lacks libsoxr.
+  static String resampleTo48kFilter({bool useSoxr = true}) => useSoxr
+      ? 'aresample=48000:resampler=soxr:precision=$soxrPrecisionBits:cheby=1'
+      : 'aresample=48000';
 
   /// Parses one line of `ffmpeg -progress pipe:1` output into the elapsed
   /// output time in milliseconds. Returns null for unrelated lines.
@@ -689,6 +745,8 @@ class AudioTranscodeService {
         format: format,
         durationMs: durationMs,
         sourceCodec: sourceCodec,
+        sampleRate: probe?.sampleRate,
+        channels: probe?.channels,
         onProgress: reportProgress,
         cancelToken: cancelToken,
       );
@@ -855,6 +913,8 @@ class AudioTranscodeService {
     required TranscodeFormat format,
     required int? durationMs,
     required String? sourceCodec,
+    required int? sampleRate,
+    required int? channels,
     void Function(double progress)? onProgress,
     TranscodeCancelToken? cancelToken,
   }) async {
@@ -867,6 +927,8 @@ class AudioTranscodeService {
         format: format,
         durationMs: durationMs,
         sourceCodec: sourceCodec,
+        sampleRate: sampleRate,
+        channels: channels,
         onProgress: onProgress,
         cancelToken: cancelToken,
       );
@@ -881,6 +943,8 @@ class AudioTranscodeService {
     required TranscodeFormat format,
     required int? durationMs,
     required String? sourceCodec,
+    required int? sampleRate,
+    required int? channels,
     void Function(double progress)? onProgress,
     TranscodeCancelToken? cancelToken,
   }) async {
@@ -917,12 +981,23 @@ class AudioTranscodeService {
       }
     }
     if (cancelToken?.isCancelled ?? false) return 'cancelled';
+    final needsResample =
+        format == TranscodeFormat.opus ||
+        (format == TranscodeFormat.aac &&
+            sampleRate != null &&
+            sampleRate > maxAacSampleRate);
+    final useSoxr = needsResample
+        ? (Platform.isAndroid ? true : await _isDesktopSoxrAvailable())
+        : false;
     if (Platform.isAndroid) {
       return _encodeAndroid(
         input: input,
         output: output,
         format: format,
         durationMs: durationMs,
+        channels: channels,
+        sampleRate: sampleRate,
+        useSoxr: useSoxr,
         onProgress: onProgress,
         cancelToken: cancelToken,
       );
@@ -932,6 +1007,9 @@ class AudioTranscodeService {
       output: output,
       format: format,
       durationMs: durationMs,
+      channels: channels,
+      sampleRate: sampleRate,
+      useSoxr: useSoxr,
       onProgress: onProgress,
       cancelToken: cancelToken,
     );
@@ -1021,6 +1099,23 @@ class AudioTranscodeService {
       _desktopFlacAvailable = false;
     }
     return _desktopFlacAvailable!;
+  }
+
+  Future<bool> _isDesktopSoxrAvailable() async {
+    final cached = _desktopSoxrAvailable;
+    if (cached != null) return cached;
+    try {
+      final result = await Process.run('ffmpeg', [
+        '-hide_banner',
+        '-h',
+        'filter=aresample',
+      ]);
+      final output = '${result.stdout}\n${result.stderr}'.toLowerCase();
+      _desktopSoxrAvailable = result.exitCode == 0 && output.contains('soxr');
+    } catch (_) {
+      _desktopSoxrAvailable = false;
+    }
+    return _desktopSoxrAvailable!;
   }
 
   Future<String?> _encodeDesktopFlac({
@@ -1122,6 +1217,9 @@ class AudioTranscodeService {
     required String output,
     required TranscodeFormat format,
     int? durationMs,
+    int? channels,
+    int? sampleRate,
+    bool useSoxr = true,
     void Function(double progress)? onProgress,
     TranscodeCancelToken? cancelToken,
   }) async {
@@ -1133,7 +1231,14 @@ class AudioTranscodeService {
         '-nostats',
         '-progress',
         'pipe:1',
-        ...buildFfmpegArgs(format, input, output),
+        ...buildFfmpegArgs(
+          format,
+          input,
+          output,
+          channels: channels,
+          sampleRate: sampleRate,
+          useSoxr: useSoxr,
+        ),
       ];
       _log.info('[Transcode] ffmpeg ${args.join(' ')}', tag: 'Transcode');
       final process = await Process.start('ffmpeg', args);
@@ -1206,6 +1311,9 @@ class AudioTranscodeService {
     required String output,
     required TranscodeFormat format,
     int? durationMs,
+    int? channels,
+    int? sampleRate,
+    bool useSoxr = true,
     void Function(double progress)? onProgress,
     TranscodeCancelToken? cancelToken,
   }) async {
@@ -1215,6 +1323,9 @@ class AudioTranscodeService {
         format,
         input,
         output,
+        channels: channels,
+        sampleRate: sampleRate,
+        useSoxr: useSoxr,
       ).map(_quotePath).join(' ');
       _log.info('[Transcode] ffmpeg-kit $command', tag: 'Transcode');
       final completer = Completer<Session>();

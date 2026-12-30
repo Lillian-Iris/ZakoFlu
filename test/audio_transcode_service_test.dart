@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kikoeru_flutter/src/models/transcode_format.dart';
+import 'package:kikoeru_flutter/src/services/audio_integrity_service.dart';
 import 'package:kikoeru_flutter/src/services/audio_transcode_service.dart';
 import 'package:kikoeru_flutter/src/services/transcode_marker_service.dart';
 import 'package:path/path.dart' as p;
@@ -35,10 +36,20 @@ void main() {
       [
         '-i',
         'in.wav',
+        '-af',
+        'aresample=48000:resampler=soxr:precision=28:cheby=1',
         '-c:a',
         'libopus',
         '-b:a',
         '192k',
+        '-application',
+        'audio',
+        '-vbr',
+        'on',
+        '-compression_level',
+        '10',
+        '-frame_duration',
+        '20',
         '-f',
         'ogg',
         '-y',
@@ -59,7 +70,20 @@ void main() {
         'in.wav',
         'out.m4a',
       ),
-      ['-i', 'in.wav', '-c:a', 'aac', '-b:a', '256k', '-y', 'out.m4a'],
+      [
+        '-i',
+        'in.wav',
+        '-c:a',
+        'aac',
+        '-b:a',
+        '256k',
+        '-profile:a',
+        'aac_low',
+        '-f',
+        'mp4',
+        '-y',
+        'out.m4a',
+      ],
     );
     expect(
       AudioTranscodeService.buildFfmpegArgs(
@@ -69,6 +93,100 @@ void main() {
       ),
       isEmpty,
     );
+  });
+
+  test('bitrates stay generous for stereo/mono and scale for surround', () {
+    expect(
+      AudioTranscodeService.targetBitrateKbps(TranscodeFormat.opus, null),
+      192,
+    );
+    expect(
+      AudioTranscodeService.targetBitrateKbps(TranscodeFormat.opus, 1),
+      192,
+    );
+    expect(
+      AudioTranscodeService.targetBitrateKbps(TranscodeFormat.opus, 2),
+      192,
+    );
+    expect(
+      AudioTranscodeService.targetBitrateKbps(TranscodeFormat.opus, 6),
+      576,
+    );
+    expect(
+      AudioTranscodeService.targetBitrateKbps(TranscodeFormat.aac, null),
+      256,
+    );
+    expect(
+      AudioTranscodeService.targetBitrateKbps(TranscodeFormat.aac, 1),
+      256,
+    );
+    expect(
+      AudioTranscodeService.targetBitrateKbps(TranscodeFormat.aac, 6),
+      768,
+    );
+
+    final opus6 = AudioTranscodeService.buildFfmpegArgs(
+      TranscodeFormat.opus,
+      'in.wav',
+      'out.opus',
+      channels: 6,
+    );
+    expect(opus6, containsAllInOrder(['-b:a', '576k']));
+    final aac6 = AudioTranscodeService.buildFfmpegArgs(
+      TranscodeFormat.aac,
+      'in.wav',
+      'out.m4a',
+      channels: 6,
+    );
+    expect(aac6, containsAllInOrder(['-b:a', '768k']));
+  });
+
+  test('AAC keeps <=48k sources and resamples hi-res sources with soxr', () {
+    List<String> args(int? sampleRate, {bool useSoxr = true}) =>
+        AudioTranscodeService.buildFfmpegArgs(
+          TranscodeFormat.aac,
+          'in.wav',
+          'out.m4a',
+          sampleRate: sampleRate,
+          useSoxr: useSoxr,
+        );
+
+    expect(args(44100), isNot(contains('-af')));
+    expect(args(48000), isNot(contains('-af')));
+    expect(
+      args(96000),
+      containsAllInOrder([
+        '-af',
+        'aresample=48000:resampler=soxr:precision=28:cheby=1',
+      ]),
+    );
+    expect(
+      args(96000, useSoxr: false),
+      containsAllInOrder(['-af', 'aresample=48000']),
+    );
+  });
+
+  test('Opus resample filter falls back to swr without soxr', () {
+    final args = AudioTranscodeService.buildFfmpegArgs(
+      TranscodeFormat.opus,
+      'in.wav',
+      'out.opus',
+      sampleRate: 44100,
+      useSoxr: false,
+    );
+    expect(args, containsAllInOrder(['-af', 'aresample=48000']));
+  });
+
+  test('channelCountFromLayout parses common ffprobe channel layouts', () {
+    expect(AudioIntegrityService.channelCountFromLayout('mono'), 1);
+    expect(AudioIntegrityService.channelCountFromLayout('stereo'), 2);
+    expect(AudioIntegrityService.channelCountFromLayout('2.1'), 3);
+    expect(AudioIntegrityService.channelCountFromLayout('5.1'), 6);
+    expect(AudioIntegrityService.channelCountFromLayout('5.1(side)'), 6);
+    expect(AudioIntegrityService.channelCountFromLayout('7.1(wide)'), 8);
+    expect(AudioIntegrityService.channelCountFromLayout('quad'), 4);
+    expect(AudioIntegrityService.channelCountFromLayout(''), isNull);
+    expect(AudioIntegrityService.channelCountFromLayout(null), isNull);
   });
 
   test('FLAC runs one file at a time; Opus and AAC allow four', () {
@@ -502,7 +620,7 @@ void main() {
         '-i',
         'sine=frequency=440:duration=1',
         '-ar',
-        '48000',
+        '44100',
         '-ac',
         '2',
         track.path,
@@ -535,6 +653,61 @@ void main() {
       );
       expect(entry, isNotNull);
       expect(entry!.format, TranscodeFormat.opus);
+      expect(entry.size, convertedSize);
+      expect(entry.originalSize, originalSize);
+    },
+  );
+
+  test(
+    'transcodeFileInPlace resamples hi-res WAV for AAC and records marker',
+    () async {
+      final service = AudioTranscodeService.instance;
+      if (!service.isPlatformSupported) return;
+      if (!await service.isAvailable()) return;
+
+      final workDir = await Directory.systemTemp.createTemp('zakoflu_aac_e2e_');
+      addTearDown(() async {
+        if (await workDir.exists()) await workDir.delete(recursive: true);
+      });
+      final track = File(p.join(workDir.path, '03.wav'));
+      final generated = await Process.run('ffmpeg', [
+        '-hide_banner',
+        '-loglevel',
+        'error',
+        '-f',
+        'lavfi',
+        '-i',
+        'sine=frequency=440:duration=1',
+        '-ar',
+        '96000',
+        '-ac',
+        '2',
+        track.path,
+      ]);
+      expect(generated.exitCode, 0, reason: generated.stderr.toString());
+      final originalSize = await track.length();
+
+      final result = await service.transcodeFileInPlace(
+        workDir: workDir,
+        relativePath: '03.wav',
+        filePath: track.path,
+        format: TranscodeFormat.aac,
+      );
+      expect(result.success, isTrue, reason: result.detail);
+      expect(p.basename(track.path), '03.wav');
+      expect(await track.exists(), isTrue);
+
+      final bytes = await track.readAsBytes();
+      expect(String.fromCharCodes(bytes.sublist(4, 8)), 'ftyp');
+      final convertedSize = bytes.length;
+      expect(convertedSize, lessThan(originalSize));
+
+      final entry = await TranscodeMarkerService.instance.entryFor(
+        workDir,
+        '03.wav',
+      );
+      expect(entry, isNotNull);
+      expect(entry!.format, TranscodeFormat.aac);
       expect(entry.size, convertedSize);
       expect(entry.originalSize, originalSize);
     },

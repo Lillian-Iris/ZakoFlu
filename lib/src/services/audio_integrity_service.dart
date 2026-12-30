@@ -12,11 +12,19 @@ import 'package:flutter/services.dart';
 import 'log_service.dart';
 
 class AudioProbeInfo {
-  const AudioProbeInfo({this.codec, this.duration, this.formatName});
+  const AudioProbeInfo({
+    this.codec,
+    this.duration,
+    this.formatName,
+    this.sampleRate,
+    this.channels,
+  });
 
   final String? codec;
   final double? duration;
   final String? formatName;
+  final int? sampleRate;
+  final int? channels;
 }
 
 class AudioVerifyResult {
@@ -516,6 +524,8 @@ class AudioIntegrityService {
                 codec: codec.toLowerCase(),
                 duration: double.tryParse(information.getDuration() ?? ''),
                 formatName: information.getFormat(),
+                sampleRate: int.tryParse(stream.getSampleRate() ?? ''),
+                channels: channelCountFromLayout(stream.getChannelLayout()),
               );
             }
           }
@@ -534,7 +544,8 @@ class AudioIntegrityService {
           '-select_streams',
           'a:0',
           '-show_entries',
-          'stream=codec_name,duration:format=duration,format_name',
+          'stream=codec_name,duration,sample_rate,channels:'
+              'format=duration,format_name',
           '-of',
           'json',
           path,
@@ -561,6 +572,8 @@ class AudioIntegrityService {
                     formatName: format is Map
                         ? format['format_name']?.toString()
                         : null,
+                    sampleRate: _parseProbeInt(stream['sample_rate']),
+                    channels: _parseProbeInt(stream['channels']),
                   );
                 }
               }
@@ -573,6 +586,41 @@ class AudioIntegrityService {
       return null;
     }
     return null;
+  }
+
+  /// Extracts a channel count from an ffprobe channel layout string.
+  ///
+  /// Handles named layouts ("mono", "stereo", "quad") and positional
+  /// layouts such as "5.1", "5.1(side)" or "7.1(wide)".
+  static int? channelCountFromLayout(String? layout) {
+    if (layout == null) return null;
+    final normalized = layout.trim().toLowerCase();
+    if (normalized.isEmpty) return null;
+    final base = normalized.split(RegExp(r'[\s(]')).first;
+    const named = {
+      'mono': 1,
+      'stereo': 2,
+      'downmix': 2,
+      'quad': 4,
+      'hexagonal': 6,
+      'octagonal': 8,
+    };
+    final namedCount = named[base];
+    if (namedCount != null) return namedCount;
+    if (RegExp(r'^\d+(\.\d+)*$').hasMatch(base)) {
+      var total = 0;
+      for (final part in base.split('.')) {
+        total += int.parse(part);
+      }
+      return total > 0 ? total : null;
+    }
+    return null;
+  }
+
+  static int? _parseProbeInt(Object? value) {
+    if (value is num) return value.toInt();
+    if (value == null) return null;
+    return int.tryParse(value.toString());
   }
 
   static int _u16(List<int> bytes, int offset) {
