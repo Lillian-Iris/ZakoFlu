@@ -13,6 +13,10 @@ final class ChannelSwapRenderersFactory extends DefaultRenderersFactory {
     ChannelSwapRenderersFactory(Context context, AudioProcessor channelSwapProcessor) {
         super(context);
         this.channelSwapProcessor = channelSwapProcessor;
+        // Keep high-resolution PCM (24/32-bit, float) in float form instead of
+        // down-converting it to 16-bit for AudioTrack. 16-bit sources are
+        // unaffected, and Media3 falls back automatically when unsupported.
+        setEnableAudioFloatOutput(true);
     }
 
     @Override
