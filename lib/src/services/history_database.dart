@@ -68,8 +68,8 @@ class HistoryDatabase {
           'ALTER TABLE history ADD COLUMN playlist_total INTEGER DEFAULT 0',
         );
       } catch (e) {
-        // If columns already exist or error, ignore (or handle appropriately)
-        logOutput('Migration error (ignored): $e');
+        // Columns may already exist in a partially migrated database.
+        LogService.instance.warning('历史记录数据库迁移失败: $e', tag: 'History');
       }
     }
   }

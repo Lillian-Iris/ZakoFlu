@@ -1,6 +1,8 @@
 package com.meteor.kikoeruflutter
 
 import android.content.Intent
+import android.os.Build
+import android.os.Bundle
 import android.view.WindowManager
 import com.ryanheise.audioservice.AudioServiceActivity
 import com.ryanheise.just_audio.AudioPlayer
@@ -21,6 +23,13 @@ class MainActivity : AudioServiceActivity() {
         "com.meteor.kikoeruflutter/download_foreground"
     private val channelSwapChannelName =
         "com.meteor.kikoeruflutter/channel_swap"
+    private val logEnvironmentChannelName =
+        "com.meteor.kikoeruflutter/log_environment"
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        NativeCrashLogger.install(this)
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -105,6 +114,23 @@ class MainActivity : AudioServiceActivity() {
                     AudioPlayer.setChannelSwapEnabled(enabled)
                     result.success(true)
                 }
+                else -> result.notImplemented()
+            }
+        }
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            logEnvironmentChannelName
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "getDeviceInfo" -> result.success(
+                    mapOf(
+                        "model" to Build.MODEL,
+                        "manufacturer" to Build.MANUFACTURER,
+                        "sdkInt" to Build.VERSION.SDK_INT,
+                        "abis" to Build.SUPPORTED_ABIS.joinToString(","),
+                    )
+                )
                 else -> result.notImplemented()
             }
         }

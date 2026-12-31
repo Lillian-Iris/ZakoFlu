@@ -6810,6 +6810,18 @@ abstract class S {
   /// **'Clear Logs'**
   String get logClear;
 
+  /// No description provided for @logPrivacyMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide sensitive content'**
+  String get logPrivacyMode;
+
+  /// No description provided for @logPrivacyNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Logs may contain work titles, file names, paths and URLs. Confirm before copying or exporting with privacy mode off.'**
+  String get logPrivacyNotice;
+
   /// No description provided for @logCopied.
   ///
   /// In en, this message translates to:

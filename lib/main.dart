@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:convert';
+import 'dart:ui' show PlatformDispatcher;
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart'
     show LicenseEntryWithLineBreaks, LicenseRegistry;
@@ -214,9 +215,53 @@ sub-auto=no
   }
 }
 
-void main(List<String> args) async {
-  WidgetsFlutterBinding.ensureInitialized();
+void main(List<String> args) {
+  runZonedGuarded(
+    () async {
+      WidgetsFlutterBinding.ensureInitialized();
+      _installGlobalErrorHandlers();
+      await setupLogCapture();
+      await _runApp(args);
+    },
+    (error, stack) {
+      LogService.instance.error(
+        'Uncaught error',
+        tag: 'Zone',
+        exception: error,
+        stackTrace: stack,
+      );
+    },
+    zoneSpecification: ZoneSpecification(
+      print: (self, parent, zone, line) {
+        parent.print(zone, line);
+        LogService.instance.captureOutput(line);
+      },
+    ),
+  );
+}
 
+void _installGlobalErrorHandlers() {
+  FlutterError.onError = (details) {
+    FlutterError.presentError(details);
+    LogService.instance.error(
+      'Flutter framework error',
+      tag: 'FlutterError',
+      exception: details.exception,
+      stackTrace: details.stack,
+    );
+  };
+  PlatformDispatcher.instance.onError = (error, stack) {
+    LogService.instance.error(
+      'Platform error',
+      tag: 'Platform',
+      exception: error,
+      stackTrace: stack,
+    );
+    return true;
+  };
+}
+
+Future<void> _runApp(List<String> args) async {
   if (Platform.isAndroid) {
     await enableEdgeToEdgeSystemUi();
   }
@@ -225,8 +270,6 @@ void main(List<String> args) async {
   await ProxyConfig.init();
   HttpOverrides.global = ZakoFluHttpOverrides();
 
-  // 初始化日志系统，拦截 print/debugPrint 输出
-  setupLogCapture();
   _registerBundledThirdPartyLicenses();
 
   if (args.firstOrNull == 'multi_window') {
@@ -304,18 +347,7 @@ void main(List<String> args) async {
   // first-run navigation style. Older Apple OSes stay on the classic default.
   await LiquidGlass.capabilities();
 
-  runZonedGuarded(
-    () => runApp(const ProviderScope(child: ZakoFluApp())),
-    (error, stack) {
-      LogService.instance.error('$error\n$stack', tag: 'Zone');
-    },
-    zoneSpecification: ZoneSpecification(
-      print: (self, parent, zone, line) {
-        parent.print(zone, line);
-        LogService.instance.captureOutput(line);
-      },
-    ),
-  );
+  runApp(const ProviderScope(child: ZakoFluApp()));
 }
 
 class ZakoFluApp extends ConsumerStatefulWidget {

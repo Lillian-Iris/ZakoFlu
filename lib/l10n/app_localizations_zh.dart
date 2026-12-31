@@ -3698,6 +3698,12 @@ class SZh extends S {
   String get logClear => '清空日志';
 
   @override
+  String get logPrivacyMode => '隐藏敏感信息';
+
+  @override
+  String get logPrivacyNotice => '日志可能包含作品标题、文件名、路径和网址。隐私模式关闭时，复制或导出前请确认是否要分享。';
+
+  @override
   String get logCopied => '日志已复制到剪贴板';
 
   @override
@@ -7567,6 +7573,13 @@ class SZhHant extends SZh {
 
   @override
   String get logClear => '清空日誌';
+
+  @override
+  String get logPrivacyMode => '隱藏敏感資訊';
+
+  @override
+  String get logPrivacyNotice =>
+      '日誌可能包含作品標題、檔案名稱、路徑和網址。隱私模式關閉時，複製或匯出前請確認是否要分享。';
 
   @override
   String get logCopied => '日誌已複製到剪貼簿';

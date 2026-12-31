@@ -1245,6 +1245,8 @@
   "logCopy": "ログをコピー",
   "logExport": "ログファイルをエクスポート",
   "logClear": "ログをクリア",
+  "logPrivacyMode": "機密情報を隠す",
+  "logPrivacyNotice": "ログには作品名、ファイル名、パス、URL が含まれる場合があります。プライバシーモードがオフのときは、コピーやエクスポート前に共有してよいか確認してください。",
   "logCopied": "ログをクリップボードにコピーしました",
   "logExported": "ログを {path} にエクスポートしました",
   "logCount": "{count} 件のログ",

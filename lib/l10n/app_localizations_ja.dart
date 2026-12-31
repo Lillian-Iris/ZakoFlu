@@ -3721,6 +3721,13 @@ class SJa extends S {
   String get logClear => 'ログをクリア';
 
   @override
+  String get logPrivacyMode => '機密情報を隠す';
+
+  @override
+  String get logPrivacyNotice =>
+      'ログには作品名、ファイル名、パス、URL が含まれる場合があります。プライバシーモードがオフのときは、コピーやエクスポート前に共有してよいか確認してください。';
+
+  @override
   String get logCopied => 'ログをクリップボードにコピーしました';
 
   @override

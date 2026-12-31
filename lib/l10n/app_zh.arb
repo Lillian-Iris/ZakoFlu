@@ -1288,6 +1288,8 @@
   "logCopy": "复制日志",
   "logExport": "导出日志文件",
   "logClear": "清空日志",
+  "logPrivacyMode": "隐藏敏感信息",
+  "logPrivacyNotice": "日志可能包含作品标题、文件名、路径和网址。隐私模式关闭时，复制或导出前请确认是否要分享。",
   "logCopied": "日志已复制到剪贴板",
   "logExported": "日志已导出到 {path}",
   "logCount": "{count} 条日志",

@@ -1552,6 +1552,8 @@
   "logCopy": "Copy Logs",
   "logExport": "Export Log File",
   "logClear": "Clear Logs",
+  "logPrivacyMode": "Hide sensitive content",
+  "logPrivacyNotice": "Logs may contain work titles, file names, paths and URLs. Confirm before copying or exporting with privacy mode off.",
   "logCopied": "Logs copied to clipboard",
   "logExported": "Logs exported to {path}",
   "@logExported": { "placeholders": { "path": { "type": "String" } } },

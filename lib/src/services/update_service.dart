@@ -4,6 +4,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import '../utils/app_links.dart';
 import '../services/preference_persistence.dart';
+import 'log_service.dart';
 
 /// Service to check for app updates from GitHub releases
 class UpdateService {
@@ -114,8 +115,8 @@ class UpdateService {
         );
       }
     } catch (e) {
-      // Silent failure - no user notification
-      // Could log for debugging purposes if needed
+      // No user notification, but keep a diagnostic trail.
+      LogService.instance.warning('检查更新失败: $e', tag: 'Update');
     }
     return null;
   }
@@ -148,6 +149,7 @@ class UpdateService {
               0 &&
           lastCheckedVersion != lastNotifiedVersion;
     } catch (e) {
+      LogService.instance.warning('读取更新提示状态失败: $e', tag: 'Update');
       return false;
     }
   }
@@ -161,7 +163,7 @@ class UpdateService {
         await prefs.setString(_keyLastNotifiedVersion, lastCheckedVersion);
       }
     } catch (e) {
-      // Silent failure
+      LogService.instance.warning('保存更新提示状态失败: $e', tag: 'Update');
     }
   }
 
@@ -246,7 +248,7 @@ class UpdateService {
       await prefs.remove(_keyLastNotifiedVersion);
       await prefs.remove(_keyLastCheckTime);
     } catch (e) {
-      // Silent failure
+      LogService.instance.warning('清理更新检查记录失败: $e', tag: 'Update');
     }
   }
 }

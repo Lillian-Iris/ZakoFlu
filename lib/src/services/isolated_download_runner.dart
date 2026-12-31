@@ -4,6 +4,7 @@ import 'dart:isolate';
 
 import 'package:dio/dio.dart';
 
+import 'log_service.dart';
 import 'proxy_config.dart';
 import 'resumable_downloader.dart';
 
@@ -91,6 +92,18 @@ Future<DownloadResult> runIsolatedDownload({
     final detail = message is List && message.isNotEmpty
         ? message.first.toString()
         : message.toString();
+    if (cancelToken.isCancelled) {
+      LogService.instance.info('下载线程已取消', tag: 'Download');
+    } else {
+      LogService.instance.error(
+        '下载线程未捕获异常',
+        tag: 'Download',
+        exception: detail,
+        stackTrace: message is List && message.length > 1
+            ? StackTrace.fromString(message[1].toString())
+            : null,
+      );
+    }
     completer.completeError(
       cancelToken.isCancelled
           ? const DownloadCancelledException()
@@ -160,6 +173,16 @@ Future<DownloadResult> runIsolatedDownload({
           onUrlChanged(message['url'] as String);
         }
         break;
+      case 'log':
+        final text = message['message']?.toString();
+        if (text != null && text.isNotEmpty) {
+          LogService.instance.acceptForwardedLog(
+            message['level']?.toString() ?? 'info',
+            text,
+            tag: message['tag']?.toString(),
+          );
+        }
+        break;
       case 'result':
         if (!completer.isCompleted) {
           completer.complete(
@@ -214,13 +237,44 @@ Object _decodeError(Map<dynamic, dynamic> message) {
 
 @pragma('vm:entry-point')
 void _downloadIsolateEntry(Map<String, dynamic> request) {
-  unawaited(_runDownloadInIsolate(request));
+  runZonedGuarded(
+    () => unawaited(_runDownloadInIsolate(request)),
+    (error, stack) {
+      LogService.instance.error(
+        '下载线程未捕获异常',
+        tag: 'Download',
+        exception: error,
+        stackTrace: stack,
+      );
+      final port = request['mainSendPort'];
+      if (port is SendPort) {
+        port.send({
+          'type': 'error',
+          'kind': 'other',
+          'message': error.toString(),
+        });
+      }
+    },
+    zoneSpecification: ZoneSpecification(
+      print: (self, parent, zone, line) {
+        LogService.instance.captureOutput(line);
+      },
+    ),
+  );
 }
 
 Future<void> _runDownloadInIsolate(Map<String, dynamic> request) async {
   final mainSendPort = request['mainSendPort'] as SendPort;
   final commands = ReceivePort();
   mainSendPort.send({'type': 'ready', 'sendPort': commands.sendPort});
+  LogService.instance.setLogForwarder((entry) {
+    mainSendPort.send({
+      'type': 'log',
+      'level': entry.level.name,
+      'message': entry.message,
+      'tag': entry.tag,
+    });
+  });
 
   final cancelToken = CancelToken();
   final pendingRefreshes = <int, Completer<_RefreshResponse>>{};
@@ -314,8 +368,10 @@ Future<void> _runDownloadInIsolate(Map<String, dynamic> request) async {
       dio.close();
     }
   } on DownloadCancelledException {
+    LogService.instance.info('下载已取消', tag: 'Download');
     mainSendPort.send({'type': 'error', 'kind': 'cancelled'});
   } on DownloadFailedException catch (e) {
+    LogService.instance.error('下载失败: ${e.message}', tag: 'Download');
     mainSendPort.send({
       'type': 'error',
       'kind': 'failed',
@@ -323,12 +379,19 @@ Future<void> _runDownloadInIsolate(Map<String, dynamic> request) async {
       'statusCode': e.statusCode,
     });
   } on FileSystemException catch (e) {
+    LogService.instance.error('下载文件系统错误: ${e.message}', tag: 'Download');
     mainSendPort.send({
       'type': 'error',
       'kind': 'fileSystem',
       'message': e.message,
     });
-  } catch (e) {
+  } catch (e, stack) {
+    LogService.instance.error(
+      '下载异常',
+      tag: 'Download',
+      exception: e,
+      stackTrace: stack,
+    );
     mainSendPort.send({
       'type': 'error',
       'kind': 'other',
@@ -341,6 +404,7 @@ Future<void> _runDownloadInIsolate(Map<String, dynamic> request) async {
       }
     }
     pendingRefreshes.clear();
+    LogService.instance.setLogForwarder(null);
     commands.close();
   }
 }

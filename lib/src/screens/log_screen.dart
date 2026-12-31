@@ -17,7 +17,7 @@ class LogScreen extends StatefulWidget {
 
 class _LogScreenState extends State<LogScreen> {
   final ScrollController _scrollController = ScrollController();
-  StreamSubscription<LogEntry>? _subscription;
+  StreamSubscription<int>? _subscription;
   List<LogEntry> _filteredLogs = [];
   LogLevel? _filterLevel;
   String _searchQuery = '';
@@ -30,7 +30,7 @@ class _LogScreenState extends State<LogScreen> {
   void initState() {
     super.initState();
     _updateFilteredLogs();
-    _subscription = LogService.instance.logStream.listen((_) {
+    _subscription = LogService.instance.changes.listen((_) {
       _updateFilteredLogs();
       if (_autoScroll) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -86,19 +86,50 @@ class _LogScreenState extends State<LogScreen> {
   Future<void> _handleLogAction(String action, S l10n) async {
     switch (action) {
       case 'copy':
+        if (!await _confirmShare(l10n, title: l10n.logCopy)) return;
         await _copyLogs(l10n);
         break;
       case 'export':
+        if (!await _confirmShare(l10n, title: l10n.logExport)) return;
         await _exportLogs(l10n);
         break;
       case 'clear':
         LogService.instance.clear();
         _updateFilteredLogs();
         break;
+      case 'privacy':
+        await LogService.instance.setPrivacyMode(
+          !LogService.instance.privacyMode,
+        );
+        _updateFilteredLogs();
+        break;
     }
   }
 
+  Future<bool> _confirmShare(S l10n, {required String title}) async {
+    if (LogService.instance.privacyMode) return true;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(title),
+        content: Text(l10n.logPrivacyNotice),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.confirm),
+          ),
+        ],
+      ),
+    );
+    return confirmed ?? false;
+  }
+
   Future<void> _copyLogs(S l10n) async {
+    await LogService.instance.refreshEnvironment();
     await Clipboard.setData(
       ClipboardData(text: LogService.instance.exportAsText()),
     );
@@ -109,6 +140,7 @@ class _LogScreenState extends State<LogScreen> {
   Future<void> _exportLogs(S l10n) async {
     try {
       final logService = LogService.instance;
+      await logService.refreshEnvironment();
       final content = logService.exportAsText();
       final fileName = logService.exportFileName;
 
@@ -187,6 +219,11 @@ class _LogScreenState extends State<LogScreen> {
           PopupMenuButton<String>(
             onSelected: (action) => _handleLogAction(action, l10n),
             itemBuilder: (context) => [
+              CheckedPopupMenuItem(
+                value: 'privacy',
+                checked: LogService.instance.privacyMode,
+                child: Text(l10n.logPrivacyMode),
+              ),
               PopupMenuItem(
                 value: 'copy',
                 child: ListTile(
@@ -306,6 +343,8 @@ class _LogEntryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final time =
+        '${entry.timestamp.month.toString().padLeft(2, '0')}-'
+        '${entry.timestamp.day.toString().padLeft(2, '0')} '
         '${entry.timestamp.hour.toString().padLeft(2, '0')}:'
         '${entry.timestamp.minute.toString().padLeft(2, '0')}:'
         '${entry.timestamp.second.toString().padLeft(2, '0')}';

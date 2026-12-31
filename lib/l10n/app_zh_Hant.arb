@@ -1245,6 +1245,8 @@
   "logCopy": "複製日誌",
   "logExport": "匯出日誌檔案",
   "logClear": "清空日誌",
+  "logPrivacyMode": "隱藏敏感資訊",
+  "logPrivacyNotice": "日誌可能包含作品標題、檔案名稱、路徑和網址。隱私模式關閉時，複製或匯出前請確認是否要分享。",
   "logCopied": "日誌已複製到剪貼簿",
   "logExported": "日誌已匯出到 {path}",
   "logCount": "{count} 條日誌",

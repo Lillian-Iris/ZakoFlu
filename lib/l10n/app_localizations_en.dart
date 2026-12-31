@@ -3829,6 +3829,13 @@ class SEn extends S {
   String get logClear => 'Clear Logs';
 
   @override
+  String get logPrivacyMode => 'Hide sensitive content';
+
+  @override
+  String get logPrivacyNotice =>
+      'Logs may contain work titles, file names, paths and URLs. Confirm before copying or exporting with privacy mode off.';
+
+  @override
   String get logCopied => 'Logs copied to clipboard';
 
   @override

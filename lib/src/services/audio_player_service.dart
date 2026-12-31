@@ -692,7 +692,12 @@ class AudioPlayerService {
     // lifetime of the track.
     unawaited(
       playback.catchError((Object error, StackTrace stackTrace) {
-        _log.captureOutput('[Audio] Playback failed: $error');
+        _log.error(
+          '播放失败',
+          tag: 'Audio',
+          exception: error,
+          stackTrace: stackTrace,
+        );
       }),
     );
   }

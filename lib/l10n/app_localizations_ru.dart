@@ -3851,6 +3851,13 @@ class SRu extends S {
   String get logClear => 'Очистить логи';
 
   @override
+  String get logPrivacyMode => 'Скрыть конфиденциальные данные';
+
+  @override
+  String get logPrivacyNotice =>
+      'Журнал может содержать названия работ, имена файлов, пути и URL. Перед копированием или экспортом без режима конфиденциальности убедитесь, что это безопасно.';
+
+  @override
   String get logCopied => 'Логи скопированы в буфер обмена';
 
   @override
