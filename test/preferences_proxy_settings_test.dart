@@ -141,9 +141,7 @@ void main() {
     );
   });
 
-  testWidgets('audio haptics omit restore defaults actions', (
-    tester,
-  ) async {
+  testWidgets('audio haptics omit restore defaults actions', (tester) async {
     tester.view.physicalSize = const Size(390, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -174,5 +172,4 @@ void main() {
       findsOneWidget,
     );
   });
-
 }

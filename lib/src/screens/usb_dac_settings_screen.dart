@@ -78,16 +78,18 @@ class _UsbDacSettingsScreenState extends ConsumerState<UsbDacSettingsScreen> {
   String _sourceFormat(UsbDacStatusInfo? info) {
     if (info == null || info.sampleRate == null) return '';
     final bits = info.sourceBits != null ? '${info.sourceBits} bit' : '? bit';
-    final channels =
-        info.sourceChannels != null ? '${info.sourceChannels} ch' : '? ch';
+    final channels = info.sourceChannels != null
+        ? '${info.sourceChannels} ch'
+        : '? ch';
     final floatSuffix = info.sourceFloat ? ' (float)' : '';
     return '${info.sampleRate} Hz / $bits / $channels$floatSuffix';
   }
 
   String _dacFormat(UsbDacStatusInfo? info) {
     if (info == null || info.dacBits == null) return '';
-    final channels =
-        info.dacChannels != null ? '${info.dacChannels} ch' : '? ch';
+    final channels = info.dacChannels != null
+        ? '${info.dacChannels} ch'
+        : '? ch';
     return '${info.dacBits} bit / $channels';
   }
 
@@ -103,7 +105,9 @@ class _UsbDacSettingsScreenState extends ConsumerState<UsbDacSettingsScreen> {
     }
     final source = _sourceFormat(info);
     final dac = _dacFormat(info);
-    final uac = info?.uacVersion != null ? 'UAC${info!.uacVersion} iso' : 'USB Audio';
+    final uac = info?.uacVersion != null
+        ? 'UAC${info!.uacVersion} iso'
+        : 'USB Audio';
     final parts = <String>[
       'ExoPlayer',
       if (source.isNotEmpty) source else 'PCM',
@@ -242,7 +246,9 @@ class _UsbDacSettingsScreenState extends ConsumerState<UsbDacSettingsScreen> {
                 const SettingsDivider(),
                 _InfoRow(
                   label: l10n.usbDacAltSetting,
-                  value: info?.altSetting != null ? '${info!.altSetting}' : unknown,
+                  value: info?.altSetting != null
+                      ? '${info!.altSetting}'
+                      : unknown,
                 ),
               ],
             ),
@@ -257,10 +263,7 @@ class _UsbDacSettingsScreenState extends ConsumerState<UsbDacSettingsScreen> {
           SettingsSectionCard(
             child: Column(
               children: [
-                _InfoRow(
-                  label: l10n.usbDacDecoder,
-                  value: 'Media3 ExoPlayer',
-                ),
+                _InfoRow(label: l10n.usbDacDecoder, value: 'Media3 ExoPlayer'),
                 const SettingsDivider(),
                 _InfoRow(
                   label: l10n.usbDacOutputMode,
@@ -284,9 +287,7 @@ class _UsbDacSettingsScreenState extends ConsumerState<UsbDacSettingsScreen> {
                 const SettingsDivider(),
                 _InfoRow(
                   label: l10n.usbDacFrames,
-                  value: info?.frames != null
-                      ? '${info!.frames}'
-                      : unknown,
+                  value: info?.frames != null ? '${info!.frames}' : unknown,
                 ),
                 const SettingsDivider(),
                 _InfoRow(
@@ -340,16 +341,10 @@ class _InfoRow extends StatelessWidget {
         children: [
           Text(
             label,
-            style: TextStyle(
-              fontSize: 12,
-              color: colorScheme.onSurfaceVariant,
-            ),
+            style: TextStyle(fontSize: 12, color: colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 2),
-          SelectableText(
-            value,
-            style: const TextStyle(fontSize: 14),
-          ),
+          SelectableText(value, style: const TextStyle(fontSize: 14)),
         ],
       ),
     );

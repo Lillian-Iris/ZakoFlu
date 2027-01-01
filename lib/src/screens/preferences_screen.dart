@@ -612,7 +612,6 @@ class PreferencesScreen extends ConsumerWidget {
       ),
     );
   }
-
 }
 
 class _AudioHapticsSettingsTile extends StatelessWidget {

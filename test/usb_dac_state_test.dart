@@ -69,7 +69,8 @@ void main() {
         'devicePath': '/dev/bus/usb/001/002',
         'opened': true,
         'streaming': false,
-        'status': 'usb=1234:5678 uac2 alt=1 dac=24bit/2ch '
+        'status':
+            'usb=1234:5678 uac2 alt=1 dac=24bit/2ch '
             'src=48000Hz/16bit/2ch(f) streaming=0 paused=1 fatal=0 '
             'underruns=3 errors=1 frames=96000',
       });

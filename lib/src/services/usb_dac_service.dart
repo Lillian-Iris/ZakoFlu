@@ -139,10 +139,16 @@ class UsbDacStatusInfo {
     String? group(String pattern) => RegExp(pattern).firstMatch(text)?.group(1);
     int? asInt(String pattern) => int.tryParse(group(pattern) ?? '');
 
-    final usbMatch = RegExp(r'usb=([0-9a-fA-F]+):([0-9a-fA-F]+)').firstMatch(text);
+    final usbMatch = RegExp(
+      r'usb=([0-9a-fA-F]+):([0-9a-fA-F]+)',
+    ).firstMatch(text);
     final info = UsbDacStatusInfo(
-      usbVendorId: usbMatch == null ? null : int.tryParse(usbMatch.group(1)!, radix: 16),
-      usbProductId: usbMatch == null ? null : int.tryParse(usbMatch.group(2)!, radix: 16),
+      usbVendorId: usbMatch == null
+          ? null
+          : int.tryParse(usbMatch.group(1)!, radix: 16),
+      usbProductId: usbMatch == null
+          ? null
+          : int.tryParse(usbMatch.group(2)!, radix: 16),
       uacVersion: asInt(r'uac(\d+)'),
       altSetting: asInt(r'alt=(-?\d+)'),
       dacBits: asInt(r'dac=(\d+)bit'),

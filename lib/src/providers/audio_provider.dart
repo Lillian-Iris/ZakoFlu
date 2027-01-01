@@ -394,10 +394,7 @@ class AudioPlayerState {
     this.speed = 1.0,
   });
 
-  AudioPlayerState copyWith({
-    PlaybackRepeatMode? repeatMode,
-    double? speed,
-  }) {
+  AudioPlayerState copyWith({PlaybackRepeatMode? repeatMode, double? speed}) {
     return AudioPlayerState(
       repeatMode: repeatMode ?? this.repeatMode,
       speed: speed ?? this.speed,
