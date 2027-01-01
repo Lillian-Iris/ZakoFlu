@@ -7,6 +7,11 @@ on:
         description: 'Release notes in Markdown'
         required: true
         type: string
+      prerelease:
+        description: 'Publish as a pre-release'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -323,8 +328,17 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.prepare.outputs.tag }}
           RELEASE_NOTES: ${{ inputs.release_notes }}
+          PRERELEASE: ${{ inputs.prerelease }}
         run: |
           set -euo pipefail
+
+          prerelease="${PRERELEASE:-false}"
+          if [ "$prerelease" = "true" ]; then
+            make_latest="false"
+          else
+            make_latest="true"
+          fi
+          echo "Publishing $TAG (prerelease=$prerelease, make_latest=$make_latest)"
 
           expected=(
             "ZakoFlu-${{ needs.prepare.outputs.version }}+${{ needs.prepare.outputs.build }}-android-arm64.apk"
@@ -366,7 +380,7 @@ jobs:
             -f "name=${TAG}" \
             -f "body=${RELEASE_NOTES}" \
             -F 'draft=true' \
-            -F 'prerelease=false')"
+            -F "prerelease=$prerelease")"
           release_id="$(jq -r '.id // empty' <<< "$release_json")"
           release_tag="$(jq -r '.tag_name // empty' <<< "$release_json")"
           upload_url="$(jq -r '.upload_url // empty' <<< "$release_json" | sed 's/{?name,label}$//')"
@@ -415,6 +429,6 @@ jobs:
 
           gh api --method PATCH "repos/${GH_REPO}/releases/${release_id}" \
             -F 'draft=false' \
-            -f 'make_latest=true' >/dev/null
+            -f "make_latest=$make_latest" >/dev/null
           draft_created=false
           trap - ERR INT TERM
