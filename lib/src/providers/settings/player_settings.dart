@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../models/audio_gain_settings.dart';
 import '../../models/audio_tap_playlist_mode.dart';
 import '../../models/audio_format.dart';
 
@@ -351,49 +350,6 @@ final audioHapticsSettingsProvider =
       return AudioHapticsSettingsNotifier();
     });
 
-class AudioGainSettingsNotifier extends StateNotifier<AudioGainSettings> {
-  static const String preferenceKey = 'global_audio_gain_db';
-  bool _changedLocally = false;
-
-  AudioGainSettingsNotifier() : super(const AudioGainSettings()) {
-    _loadPreference();
-  }
-
-  Future<void> _loadPreference() async {
-    try {
-      final prefs = await PreferencePersistence.prefs();
-      if (!mounted || _changedLocally) return;
-      state = AudioGainSettings(
-        decibels: AudioGainSettings.normalize(
-          prefs.getDouble(preferenceKey) ?? AudioGainSettings.defaultDecibels,
-        ),
-      );
-    } catch (error) {
-      PreferencePersistence.logReadFailure(preferenceKey, error);
-      if (!mounted || _changedLocally) return;
-      state = const AudioGainSettings();
-    }
-  }
-
-  Future<void> setDecibels(double decibels) async {
-    _changedLocally = true;
-    state = AudioGainSettings(decibels: AudioGainSettings.normalize(decibels));
-    await PreferencePersistence.write(
-      preferenceKey,
-      (prefs) => prefs.setDouble(preferenceKey, state.decibels),
-    );
-  }
-
-  Future<void> resetToDefault() {
-    return setDecibels(AudioGainSettings.defaultDecibels);
-  }
-}
-
-final audioGainSettingsProvider =
-    StateNotifierProvider<AudioGainSettingsNotifier, AudioGainSettings>((ref) {
-      return AudioGainSettingsNotifier();
-    });
-
 /// 分页大小设置
 class PageSizeNotifier extends StateNotifier<int> {
   static const String _preferenceKey = 'page_size_preference';
@@ -563,39 +519,6 @@ class DefaultSortState {
     this.direction = SortDirection.desc,
   });
 }
-
-/// 音频直通模式设置
-class AudioPassthroughNotifier extends StateNotifier<bool> {
-  static const String _preferenceKey = 'audio_passthrough_enabled';
-
-  AudioPassthroughNotifier() : super(false) {
-    _loadPreference();
-  }
-
-  Future<void> _loadPreference() async {
-    try {
-      final prefs = await PreferencePersistence.prefs();
-      state = prefs.getBool(_preferenceKey) ?? false;
-    } catch (error) {
-      PreferencePersistence.logReadFailure(_preferenceKey, error);
-      state = false;
-    }
-  }
-
-  Future<void> toggle(bool enabled) async {
-    state = enabled;
-    await PreferencePersistence.write(
-      _preferenceKey,
-      (prefs) => prefs.setBool(_preferenceKey, enabled),
-    );
-  }
-}
-
-/// 音频直通模式提供者
-final audioPassthroughProvider =
-    StateNotifierProvider<AudioPassthroughNotifier, bool>((ref) {
-      return AudioPassthroughNotifier();
-    });
 
 /// 默认排序设置
 class DefaultSortNotifier extends StateNotifier<DefaultSortState> {

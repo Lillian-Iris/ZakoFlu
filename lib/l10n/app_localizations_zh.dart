@@ -804,9 +804,6 @@ class SZh extends S {
   String get viewDetail => '查看详情';
 
   @override
-  String get volume => '音量';
-
-  @override
   String get sleepTimerTitle => '定时器';
 
   @override
@@ -1116,49 +1113,16 @@ class SZh extends S {
   String get audioHapticsIntensity => '强度';
 
   @override
-  String get audioGain => '全局音频增益';
-
-  @override
-  String get audioGainDesc => '0 dB 为原声；正增益过高可能失真或损伤听力';
-
-  @override
-  String get audioGainAttenuationDesc => '降低所有音频；0 dB 保持原声';
-
-  @override
-  String get audioGainPassthroughDesc => '音频直通开启时不可用';
-
-  @override
   String get blockingSettings => '屏蔽设置';
 
   @override
   String get blockingSettingsSubtitle => '屏蔽标签、声优和社团';
 
   @override
-  String get audioPassthrough => '音频直通(Beta)';
-
-  @override
-  String get audioPassthroughDescWindows => '使用 WASAPI 独占输出（需重启）';
-
-  @override
-  String get audioPassthroughDescMac => '使用 CoreAudio 独占输出';
-
-  @override
-  String get audioPassthroughDisableDesc => '关闭音频直通模式';
-
-  @override
   String get warning => '警告';
 
   @override
-  String get audioPassthroughWarning => '此功能未经完全测试，可能会带来意外外放等风险。确定要开启吗？';
-
-  @override
   String get exclusiveModeEnabled => '已开启独占模式（重启生效）';
-
-  @override
-  String get audioPassthroughEnabled => '已开启音频直通模式';
-
-  @override
-  String get audioPassthroughDisabled => '已关闭音频直通模式';
 
   @override
   String get tagVoteSupport => '支持';
@@ -1847,9 +1811,6 @@ class SZh extends S {
 
   @override
   String get translationDescLlm => '需配置 OpenAI 兼容 API';
-
-  @override
-  String get audioPassthroughDescAndroid => '将 AC3/DTS 原始音频交给外部解码器';
 
   @override
   String get permissionExplanation => '权限说明';
@@ -3879,6 +3840,126 @@ class SZh extends S {
   @override
   String get thirdPartyLicensesSubtitle =>
       'FFmpeg、libFLAC、mpv、PDFium 等原生库及 Flutter 依赖';
+
+  @override
+  String get usbDacExclusive => 'USB DAC 独占输出 (实验性)';
+
+  @override
+  String get usbDacExclusiveSubtitle =>
+      '绕过系统混音器，通过 libusb 将 PCM 直接输出到 USB DAC（仅 Android，切换后下一次播放生效）';
+
+  @override
+  String get usbDacOff => '关闭（使用系统音频输出）';
+
+  @override
+  String get usbDacOn => '开启（插入 DAC 后自动接管）';
+
+  @override
+  String get usbDacUnsupported => '仅 Android 支持';
+
+  @override
+  String get usbDacWaitingDevice => '等待插入 USB DAC';
+
+  @override
+  String get usbDacWaitingPermission => '已检测到 USB DAC，等待授权确认';
+
+  @override
+  String get usbDacReady => '已连接，播放时自动接管';
+
+  @override
+  String get usbDacStreaming => '独占输出中';
+
+  @override
+  String get usbDacSettingsSectionTitle => '参数设置';
+
+  @override
+  String get usbDacDeviceInfo => '设备信息';
+
+  @override
+  String get usbDacOutputChain => '当前输出链路';
+
+  @override
+  String get usbDacRefresh => '重新检测设备';
+
+  @override
+  String get usbDacRefreshSubtitle => '重新扫描 USB 设备并请求授权';
+
+  @override
+  String get usbDacRescanRequested => '已重新检测 USB 设备';
+
+  @override
+  String get usbDacDeviceName => '设备名称';
+
+  @override
+  String get usbDacManufacturer => '制造商';
+
+  @override
+  String get usbDacDeviceNode => '设备节点';
+
+  @override
+  String get usbDacVendorProduct => '厂商 / 产品 ID';
+
+  @override
+  String get usbDacUsbAudioClass => 'USB 音频类';
+
+  @override
+  String get usbDacAltSetting => '接口 Alt Setting';
+
+  @override
+  String get usbDacDacFormat => 'DAC 输出格式';
+
+  @override
+  String get usbDacSourceFormat => '源 PCM 格式';
+
+  @override
+  String get usbDacDecoder => '解码器';
+
+  @override
+  String get usbDacOutputMode => '输出模式';
+
+  @override
+  String get usbDacPath => '链路';
+
+  @override
+  String get usbDacUsbOutput => 'USB DAC 独占';
+
+  @override
+  String get usbDacSystemOutput => '系统默认输出';
+
+  @override
+  String get usbDacFallbackActive => '已回退到系统输出';
+
+  @override
+  String get usbDacNotConnected => '未连接';
+
+  @override
+  String get usbDacUnknown => '未知';
+
+  @override
+  String get usbDacFrames => '已输出帧数';
+
+  @override
+  String get usbDacUnderruns => '欠载次数';
+
+  @override
+  String get usbDacTransferErrors => '传输错误';
+
+  @override
+  String get usbDacNotes => '说明';
+
+  @override
+  String get usbDacNotesBody =>
+      '连接受支持的 USB DAC 时自动接管，失败时自动回退系统输出。独占模式绕过系统混音器，音量由系统媒体音量键在软件端按标准 dB 曲线调节；声道交换和倍速保持可用。切换在播放中即可生效。仅本应用的播放走 USB；其他应用仍使用 Android 系统音频。';
+
+  @override
+  String get usbDacExclusiveName => 'USB DAC 独占输出';
+
+  @override
+  String get usbDacExperimentalTitle => '实验性功能';
+
+  @override
+  String get usbDacExperimentalWarning =>
+      'USB DAC 独占输出目前仍属实验性功能：部分设备可能无法播放；开始前请先调低音量，并让耳机稍微远离耳朵试听，因为播放时可能出现爆音、沙沙声等异常；有时还需要重新授权 USB。如遇问题，请关闭此开关并重新插入 DAC，以恢复系统输出。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4681,9 +4762,6 @@ class SZhHant extends SZh {
   String get viewDetail => '檢視詳情';
 
   @override
-  String get volume => '音量';
-
-  @override
   String get sleepTimerTitle => '定時器';
 
   @override
@@ -4993,49 +5071,16 @@ class SZhHant extends SZh {
   String get audioHapticsIntensity => '強度';
 
   @override
-  String get audioGain => '全域音訊增益';
-
-  @override
-  String get audioGainDesc => '0 dB 為原聲；正增益過高可能失真或損傷聽力';
-
-  @override
-  String get audioGainAttenuationDesc => '降低所有音訊；0 dB 保持原聲';
-
-  @override
-  String get audioGainPassthroughDesc => '音訊直通開啟時無法使用';
-
-  @override
   String get blockingSettings => '封鎖設定';
 
   @override
   String get blockingSettingsSubtitle => '封鎖標籤、聲優和社團';
 
   @override
-  String get audioPassthrough => '音訊直通(Beta)';
-
-  @override
-  String get audioPassthroughDescWindows => '使用 WASAPI 獨佔輸出（需重新啟動）';
-
-  @override
-  String get audioPassthroughDescMac => '使用 CoreAudio 獨佔輸出';
-
-  @override
-  String get audioPassthroughDisableDesc => '關閉音訊直通模式';
-
-  @override
   String get warning => '警告';
 
   @override
-  String get audioPassthroughWarning => '此功能未經完全測試，可能會帶來意外外放等風險。確定要開啟嗎？';
-
-  @override
   String get exclusiveModeEnabled => '已開啟獨佔模式（重新啟動後生效）';
-
-  @override
-  String get audioPassthroughEnabled => '已開啟音訊直通模式';
-
-  @override
-  String get audioPassthroughDisabled => '已關閉音訊直通模式';
 
   @override
   String get tagVoteSupport => '支持';
@@ -5724,9 +5769,6 @@ class SZhHant extends SZh {
 
   @override
   String get translationDescLlm => '需設定 OpenAI 相容 API';
-
-  @override
-  String get audioPassthroughDescAndroid => '將 AC3/DTS 原始音訊交給外部解碼器';
 
   @override
   String get permissionExplanation => '權限說明';
@@ -7757,4 +7799,124 @@ class SZhHant extends SZh {
   @override
   String get thirdPartyLicensesSubtitle =>
       'FFmpeg、libFLAC、mpv、PDFium 等原生函式庫及 Flutter 相依套件';
+
+  @override
+  String get usbDacExclusive => 'USB DAC 獨佔輸出 (實驗性)';
+
+  @override
+  String get usbDacExclusiveSubtitle =>
+      '繞過系統混音器，透過 libusb 將 PCM 直接輸出到 USB DAC（僅 Android，切換後下一次播放生效）';
+
+  @override
+  String get usbDacOff => '關閉（使用系統音訊輸出）';
+
+  @override
+  String get usbDacOn => '開啟（插入 DAC 後自動接管）';
+
+  @override
+  String get usbDacUnsupported => '僅 Android 支援';
+
+  @override
+  String get usbDacWaitingDevice => '等待插入 USB DAC';
+
+  @override
+  String get usbDacWaitingPermission => '已偵測到 USB DAC，等待授權確認';
+
+  @override
+  String get usbDacReady => '已連接，播放時自動接管';
+
+  @override
+  String get usbDacStreaming => '獨佔輸出中';
+
+  @override
+  String get usbDacSettingsSectionTitle => '參數設定';
+
+  @override
+  String get usbDacDeviceInfo => '裝置資訊';
+
+  @override
+  String get usbDacOutputChain => '目前輸出鏈路';
+
+  @override
+  String get usbDacRefresh => '重新偵測裝置';
+
+  @override
+  String get usbDacRefreshSubtitle => '重新掃描 USB 裝置並要求授權';
+
+  @override
+  String get usbDacRescanRequested => '已重新偵測 USB 裝置';
+
+  @override
+  String get usbDacDeviceName => '裝置名稱';
+
+  @override
+  String get usbDacManufacturer => '製造商';
+
+  @override
+  String get usbDacDeviceNode => '裝置節點';
+
+  @override
+  String get usbDacVendorProduct => '廠商 / 產品 ID';
+
+  @override
+  String get usbDacUsbAudioClass => 'USB 音訊類別';
+
+  @override
+  String get usbDacAltSetting => '介面 Alt Setting';
+
+  @override
+  String get usbDacDacFormat => 'DAC 輸出格式';
+
+  @override
+  String get usbDacSourceFormat => '來源 PCM 格式';
+
+  @override
+  String get usbDacDecoder => '解碼器';
+
+  @override
+  String get usbDacOutputMode => '輸出模式';
+
+  @override
+  String get usbDacPath => '鏈路';
+
+  @override
+  String get usbDacUsbOutput => 'USB DAC 獨佔';
+
+  @override
+  String get usbDacSystemOutput => '系統預設輸出';
+
+  @override
+  String get usbDacFallbackActive => '已回退至系統輸出';
+
+  @override
+  String get usbDacNotConnected => '未連接';
+
+  @override
+  String get usbDacUnknown => '未知';
+
+  @override
+  String get usbDacFrames => '已輸出影格數';
+
+  @override
+  String get usbDacUnderruns => '欠載次數';
+
+  @override
+  String get usbDacTransferErrors => '傳輸錯誤';
+
+  @override
+  String get usbDacNotes => '說明';
+
+  @override
+  String get usbDacNotesBody =>
+      '連接受支援的 USB DAC 時自動接管，失敗時自動回退系統輸出。獨佔模式繞過系統混音器，音量由系統媒體音量鍵在軟體端按標準 dB 曲線調節；聲道交換和倍速保持可用。切換在播放中即可生效。僅本應用的播放走 USB；其他應用仍使用 Android 系統音訊。';
+
+  @override
+  String get usbDacExclusiveName => 'USB DAC 獨佔輸出';
+
+  @override
+  String get usbDacExperimentalTitle => '實驗性功能';
+
+  @override
+  String get usbDacExperimentalWarning =>
+      'USB DAC 獨佔輸出目前仍屬實驗性功能：部分裝置可能無法播放；開始前請先調低音量，並讓耳機稍微遠離耳朵試聽，因為播放時可能出現爆音、沙沙聲等異常；有時還需要重新授權 USB。如遇問題，請關閉此開關並重新插入 DAC，以恢復系統輸出。';
 }

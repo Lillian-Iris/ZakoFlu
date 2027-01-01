@@ -265,15 +265,12 @@ class LogService {
     }
     try {
       final prefs = await SharedPreferences.getInstance();
-      final passthrough = prefs.getBool('audio_passthrough_enabled') ?? false;
       final channelSwap = prefs.getBool('channel_swap_enabled') ?? false;
       final keepAwake = prefs.getBool('keep_screen_awake_enabled') ?? false;
-      final gain = prefs.getDouble('global_audio_gain_db') ?? 0.0;
       final transcode =
           prefs.getString('transcode_after_download_format') ?? 'none';
       entries['Settings'] =
-          'passthrough=$passthrough, channelSwap=$channelSwap, '
-          'keepAwake=$keepAwake, gain=${gain.toStringAsFixed(1)}dB, '
+          'channelSwap=$channelSwap, keepAwake=$keepAwake, '
           'transcode=$transcode';
     } catch (_) {}
     _environment

@@ -1596,12 +1596,6 @@ abstract class S {
   /// **'View Detail'**
   String get viewDetail;
 
-  /// No description provided for @volume.
-  ///
-  /// In en, this message translates to:
-  /// **'Volume'**
-  String get volume;
-
   /// No description provided for @sleepTimerTitle.
   ///
   /// In en, this message translates to:
@@ -2178,30 +2172,6 @@ abstract class S {
   /// **'Intensity'**
   String get audioHapticsIntensity;
 
-  /// No description provided for @audioGain.
-  ///
-  /// In en, this message translates to:
-  /// **'Global Audio Gain'**
-  String get audioGain;
-
-  /// No description provided for @audioGainDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'0 dB is original audio; excessive boost may distort or damage hearing'**
-  String get audioGainDesc;
-
-  /// No description provided for @audioGainAttenuationDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Reduce all audio; 0 dB keeps the original level'**
-  String get audioGainAttenuationDesc;
-
-  /// No description provided for @audioGainPassthroughDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Unavailable while audio passthrough is on'**
-  String get audioGainPassthroughDesc;
-
   /// No description provided for @blockingSettings.
   ///
   /// In en, this message translates to:
@@ -2214,59 +2184,17 @@ abstract class S {
   /// **'Blocked tags, voice actors, and circles'**
   String get blockingSettingsSubtitle;
 
-  /// No description provided for @audioPassthrough.
-  ///
-  /// In en, this message translates to:
-  /// **'Audio Passthrough (Beta)'**
-  String get audioPassthrough;
-
-  /// No description provided for @audioPassthroughDescWindows.
-  ///
-  /// In en, this message translates to:
-  /// **'Use WASAPI exclusive output (restart required)'**
-  String get audioPassthroughDescWindows;
-
-  /// No description provided for @audioPassthroughDescMac.
-  ///
-  /// In en, this message translates to:
-  /// **'Use CoreAudio exclusive output'**
-  String get audioPassthroughDescMac;
-
-  /// No description provided for @audioPassthroughDisableDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Disable audio passthrough mode'**
-  String get audioPassthroughDisableDesc;
-
   /// No description provided for @warning.
   ///
   /// In en, this message translates to:
   /// **'Warning'**
   String get warning;
 
-  /// No description provided for @audioPassthroughWarning.
-  ///
-  /// In en, this message translates to:
-  /// **'This feature is not fully tested and may cause unexpected audio output. Are you sure you want to enable it?'**
-  String get audioPassthroughWarning;
-
   /// No description provided for @exclusiveModeEnabled.
   ///
   /// In en, this message translates to:
   /// **'Exclusive mode enabled (restart required)'**
   String get exclusiveModeEnabled;
-
-  /// No description provided for @audioPassthroughEnabled.
-  ///
-  /// In en, this message translates to:
-  /// **'Audio passthrough mode enabled'**
-  String get audioPassthroughEnabled;
-
-  /// No description provided for @audioPassthroughDisabled.
-  ///
-  /// In en, this message translates to:
-  /// **'Audio passthrough mode disabled'**
-  String get audioPassthroughDisabled;
 
   /// No description provided for @tagVoteSupport.
   ///
@@ -3575,12 +3503,6 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Requires an OpenAI-compatible API'**
   String get translationDescLlm;
-
-  /// No description provided for @audioPassthroughDescAndroid.
-  ///
-  /// In en, this message translates to:
-  /// **'Send raw AC3/DTS audio to an external decoder'**
-  String get audioPassthroughDescAndroid;
 
   /// No description provided for @permissionExplanation.
   ///
@@ -7157,6 +7079,240 @@ abstract class S {
   /// In en, this message translates to:
   /// **'FFmpeg, libFLAC, mpv, PDFium and other native libraries, plus Flutter packages'**
   String get thirdPartyLicensesSubtitle;
+
+  /// No description provided for @usbDacExclusive.
+  ///
+  /// In en, this message translates to:
+  /// **'USB DAC exclusive output (Experimental)'**
+  String get usbDacExclusive;
+
+  /// No description provided for @usbDacExclusiveSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bypass the system mixer and send PCM directly to a USB DAC via libusb'**
+  String get usbDacExclusiveSubtitle;
+
+  /// No description provided for @usbDacOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off (use system audio output)'**
+  String get usbDacOff;
+
+  /// No description provided for @usbDacOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On (auto take over when DAC is connected)'**
+  String get usbDacOn;
+
+  /// No description provided for @usbDacUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Only supported on Android'**
+  String get usbDacUnsupported;
+
+  /// No description provided for @usbDacWaitingDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a USB DAC to be connected'**
+  String get usbDacWaitingDevice;
+
+  /// No description provided for @usbDacWaitingPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'USB DAC detected — waiting for authorization'**
+  String get usbDacWaitingPermission;
+
+  /// No description provided for @usbDacReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready (takes over on playback)'**
+  String get usbDacReady;
+
+  /// No description provided for @usbDacStreaming.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclusive output active'**
+  String get usbDacStreaming;
+
+  /// No description provided for @usbDacSettingsSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Output settings'**
+  String get usbDacSettingsSectionTitle;
+
+  /// No description provided for @usbDacDeviceInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Device information'**
+  String get usbDacDeviceInfo;
+
+  /// No description provided for @usbDacOutputChain.
+  ///
+  /// In en, this message translates to:
+  /// **'Current output chain'**
+  String get usbDacOutputChain;
+
+  /// No description provided for @usbDacRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Rescan devices'**
+  String get usbDacRefresh;
+
+  /// No description provided for @usbDacRefreshSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rescan USB and request permission'**
+  String get usbDacRefreshSubtitle;
+
+  /// No description provided for @usbDacRescanRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'USB devices rescanned'**
+  String get usbDacRescanRequested;
+
+  /// No description provided for @usbDacDeviceName.
+  ///
+  /// In en, this message translates to:
+  /// **'Device name'**
+  String get usbDacDeviceName;
+
+  /// No description provided for @usbDacManufacturer.
+  ///
+  /// In en, this message translates to:
+  /// **'Manufacturer'**
+  String get usbDacManufacturer;
+
+  /// No description provided for @usbDacDeviceNode.
+  ///
+  /// In en, this message translates to:
+  /// **'Device node'**
+  String get usbDacDeviceNode;
+
+  /// No description provided for @usbDacVendorProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Vendor / Product ID'**
+  String get usbDacVendorProduct;
+
+  /// No description provided for @usbDacUsbAudioClass.
+  ///
+  /// In en, this message translates to:
+  /// **'USB Audio Class'**
+  String get usbDacUsbAudioClass;
+
+  /// No description provided for @usbDacAltSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Interface alt setting'**
+  String get usbDacAltSetting;
+
+  /// No description provided for @usbDacDacFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'DAC output format'**
+  String get usbDacDacFormat;
+
+  /// No description provided for @usbDacSourceFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Source PCM format'**
+  String get usbDacSourceFormat;
+
+  /// No description provided for @usbDacDecoder.
+  ///
+  /// In en, this message translates to:
+  /// **'Decoder'**
+  String get usbDacDecoder;
+
+  /// No description provided for @usbDacOutputMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Output mode'**
+  String get usbDacOutputMode;
+
+  /// No description provided for @usbDacPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Path'**
+  String get usbDacPath;
+
+  /// No description provided for @usbDacUsbOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'USB DAC exclusive'**
+  String get usbDacUsbOutput;
+
+  /// No description provided for @usbDacSystemOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'System default output'**
+  String get usbDacSystemOutput;
+
+  /// No description provided for @usbDacFallbackActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Fallen back to system output'**
+  String get usbDacFallbackActive;
+
+  /// No description provided for @usbDacNotConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected'**
+  String get usbDacNotConnected;
+
+  /// No description provided for @usbDacUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get usbDacUnknown;
+
+  /// No description provided for @usbDacFrames.
+  ///
+  /// In en, this message translates to:
+  /// **'Frames written'**
+  String get usbDacFrames;
+
+  /// No description provided for @usbDacUnderruns.
+  ///
+  /// In en, this message translates to:
+  /// **'Underruns'**
+  String get usbDacUnderruns;
+
+  /// No description provided for @usbDacTransferErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer errors'**
+  String get usbDacTransferErrors;
+
+  /// No description provided for @usbDacNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get usbDacNotes;
+
+  /// No description provided for @usbDacNotesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Takes over automatically when a supported USB DAC is connected and falls back to system output on failure. Exclusive mode bypasses the system mixer, so the system media volume keys control playback volume in software on a standard decibel curve; channel swap and speed control keep working. Changes take effect during playback. Only this app\'s playback is routed through USB; other apps still use Android system audio.'**
+  String get usbDacNotesBody;
+
+  /// No description provided for @usbDacExclusiveName.
+  ///
+  /// In en, this message translates to:
+  /// **'USB DAC exclusive output'**
+  String get usbDacExclusiveName;
+
+  /// No description provided for @usbDacExperimentalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Experimental feature'**
+  String get usbDacExperimentalTitle;
+
+  /// No description provided for @usbDacExperimentalWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'USB DAC exclusive output is still an experimental feature. Some devices may not play at all. Before listening, lower the volume and keep your headphones slightly away from your ears: playback may contain pops, hiss, or other artifacts, and USB permission may need to be granted again. If you run into problems, turn this switch off and reconnect the DAC to return to system output.'**
+  String get usbDacExperimentalWarning;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

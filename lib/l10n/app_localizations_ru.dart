@@ -829,9 +829,6 @@ class SRu extends S {
   String get viewDetail => 'Подробнее';
 
   @override
-  String get volume => 'Громкость';
-
-  @override
   String get sleepTimerTitle => 'Таймер';
 
   @override
@@ -1155,54 +1152,17 @@ class SRu extends S {
   String get audioHapticsIntensity => 'Интенсивность';
 
   @override
-  String get audioGain => 'Глобальное усиление звука';
-
-  @override
-  String get audioGainDesc =>
-      '0 дБ — исходный звук; чрезмерное усиление искажает звук и опасно для слуха';
-
-  @override
-  String get audioGainAttenuationDesc =>
-      'Ослабить весь звук; 0 дБ — исходный уровень';
-
-  @override
-  String get audioGainPassthroughDesc => 'Недоступно при сквозном выводе звука';
-
-  @override
   String get blockingSettings => 'Блокировки';
 
   @override
   String get blockingSettingsSubtitle => 'Заблокированные теги, сэйю и кружки';
 
   @override
-  String get audioPassthrough => 'Аудио-проход (Beta)';
-
-  @override
-  String get audioPassthroughDescWindows =>
-      'Эксклюзивный вывод WASAPI (нужен перезапуск)';
-
-  @override
-  String get audioPassthroughDescMac => 'Эксклюзивный вывод CoreAudio';
-
-  @override
-  String get audioPassthroughDisableDesc => 'Отключить режим аудио-прохода';
-
-  @override
   String get warning => 'Предупреждение';
-
-  @override
-  String get audioPassthroughWarning =>
-      'Эта функция не полностью протестирована и может вызвать неожиданный вывод звука. Включить?';
 
   @override
   String get exclusiveModeEnabled =>
       'Эксклюзивный режим включён (применится после перезапуска)';
-
-  @override
-  String get audioPassthroughEnabled => 'Режим аудио-прохода включён';
-
-  @override
-  String get audioPassthroughDisabled => 'Режим аудио-прохода отключён';
 
   @override
   String get tagVoteSupport => 'За';
@@ -1902,10 +1862,6 @@ class SRu extends S {
 
   @override
   String get translationDescLlm => 'Требуется OpenAI-совместимый API';
-
-  @override
-  String get audioPassthroughDescAndroid =>
-      'Передавать AC3/DTS на внешний декодер';
 
   @override
   String get permissionExplanation => 'Описание разрешений';
@@ -4038,4 +3994,127 @@ class SRu extends S {
   @override
   String get thirdPartyLicensesSubtitle =>
       'FFmpeg, libFLAC, mpv, PDFium и другие нативные библиотеки, а также пакеты Flutter';
+
+  @override
+  String get usbDacExclusive =>
+      'Монопольный вывод на USB DAC (экспериментально)';
+
+  @override
+  String get usbDacExclusiveSubtitle =>
+      'Обход системного микшера и прямой вывод PCM на USB DAC через libusb (только Android, применяется при следующем воспроизведении)';
+
+  @override
+  String get usbDacOff => 'Выкл. (системный вывод звука)';
+
+  @override
+  String get usbDacOn => 'Вкл. (автопереключение при подключении ЦАП)';
+
+  @override
+  String get usbDacUnsupported => 'Поддерживается только на Android';
+
+  @override
+  String get usbDacWaitingDevice => 'Ожидание подключения USB ЦАП';
+
+  @override
+  String get usbDacWaitingPermission =>
+      'USB ЦАП обнаружен — ожидание разрешения';
+
+  @override
+  String get usbDacReady => 'Готово (переключение при воспроизведении)';
+
+  @override
+  String get usbDacStreaming => 'Монопольный вывод активен';
+
+  @override
+  String get usbDacSettingsSectionTitle => 'Параметры вывода';
+
+  @override
+  String get usbDacDeviceInfo => 'Информация об устройстве';
+
+  @override
+  String get usbDacOutputChain => 'Текущая цепочка вывода';
+
+  @override
+  String get usbDacRefresh => 'Повторно найти устройство';
+
+  @override
+  String get usbDacRefreshSubtitle =>
+      'Повторное сканирование USB и запрос разрешения';
+
+  @override
+  String get usbDacRescanRequested => 'USB-устройства повторно проверены';
+
+  @override
+  String get usbDacDeviceName => 'Имя устройства';
+
+  @override
+  String get usbDacManufacturer => 'Производитель';
+
+  @override
+  String get usbDacDeviceNode => 'Узел устройства';
+
+  @override
+  String get usbDacVendorProduct => 'ID производителя / продукта';
+
+  @override
+  String get usbDacUsbAudioClass => 'Класс USB Audio';
+
+  @override
+  String get usbDacAltSetting => 'Настройка alt интерфейса';
+
+  @override
+  String get usbDacDacFormat => 'Формат вывода DAC';
+
+  @override
+  String get usbDacSourceFormat => 'Формат исходного PCM';
+
+  @override
+  String get usbDacDecoder => 'Декодер';
+
+  @override
+  String get usbDacOutputMode => 'Режим вывода';
+
+  @override
+  String get usbDacPath => 'Цепочка';
+
+  @override
+  String get usbDacUsbOutput => 'Монопольный USB DAC';
+
+  @override
+  String get usbDacSystemOutput => 'Системный вывод по умолчанию';
+
+  @override
+  String get usbDacFallbackActive => 'Выполнен откат на системный вывод';
+
+  @override
+  String get usbDacNotConnected => 'Не подключено';
+
+  @override
+  String get usbDacUnknown => 'Неизвестно';
+
+  @override
+  String get usbDacFrames => 'Записано кадров';
+
+  @override
+  String get usbDacUnderruns => 'Недостатки буфера';
+
+  @override
+  String get usbDacTransferErrors => 'Ошибки передачи';
+
+  @override
+  String get usbDacNotes => 'Примечания';
+
+  @override
+  String get usbDacNotesBody =>
+      'Автоматически переключается на поддерживаемый USB DAC и возвращается к системному выходу при ошибке. Эксклюзивный режим обходит системный микшер: громкость управляется системными клавишами медиа-громкости программно по стандартной кривой в дБ, а смена каналов и управление скоростью продолжают работать. Переключение действует во время воспроизведения. Через USB выводится только воспроизведение этого приложения; остальные приложения по-прежнему используют системный звук Android.';
+
+  @override
+  String get usbDacExclusiveName => 'Монопольный вывод на USB DAC';
+
+  @override
+  String get usbDacExperimentalTitle => 'Экспериментальная функция';
+
+  @override
+  String get usbDacExperimentalWarning =>
+      'Монопольный вывод на USB DAC пока является экспериментальной функцией. На некоторых устройствах воспроизведение может не работать вовсе. Перед прослушиванием уменьшите громкость и держите наушники немного дальше от ушей: во время воспроизведения возможны щелчки, шипение и другие артефакты, а также повторный запрос разрешения на USB. При проблемах отключите этот переключатель и заново подключите DAC, чтобы вернуться на системный выход.';
 }

@@ -1,17 +1,37 @@
 {
   "@@locale": "en",
-
   "subtitleZipEncodingTitle": "ZIP filename encoding",
   "subtitleZipEncodingDescription": "Some filenames have no encoding label. Choose the encoding used to create the archive. Names explicitly marked as Unicode are unaffected.",
   "subtitleZipEncodingUtf8": "UTF-8 (unmarked)",
   "subtitleZipEncodingCp437": "Standard ZIP (CP437)",
   "subtitleZipEncodingGbk": "Legacy Simplified Chinese (GBK)",
   "subtitleImportProgress": "Subtitles imported: {count}…",
-  "@subtitleImportProgress": {"placeholders": {"count": {"type": "int"}}},
+  "@subtitleImportProgress": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "subtitleImportComplete": "Subtitles imported: {count}.",
-  "@subtitleImportComplete": {"placeholders": {"count": {"type": "int"}}},
+  "@subtitleImportComplete": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "subtitleImportPartial": "Imported: {imported}; failed: {failed}. Source files were kept. See the app log for details.",
-  "@subtitleImportPartial": {"placeholders": {"imported": {"type": "int"}, "failed": {"type": "int"}}},
+  "@subtitleImportPartial": {
+    "placeholders": {
+      "imported": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
   "subtitleImportNoFiles": "No supported subtitle files were found.",
   "subtitleImportFailed": "Import could not finish. Source files and existing subtitles were kept. See the app log for details, then try again.",
   "subtitleImportChooseExternal": "Choose a source folder outside the subtitle library that does not contain the library.",
@@ -20,18 +40,23 @@
   "downloadFolderOverlap": "Choose a separate folder outside the current download folder.",
   "subtitleLibraryStorageUnavailable": "The subtitle library operation could not finish. Existing files were kept. Check free space, permissions and the app log, then try again.",
   "subtitleLibraryRelocated": "The subtitle library was copied and verified; its original copy was kept for recovery. Downloaded files moved: {files}; errors: {errors}. Other files were kept in their original location.",
-  "@subtitleLibraryRelocated": {"placeholders": {"files": {"type": "int"}, "errors": {"type": "int"}}},
-
+  "@subtitleLibraryRelocated": {
+    "placeholders": {
+      "files": {
+        "type": "int"
+      },
+      "errors": {
+        "type": "int"
+      }
+    }
+  },
   "appTitle": "ZakoFlu",
-
   "navHome": "Home",
   "navSearch": "Search",
   "navMy": "My",
   "navSettings": "Settings",
-
   "offlineModeMessage": "Offline mode: Network connection failed, only downloaded content is accessible",
   "retry": "Retry",
-
   "searchTypeKeyword": "Keyword",
   "searchTypeTag": "Tag",
   "searchTypeVa": "Voice Actor",
@@ -42,14 +67,11 @@
   "searchHintVa": "Enter voice actor name...",
   "searchHintCircle": "Enter circle name...",
   "searchHintRjNumber": "Enter number...",
-
   "ageRatingAll": "All",
   "ageRatingGeneral": "All Ages",
   "ageRatingR15": "R-15",
   "ageRatingAdult": "Adult",
-
   "salesRangeAll": "All",
-
   "sortRelease": "Release Date",
   "sortCreateAt": "Added Date",
   "sortCreateDate": "Catalog Date",
@@ -62,29 +84,23 @@
   "sortUpdatedAt": "Marked Date",
   "sortAsc": "Ascending",
   "sortDesc": "Descending",
-
   "sortOptions": "Sort Options",
   "sortField": "Sort Field",
   "sortDirection": "Sort Direction",
-
   "displayModeAll": "All",
   "displayModePopular": "Popular",
   "displayModeRecommended": "Recommended",
-
   "subtitlePriorityHighest": "Priority",
   "subtitlePriorityLowest": "Deferred",
-
   "translationSourceGoogle": "Google Translate",
   "translationSourceYoudao": "Youdao Translate",
   "translationSourceMicrosoft": "Microsoft Translate",
   "translationSourceLlm": "LLM Translate",
-
   "progressMarked": "Marked",
   "progressListening": "Listening",
   "progressListened": "Listened",
   "progressReplay": "Replay",
   "progressPostponed": "Postponed",
-
   "loginTitle": "Login",
   "register": "Register",
   "addAccount": "Add Account",
@@ -102,7 +118,9 @@
   "accountAdded": "Account \"{username}\" has been added",
   "@accountAdded": {
     "placeholders": {
-      "username": { "type": "String" }
+      "username": {
+        "type": "String"
+      }
     }
   },
   "testConnection": "Test Connection",
@@ -111,18 +129,18 @@
   "latencyMs": "{ms}ms",
   "@latencyMs": {
     "placeholders": {
-      "ms": { "type": "String" }
+      "ms": {
+        "type": "String"
+      }
     }
   },
   "connectionFailed": "Connection failed",
-
   "guestModeTitle": "Guest Mode Confirmation",
   "guestModeMessage": "Guest mode has limited functionality:\n\n• Cannot mark or rate works\n• Cannot create playlists\n• Cannot sync progress\n\nGuest mode uses a demo account to connect to the server, which may be unstable.",
   "continueGuestMode": "Continue with Guest Mode",
   "guestAccountAdded": "Guest account has been added",
   "guestLoginFailed": "Guest login failed",
   "guestMode": "Guest Mode",
-
   "cancel": "Cancel",
   "confirm": "Confirm",
   "close": "Close",
@@ -132,7 +150,6 @@
   "add": "Add",
   "create": "Create",
   "ok": "OK",
-
   "search": "Search",
   "filter": "Filter",
   "advancedFilter": "Advanced Filter",
@@ -142,38 +159,40 @@
   "minRatingStars": "{stars} stars",
   "@minRatingStars": {
     "placeholders": {
-      "stars": { "type": "String" }
+      "stars": {
+        "type": "String"
+      }
     }
   },
-
   "searchHistory": "Search History",
   "clearSearchHistory": "Clear Search History",
   "clearSearchHistoryConfirm": "Are you sure you want to clear all search history?",
   "clear": "Clear",
   "searchHistoryCleared": "Search history cleared",
   "noSearchHistory": "No search history",
-
   "excludeMode": "Exclude",
   "includeMode": "Include",
   "includeModeTapAgainHint": "Include: {searchType} (tap again to switch to exclude mode)",
   "@includeModeTapAgainHint": {
     "placeholders": {
-      "searchType": { "type": "String" }
+      "searchType": {
+        "type": "String"
+      }
     }
   },
-
   "noResults": "No results",
   "loadFailed": "Load failed",
   "loadFailedWithError": "Load failed: {error}",
   "@loadFailedWithError": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "loading": "Loading...",
   "calculating": "Calculating...",
   "getFailed": "Failed to retrieve",
-
   "settingsTitle": "Settings",
   "accountManagement": "Account Management",
   "accountManagementSubtitle": "Multi-account management, switch accounts",
@@ -207,7 +226,9 @@
   "currentCache": "Work cache: {size}",
   "@currentCache": {
     "placeholders": {
-      "size": { "type": "String" }
+      "size": {
+        "type": "String"
+      }
     }
   },
   "themeSettings": "Theme Settings",
@@ -220,7 +241,6 @@
   "fallbackGlassTransparencyDesc": "Adjust app-rendered glass transparency.",
   "preferenceSettings": "Preference Settings",
   "preferenceSettingsSubtitle": "Translation, playback, and network",
-
   "aboutTitle": "About",
   "unknownVersion": "Unknown",
   "licenseLoadFailed": "Failed to load LICENSE file",
@@ -230,15 +250,21 @@
   "newVersionAvailable": "{version} available (current: {current})",
   "@newVersionAvailable": {
     "placeholders": {
-      "version": { "type": "String" },
-      "current": { "type": "String" }
+      "version": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
     }
   },
   "versionInfo": "Version Info",
   "currentVersion": "Current version: {version}",
   "@currentVersion": {
     "placeholders": {
-      "version": { "type": "String" }
+      "version": {
+        "type": "String"
+      }
     }
   },
   "checkUpdate": "Check for Updates",
@@ -256,52 +282,52 @@
   "openLinkFailed": "Failed to open link: {error}",
   "@openLinkFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "foundNewVersion": "Found new version {version}",
   "@foundNewVersion": {
     "placeholders": {
-      "version": { "type": "String" }
+      "version": {
+        "type": "String"
+      }
     }
   },
   "view": "View",
   "alreadyLatestVersion": "Already the latest version",
   "checkUpdateFailed": "Update check failed, please check network connection",
-
   "onlineMarks": "Online Marks",
   "historyRecord": "History",
   "playlists": "Playlists",
   "downloaded": "Downloaded",
   "downloadTasks": "Download Tasks",
   "subtitleLibrary": "Subtitle Library",
-
   "all": "All",
   "marked": "Marked",
   "listening": "Listening",
   "listened": "Listened",
   "replayMark": "Replay",
   "postponed": "Postponed",
-
   "switchToSmallGrid": "Switch to small grid view",
   "switchToList": "Switch to list view",
   "switchToLargeGrid": "Switch to large grid view",
   "sort": "Sort",
-
   "noPlayHistory": "No play history",
   "clearHistory": "Clear History",
   "clearHistoryTitle": "Clear History",
   "clearHistoryConfirm": "Are you sure you want to clear all play history? This action cannot be undone.",
-
   "popularNoSort": "Popular mode does not support sorting",
   "recommendedNoSort": "Recommended mode does not support sorting",
   "showAllWorks": "Show all works",
   "showOnlySubtitled": "Show only subtitled works",
-
   "selectedCount": "{count} selected",
   "@selectedCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "selectAll": "Select All",
@@ -311,13 +337,17 @@
   "nFiles": "{count} files",
   "@nFiles": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "errorWithMessage": "Error: {error}",
   "@errorWithMessage": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "pause": "Pause",
@@ -326,43 +356,52 @@
   "deletionConfirmMessage": "Are you sure you want to delete {count} selected download tasks? Downloaded files will also be removed.",
   "@deletionConfirmMessage": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "deletedNFiles": "Deleted {count} files",
   "@deletedNFiles": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
-
   "downloadStatusPending": "Pending",
   "downloadStatusDownloading": "Downloading",
   "downloadStatusCompleted": "Completed",
   "downloadStatusFailed": "Failed",
   "downloadStatusPaused": "Paused",
-
   "translationFailed": "Translation failed: {error}",
   "@translationFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "copiedToClipboard": "Copied {label}: {text}",
   "@copiedToClipboard": {
     "placeholders": {
-      "label": { "type": "String" },
-      "text": { "type": "String" }
+      "label": {
+        "type": "String"
+      },
+      "text": {
+        "type": "String"
+      }
     }
   },
   "loadingFileList": "Loading file list...",
   "loadFileListFailed": "Failed to load file list: {error}",
   "@loadFileListFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
-
   "playlistTitle": "Playlist",
   "noAudioPlaying": "No audio playing",
   "playbackSpeed": "Playback Speed",
@@ -376,8 +415,6 @@
   "repeatAll": "All",
   "addMark": "Add Mark",
   "viewDetail": "View Detail",
-  "volume": "Volume",
-
   "sleepTimerTitle": "Sleep Timer",
   "aboutToStop": "About to stop",
   "remainingTime": "Remaining time",
@@ -385,7 +422,9 @@
   "addMinutes": "+{min} min",
   "@addMinutes": {
     "placeholders": {
-      "min": { "type": "int" }
+      "min": {
+        "type": "int"
+      }
     }
   },
   "cancelTimer": "Cancel Timer",
@@ -393,11 +432,9 @@
   "specifyTime": "Specify Time",
   "selectTimerDuration": "Select timer duration",
   "selectStopTime": "Select the time to stop playback",
-
   "markWork": "Mark Work",
   "addToPlaylist": "Add to Playlist",
   "remove": "Remove",
-
   "createPlaylist": "Create Playlist",
   "addPlaylist": "Add Playlist",
   "playlistName": "Playlist Name",
@@ -407,25 +444,30 @@
   "addDescription": "Add a description",
   "enterPlaylistNameWarning": "Please enter a playlist name",
   "enterPlaylistLink": "Please enter a playlist link",
-
   "switchAccountTitle": "Switch Account",
   "switchAccountConfirm": "Are you sure you want to switch to account \"{username}\"?",
   "@switchAccountConfirm": {
     "placeholders": {
-      "username": { "type": "String" }
+      "username": {
+        "type": "String"
+      }
     }
   },
   "switchedToAccount": "Switched to account: {username}",
   "@switchedToAccount": {
     "placeholders": {
-      "username": { "type": "String" }
+      "username": {
+        "type": "String"
+      }
     }
   },
   "switchFailed": "Switch failed, please check account info",
   "switchFailedWithError": "Switch failed: {error}",
   "@switchFailedWithError": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "noAccounts": "No accounts",
@@ -436,17 +478,20 @@
   "deleteAccountConfirm": "Are you sure you want to delete account \"{username}\"? This action cannot be undone.",
   "@deleteAccountConfirm": {
     "placeholders": {
-      "username": { "type": "String" }
+      "username": {
+        "type": "String"
+      }
     }
   },
   "accountDeleted": "Account deleted",
   "deletionFailedWithError": "Deletion failed: {error}",
   "@deletionFailedWithError": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
-
   "subtitleLibraryPriority": "Subtitle Library Priority",
   "selectSubtitlePriority": "Select subtitle library priority for auto-loading:",
   "subtitlePriorityHighestDesc": "Search subtitle library first, then online/downloads",
@@ -471,7 +516,13 @@
   "translationCustomTargetLanguage": "Custom Target Language",
   "translationCustomLanguageHint": "Language name, e.g. Korean",
   "translationCustomLanguageLabel": "Custom: {value}",
-  "@translationCustomLanguageLabel": { "placeholders": { "value": { "type": "String" } } },
+  "@translationCustomLanguageLabel": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "translationCustomTargetRequiresLlm": "Requires LLM translation",
   "needsConfiguration": "Needs configuration",
   "llmTranslation": "LLM Translation",
@@ -498,35 +549,35 @@
   "selectPreloadThreshold": "Preload starts when remaining time of the current track is below this threshold:",
   "preloadOptionOff": "Off",
   "preloadOptionSeconds": "{seconds} seconds",
-  "@preloadOptionSeconds": { "placeholders": { "seconds": { "type": "int" } } },
+  "@preloadOptionSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "preloadOptionCustom": "Custom",
   "preloadCustomInputTitle": "Custom Preload Threshold",
   "preloadCustomInputHint": "Seconds (1-300)",
   "preloadCustomInputRangeError": "Please enter a number between 1 and 300",
   "preloadCustomValueLabel": "{value} s",
-  "@preloadCustomValueLabel": { "placeholders": { "value": { "type": "int" } } },
+  "@preloadCustomValueLabel": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
   "keepScreenAwake": "Keep Screen Awake",
   "keepScreenAwakeDesc": "Keep the screen on during playback",
   "channelSwap": "Swap Left / Right Channels",
   "audioHaptics": "Audio Haptics (Beta)",
   "audioHapticsDesc": "Vibrate with downloaded audio while the app is foregrounded",
   "audioHapticsIntensity": "Intensity",
-  "audioGain": "Global Audio Gain",
-  "audioGainDesc": "0 dB is original audio; excessive boost may distort or damage hearing",
-  "audioGainAttenuationDesc": "Reduce all audio; 0 dB keeps the original level",
-  "audioGainPassthroughDesc": "Unavailable while audio passthrough is on",
   "blockingSettings": "Blocking Settings",
   "blockingSettingsSubtitle": "Blocked tags, voice actors, and circles",
-  "audioPassthrough": "Audio Passthrough (Beta)",
-  "audioPassthroughDescWindows": "Use WASAPI exclusive output (restart required)",
-  "audioPassthroughDescMac": "Use CoreAudio exclusive output",
-  "audioPassthroughDisableDesc": "Disable audio passthrough mode",
   "warning": "Warning",
-  "audioPassthroughWarning": "This feature is not fully tested and may cause unexpected audio output. Are you sure you want to enable it?",
   "exclusiveModeEnabled": "Exclusive mode enabled (restart required)",
-  "audioPassthroughEnabled": "Audio passthrough mode enabled",
-  "audioPassthroughDisabled": "Audio passthrough mode disabled",
-
   "tagVoteSupport": "Support",
   "tagVoteOppose": "Oppose",
   "tagVoted": "Voted",
@@ -536,64 +587,71 @@
   "voteFailed": "Vote failed: {error}",
   "@voteFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "blockThisTag": "Block this tag",
   "copyTag": "Copy Tag",
-
   "addTag": "Add Tag",
   "loadTagsFailed": "Failed to load tags: {error}",
   "@loadTagsFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "selectAtLeastOneTag": "Please select at least one tag",
-  "tagSubmitSuccess": "Tags submitted, waiting for server to process",
-  "bindEmailFirst": "Please bind your email at www.asmr.one first",
+  "tagSubmitSuccess": "Tags submitted successfully, awaiting server processing",
+  "bindEmailFirst": "Please go to www.asmr.one to bind your email first",
   "selectedNTags": "Selected {count} tags:",
   "@selectedNTags": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "noMatchingTags": "No matching tags found",
-
   "loadFailedRetry": "Load failed, tap to retry",
   "refresh": "Refresh",
-
   "playlistPrivacyPrivate": "Private",
   "playlistPrivacyUnlisted": "Unlisted",
   "playlistPrivacyPublic": "Public",
-
   "systemPlaylistMarked": "My Marked",
   "systemPlaylistLiked": "My Liked",
-
   "totalNWorks": "{count} works",
   "@totalNWorks": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "pageNOfTotal": "Page {page}/{total}",
+  "pageNOfTotal": "Page {current} / {total}",
   "@pageNOfTotal": {
     "placeholders": {
-      "page": { "type": "int" },
-      "total": { "type": "int" }
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
-
   "translateTitle": "Translate",
   "translateDescription": "Translate Description",
   "translating": "Translating...",
   "translationFallbackNotice": "Translation failed, auto-switched to {source}",
   "@translationFallbackNotice": {
     "placeholders": {
-      "source": { "type": "String" }
+      "source": {
+        "type": "String"
+      }
     }
   },
-
   "tagLabel": "Tags",
   "vaLabel": "Voice Actors",
   "circleLabel": "Circle",
@@ -608,7 +666,6 @@
   "description": "Description",
   "fileList": "File List",
   "series": "Series",
-
   "settingsLanguage": "Language",
   "settingsLanguageSubtitle": "Switch display language",
   "languageSystem": "Follow System",
@@ -617,7 +674,6 @@
   "languageEn": "English",
   "languageJa": "日本語",
   "languageRu": "Русский",
-
   "themeModeDark": "Dark Mode",
   "themeModeLight": "Light Mode",
   "themeModeSystem": "Follow System",
@@ -627,7 +683,6 @@
   "colorSchemeLavenderPurple": "Lavender Purple",
   "colorSchemeSakuraPink": "Sakura Pink",
   "colorSchemeDynamic": "Dynamic Color",
-
   "noData": "No data",
   "unknownError": "Unknown error",
   "networkError": "Network error",
@@ -637,7 +692,6 @@
   "errorDataFormat": "The server returned unexpected data.",
   "errorStorage": "Could not read or write a local file.",
   "errorCancelled": "The operation was cancelled.",
-
   "playAll": "Play All",
   "download": "Download",
   "downloadAll": "Download All",
@@ -645,10 +699,8 @@
   "downloadComplete": "Download complete",
   "downloadFailed": "Download failed",
   "startDownload": "Starting download",
-
   "confirmDeleteDownload": "Are you sure you want to delete this download? The downloaded file will also be removed.",
   "deletedSuccessfully": "Deleted successfully",
-
   "scanSubtitleLibrary": "Scan Subtitle Library",
   "scanning": "Scanning...",
   "scanComplete": "Scan complete",
@@ -656,21 +708,20 @@
   "subtitleFilesFound": "Found {count} subtitle files",
   "@subtitleFilesFound": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "selectDirectory": "Select Directory",
-
   "privacyModeSettings": "Privacy Mode Settings",
   "blurCover": "Blur Cover",
   "maskTitle": "Mask Title",
   "customTitle": "Custom Title",
   "privacyModeDesc": "Hide playback information in system notifications and media controls",
-
   "audioFormatSettingsTitle": "Audio Format Settings",
   "preferredFormat": "Preferred Format",
   "cacheSizeLimit": "Work Cache Size Limit",
-
   "llmApiUrl": "API URL",
   "llmApiKey": "API Key",
   "llmModel": "Model",
@@ -679,8 +730,7 @@
   "llmTestTranslation": "Test Translation",
   "llmTestSuccess": "Test successful",
   "llmTestFailed": "Test failed",
-
-  "subtitleTimingAdjustment": "Subtitle Timing",
+  "subtitleTimingAdjustment": "Subtitle Timing Adjustment",
   "playerLyricStyle": "Player Lyrics Style",
   "floatingLyricStyle": "Floating Lyrics Style",
   "fontSize": "Font Size",
@@ -688,12 +738,10 @@
   "backgroundColor": "Background Color",
   "transparency": "Transparency",
   "windowSize": "Window Size",
-
   "playerButtonSettings": "Player Button Settings",
   "showButton": "Show Button",
   "buttonOrder": "Button Order",
-
-  "workCardDisplaySettings": "Work Card Display",
+  "workCardDisplaySettings": "Work Card Display Settings",
   "showTags": "Show Tags",
   "showVa": "Show Voice Actors",
   "showRating": "Show Rating",
@@ -702,54 +750,49 @@
   "compact": "Compact",
   "medium": "Medium",
   "full": "Full",
-
-  "workDetailDisplaySettings": "Work Detail Display",
+  "workDetailDisplaySettings": "Work Detail Display Settings",
   "infoSectionVisibility": "Info Section Visibility",
   "imageSize": "Image Size",
   "showMetadata": "Show Metadata",
   "relatedRecommendations": "Related Works",
-
-  "myTabsDisplaySettings": "My Page Tab Settings",
+  "myTabsDisplaySettings": "\"My\" Page Settings",
   "showTab": "Show Tab",
   "tabOrder": "Tab Order",
-
   "blockedItems": "Blocked Items",
   "blockedTags": "Blocked Tags",
   "blockedVas": "Blocked Voice Actors",
   "blockedCircles": "Blocked Circles",
   "unblock": "Unblock",
   "noBlockedItems": "No blocked items",
-
   "clearCache": "Clear Work Cache",
   "clearCacheConfirm": "Are you sure you want to clear all work cache?",
   "cacheCleared": "Work cache cleared",
-
   "imagePreview": "Image Preview",
   "saveImage": "Save Image",
   "imageSaved": "Image saved",
-  "saveImageFailed": "Failed to save image",
-
+  "saveImageFailed": "Save failed",
   "logout": "Logout",
   "logoutConfirm": "Are you sure you want to logout?",
-
   "openInBrowser": "Open in Browser",
   "copyLink": "Copy Link",
   "linkCopied": "Link copied",
-
   "ratingDistribution": "Rating Distribution",
   "reviewsCount": "{count} reviews",
   "@reviewsCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "ratingsCount": "{count} ratings",
+  "ratingsCount": "{count} ratings total",
   "@ratingsCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
-
   "myReviews": "My Reviews",
   "noReviews": "No reviews",
   "writeReview": "Write Review",
@@ -764,33 +807,43 @@
   "reviewFailed": "Review failed: {error}",
   "@reviewFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
-
   "notificationPermission": "Notification Permission",
   "mediaPermission": "Media Library Permission",
   "storagePermission": "Storage Permission",
   "granted": "Granted",
   "denied": "Denied",
   "requestPermission": "Request",
-
   "localDownloads": "Local Downloads",
   "offlinePlayback": "Offline Playback",
   "noDownloadedWorks": "No downloaded works",
-
   "updateAvailable": "Update Available",
   "ignoreThisVersion": "Ignore this version",
   "remindLater": "Remind Later",
   "updateNow": "Update Now",
-
   "fetchFailed": "Fetch failed",
   "operationFailedWithError": "Operation failed: {error}",
-  "@operationFailedWithError": { "placeholders": { "error": { "type": "String" } } },
+  "@operationFailedWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "aboutSubtitle": "Check updates, licenses, etc.",
   "currentCacheSize": "Current Work Cache Size",
   "cacheLimitLabelMB": "Work cache limit: {size}MB",
-  "@cacheLimitLabelMB": { "placeholders": { "size": { "type": "int" } } },
+  "@cacheLimitLabelMB": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
   "cacheUsagePercent": "Usage",
   "autoCleanTitle": "Auto Clean Info",
   "autoCleanDescription": "• Work cache is auto-cleaned when exceeding the limit\n• Deletes until work cache drops to 80% of limit\n• Uses Least Recently Used (LRU) strategy",
@@ -798,9 +851,14 @@
   "confirmClear": "Confirm Clear",
   "confirmClearCacheMessage": "Are you sure you want to clear all work cache? This action cannot be undone.",
   "clearCacheFailedWithError": "Clear cache failed: {error}",
-  "@clearCacheFailedWithError": { "placeholders": { "error": { "type": "String" } } },
+  "@clearCacheFailedWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "hasNewVersion": "New version",
-
   "themeMode": "Theme Mode",
   "colorTheme": "Color Theme",
   "themePreview": "Theme Preview",
@@ -817,7 +875,6 @@
   "secondaryContainer": "Secondary Container",
   "tertiaryContainer": "Tertiary Container",
   "surfaceColor": "Surface",
-
   "playerButtonSettingsSubtitle": "Player button order",
   "playerLyricStyleSubtitle": "Mini and fullscreen lyric styles",
   "workDetailDisplaySubtitle": "Detail page content",
@@ -825,20 +882,35 @@
   "myTabsDisplaySubtitle": "Tabs shown on My",
   "pageSizeSettings": "Items Per Page",
   "pageSizeCurrent": "{size} items per page",
-  "@pageSizeCurrent": { "placeholders": { "size": { "type": "int" } } },
-
+  "@pageSizeCurrent": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
   "currentSettingLabel": "Current: {value}",
-  "@currentSettingLabel": { "placeholders": { "value": { "type": "String" } } },
+  "@currentSettingLabel": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "setToValue": "Set to: {value}",
-  "@setToValue": { "placeholders": { "value": { "type": "String" } } },
+  "@setToValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "llmConfigRequiredMessage": "LLM translation requires an API Key. Please configure it in settings first.",
   "autoSwitchedToLlm": "Auto-switched to: LLM Translation",
   "translationDescGoogle": "Requires Google services",
   "translationDescYoudao": "Uses the current network",
   "translationDescMicrosoft": "Uses the current network",
   "translationDescLlm": "Requires an OpenAI-compatible API",
-  "audioPassthroughDescAndroid": "Send raw AC3/DTS audio to an external decoder",
-
   "permissionExplanation": "Permission Explanation",
   "backgroundRunningPermission": "Background Running Permission",
   "notificationPermissionDesc": "Used for showing media playback notification, allowing control from lock screen and notification bar.",
@@ -850,50 +922,134 @@
   "notificationPermissionGranted": "Notification permission granted",
   "notificationPermissionDenied": "Notification permission denied",
   "requestNotificationFailed": "Failed to request notification permission: {error}",
-  "@requestNotificationFailed": { "placeholders": { "error": { "type": "String" } } },
+  "@requestNotificationFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "backgroundPermissionGranted": "Background running permission granted",
   "backgroundPermissionDenied": "Background running permission denied",
   "requestBackgroundFailed": "Failed to request background permission: {error}",
-  "@requestBackgroundFailed": { "placeholders": { "error": { "type": "String" } } },
+  "@requestBackgroundFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "permissionRequired": "{permission} Required",
-  "@permissionRequired": { "placeholders": { "permission": { "type": "String" } } },
+  "@permissionRequired": {
+    "placeholders": {
+      "permission": {
+        "type": "String"
+      }
+    }
+  },
   "permissionPermanentlyDenied": "{permission} has been permanently denied. Please enable it manually in system settings.",
-  "@permissionPermanentlyDenied": { "placeholders": { "permission": { "type": "String" } } },
+  "@permissionPermanentlyDenied": {
+    "placeholders": {
+      "permission": {
+        "type": "String"
+      }
+    }
+  },
   "openSettings": "Open Settings",
   "permissionsAndroidOnly": "Permission management is only available on Android",
   "permissionsNotNeeded": "Other platforms do not require manual permission management",
   "refreshPermissionStatus": "Refresh permission status",
-
   "deleteFileConfirm": "Are you sure you want to delete \"{fileName}\"?",
-  "@deleteFileConfirm": { "placeholders": { "fileName": { "type": "String" } } },
+  "@deleteFileConfirm": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
   "deleteSelectedFilesConfirm": "Are you sure you want to delete {count} selected files?",
-  "@deleteSelectedFilesConfirm": { "placeholders": { "count": { "type": "int" } } },
+  "@deleteSelectedFilesConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "deleted": "Deleted",
-
   "cannotOpenFolder": "Cannot open folder: {path}",
-  "@cannotOpenFolder": { "placeholders": { "path": { "type": "String" } } },
+  "@cannotOpenFolder": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "openFolderFailed": "Failed to open folder: {error}",
-  "@openFolderFailed": { "placeholders": { "error": { "type": "String" } } },
+  "@openFolderFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "reloadingFromDisk": "Reloading from disk...",
   "refreshComplete": "Refresh complete",
   "refreshFailed": "Refresh failed: {error}",
-  "@refreshFailed": { "placeholders": { "error": { "type": "String" } } },
+  "@refreshFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "deleteSelectedWorksConfirm": "Are you sure you want to delete {count} selected works?",
-  "@deleteSelectedWorksConfirm": { "placeholders": { "count": { "type": "int" } } },
+  "@deleteSelectedWorksConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "partialDeleteFailed": "Partial deletion failed: {error}",
-  "@partialDeleteFailed": { "placeholders": { "error": { "type": "String" } } },
+  "@partialDeleteFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "deletedNOfTotal": "Deleted {success}/{total} tasks",
-  "@deletedNOfTotal": { "placeholders": { "success": { "type": "int" }, "total": { "type": "int" } } },
+  "@deletedNOfTotal": {
+    "placeholders": {
+      "success": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "deleteFailedWithError": "Deletion failed: {error}",
-  "@deleteFailedWithError": { "placeholders": { "error": { "type": "String" } } },
+  "@deleteFailedWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "noWorkMetadataForOffline": "This download has no saved work details and cannot be viewed offline",
   "openWorkDetailFailed": "Failed to open work detail: {error}",
-  "@openWorkDetailFailed": { "placeholders": { "error": { "type": "String" } } },
+  "@openWorkDetailFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "noLocalDownloads": "No local downloads",
   "exitSelection": "Exit selection",
   "reload": "Reload",
   "openFolder": "Open Folder",
-
   "playlistLink": "Playlist Link",
   "playlistLinkHint": "Paste playlist link, e.g.:\nhttps://www.asmr.one/playlist?id=...",
   "unrecognizedPlaylistLink": "Unrecognized playlist link or ID",
@@ -904,24 +1060,53 @@
   "noPermissionToAccessPlaylist": "No permission to access this playlist",
   "networkConnectionFailed": "Network connection failed, please check network",
   "addFailedWithError": "Add failed: {error}",
-  "@addFailedWithError": { "placeholders": { "error": { "type": "String" } } },
+  "@addFailedWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "creatingPlaylist": "Creating playlist...",
   "playlistCreatedSuccess": "Playlist \"{name}\" created successfully",
-  "@playlistCreatedSuccess": { "placeholders": { "name": { "type": "String" } } },
+  "@playlistCreatedSuccess": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "createFailedWithError": "Creation failed: {error}",
-  "@createFailedWithError": { "placeholders": { "error": { "type": "String" } } },
+  "@createFailedWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "noPlaylists": "No playlists",
   "noPlaylistsDescription": "You haven't created or favorited any playlists yet",
   "myPlaylists": "My Playlists",
-  "totalNItems": "{count} total",
-  "@totalNItems": { "placeholders": { "count": { "type": "int" } } },
-
+  "totalNItems": "{count} items total",
+  "@totalNItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "systemPlaylistCannotDelete": "System playlists cannot be deleted",
   "deletePlaylist": "Delete Playlist",
   "unfavoritePlaylist": "Unfavorite Playlist",
   "deletePlaylistConfirm": "Deletion is irreversible. Users who favorited this playlist will lose access. Are you sure?",
   "unfavoritePlaylistConfirm": "Are you sure you want to unfavorite \"{name}\"?",
-  "@unfavoritePlaylistConfirm": { "placeholders": { "name": { "type": "String" } } },
+  "@unfavoritePlaylistConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "unfavorite": "Unfavorite",
   "deleting": "Deleting...",
   "deleteSuccess": "Deleted successfully",
@@ -936,41 +1121,105 @@
   "workId": "Work ID",
   "workIdHint": "e.g.: RJ123456\nrj233333",
   "detectedNWorkIds": "Detected {count} work IDs",
-  "@detectedNWorkIds": { "placeholders": { "count": { "type": "int" } } },
+  "@detectedNWorkIds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "addNWorks": "Add {count}",
-  "@addNWorks": { "placeholders": { "count": { "type": "int" } } },
+  "@addNWorks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "noValidWorkIds": "No valid work IDs found (starting with RJ)",
   "addingNWorks": "Adding {count} works...",
-  "@addingNWorks": { "placeholders": { "count": { "type": "int" } } },
+  "@addingNWorks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "addedNWorksSuccess": "Successfully added {count} works",
-  "@addedNWorksSuccess": { "placeholders": { "count": { "type": "int" } } },
+  "@addedNWorksSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "removeWork": "Remove Work",
   "removeWorkConfirm": "Are you sure you want to remove \"{title}\" from the playlist?",
-  "@removeWorkConfirm": { "placeholders": { "title": { "type": "String" } } },
+  "@removeWorkConfirm": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "removeSuccess": "Removed successfully",
   "removeFailedWithError": "Remove failed: {error}",
-  "@removeFailedWithError": { "placeholders": { "error": { "type": "String" } } },
+  "@removeFailedWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "saving": "Saving...",
   "saveSuccess": "Saved successfully",
   "saveFailedWithError": "Save failed: {error}",
-  "@saveFailedWithError": { "placeholders": { "error": { "type": "String" } } },
+  "@saveFailedWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "noWorks": "No works",
   "playlistNoWorksDescription": "No works have been added to this playlist yet",
   "lastUpdated": "Last updated",
   "createdTime": "Created",
   "nWorksCount": "{count} works",
-  "@nWorksCount": { "placeholders": { "count": { "type": "int" } } },
+  "@nWorksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "nPlaysCount": "{count} plays",
-  "@nPlaysCount": { "placeholders": { "count": { "type": "int" } } },
+  "@nPlaysCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "removeFromPlaylist": "Remove from playlist",
-
   "checkNetworkOrRetry": "Please check your network connection or try again later",
   "reachedEnd": "You've reached the end~",
   "excludedNWorks": "Excluded {count} works",
-  "@excludedNWorks": { "placeholders": { "count": { "type": "int" } } },
+  "@excludedNWorks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pageExcludedNWorks": "This page excluded {count} works",
-  "@pageExcludedNWorks": { "placeholders": { "count": { "type": "int" } } },
-
+  "@pageExcludedNWorks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "noSubtitlesAvailable": "No subtitles available",
   "translateLyrics": "Translate lyrics",
   "fullscreenLyrics": "Fullscreen lyrics",
@@ -986,41 +1235,105 @@
   "playlistEmpty": "Playlist is empty",
   "gotIt": "Got it",
   "nMinutes": "{count} min",
-  "@nMinutes": { "placeholders": { "count": { "type": "int" } } },
+  "@nMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "nHours": "{count} hr",
-  "@nHours": { "placeholders": { "count": { "type": "int" } } },
-
+  "@nHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "titleLabel": "Title",
   "rjNumberLabel": "RJ Number",
   "workIdLabel": "Work ID",
   "tapToViewRatingDetail": "Tap to view rating details",
   "priceInYen": "{price} Yen",
-  "@priceInYen": { "placeholders": { "price": { "type": "int" } } },
+  "@priceInYen": {
+    "placeholders": {
+      "price": {
+        "type": "int"
+      }
+    }
+  },
   "soldCount": "Sold: {count}",
-  "@soldCount": { "placeholders": { "count": { "type": "String" } } },
+  "@soldCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "circleAndVaSection": "Circle | Voice Actors",
   "subtitleBadge": "Subtitle",
   "otherEditions": "Other Editions",
   "tenThousandSuffix": "{count}k",
-  "@tenThousandSuffix": { "placeholders": { "count": { "type": "String" } } },
+  "@tenThousandSuffix": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "packingWork": "Packing work...",
   "workDirectoryNotExist": "Work directory does not exist",
   "packingFailed": "Packing failed",
   "exportSuccess": "Export successful: {path}",
-  "@exportSuccess": { "placeholders": { "path": { "type": "String" } } },
+  "@exportSuccess": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "exportFailed": "Export failed: {error}",
-  "@exportFailed": { "placeholders": { "error": { "type": "String" } } },
+  "@exportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "exportAsZip": "Export as ZIP",
   "offlineBadge": "Offline",
-
   "loadFilesFailed": "Failed to load files: {error}",
-  "@loadFilesFailed": { "placeholders": { "error": { "type": "String" } } },
+  "@loadFilesFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "unknown": "Unknown",
   "noPlayableAudioFiles": "No playable audio files found",
   "cannotFindAudioFile": "Cannot find audio file: {title}",
-  "@cannotFindAudioFile": { "placeholders": { "title": { "type": "String" } } },
+  "@cannotFindAudioFile": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "nowPlayingNOfTotal": "Now playing: {title} ({current}/{total})",
-  "@nowPlayingNOfTotal": { "placeholders": { "title": { "type": "String" }, "current": { "type": "int" }, "total": { "type": "int" } } },
+  "@nowPlayingNOfTotal": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "noAudioCannotLoadSubtitle": "No audio playing, cannot load subtitle",
   "loadSubtitle": "Load Subtitle",
   "loadSubtitleConfirm": "Load this file as subtitle for the current audio?",
@@ -1030,9 +1343,21 @@
   "confirmLoad": "Confirm Load",
   "loadingSubtitle": "Loading subtitle...",
   "subtitleLoadSuccess": "Subtitle loaded: {title}",
-  "@subtitleLoadSuccess": { "placeholders": { "title": { "type": "String" } } },
+  "@subtitleLoadSuccess": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "subtitleLoadFailed": "Subtitle load failed: {error}",
-  "@subtitleLoadFailed": { "placeholders": { "error": { "type": "String" } } },
+  "@subtitleLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "cannotPreviewImageMissingInfo": "Cannot preview image: missing required info",
   "cannotFindImageFile": "Cannot find image file",
   "cannotPreviewTextMissingInfo": "Cannot preview text: missing required info",
@@ -1045,29 +1370,80 @@
   "copyLinkToExternalPlayer": "1. Copy the link to an external player (e.g. MX Player, VLC)",
   "openInBrowserOption": "2. Open in browser",
   "playVideoError": "Error playing video: {error}",
-  "@playVideoError": { "placeholders": { "error": { "type": "String" } } },
+  "@playVideoError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "noFiles": "No files",
   "resourceFiles": "Resource Files",
   "resourceFilesTranslated": "Resource Files (translated {count} items)",
-  "@resourceFilesTranslated": { "placeholders": { "count": { "type": "int" } } },
+  "@resourceFilesTranslated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "translationOriginal": "Orig",
   "translationTranslated": "Trans",
   "copiedName": "Copied name: {title}",
-  "@copiedName": { "placeholders": { "title": { "type": "String" } } },
+  "@copiedName": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "translationComplete": "Translation complete: {count} items",
-  "@translationComplete": { "placeholders": { "count": { "type": "int" } } },
+  "@translationComplete": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "noContentToTranslate": "No content to translate",
   "preparingTranslation": "Preparing translation...",
   "translatingProgress": "Translating {current}/{total}",
-  "@translatingProgress": { "placeholders": { "current": { "type": "int" }, "total": { "type": "int" } } },
+  "@translatingProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "nItems": "{count} items",
-  "@nItems": { "placeholders": { "count": { "type": "int" } } },
+  "@nItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "loadAsSubtitle": "Load as subtitle",
   "preview": "Preview",
   "openVideoFileError": "Error opening video file: {error}",
-  "@openVideoFileError": { "placeholders": { "error": { "type": "String" } } },
+  "@openVideoFileError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "cannotOpenVideoFile": "Cannot open video file: {message}",
-  "@cannotOpenVideoFile": { "placeholders": { "message": { "type": "String" } } },
+  "@cannotOpenVideoFile": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
   "noFileTreeInfo": "No file tree information",
   "workFolderNotExist": "Work folder does not exist",
   "cannotPlayAudioMissingId": "Cannot play audio: missing file ID",
@@ -1076,44 +1452,115 @@
   "cannotPreviewTextMissingId": "Cannot preview text: missing file ID",
   "cannotFindFilePath": "Cannot find file path",
   "fileNotExist": "File does not exist: {title}",
-  "@fileNotExist": { "placeholders": { "title": { "type": "String" } } },
+  "@fileNotExist": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "cannotPreviewPdfMissingId": "Cannot preview PDF: missing file ID",
   "videoFileNotExist": "Video file does not exist",
   "cannotOpenVideo": "Cannot open video",
   "errorInfo": "Error: {message}",
-  "@errorInfo": { "placeholders": { "message": { "type": "String" } } },
+  "@errorInfo": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
   "installVideoPlayerApp": "Please install a video player app (e.g. VLC, MX Player)",
   "filePathLabel": "File path:",
   "noDownloadedFiles": "No downloaded files",
   "offlineFiles": "Offline Files",
   "unsupportedFileType": "This file type is not supported: {title}",
-  "@unsupportedFileType": { "placeholders": { "title": { "type": "String" } } },
+  "@unsupportedFileType": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "deleteFilePrompt": "Are you sure you want to delete this file?",
   "deletedItem": "Deleted: {title}",
-  "@deletedItem": { "placeholders": { "title": { "type": "String" } } },
+  "@deletedItem": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "selectAtLeastOneFile": "Please select at least one file",
   "addedNFilesToDownloadQueue": "Added {count} files to download queue",
-  "@addedNFilesToDownloadQueue": { "placeholders": { "count": { "type": "int" } } },
+  "@addedNFilesToDownloadQueue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "downloadedAndSelected": "Downloaded {downloaded} · Selected {selected}",
-  "@downloadedAndSelected": { "placeholders": { "downloaded": { "type": "int" }, "selected": { "type": "int" } } },
+  "@downloadedAndSelected": {
+    "placeholders": {
+      "downloaded": {
+        "type": "int"
+      },
+      "selected": {
+        "type": "int"
+      }
+    }
+  },
   "downloadN": "Download ({count})",
-  "@downloadN": { "placeholders": { "count": { "type": "int" } } },
+  "@downloadN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "checkingDownloadedFiles": "Checking downloaded files...",
   "noDownloadableFiles": "No downloadable files",
   "selectFilesToDownload": "Select Files to Download",
   "downloadedNCount": "{count} downloaded",
-  "@downloadedNCount": { "placeholders": { "count": { "type": "int" } } },
+  "@downloadedNCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "selectedNCount": "{count} selected",
-  "@selectedNCount": { "placeholders": { "count": { "type": "int" } } },
-
+  "@selectedNCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pleaseEnterServerAddress": "Please enter server address",
   "pleaseEnterUsername": "Please enter username",
   "pleaseEnterPassword": "Please enter password",
   "notTestedYet": "Not tested yet",
   "latencyResultDetail": "Latency {latency} ({status})",
-  "@latencyResultDetail": { "placeholders": { "latency": { "type": "String" }, "status": { "type": "String" } } },
+  "@latencyResultDetail": {
+    "placeholders": {
+      "latency": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
   "connectionFailedWithDetail": "Connection failed: {error}",
-  "@connectionFailedWithDetail": { "placeholders": { "error": { "type": "String" } } },
+  "@connectionFailedWithDetail": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "noAccountTapToRegister": "No account? Tap to register",
   "haveAccountTapToLogin": "Have an account? Tap to login",
   "cannotDeleteActiveAccount": "Cannot delete the currently active account",
@@ -1122,20 +1569,58 @@
   "addAccountToGetStarted": "Add an account to get started",
   "unknownHost": "Unknown host",
   "lastUsedTime": "Last used: {time}",
-  "@lastUsedTime": { "placeholders": { "time": { "type": "String" } } },
+  "@lastUsedTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "daysAgo": "{count} days ago",
-  "@daysAgo": { "placeholders": { "count": { "type": "int" } } },
+  "@daysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "hoursAgo": "{count} hours ago",
-  "@hoursAgo": { "placeholders": { "count": { "type": "int" } } },
+  "@hoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "minutesAgo": "{count} minutes ago",
-  "@minutesAgo": { "placeholders": { "count": { "type": "int" } } },
+  "@minutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "justNow": "Just now",
-
   "confirmDelete": "Confirm Delete",
   "deleteSelectedConfirm": "Delete {count} selected items?",
-  "@deleteSelectedConfirm": { "placeholders": { "count": { "type": "int" } } },
+  "@deleteSelectedConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "deletedNOfTotalItems": "Deleted {success}/{total} items",
-  "@deletedNOfTotalItems": { "placeholders": { "success": { "type": "int" }, "total": { "type": "int" } } },
+  "@deletedNOfTotalItems": {
+    "placeholders": {
+      "success": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "importingSubtitleFile": "Importing subtitle file...",
   "preparingImport": "Preparing import...",
   "preparingExtract": "Preparing to extract...",
@@ -1158,17 +1643,41 @@
   "renameSuccess": "Rename successful",
   "renameFailed": "Rename failed",
   "deleteItemConfirm": "Delete \"{title}\"?",
-  "@deleteItemConfirm": { "placeholders": { "title": { "type": "String" } } },
+  "@deleteItemConfirm": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "deleteFolderContentsWarning": "This will delete all contents in the folder.",
   "deleteFailed": "Delete failed",
   "subtitleLoaded": "Subtitle loaded: {title}",
-  "@subtitleLoaded": { "placeholders": { "title": { "type": "String" } } },
+  "@subtitleLoaded": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "moveSuccess": "Move successful",
   "moveFailed": "Move failed",
   "previewFailed": "Preview failed: {error}",
-  "@previewFailed": { "placeholders": { "error": { "type": "String" } } },
+  "@previewFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "openFailed": "Open failed: {error}",
-  "@openFailed": { "placeholders": { "error": { "type": "String" } } },
+  "@openFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "back": "Back",
   "subtitleLibraryEmpty": "Subtitle library is empty",
   "tapToImportSubtitle": "Tap the + button to import subtitles",
@@ -1186,19 +1695,61 @@
   "restoreDefaultStyle": "Restore Default Style",
   "reset": "Reset",
   "noBlockedItemsOfType": "No blocked {type}",
-  "@noBlockedItemsOfType": { "placeholders": { "type": { "type": "String" } } },
+  "@noBlockedItemsOfType": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
   "unblockedItem": "Unblocked: {item}",
-  "@unblockedItem": { "placeholders": { "item": { "type": "String" } } },
+  "@unblockedItem": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
   "addBlockedItem": "Add Blocked {type}",
-  "@addBlockedItem": { "placeholders": { "type": { "type": "String" } } },
+  "@addBlockedItem": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
   "blockedItemName": "{type} name",
-  "@blockedItemName": { "placeholders": { "type": { "type": "String" } } },
+  "@blockedItemName": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
   "enterBlockedItemHint": "Enter {type} to block",
-  "@enterBlockedItemHint": { "placeholders": { "type": { "type": "String" } } },
+  "@enterBlockedItemHint": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
   "blockedItemAdded": "Blocked: {item}",
-  "@blockedItemAdded": { "placeholders": { "item": { "type": "String" } } },
+  "@blockedItemAdded": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
   "workCountLabel": "Works: {count}",
-  "@workCountLabel": { "placeholders": { "count": { "type": "int" } } },
+  "@workCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "miniPlayer": "Mini Player",
   "lineHeight": "Line Height",
   "portraitPlayerBelowCover": "Portrait Player (Below Cover)",
@@ -1220,74 +1771,169 @@
   "guideAutoAddRJPrefix": "Pure numeric folders auto-add RJ prefix (e.g. 123456 → RJ123456)",
   "unknownFile": "Unknown file",
   "deleteWithCount": "Delete ({count})",
-  "@deleteWithCount": {"placeholders": {"count": {"type": "int"}}},
+  "@deleteWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "searchSubtitles": "Search subtitles...",
   "nFilesWithSize": "{count} files • {size}",
-  "@nFilesWithSize": {"placeholders": {"count": {"type": "int"}, "size": {"type": "String"}}},
+  "@nFilesWithSize": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "rootDirectory": "Root",
   "goToParent": "Go to parent",
   "moveToTarget": "Move to: {name}",
-  "@moveToTarget": {"placeholders": {"name": {"type": "String"}}},
+  "@moveToTarget": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "noSubfoldersHere": "No subfolders in this directory",
-
   "addedToPlaylist": "Added to playlist \"{name}\"",
-  "@addedToPlaylist": {"placeholders": {"name": {"type": "String"}}},
+  "@addedToPlaylist": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "removedFromPlaylist": "Removed from playlist \"{name}\"",
-  "@removedFromPlaylist": {"placeholders": {"name": {"type": "String"}}},
+  "@removedFromPlaylist": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "alreadyFavorited": "Favorited",
   "loadImageFailedWithError": "Failed to load image\n{error}",
-  "@loadImageFailedWithError": {"placeholders": {"error": {"type": "String"}}},
+  "@loadImageFailedWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "noImageAvailable": "No image available",
   "storagePermissionRequiredForImage": "Storage permission required to save images",
   "savedToGallery": "Saved to gallery",
   "saveCoverImage": "Save Cover Image",
   "savedToPath": "Saved to: {path}",
-  "@savedToPath": {"placeholders": {"path": {"type": "String"}}},
+  "@savedToPath": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "doubleTapToZoom": "Double-tap to zoom · Pinch to scale",
   "getStatusFailed": "Failed to get status: {error}",
-  "@getStatusFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@getStatusFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "deleteRecord": "Delete Record",
   "deletePlayRecordConfirm": "Are you sure you want to delete the play record for \"{title}\"?",
-  "@deletePlayRecordConfirm": {"placeholders": {"title": {"type": "String"}}},
+  "@deletePlayRecordConfirm": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "notPlayedYet": "Not played yet",
   "playbackFailed": "Playback failed: {error}",
-  "@playbackFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@playbackFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "storagePermissionRequired": "Storage Permission Required",
   "storagePermissionForGalleryDesc": "Permission to access the photo gallery is required to save images. Please grant permission in settings.",
   "goToSettings": "Go to Settings",
   "imageSavedToGallery": "Image saved to gallery",
   "imageSavedToPath": "Image saved to: {path}",
-  "@imageSavedToPath": {"placeholders": {"path": {"type": "String"}}},
+  "@imageSavedToPath": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "pullDownForNextPage": "Pull down to go to next page",
   "releaseForNextPage": "Release to go to next page",
   "jumpTo": "Jump",
   "goToPageTitle": "Go to Page",
   "pageNumberRange": "Page (1-{max})",
-  "@pageNumberRange": {"placeholders": {"max": {"type": "int"}}},
+  "@pageNumberRange": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "enterPageNumber": "Enter page number",
   "enterValidPageNumber": "Please enter a valid page number (1-{max})",
-  "@enterValidPageNumber": {"placeholders": {"max": {"type": "int"}}},
-  "pageNOfTotal": "Page {current} / {total}",
-  "@pageNOfTotal": {"placeholders": {"current": {"type": "int"}, "total": {"type": "int"}}},
-  "totalNItems": "{count} items total",
-  "@totalNItems": {"placeholders": {"count": {"type": "int"}}},
+  "@enterValidPageNumber": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "previousPage": "Previous",
   "nextPage": "Next",
   "localPdfNotExist": "Local PDF file does not exist",
   "cannotOpenPdf": "Cannot open PDF file",
   "loadPdfFailed": "Failed to load PDF: {error}",
-  "@loadPdfFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@loadPdfFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "pdfPageOfTotal": "Page {current} of {total}",
-  "@pdfPageOfTotal": {"placeholders": {"current": {"type": "int"}, "total": {"type": "int"}}},
+  "@pdfPageOfTotal": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "loadingPdf": "Loading PDF...",
   "pdfPathInvalid": "PDF file path is invalid",
   "desktopPdfPreviewNotSupported": "Desktop PDF preview is not yet supported",
   "openWithSystemApp": "Open with system default app",
   "renderPdfFailed": "PDF rendering failed: {error}",
-  "@renderPdfFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@renderPdfFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "ratingDetails": "Rating Details",
-  "ratingsCount": "{count} ratings total",
-  "@ratingsCount": {"placeholders": {"count": {"type": "int"}}},
   "selectSaveDirectory": "Select Save Directory",
   "noSubtitleContentToSave": "No subtitle content to save",
   "savedToSubtitleLibrary": "Saved to subtitle library",
@@ -1299,10 +1945,22 @@
   "saveToFile": "Save to file",
   "noContentToSave": "No content to save",
   "fileSavedToPath": "File saved to: {path}",
-  "@fileSavedToPath": {"placeholders": {"path": {"type": "String"}}},
+  "@fileSavedToPath": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "localFileNotExist": "Local file does not exist, please try reloading",
   "loadTextFailed": "Failed to load text: {error}",
-  "@loadTextFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@loadTextFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "previewMode": "Preview Mode",
   "editMode": "Edit Mode",
   "showOriginal": "Show Original",
@@ -1311,33 +1969,80 @@
   "markButton": "Mark",
   "bookmarkRemoved": "Bookmark removed",
   "setProgressAndRating": "Set to: {progress}, rating: {rating} stars",
-  "@setProgressAndRating": {"placeholders": {"progress": {"type": "String"}, "rating": {"type": "int"}}},
+  "@setProgressAndRating": {
+    "placeholders": {
+      "progress": {
+        "type": "String"
+      },
+      "rating": {
+        "type": "int"
+      }
+    }
+  },
   "setProgressTo": "Set to: {progress}",
-  "@setProgressTo": {"placeholders": {"progress": {"type": "String"}}},
+  "@setProgressTo": {
+    "placeholders": {
+      "progress": {
+        "type": "String"
+      }
+    }
+  },
   "ratingSetTo": "Rating set to: {rating} stars",
-  "@ratingSetTo": {"placeholders": {"rating": {"type": "int"}}},
+  "@ratingSetTo": {
+    "placeholders": {
+      "rating": {
+        "type": "int"
+      }
+    }
+  },
   "updated": "Updated",
   "addTagFailed": "Failed to add tag: {error}",
-  "@addTagFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@addTagFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "addWithCount": "Add ({count})",
-  "@addWithCount": {"placeholders": {"count": {"type": "int"}}},
+  "@addWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "undo": "Undo",
-  "reachedEnd": "You've reached the end~",
   "nStars": "{count} stars",
-  "@nStars": {"placeholders": {"count": {"type": "int"}}},
+  "@nStars": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "voteRemoved": "Vote removed",
   "votedUp": "Voted up",
   "votedDown": "Voted down",
   "voteFailedWithError": "Vote failed: {error}",
-  "@voteFailedWithError": {"placeholders": {"error": {"type": "String"}}},
+  "@voteFailedWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "voteFor": "Support",
   "voteAgainst": "Against",
   "voted": "Voted",
   "tagBlockedWithName": "Tag blocked: {name}",
-  "@tagBlockedWithName": {"placeholders": {"name": {"type": "String"}}},
-  "blockThisTag": "Block this tag",
-  "copyTag": "Copy Tag",
-  "remove": "Remove",
+  "@tagBlockedWithName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "subtitleParseFailedUnsupportedFormat": "Parse failed, unsupported format",
   "lyricPresetDynamic": "Dynamic",
   "lyricPresetClassic": "Classic",
@@ -1351,7 +2056,7 @@
   "lyricPresetMinimalDesc": "Light transparent, simple and elegant",
   "lyricPresetVibrantDesc": "Vivid colors, full of energy",
   "lyricPresetElegantDesc": "Deep blue, refined elegance",
-  "floatingLyricLoading": "\u266a Loading subtitle \u266a",
+  "floatingLyricLoading": "♪ Loading subtitle ♪",
   "subtitleFileNotExist": "File does not exist",
   "subtitleMissingInfo": "Missing required info",
   "privacyDefaultTitle": "Playing Audio",
@@ -1359,40 +2064,26 @@
   "playlistInfoNotLoaded": "Playlist info not loaded",
   "encodingUnrecognized": "File encoding unrecognized, cannot display content correctly",
   "editPlaylistFailed": "Failed to edit playlist: {error}",
-  "@editPlaylistFailed": {"placeholders": {"error": {"type": "String"}}},
-  "saveImageFailed": "Save failed",
-  "noAudioPlaying": "No audio playing",
-  "subtitleTimingAdjustment": "Subtitle Timing Adjustment",
-  "loadFailedWithError": "Load failed: {error}",
-  "@loadFailedWithError": {"placeholders": {"error": {"type": "String"}}},
-  "saveFailedWithError": "Save failed: {error}",
-  "@saveFailedWithError": {"placeholders": {"error": {"type": "String"}}},
-  "addFailedWithError": "Add failed: {error}",
-  "@addFailedWithError": {"placeholders": {"error": {"type": "String"}}},
-  "removeFailedWithError": "Remove failed: {error}",
-  "@removeFailedWithError": {"placeholders": {"error": {"type": "String"}}},
-  "operationFailedWithError": "Operation failed: {error}",
-  "@operationFailedWithError": {"placeholders": {"error": {"type": "String"}}},
-  "noPlaylists": "No playlists",
-  "nWorksCount": "{count} works",
-  "@nWorksCount": {"placeholders": {"count": {"type": "int"}}},
-  "loadTagsFailed": "Failed to load tags: {error}",
-  "@loadTagsFailed": {"placeholders": {"error": {"type": "String"}}},
-  "selectAtLeastOneTag": "Please select at least one tag",
-  "tagSubmitSuccess": "Tags submitted successfully, awaiting server processing",
-  "bindEmailFirst": "Please go to www.asmr.one to bind your email first",
-  "addTag": "Add Tag",
-  "searchTag": "Search tags...",
-  "noMatchingTags": "No matching tags found",
+  "@editPlaylistFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "unsupportedFileTypeWithTitle": "Cannot open this file type: {title}",
-  "@unsupportedFileTypeWithTitle": {"placeholders": {"title": {"type": "String"}}},
-
+  "@unsupportedFileTypeWithTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "settingsSaved": "Settings saved",
   "restoredToDefault": "Restored to default settings",
   "restoreDefault": "Restore Default",
   "saveSettings": "Save Settings",
   "addAtLeastOneSearchCondition": "Please add at least one search condition",
-
   "privacyModeSettingsTitle": "Privacy Mode Settings",
   "whatIsPrivacyMode": "What is Privacy Mode?",
   "privacyModeDescription": "When enabled, playback information displayed in system notifications, lock screen, etc. will be blurred to protect your privacy.",
@@ -1411,15 +2102,32 @@
   "enterDisplayTitle": "Enter the title to display",
   "replaceTitleSaved": "Replacement title saved",
   "effectExample": "Example",
-
   "downloadPathSettings": "Download Path Settings",
   "loadPathFailedWithError": "Failed to load path: {error}",
-  "@loadPathFailedWithError": {"placeholders": {"error": {"type": "String"}}},
+  "@loadPathFailedWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "platformNotSupportCustomPath": "Custom download path is not supported on this platform",
   "activeDownloadsWarning": "{count} download tasks are in progress. Please cancel or complete them before switching paths",
-  "@activeDownloadsWarning": {"placeholders": {"count": {"type": "int"}}},
+  "@activeDownloadsWarning": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "setPathFailedWithError": "Failed to set path: {error}",
-  "@setPathFailedWithError": {"placeholders": {"error": {"type": "String"}}},
+  "@setPathFailedWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "confirmMigrateFiles": "Confirm File Migration",
   "migrateFilesToNewDir": "Existing downloaded files will be migrated to the new directory:",
   "migrationMayTakeTime": "This operation may take some time depending on the number and size of files.",
@@ -1428,7 +2136,13 @@
   "restoreDefaultPathConfirm": "Restore download path to default location and migrate all files.\n\nContinue?",
   "defaultPathRestored": "Default path restored",
   "resetPathFailedWithError": "Failed to restore default path: {error}",
-  "@resetPathFailedWithError": {"placeholders": {"error": {"type": "String"}}},
+  "@resetPathFailedWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "migratingFiles": "Migrating files...",
   "doNotCloseApp": "Please do not close the app",
   "currentDownloadPath": "Current Download Path",
@@ -1438,7 +2152,6 @@
   "setCustomPath": "Set Custom Path",
   "usageInstructions": "Usage Instructions",
   "downloadPathUsageDesc": "• After customizing the path, all existing files will be automatically migrated\n• Do not close the app during migration\n• Choose a directory with sufficient storage space\n• When restoring the default path, files will be migrated back automatically",
-
   "llmTranslationSettings": "LLM Translation Settings",
   "apiEndpointUrl": "API Endpoint URL",
   "apiBaseUrl": "API Base URL",
@@ -1459,20 +2172,22 @@
   "enterSystemPrompt": "Enter system prompt...",
   "pleaseEnterPrompt": "Please enter a prompt",
   "restoreDefaultPrompt": "Restore Default Prompt",
-
   "confirmRestoreButtonOrder": "Are you sure you want to restore the default button order?",
   "buttonDisplayRules": "Button Display Rules",
   "buttonDisplayRulesDesc": "• The first {maxVisible} buttons will be shown at the bottom of the player\n• The remaining buttons will be in the \"More\" menu",
-  "@buttonDisplayRulesDesc": {"placeholders": {"maxVisible": {"type": "int"}}},
+  "@buttonDisplayRulesDesc": {
+    "placeholders": {
+      "maxVisible": {
+        "type": "int"
+      }
+    }
+  },
   "shownInPlayer": "Shown in player",
   "shownInMoreMenu": "Shown in More menu",
-
   "audioFormatPriority": "Audio Format Priority",
   "confirmRestoreAudioFormat": "Are you sure you want to restore the default audio format priority?",
   "priorityDescription": "Priority Description",
   "audioFormatPriorityDesc": "• When opening a work's detail page, the folder with the highest priority audio format will be expanded first",
-
-  "workDetailDisplaySettings": "Work Detail Display Settings",
   "ratingInfo": "Rating Info",
   "showRatingAndReviewCount": "Show work rating and review count",
   "priceInfo": "Price Info",
@@ -1493,8 +2208,6 @@
   "showAgeRatingOnDetail": "Show age rating on work detail page",
   "recommendationsLabel": "Related Recommendations",
   "showRecommendations": "Show related recommendations on work detail page",
-
-  "workCardDisplaySettings": "Work Card Display Settings",
   "circleInfo": "Circle Info",
   "showWorkCircle": "Show work's circle",
   "workCardSizeSubtitle": "Adjust grid density to make covers larger or keep the current size",
@@ -1508,29 +2221,36 @@
   "fontSizeExtraLarge": "XL",
   "showSubtitleTagOnCard": "Show subtitle tag on work card",
   "showAgeRatingOnCard": "Show age rating on work card",
-
-  "myTabsDisplaySettings": "\"My\" Page Settings",
   "showOnlineMarks": "Show online marked works",
   "cannotBeDisabled": "Cannot be disabled",
   "showPlaylists": "Show created playlists",
   "showSubtitleLibrary": "Show subtitle library management",
-
   "playlistPrivacyPrivateDesc": "Only you can view",
   "playlistPrivacyUnlistedDesc": "Only people with the link can view",
   "playlistPrivacyPublicDesc": "Anyone can view",
-
   "clearTranslationCache": "Clear Translation Cache",
   "translationCacheCleared": "Translation cache cleared",
   "currentTranslationCacheSize": "Current Translation Cache Size",
   "translationCacheSizeLimit": "Translation Cache Size Limit",
   "translationCacheLimitLabelMB": "Translation cache limit: {size}MB",
-  "@translationCacheLimitLabelMB": { "placeholders": { "size": { "type": "int" } } },
+  "@translationCacheLimitLabelMB": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
   "translationCacheLimitHint": "• Translation cache is auto-cleaned when exceeding the limit\n• Deletes until translation cache drops to 80% of limit\n• Oldest translations are removed first (max 1GB)",
   "clearWorkTranslation": "Clear translation",
   "workTranslationCleared": "Cleared translations for this work",
   "clearWorkTranslationFailed": "Failed to clear translations: {error}",
-  "@clearWorkTranslationFailed": { "placeholders": { "error": { "type": "String" } } },
-
+  "@clearWorkTranslationFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "platformHintAndroid": "Android: System file picker will be used, storage permission may be required",
   "platformHintIOS": "iOS: Due to system restrictions, the default path is used. Files can be accessed via the system file manager",
   "platformHintWindows": "Windows: Any accessible directory can be selected",
@@ -1540,11 +2260,9 @@
   "subtitleFolderParsed": "Parsed",
   "subtitleFolderSaved": "Saved",
   "subtitleFolderUnknown": "Unknown Works",
-
   "sortDownloadDate": "Download Date",
   "sortWorkId": "ID",
   "searchDownloads": "Search downloaded works...",
-
   "logTitle": "App Logs",
   "logSubtitle": "View and export app logs",
   "logSearchHint": "Search logs...",
@@ -1556,15 +2274,33 @@
   "logPrivacyNotice": "Logs may contain work titles, file names, paths and URLs. Confirm before copying or exporting with privacy mode off.",
   "logCopied": "Logs copied to clipboard",
   "logExported": "Logs exported to {path}",
-  "@logExported": { "placeholders": { "path": { "type": "String" } } },
+  "@logExported": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "logCount": "{count} entries",
-  "@logCount": { "placeholders": { "count": { "type": "int" } } },
+  "@logCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "logAutoScroll": "Auto scroll",
   "logEmpty": "No logs yet",
   "proxySettingsOptional": "Proxy",
   "loginAdvancedSettings": "Advanced settings",
   "proxyEnabled": "Enabled: {address}",
-  "@proxyEnabled": { "placeholders": { "address": { "type": "String" } } },
+  "@proxyEnabled": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
   "proxyAddressNotSet": "Not set (direct connection)",
   "proxyHttpDescription": "Connect through an HTTP proxy",
   "useProxy": "Use proxy",
@@ -1622,5 +2358,44 @@
   "transcodeSourceManual": "Manual transcode",
   "transcodeSourceAuto": "Transcode after download",
   "thirdPartyLicenses": "Third-party licenses",
-  "thirdPartyLicensesSubtitle": "FFmpeg, libFLAC, mpv, PDFium and other native libraries, plus Flutter packages"
+  "thirdPartyLicensesSubtitle": "FFmpeg, libFLAC, mpv, PDFium and other native libraries, plus Flutter packages",
+  "usbDacExclusive": "USB DAC exclusive output (Experimental)",
+  "usbDacExclusiveSubtitle": "Bypass the system mixer and send PCM directly to a USB DAC via libusb",
+  "usbDacOff": "Off (use system audio output)",
+  "usbDacOn": "On (auto take over when DAC is connected)",
+  "usbDacUnsupported": "Only supported on Android",
+  "usbDacWaitingDevice": "Waiting for a USB DAC to be connected",
+  "usbDacWaitingPermission": "USB DAC detected — waiting for authorization",
+  "usbDacReady": "Ready (takes over on playback)",
+  "usbDacStreaming": "Exclusive output active",
+  "usbDacSettingsSectionTitle": "Output settings",
+  "usbDacDeviceInfo": "Device information",
+  "usbDacOutputChain": "Current output chain",
+  "usbDacRefresh": "Rescan devices",
+  "usbDacRefreshSubtitle": "Rescan USB and request permission",
+  "usbDacRescanRequested": "USB devices rescanned",
+  "usbDacDeviceName": "Device name",
+  "usbDacManufacturer": "Manufacturer",
+  "usbDacDeviceNode": "Device node",
+  "usbDacVendorProduct": "Vendor / Product ID",
+  "usbDacUsbAudioClass": "USB Audio Class",
+  "usbDacAltSetting": "Interface alt setting",
+  "usbDacDacFormat": "DAC output format",
+  "usbDacSourceFormat": "Source PCM format",
+  "usbDacDecoder": "Decoder",
+  "usbDacOutputMode": "Output mode",
+  "usbDacPath": "Path",
+  "usbDacUsbOutput": "USB DAC exclusive",
+  "usbDacSystemOutput": "System default output",
+  "usbDacFallbackActive": "Fallen back to system output",
+  "usbDacNotConnected": "Not connected",
+  "usbDacUnknown": "Unknown",
+  "usbDacFrames": "Frames written",
+  "usbDacUnderruns": "Underruns",
+  "usbDacTransferErrors": "Transfer errors",
+  "usbDacNotes": "Notes",
+  "usbDacNotesBody": "Takes over automatically when a supported USB DAC is connected and falls back to system output on failure. Exclusive mode bypasses the system mixer, so the system media volume keys control playback volume in software on a standard decibel curve; channel swap and speed control keep working. Changes take effect during playback. Only this app's playback is routed through USB; other apps still use Android system audio.",
+  "usbDacExclusiveName": "USB DAC exclusive output",
+  "usbDacExperimentalTitle": "Experimental feature",
+  "usbDacExperimentalWarning": "USB DAC exclusive output is still an experimental feature. Some devices may not play at all. Before listening, lower the volume and keep your headphones slightly away from your ears: playback may contain pops, hiss, or other artifacts, and USB permission may need to be granted again. If you run into problems, turn this switch off and reconnect the DAC to return to system output."
 }

@@ -19,6 +19,7 @@ LICENSE_ASSETS=(
   assets/licenses/androidx-datastore-NOTICE.txt
   assets/licenses/mimalloc-NOTICE.txt
   assets/licenses/mpv-GPL-2.0.txt
+  assets/licenses/libusb-LGPL-2.1.txt
 )
 
 if [ -f "$TARGET" ] && [[ "$TARGET" == *.apk ]]; then

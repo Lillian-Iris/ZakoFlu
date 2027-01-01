@@ -1,6 +1,5 @@
 {
   "@@locale": "ja",
-
   "subtitleZipEncodingTitle": "ZIP ファイル名の文字コード",
   "subtitleZipEncodingDescription": "文字コードが指定されていないファイル名があります。圧縮時に使用した文字コードを選択してください。Unicode と明示されているファイル名には影響しません。",
   "subtitleZipEncodingUtf8": "UTF-8（未指定）",
@@ -17,17 +16,13 @@
   "downloadFolderOverlap": "現在のダウンロード先と親子関係にない別のフォルダを選んでください。",
   "subtitleLibraryStorageUnavailable": "字幕ライブラリの操作を完了できませんでした。既存のファイルは保持されています。空き容量、アクセス権限、アプリのログを確認してから再試行してください。",
   "subtitleLibraryRelocated": "字幕ライブラリをコピーし、検証しました。元のライブラリは復元用に保持されています。移動したダウンロードファイル: {files} 件、エラー: {errors} 件。その他のファイルは元の場所に保持されています。",
-
   "appTitle": "ZakoFlu",
-
   "navHome": "ホーム",
   "navSearch": "検索",
   "navMy": "マイ",
   "navSettings": "設定",
-
   "offlineModeMessage": "オフラインモード：ネットワーク接続に失敗しました。ダウンロード済みコンテンツのみアクセスできます",
   "retry": "再試行",
-
   "searchTypeKeyword": "キーワード",
   "searchTypeTag": "タグ",
   "searchTypeVa": "声優",
@@ -38,14 +33,11 @@
   "searchHintVa": "声優名を入力...",
   "searchHintCircle": "サークル名を入力...",
   "searchHintRjNumber": "番号を入力...",
-
   "ageRatingAll": "すべて",
   "ageRatingGeneral": "全年齢",
   "ageRatingR15": "R-15",
   "ageRatingAdult": "成人向け",
-
   "salesRangeAll": "すべて",
-
   "sortRelease": "発売日",
   "sortCreateAt": "追加日",
   "sortCreateDate": "登録日",
@@ -58,29 +50,23 @@
   "sortUpdatedAt": "マーク日時",
   "sortAsc": "昇順",
   "sortDesc": "降順",
-
   "sortOptions": "並べ替えオプション",
   "sortField": "並べ替え項目",
   "sortDirection": "並べ替え方向",
-
   "displayModeAll": "すべて",
   "displayModePopular": "人気",
   "displayModeRecommended": "おすすめ",
-
   "subtitlePriorityHighest": "優先",
   "subtitlePriorityLowest": "後回し",
-
   "translationSourceGoogle": "Google 翻訳",
   "translationSourceYoudao": "Youdao 翻訳",
   "translationSourceMicrosoft": "Microsoft 翻訳",
   "translationSourceLlm": "LLM 翻訳",
-
   "progressMarked": "気になる",
   "progressListening": "聴取中",
   "progressListened": "聴取済み",
   "progressReplay": "再聴",
   "progressPostponed": "保留",
-
   "loginTitle": "ログイン",
   "register": "登録",
   "addAccount": "アカウント追加",
@@ -101,14 +87,12 @@
   "enterServerAddressToTest": "サーバーアドレスを入力して接続テストしてください",
   "latencyMs": "{ms}ms",
   "connectionFailed": "接続失敗",
-
   "guestModeTitle": "ゲストモードの確認",
   "guestModeMessage": "ゲストモードは機能が制限されています：\n\n• 作品のマークや評価ができません\n• プレイリストの作成ができません\n• 進捗の同期ができません\n\nゲストモードはデモアカウントでサーバーに接続するため、不安定になる場合があります。",
   "continueGuestMode": "ゲストモードで続行",
   "guestAccountAdded": "ゲストアカウントが追加されました",
   "guestLoginFailed": "ゲストログイン失敗",
   "guestMode": "ゲストモード",
-
   "cancel": "キャンセル",
   "confirm": "確定",
   "close": "閉じる",
@@ -118,7 +102,6 @@
   "add": "追加",
   "create": "作成",
   "ok": "OK",
-
   "search": "検索",
   "filter": "フィルター",
   "advancedFilter": "詳細フィルター",
@@ -126,25 +109,21 @@
   "searchTag": "タグを検索...",
   "minRating": "最低評価",
   "minRatingStars": "{stars}つ星",
-
   "searchHistory": "検索履歴",
   "clearSearchHistory": "検索履歴をクリア",
   "clearSearchHistoryConfirm": "すべての検索履歴をクリアしますか？",
   "clear": "クリア",
   "searchHistoryCleared": "検索履歴をクリアしました",
   "noSearchHistory": "検索履歴はありません",
-
   "excludeMode": "除外",
   "includeMode": "含む",
   "includeModeTapAgainHint": "含む：{searchType}（もう一度タップすると除外モードに切り替わります）",
-
   "noResults": "結果なし",
   "loadFailed": "読み込み失敗",
   "loadFailedWithError": "読み込み失敗: {error}",
   "loading": "読み込み中...",
   "calculating": "計算中...",
   "getFailed": "取得失敗",
-
   "settingsTitle": "設定",
   "accountManagement": "アカウント管理",
   "accountManagementSubtitle": "マルチアカウント管理、アカウント切り替え",
@@ -186,7 +165,6 @@
   "fallbackGlassTransparencyDesc": "アプリ描画のガラス透明度を調整",
   "preferenceSettings": "環境設定",
   "preferenceSettingsSubtitle": "翻訳、再生、ネットワーク",
-
   "aboutTitle": "について",
   "unknownVersion": "不明",
   "licenseLoadFailed": "LICENSEファイルの読み込みに失敗しました",
@@ -213,36 +191,30 @@
   "view": "表示",
   "alreadyLatestVersion": "最新バージョンです",
   "checkUpdateFailed": "アップデートの確認に失敗しました。ネットワーク接続を確認してください",
-
   "onlineMarks": "オンラインマーク",
   "historyRecord": "再生履歴",
   "playlists": "プレイリスト",
   "downloaded": "ダウンロード済み",
   "downloadTasks": "ダウンロードタスク",
   "subtitleLibrary": "字幕ライブラリ",
-
   "all": "すべて",
   "marked": "気になる",
   "listening": "聴取中",
   "listened": "聴取済み",
   "replayMark": "再聴",
   "postponed": "保留",
-
   "switchToSmallGrid": "小グリッド表示に切り替え",
   "switchToList": "リスト表示に切り替え",
   "switchToLargeGrid": "大グリッド表示に切り替え",
   "sort": "並べ替え",
-
   "noPlayHistory": "再生履歴はありません",
   "clearHistory": "履歴をクリア",
   "clearHistoryTitle": "履歴をクリア",
   "clearHistoryConfirm": "すべての再生履歴をクリアしますか？この操作は取り消せません。",
-
   "popularNoSort": "人気モードでは並べ替えできません",
   "recommendedNoSort": "おすすめモードでは並べ替えできません",
   "showAllWorks": "すべての作品を表示",
   "showOnlySubtitled": "字幕付き作品のみ表示",
-
   "selectedCount": "{count}件選択中",
   "selectAll": "すべて選択",
   "deselectAll": "選択解除",
@@ -255,20 +227,17 @@
   "deletionConfirmTitle": "削除の確認",
   "deletionConfirmMessage": "選択した{count}件のダウンロードタスクを削除しますか？ダウンロード済みファイルも削除されます。",
   "deletedNFiles": "{count}ファイルを削除しました",
-
   "downloadStatusPending": "待機中",
   "downloadStatusDownloading": "ダウンロード中",
   "downloadStatusCompleted": "完了",
   "downloadStatusFailed": "失敗",
   "downloadStatusPaused": "一時停止中",
-
   "translationFailed": "翻訳失敗: {error}",
   "copiedToClipboard": "{label}をコピーしました：{text}",
   "loadingFileList": "ファイルリストを読み込み中...",
   "loadFileListFailed": "ファイルリストの読み込みに失敗: {error}",
-
   "playlistTitle": "プレイリスト",
-  "noAudioPlaying": "再生中の音声がありません",
+  "noAudioPlaying": "再生中のオーディオはありません",
   "playbackSpeed": "再生速度",
   "backward10s": "10秒戻る",
   "forward10s": "10秒進む",
@@ -280,8 +249,6 @@
   "repeatAll": "全曲リピート",
   "addMark": "マーク追加",
   "viewDetail": "詳細を見る",
-  "volume": "音量",
-
   "sleepTimerTitle": "タイマー",
   "aboutToStop": "まもなく停止",
   "remainingTime": "残り時間",
@@ -292,11 +259,9 @@
   "specifyTime": "時刻指定",
   "selectTimerDuration": "タイマーの長さを選択",
   "selectStopTime": "再生を停止する時刻を選択",
-
   "markWork": "作品をマーク",
   "addToPlaylist": "プレイリストに追加",
   "remove": "削除",
-
   "createPlaylist": "プレイリストを作成",
   "addPlaylist": "プレイリストを追加",
   "playlistName": "プレイリスト名",
@@ -306,7 +271,6 @@
   "addDescription": "説明を追加",
   "enterPlaylistNameWarning": "プレイリスト名を入力してください",
   "enterPlaylistLink": "プレイリストのリンクを入力してください",
-
   "switchAccountTitle": "アカウント切り替え",
   "switchAccountConfirm": "アカウント「{username}」に切り替えますか？",
   "switchedToAccount": "アカウントを切り替えました: {username}",
@@ -320,7 +284,6 @@
   "deleteAccountConfirm": "アカウント「{username}」を削除しますか？この操作は取り消せません。",
   "accountDeleted": "アカウントを削除しました",
   "deletionFailedWithError": "削除失敗: {error}",
-
   "subtitleLibraryPriority": "字幕ライブラリの優先度",
   "selectSubtitlePriority": "自動読み込みでの字幕ライブラリの優先度を選択：",
   "subtitlePriorityHighestDesc": "字幕ライブラリを優先して検索",
@@ -371,35 +334,35 @@
   "selectPreloadThreshold": "残り時間がこの閾値を下回ったらプリロードを開始：",
   "preloadOptionOff": "オフ",
   "preloadOptionSeconds": "{seconds} 秒",
-  "@preloadOptionSeconds": { "placeholders": { "seconds": { "type": "int" } } },
+  "@preloadOptionSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "preloadOptionCustom": "カスタム",
   "preloadCustomInputTitle": "カスタムプリロード閾値",
   "preloadCustomInputHint": "秒数 (1-300)",
   "preloadCustomInputRangeError": "1 から 300 までの数字を入力してください",
   "preloadCustomValueLabel": "{value} 秒",
-  "@preloadCustomValueLabel": { "placeholders": { "value": { "type": "int" } } },
+  "@preloadCustomValueLabel": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
   "keepScreenAwake": "画面を常にオン",
   "keepScreenAwakeDesc": "再生中は画面を点灯",
   "channelSwap": "左右チャンネル入れ替え",
   "audioHaptics": "オーディオ触覚フィードバック(Beta)",
   "audioHapticsDesc": "ダウンロード音声に合わせて振動（フォアグラウンドのみ）",
   "audioHapticsIntensity": "強度",
-  "audioGain": "グローバルオーディオゲイン",
-  "audioGainDesc": "0 dB は原音。過度な増幅は歪みや聴力障害の原因になります",
-  "audioGainAttenuationDesc": "全音声を減衰。0 dB は原音",
-  "audioGainPassthroughDesc": "オーディオパススルー中は使用不可",
   "blockingSettings": "ブロック設定",
   "blockingSettingsSubtitle": "ブロック中のタグ、声優、サークル",
-  "audioPassthrough": "オーディオパススルー(Beta)",
-  "audioPassthroughDescWindows": "WASAPI 排他出力を使用（再起動が必要）",
-  "audioPassthroughDescMac": "CoreAudio 排他出力を使用",
-  "audioPassthroughDisableDesc": "オーディオパススルーモードを無効にする",
   "warning": "警告",
-  "audioPassthroughWarning": "この機能は十分にテストされておらず、予期しない音声出力などのリスクがあります。有効にしますか？",
   "exclusiveModeEnabled": "排他モードを有効にしました（再起動後に反映）",
-  "audioPassthroughEnabled": "オーディオパススルーモードを有効にしました",
-  "audioPassthroughDisabled": "オーディオパススルーモードを無効にしました",
-
   "tagVoteSupport": "賛成",
   "tagVoteOppose": "反対",
   "tagVoted": "投票済み",
@@ -409,33 +372,26 @@
   "voteFailed": "投票失敗: {error}",
   "blockThisTag": "このタグをブロック",
   "copyTag": "タグをコピー",
-
   "addTag": "タグを追加",
   "loadTagsFailed": "タグの読み込みに失敗: {error}",
-  "selectAtLeastOneTag": "少なくとも1つのタグを選択してください",
-  "tagSubmitSuccess": "タグを送信しました。サーバーで処理中です",
-  "bindEmailFirst": "先にwww.asmr.oneでメールアドレスを登録してください",
+  "selectAtLeastOneTag": "タグを少なくとも1つ選択してください",
+  "tagSubmitSuccess": "タグを送信しました、サーバー処理待ち",
+  "bindEmailFirst": "www.asmr.one でメールアドレスを登録してください",
   "selectedNTags": "{count}個のタグを選択中:",
   "noMatchingTags": "一致するタグが見つかりません",
-
   "loadFailedRetry": "読み込み失敗。タップして再試行",
   "refresh": "更新",
-
   "playlistPrivacyPrivate": "非公開",
   "playlistPrivacyUnlisted": "限定公開",
   "playlistPrivacyPublic": "公開",
-
   "systemPlaylistMarked": "マーク済み",
   "systemPlaylistLiked": "お気に入り",
-
   "totalNWorks": "{count}作品",
-  "pageNOfTotal": "{page}/{total}ページ",
-
+  "pageNOfTotal": "{current} / {total} ページ",
   "translateTitle": "翻訳",
   "translateDescription": "説明を翻訳",
   "translating": "翻訳中...",
   "translationFallbackNotice": "翻訳に失敗しました。{source}に自動切り替えしました",
-
   "tagLabel": "タグ",
   "vaLabel": "声優",
   "circleLabel": "サークル",
@@ -450,7 +406,6 @@
   "description": "概要",
   "fileList": "ファイル一覧",
   "series": "シリーズ",
-
   "settingsLanguage": "言語",
   "settingsLanguageSubtitle": "表示言語を切り替え",
   "languageSystem": "システムに従う",
@@ -459,7 +414,6 @@
   "languageEn": "English",
   "languageJa": "日本語",
   "languageRu": "Русский",
-
   "themeModeDark": "ダークモード",
   "themeModeLight": "ライトモード",
   "themeModeSystem": "システムに従う",
@@ -469,7 +423,6 @@
   "colorSchemeLavenderPurple": "ラベンダーパープル",
   "colorSchemeSakuraPink": "サクラピンク",
   "colorSchemeDynamic": "ダイナミックカラー",
-
   "noData": "データなし",
   "unknownError": "不明なエラー",
   "networkError": "ネットワークエラー",
@@ -479,7 +432,6 @@
   "errorDataFormat": "サーバーから予期しないデータが返されました。",
   "errorStorage": "ローカルファイルの読み書きに失敗しました。",
   "errorCancelled": "操作がキャンセルされました。",
-
   "playAll": "すべて再生",
   "download": "ダウンロード",
   "downloadAll": "すべてダウンロード",
@@ -487,27 +439,22 @@
   "downloadComplete": "ダウンロード完了",
   "downloadFailed": "ダウンロード失敗",
   "startDownload": "ダウンロード開始",
-
   "confirmDeleteDownload": "このダウンロードタスクを削除しますか？ダウンロード済みファイルも削除されます。",
   "deletedSuccessfully": "削除しました",
-
   "scanSubtitleLibrary": "字幕ライブラリをスキャン",
   "scanning": "スキャン中...",
   "scanComplete": "スキャン完了",
   "noSubtitleFiles": "字幕ファイルが見つかりません",
   "subtitleFilesFound": "{count}個の字幕ファイルが見つかりました",
   "selectDirectory": "ディレクトリを選択",
-
   "privacyModeSettings": "プライバシーモード設定",
   "blurCover": "カバーをぼかす",
   "maskTitle": "タイトルを隠す",
   "customTitle": "カスタムタイトル",
   "privacyModeDesc": "システム通知とメディアコントロールで再生情報を非表示にする",
-
   "audioFormatSettingsTitle": "オーディオフォーマット設定",
   "preferredFormat": "優先フォーマット",
   "cacheSizeLimit": "作品キャッシュサイズ上限",
-
   "llmApiUrl": "API URL",
   "llmApiKey": "APIキー",
   "llmModel": "モデル",
@@ -516,7 +463,6 @@
   "llmTestTranslation": "翻訳テスト",
   "llmTestSuccess": "テスト成功",
   "llmTestFailed": "テスト失敗",
-
   "subtitleTimingAdjustment": "字幕タイミング調整",
   "playerLyricStyle": "プレーヤー歌詞スタイル",
   "floatingLyricStyle": "フローティング歌詞スタイル",
@@ -525,12 +471,10 @@
   "backgroundColor": "背景色",
   "transparency": "透明度",
   "windowSize": "ウィンドウサイズ",
-
   "playerButtonSettings": "プレーヤーボタン設定",
   "showButton": "ボタンを表示",
   "buttonOrder": "ボタンの順序",
-
-  "workCardDisplaySettings": "作品カード表示",
+  "workCardDisplaySettings": "作品カード表示設定",
   "showTags": "タグを表示",
   "showVa": "声優を表示",
   "showRating": "評価を表示",
@@ -548,44 +492,35 @@
   "compact": "コンパクト",
   "medium": "ミディアム",
   "full": "フル",
-
-  "workDetailDisplaySettings": "作品詳細表示",
+  "workDetailDisplaySettings": "作品詳細表示設定",
   "infoSectionVisibility": "情報セクションの表示",
   "imageSize": "画像サイズ",
   "showMetadata": "メタデータを表示",
   "relatedRecommendations": "関連作品",
-
-  "myTabsDisplaySettings": "マイページタブ設定",
+  "myTabsDisplaySettings": "「マイ」ページ設定",
   "showTab": "タブを表示",
   "tabOrder": "タブの順序",
-
   "blockedItems": "ブロック項目",
   "blockedTags": "ブロック中のタグ",
   "blockedVas": "ブロック中の声優",
   "blockedCircles": "ブロック中のサークル",
   "unblock": "ブロック解除",
   "noBlockedItems": "ブロック項目はありません",
-
   "clearCache": "作品キャッシュを削除",
   "clearCacheConfirm": "すべての作品キャッシュを削除しますか？",
   "cacheCleared": "作品キャッシュを削除しました",
-
   "imagePreview": "画像プレビュー",
   "saveImage": "画像を保存",
   "imageSaved": "画像を保存しました",
-  "saveImageFailed": "画像の保存に失敗しました",
-
+  "saveImageFailed": "保存失敗",
   "logout": "ログアウト",
   "logoutConfirm": "ログアウトしますか？",
-
   "openInBrowser": "ブラウザで開く",
   "copyLink": "リンクをコピー",
   "linkCopied": "リンクをコピーしました",
-
   "ratingDistribution": "評価分布",
   "reviewsCount": "{count}件のレビュー",
-  "ratingsCount": "{count}件の評価",
-
+  "ratingsCount": "全 {count} 件の評価",
   "myReviews": "マイレビュー",
   "noReviews": "レビューはありません",
   "writeReview": "レビューを書く",
@@ -598,25 +533,21 @@
   "submitReview": "送信",
   "reviewSubmitted": "レビューを送信しました",
   "reviewFailed": "レビュー失敗: {error}",
-
   "notificationPermission": "通知権限",
   "mediaPermission": "メディアライブラリ権限",
   "storagePermission": "ストレージ権限",
   "granted": "許可済み",
   "denied": "拒否",
   "requestPermission": "リクエスト",
-
   "localDownloads": "ローカルダウンロード",
   "offlinePlayback": "オフライン再生",
   "noDownloadedWorks": "ダウンロード済み作品はありません",
-
   "updateAvailable": "アップデートが利用可能です",
   "ignoreThisVersion": "このバージョンを無視",
   "remindLater": "後で通知",
   "updateNow": "今すぐアップデート",
-
   "fetchFailed": "取得に失敗",
-  "operationFailedWithError": "操作に失敗: {error}",
+  "operationFailedWithError": "操作失敗: {error}",
   "aboutSubtitle": "更新確認、ライセンスなど",
   "currentCacheSize": "現在の作品キャッシュサイズ",
   "cacheLimitLabelMB": "作品キャッシュ上限: {size}MB",
@@ -628,7 +559,6 @@
   "confirmClearCacheMessage": "すべての作品キャッシュを削除しますか？この操作は取り消せません。",
   "clearCacheFailedWithError": "キャッシュのクリアに失敗: {error}",
   "hasNewVersion": "新しいバージョン",
-
   "themeMode": "テーマモード",
   "colorTheme": "カラーテーマ",
   "themePreview": "テーマプレビュー",
@@ -645,7 +575,6 @@
   "secondaryContainer": "セカンダリコンテナ",
   "tertiaryContainer": "ターシャリコンテナ",
   "surfaceColor": "サーフェス",
-
   "playerButtonSettingsSubtitle": "プレーヤーボタンの順序",
   "playerLyricStyleSubtitle": "ミニ・全画面の歌詞スタイル",
   "workDetailDisplaySubtitle": "詳細ページの表示内容",
@@ -653,7 +582,6 @@
   "myTabsDisplaySubtitle": "マイページに表示するタブ",
   "pageSizeSettings": "ページあたりの表示数",
   "pageSizeCurrent": "1ページ {size} 件",
-
   "currentSettingLabel": "現在: {value}",
   "setToValue": "設定: {value}",
   "llmConfigRequiredMessage": "LLM翻訳にはAPI Keyの設定が必要です。先に設定画面で設定してください。",
@@ -662,8 +590,6 @@
   "translationDescYoudao": "現在のネットワークを使用",
   "translationDescMicrosoft": "現在のネットワークを使用",
   "translationDescLlm": "OpenAI 互換 API の設定が必要",
-  "audioPassthroughDescAndroid": "AC3/DTS の生音声を外部デコーダーへ出力",
-
   "permissionExplanation": "権限の説明",
   "backgroundRunningPermission": "バックグラウンド実行権限",
   "notificationPermissionDesc": "メディア再生通知バーの表示に使用し、ロック画面や通知バーから再生を制御できます。",
@@ -684,11 +610,9 @@
   "permissionsAndroidOnly": "権限管理はAndroidでのみ利用可能です",
   "permissionsNotNeeded": "他のプラットフォームでは手動での権限管理は不要です",
   "refreshPermissionStatus": "権限状態を更新",
-
   "deleteFileConfirm": "「{fileName}」を削除しますか？",
   "deleteSelectedFilesConfirm": "選択した {count} 個のファイルを削除しますか？",
   "deleted": "削除済み",
-
   "cannotOpenFolder": "フォルダを開けません: {path}",
   "openFolderFailed": "フォルダを開けませんでした: {error}",
   "reloadingFromDisk": "ディスクから再読み込み中...",
@@ -704,7 +628,6 @@
   "exitSelection": "選択を終了",
   "reload": "再読み込み",
   "openFolder": "フォルダを開く",
-
   "playlistLink": "プレイリストリンク",
   "playlistLinkHint": "プレイリストリンクを貼り付け、例:\nhttps://www.asmr.one/playlist?id=...",
   "unrecognizedPlaylistLink": "認識できないプレイリストリンクまたはID",
@@ -722,7 +645,6 @@
   "noPlaylistsDescription": "プレイリストはまだ作成・お気に入り登録されていません",
   "myPlaylists": "マイプレイリスト",
   "totalNItems": "全 {count} 件",
-
   "systemPlaylistCannotDelete": "システムプレイリストは削除できません",
   "deletePlaylist": "プレイリストを削除",
   "unfavoritePlaylist": "お気に入りを解除",
@@ -760,12 +682,10 @@
   "nWorksCount": "{count} 作品",
   "nPlaysCount": "{count} 再生",
   "removeFromPlaylist": "プレイリストから削除",
-
   "checkNetworkOrRetry": "ネットワーク接続を確認するか、後で再試行してください",
-  "reachedEnd": "最後まで来ました〜",
+  "reachedEnd": "最後まで読みました~",
   "excludedNWorks": "{count} 作品を除外",
   "pageExcludedNWorks": "このページで {count} 作品を除外しました",
-
   "noSubtitlesAvailable": "字幕がありません",
   "translateLyrics": "歌詞を翻訳",
   "fullscreenLyrics": "全画面歌詞",
@@ -782,7 +702,6 @@
   "gotIt": "了解",
   "nMinutes": "{count}分",
   "nHours": "{count}時間",
-
   "titleLabel": "タイトル",
   "rjNumberLabel": "RJ番号",
   "workIdLabel": "作品番号",
@@ -800,7 +719,6 @@
   "exportFailed": "エクスポート失敗: {error}",
   "exportAsZip": "ZIPでエクスポート",
   "offlineBadge": "オフライン",
-
   "loadFilesFailed": "ファイルの読み込みに失敗: {error}",
   "unknown": "不明",
   "noPlayableAudioFiles": "再生可能な音声ファイルが見つかりません",
@@ -871,7 +789,6 @@
   "selectFilesToDownload": "ダウンロードファイルを選択",
   "downloadedNCount": "ダウンロード済み {count} 個",
   "selectedNCount": "選択中 {count} 個",
-
   "pleaseEnterServerAddress": "サーバーアドレスを入力してください",
   "pleaseEnterUsername": "ユーザー名を入力してください",
   "pleaseEnterPassword": "パスワードを入力してください",
@@ -890,7 +807,6 @@
   "hoursAgo": "{count}時間前",
   "minutesAgo": "{count}分前",
   "justNow": "たった今",
-
   "confirmDelete": "削除の確認",
   "deleteSelectedConfirm": "選択した {count} 項目を削除しますか？",
   "deletedNOfTotalItems": "{success}/{total} 項目を削除",
@@ -973,7 +889,6 @@
   "goToParent": "上の階層へ",
   "moveToTarget": "移動先: {name}",
   "noSubfoldersHere": "このディレクトリにサブフォルダはありません",
-
   "addedToPlaylist": "「{name}」に追加しました",
   "removedFromPlaylist": "「{name}」から削除しました",
   "alreadyFavorited": "お気に入り済み",
@@ -1001,8 +916,6 @@
   "pageNumberRange": "ページ (1-{max})",
   "enterPageNumber": "ページ番号を入力",
   "enterValidPageNumber": "有効なページ番号を入力してください (1-{max})",
-  "pageNOfTotal": "{current} / {total} ページ",
-  "totalNItems": "全 {count} 件",
   "previousPage": "前のページ",
   "nextPage": "次のページ",
   "localPdfNotExist": "ローカルPDFファイルが存在しません",
@@ -1015,7 +928,6 @@
   "openWithSystemApp": "システムデフォルトアプリで開く",
   "renderPdfFailed": "PDFのレンダリングに失敗: {error}",
   "ratingDetails": "評価詳細",
-  "ratingsCount": "全 {count} 件の評価",
   "selectSaveDirectory": "保存先を選択",
   "noSubtitleContentToSave": "保存する字幕コンテンツがありません",
   "savedToSubtitleLibrary": "字幕ライブラリに保存しました",
@@ -1043,7 +955,6 @@
   "addTagFailed": "タグの追加に失敗: {error}",
   "addWithCount": "追加 ({count})",
   "undo": "元に戻す",
-  "reachedEnd": "最後まで読みました~",
   "nStars": "{count} 星",
   "voteRemoved": "投票を取り消しました",
   "votedUp": "賛成票を投じました",
@@ -1053,9 +964,6 @@
   "voteAgainst": "反対",
   "voted": "投票済み",
   "tagBlockedWithName": "タグをブロックしました: {name}",
-  "blockThisTag": "このタグをブロック",
-  "copyTag": "タグをコピー",
-  "remove": "削除",
   "subtitleParseFailedUnsupportedFormat": "解析失敗、サポートされていない形式",
   "lyricPresetDynamic": "ダイナミック",
   "lyricPresetClassic": "クラシック",
@@ -1077,31 +985,12 @@
   "playlistInfoNotLoaded": "プレイリスト情報が読み込まれていません",
   "encodingUnrecognized": "ファイルエンコーディングを認識できず、正しく表示できません",
   "editPlaylistFailed": "プレイリストの編集に失敗: {error}",
-  "saveImageFailed": "保存失敗",
-  "noAudioPlaying": "再生中のオーディオはありません",
-  "subtitleTimingAdjustment": "字幕タイミング調整",
-  "loadFailedWithError": "読み込み失敗: {error}",
-  "saveFailedWithError": "保存失敗: {error}",
-  "addFailedWithError": "追加失敗: {error}",
-  "removeFailedWithError": "削除失敗: {error}",
-  "operationFailedWithError": "操作失敗: {error}",
-  "noPlaylists": "プレイリストなし",
-  "nWorksCount": "{count} 作品",
-  "loadTagsFailed": "タグの読み込みに失敗: {error}",
-  "selectAtLeastOneTag": "タグを少なくとも1つ選択してください",
-  "tagSubmitSuccess": "タグを送信しました、サーバー処理待ち",
-  "bindEmailFirst": "www.asmr.one でメールアドレスを登録してください",
-  "addTag": "タグを追加",
-  "searchTag": "タグを検索...",
-  "noMatchingTags": "一致するタグが見つかりません",
   "unsupportedFileTypeWithTitle": "このファイルタイプは開けません: {title}",
-
   "settingsSaved": "設定を保存しました",
   "restoredToDefault": "デフォルト設定に復元しました",
   "restoreDefault": "デフォルトに戻す",
   "saveSettings": "設定を保存",
   "addAtLeastOneSearchCondition": "検索条件を少なくとも1つ追加してください",
-
   "privacyModeSettingsTitle": "プライバシーモード設定",
   "whatIsPrivacyMode": "プライバシーモードとは？",
   "privacyModeDescription": "有効にすると、システム通知やロック画面に表示される再生情報がぼかし処理され、プライバシーが保護されます。",
@@ -1120,7 +1009,6 @@
   "enterDisplayTitle": "表示するタイトルを入力",
   "replaceTitleSaved": "置換タイトルを保存しました",
   "effectExample": "効果の例",
-
   "downloadPathSettings": "ダウンロードパス設定",
   "loadPathFailedWithError": "パスの読み込みに失敗: {error}",
   "platformNotSupportCustomPath": "このプラットフォームではカスタムダウンロードパスはサポートされていません",
@@ -1143,7 +1031,6 @@
   "setCustomPath": "カスタムパスを設定",
   "usageInstructions": "使用方法",
   "downloadPathUsageDesc": "• パスをカスタマイズすると、既存のファイルは自動的に新しい場所に移行されます\n• 移行中はアプリを閉じないでください\n• 十分な空き容量のあるディレクトリを選択してください\n• デフォルトパスに戻すと、ファイルも自動的に戻されます",
-
   "llmTranslationSettings": "LLM翻訳設定",
   "apiEndpointUrl": "APIエンドポイントURL",
   "apiBaseUrl": "APIベースURL",
@@ -1164,19 +1051,15 @@
   "enterSystemPrompt": "システムプロンプトを入力...",
   "pleaseEnterPrompt": "プロンプトを入力してください",
   "restoreDefaultPrompt": "デフォルトプロンプトに戻す",
-
   "confirmRestoreButtonOrder": "デフォルトのボタン順序に戻しますか？",
   "buttonDisplayRules": "ボタン表示ルール",
   "buttonDisplayRulesDesc": "• 最初の {maxVisible} 個のボタンがプレーヤーの下部に表示されます\n• 残りのボタンは「その他」メニューに格納されます",
   "shownInPlayer": "プレーヤーに表示",
   "shownInMoreMenu": "その他メニューに表示",
-
   "audioFormatPriority": "オーディオ形式の優先順位",
   "confirmRestoreAudioFormat": "デフォルトのオーディオ形式優先順位に戻しますか？",
   "priorityDescription": "優先順位の説明",
   "audioFormatPriorityDesc": "• 作品詳細ページを開くと、優先度の高い形式のオーディオフォルダが自動的に展開されます",
-
-  "workDetailDisplaySettings": "作品詳細表示設定",
   "ratingInfo": "評価情報",
   "showRatingAndReviewCount": "作品の評価とレビュー数を表示",
   "priceInfo": "価格情報",
@@ -1197,23 +1080,17 @@
   "showAgeRatingOnDetail": "作品詳細ページに年齢区分を表示",
   "recommendationsLabel": "関連おすすめ",
   "showRecommendations": "作品詳細ページに関連おすすめを表示",
-
-  "workCardDisplaySettings": "作品カード表示設定",
   "circleInfo": "サークル情報",
   "showWorkCircle": "作品のサークルを表示",
   "showSubtitleTagOnCard": "作品カードに字幕タグを表示",
   "showAgeRatingOnCard": "作品カードに年齢区分を表示",
-
-  "myTabsDisplaySettings": "「マイ」ページ設定",
   "showOnlineMarks": "オンラインマークの作品を表示",
   "cannotBeDisabled": "無効にできません",
   "showPlaylists": "作成したプレイリストを表示",
   "showSubtitleLibrary": "字幕ライブラリ管理を表示",
-
   "playlistPrivacyPrivateDesc": "自分だけが閲覧可能",
   "playlistPrivacyUnlistedDesc": "リンクを知っている人だけが閲覧可能",
   "playlistPrivacyPublicDesc": "誰でも閲覧可能",
-
   "clearTranslationCache": "翻訳キャッシュをクリア",
   "translationCacheCleared": "翻訳キャッシュをクリアしました",
   "currentTranslationCacheSize": "現在の翻訳キャッシュサイズ",
@@ -1223,7 +1100,6 @@
   "clearWorkTranslation": "翻訳をクリア",
   "workTranslationCleared": "この作品の翻訳をクリアしました",
   "clearWorkTranslationFailed": "翻訳のクリアに失敗しました: {error}",
-
   "platformHintAndroid": "Android: システムのファイルピッカーを使用します。ストレージ権限が必要な場合があります",
   "platformHintIOS": "iOS: システム制限によりデフォルトパスを使用します。システムのファイルマネージャーで確認できます",
   "platformHintWindows": "Windows: 任意のアクセス可能なディレクトリを選択できます",
@@ -1233,11 +1109,9 @@
   "subtitleFolderParsed": "解析済み",
   "subtitleFolderSaved": "保存済み",
   "subtitleFolderUnknown": "不明な作品",
-
   "sortDownloadDate": "ダウンロード日",
   "sortWorkId": "ID",
   "searchDownloads": "ダウンロード済み作品を検索...",
-
   "logTitle": "アプリログ",
   "logSubtitle": "アプリログの表示とエクスポート",
   "logSearchHint": "ログを検索...",
@@ -1302,5 +1176,44 @@
   "transcodeSourceManual": "手動変換",
   "transcodeSourceAuto": "ダウンロード後に自動変換",
   "thirdPartyLicenses": "サードパーティライセンス",
-  "thirdPartyLicensesSubtitle": "FFmpeg、libFLAC、mpv、PDFium などのネイティブライブラリと Flutter パッケージ"
+  "thirdPartyLicensesSubtitle": "FFmpeg、libFLAC、mpv、PDFium などのネイティブライブラリと Flutter パッケージ",
+  "usbDacExclusive": "USB DAC 専用出力 (実験的)",
+  "usbDacExclusiveSubtitle": "システムミキサーをバイパスし、libusb で USB DAC に PCM を直接出力します（Android のみ、次回再生から有効）",
+  "usbDacOff": "オフ（システム音声出力を使用）",
+  "usbDacOn": "オン（DAC 接続時に自動で切り替え）",
+  "usbDacUnsupported": "Android のみ対応",
+  "usbDacWaitingDevice": "USB DAC の接続を待機中",
+  "usbDacWaitingPermission": "USB DAC を検出しました — 許可を待っています",
+  "usbDacReady": "接続済み（再生時に自動で切り替え）",
+  "usbDacStreaming": "専用出力中",
+  "usbDacSettingsSectionTitle": "出力設定",
+  "usbDacDeviceInfo": "デバイス情報",
+  "usbDacOutputChain": "現在の出力経路",
+  "usbDacRefresh": "デバイスを再検出",
+  "usbDacRefreshSubtitle": "USB を再スキャンして権限を要求",
+  "usbDacRescanRequested": "USB デバイスを再検出しました",
+  "usbDacDeviceName": "デバイス名",
+  "usbDacManufacturer": "製造元",
+  "usbDacDeviceNode": "デバイスノード",
+  "usbDacVendorProduct": "ベンダー / プロダクト ID",
+  "usbDacUsbAudioClass": "USB オーディオクラス",
+  "usbDacAltSetting": "インターフェース Alt 設定",
+  "usbDacDacFormat": "DAC 出力形式",
+  "usbDacSourceFormat": "ソース PCM 形式",
+  "usbDacDecoder": "デコーダー",
+  "usbDacOutputMode": "出力モード",
+  "usbDacPath": "経路",
+  "usbDacUsbOutput": "USB DAC 専用",
+  "usbDacSystemOutput": "システム既定の出力",
+  "usbDacFallbackActive": "システム出力へフォールバック済み",
+  "usbDacNotConnected": "未接続",
+  "usbDacUnknown": "不明",
+  "usbDacFrames": "出力フレーム数",
+  "usbDacUnderruns": "アンダーラン回数",
+  "usbDacTransferErrors": "転送エラー",
+  "usbDacNotes": "注意事項",
+  "usbDacNotesBody": "対応 USB DAC を接続すると自動で切り替わり、失敗時はシステム出力に戻ります。独占モードはシステムミキサーをバイパスするため、音量はシステムのメディア音量キーでソフトウェア側に標準的な dB カーブで適用され、左右チャンネル交換と再生速度もそのまま使えます。切り替えは再生中にも反映されます。このアプリの再生だけが USB に出力され、他のアプリは Android のシステム音声を使用します。",
+  "usbDacExclusiveName": "USB DAC 独占出力",
+  "usbDacExperimentalTitle": "実験的機能",
+  "usbDacExperimentalWarning": "USB DAC 独占出力はまだ実験的機能です。一部のデバイスでは再生できない場合があります。再生を始める前に音量を下げ、ヘッドフォンやイヤフォンを耳から少し離して試聴してください。再生時にポップノイズやザーというノイズなどが発生する場合や、USB の許可を再度求められる場合があります。問題が発生した場合は、このスイッチをオフにして DAC を挿し直すと、システム出力に戻ります。"
 }

@@ -16,7 +16,6 @@ import '../utils/local_file_url.dart';
 import '../ui/error_presentation.dart';
 import '../../l10n/app_localizations.dart';
 import 'privacy_blur_cover.dart';
-import 'volume_control.dart';
 import 'liquid_glass_layout.dart';
 import '../utils/snackbar_util.dart';
 
@@ -41,8 +40,6 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
   bool _isDragging = false;
   double _dragValue = 0.0;
   String? _lastTrackId;
-  bool _isAdjustingVolume = false;
-  double _tempVolume = 1.0;
 
   @override
   void initState() {
@@ -486,34 +483,6 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
                   },
                   icon: const Icon(Icons.skip_next),
                   iconSize: 24,
-                ),
-                // Volume control (desktop platforms only)
-                Consumer(
-                  builder: (context, ref, child) {
-                    final audioState = ref.watch(audioPlayerControllerProvider);
-                    // 使用临时音量值避免拖动时重建
-                    final displayVolume = _isAdjustingVolume
-                        ? _tempVolume
-                        : audioState.volume;
-                    return VolumeControl(
-                      volume: displayVolume,
-                      onVolumeChanged: (value) {
-                        setState(() {
-                          _isAdjustingVolume = true;
-                          _tempVolume = value;
-                        });
-                        ref
-                            .read(audioPlayerControllerProvider.notifier)
-                            .setVolume(value);
-                      },
-                      onVolumeChangeEnd: () {
-                        setState(() {
-                          _isAdjustingVolume = false;
-                        });
-                      },
-                      iconSize: 24,
-                    );
-                  },
                 ),
               ],
             ),

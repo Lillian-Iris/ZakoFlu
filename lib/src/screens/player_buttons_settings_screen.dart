@@ -19,8 +19,6 @@ class PlayerButtonsSettingsScreen extends ConsumerWidget {
         return Icons.forward_10;
       case PlayerButtonType.sleepTimer:
         return Icons.timer;
-      case PlayerButtonType.volume:
-        return Icons.volume_up;
       case PlayerButtonType.mark:
         return Icons.bookmark_border;
       case PlayerButtonType.detail:

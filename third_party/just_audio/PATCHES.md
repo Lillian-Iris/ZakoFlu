@@ -36,3 +36,20 @@ When updating the fork, rebase these changes against the new Media3
 
 No public Dart API changes were made. Keep this patch small when updating the
 fork.
+
+## USB DAC exclusive output bridge
+
+Media3-specific USB output support lives in this fork so the app module does
+not depend on sink internals:
+
+- `AudioSinkHook` holds the host app's USB backend (start/write/stop, software
+  volume). The app registers `UsbDacManager` there.
+- `UsbOutputAudioProcessor` is appended after channel swap and Sonic in
+  `PcmAudioProcessorChain`. It receives the fully processed PCM (16-bit or
+  float), mirrors it to the USB backend when active and passes it through
+  unchanged, so channel swap and speed control behave identically on
+  both outputs. Unsupported formats or failures simply pass through.
+- `UsbRoutingAudioSink` wraps `ZakoDefaultAudioSink`. While USB output is
+  active the delegate AudioTrack is muted and routed to the built-in speaker
+  to keep ExoPlayer's clock/position/state machine running; when USB is off,
+  fails or is disabled mid-play, the delegate becomes audible again.

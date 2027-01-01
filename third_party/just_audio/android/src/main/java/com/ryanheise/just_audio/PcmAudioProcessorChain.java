@@ -18,7 +18,19 @@ final class PcmAudioProcessorChain implements AudioProcessorChain {
 
     PcmAudioProcessorChain(
             AudioProcessor channelSwapProcessor, SonicAudioProcessor sonicAudioProcessor) {
-        this.audioProcessors = new AudioProcessor[] {channelSwapProcessor, sonicAudioProcessor};
+        this(channelSwapProcessor, sonicAudioProcessor, null);
+    }
+
+    PcmAudioProcessorChain(
+            AudioProcessor channelSwapProcessor,
+            SonicAudioProcessor sonicAudioProcessor,
+            AudioProcessor trailingProcessor) {
+        this.audioProcessors =
+                trailingProcessor == null
+                        ? new AudioProcessor[] {channelSwapProcessor, sonicAudioProcessor}
+                        : new AudioProcessor[] {
+                            channelSwapProcessor, sonicAudioProcessor, trailingProcessor
+                        };
         this.sonicAudioProcessor = sonicAudioProcessor;
     }
 

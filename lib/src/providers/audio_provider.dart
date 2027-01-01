@@ -5,7 +5,6 @@ import 'package:just_audio/just_audio.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../models/audio_track.dart';
-import '../models/audio_gain_settings.dart';
 import '../models/audio_tap_playlist_mode.dart';
 import '../models/playback_repeat_mode.dart';
 import '../models/work.dart';
@@ -123,13 +122,6 @@ class AudioPlayerController extends StateNotifier<AudioPlayerState> {
       );
     });
 
-    // 监听音频直通设置变化
-    _ref.listen<bool>(audioPassthroughProvider, (previous, next) {
-      if (previous != next) {
-        _service.updateAudioSessionConfig(next);
-      }
-    });
-
     _ref.listen<AudioHapticsSettings>(audioHapticsSettingsProvider, (
       previous,
       next,
@@ -139,12 +131,6 @@ class AudioPlayerController extends StateNotifier<AudioPlayerState> {
           enabled: next.enabled,
           intensity: next.intensity,
         );
-      }
-    });
-
-    _ref.listen<AudioGainSettings>(audioGainSettingsProvider, (previous, next) {
-      if (previous?.decibels != next.decibels) {
-        _service.updateAudioGain(next.decibels);
       }
     });
 
@@ -194,12 +180,7 @@ class AudioPlayerController extends StateNotifier<AudioPlayerState> {
       intensity: hapticsSettings.intensity,
     );
 
-    await _service.updateAudioSessionConfig(
-      _ref.read(audioPassthroughProvider),
-    );
-    await _service.updateAudioGain(
-      _ref.read(audioGainSettingsProvider).decibels,
-    );
+    await _service.configureAudioSession();
     await _service.updateChannelSwap(_ref.read(channelSwapProvider));
 
     // 初始化时应用当前的下一首预加载阈值
@@ -389,11 +370,6 @@ class AudioPlayerController extends StateNotifier<AudioPlayerState> {
     state = state.copyWith(repeatMode: mode);
   }
 
-  Future<void> setVolume(double volume) async {
-    await _service.setVolume(volume);
-    state = state.copyWith(volume: volume);
-  }
-
   Future<void> setSpeed(double speed) async {
     await _service.setSpeed(speed);
     state = state.copyWith(speed: speed);
@@ -411,23 +387,19 @@ class AudioPlayerController extends StateNotifier<AudioPlayerState> {
 // Audio Player State
 class AudioPlayerState {
   final PlaybackRepeatMode repeatMode;
-  final double volume;
   final double speed;
 
   const AudioPlayerState({
     this.repeatMode = PlaybackRepeatMode.off,
-    this.volume = 1.0,
     this.speed = 1.0,
   });
 
   AudioPlayerState copyWith({
     PlaybackRepeatMode? repeatMode,
-    double? volume,
     double? speed,
   }) {
     return AudioPlayerState(
       repeatMode: repeatMode ?? this.repeatMode,
-      volume: volume ?? this.volume,
       speed: speed ?? this.speed,
     );
   }

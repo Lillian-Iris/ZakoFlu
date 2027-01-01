@@ -10,7 +10,6 @@ import '../../providers/player_buttons_provider.dart';
 import '../../utils/string_utils.dart';
 import '../responsive_dialog.dart';
 import '../subtitle_adjustment_dialog.dart';
-import '../volume_control.dart';
 import 'sleep_timer_button.dart';
 import 'sleep_timer_dialog.dart';
 import 'channel_swap_button.dart';
@@ -133,19 +132,12 @@ class _PlayerControlsWidgetState extends ConsumerState<PlayerControlsWidget> {
 
     showResponsiveBottomSheet(
       context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setState) => BottomSheetMenu(
-          children: [
-            ...moreButtons.map((buttonType) {
-              return _buildMenuItemForButton(
-                context,
-                ref,
-                buttonType,
-                setState,
-              );
-            }),
-          ],
-        ),
+      builder: (context) => BottomSheetMenu(
+        children: [
+          ...moreButtons.map((buttonType) {
+            return _buildMenuItemForButton(context, ref, buttonType);
+          }),
+        ],
       ),
     );
   }
@@ -153,9 +145,8 @@ class _PlayerControlsWidgetState extends ConsumerState<PlayerControlsWidget> {
   Widget _buildMenuItemForButton(
     BuildContext context,
     WidgetRef ref,
-    PlayerButtonType buttonType, [
-    StateSetter? setState,
-  ]) {
+    PlayerButtonType buttonType,
+  ) {
     switch (buttonType) {
       case PlayerButtonType.seekBackward:
         return ListTile(
@@ -268,55 +259,6 @@ class _PlayerControlsWidgetState extends ConsumerState<PlayerControlsWidget> {
             }
           },
         );
-      case PlayerButtonType.volume:
-        // 使用局部变量跟踪当前音量值以实现实时反馈
-        final currentVolume = ref.read(audioPlayerControllerProvider).volume;
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.volume_up),
-              title: Text(S.of(context).volume),
-              trailing: Text(
-                '${(currentVolume * 100).round()}%',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.volume_down,
-                    size: 20,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                  Expanded(
-                    child: Slider(
-                      value: currentVolume,
-                      onChanged: (value) {
-                        ref
-                            .read(audioPlayerControllerProvider.notifier)
-                            .setVolume(value);
-                        // 触发菜单重建以更新显示
-                        if (setState != null) {
-                          setState(() {});
-                        }
-                      },
-                    ),
-                  ),
-                  Icon(
-                    Icons.volume_up,
-                    size: 20,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        );
       case PlayerButtonType.subtitleAdjustment:
         final lyricState = ref.watch(lyricControllerProvider);
         final hasOffset = lyricState.timelineOffset != Duration.zero;
@@ -415,22 +357,6 @@ class _PlayerControlsWidgetState extends ConsumerState<PlayerControlsWidget> {
         );
       case PlayerButtonType.sleepTimer:
         return SleepTimerButton(iconSize: iconSize);
-      case PlayerButtonType.volume:
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            VolumeControl(
-              volume: widget.audioState.volume,
-              onVolumeChanged: (value) {
-                ref
-                    .read(audioPlayerControllerProvider.notifier)
-                    .setVolume(value);
-              },
-              iconSize: iconSize,
-            ),
-            if (!isLandscape) const SizedBox(height: 14),
-          ],
-        );
       case PlayerButtonType.speed:
         return SizedBox(
           height: isLandscape ? 40 : 62, // 固定高度确保对齐

@@ -1,6 +1,5 @@
 {
   "@@locale": "zh_Hant",
-
   "subtitleZipEncodingTitle": "ZIP 檔名編碼",
   "subtitleZipEncodingDescription": "部分檔名沒有編碼標記。請選擇建立壓縮檔時使用的編碼；已明確標記為 Unicode 的檔名不受影響。",
   "subtitleZipEncodingUtf8": "UTF-8（未標記）",
@@ -17,17 +16,13 @@
   "downloadFolderOverlap": "請選擇與目前下載目錄互不包含的資料夾。",
   "subtitleLibraryStorageUnavailable": "字幕庫操作未完成，現有檔案已保留。請檢查可用空間、儲存權限和應用程式日誌後重試。",
   "subtitleLibraryRelocated": "字幕庫已複製並驗證，原字幕庫保留以供復原。已遷移 {files} 個下載檔案，發生 {errors} 個錯誤；其他檔案保留在原位置。",
-
   "appTitle": "ZakoFlu",
-
   "navHome": "首頁",
   "navSearch": "搜尋",
   "navMy": "我的",
   "navSettings": "設定",
-
   "offlineModeMessage": "離線模式：網路連線失敗，僅可存取已下載內容",
   "retry": "重試",
-
   "searchTypeKeyword": "關鍵字",
   "searchTypeTag": "標籤",
   "searchTypeVa": "聲優",
@@ -38,14 +33,11 @@
   "searchHintVa": "輸入聲優名...",
   "searchHintCircle": "輸入社團名...",
   "searchHintRjNumber": "輸入數字...",
-
   "ageRatingAll": "全部",
   "ageRatingGeneral": "全年齡",
   "ageRatingR15": "R-15",
   "ageRatingAdult": "成人向",
-
   "salesRangeAll": "全部",
-
   "sortRelease": "發布日期",
   "sortCreateAt": "添加日期",
   "sortCreateDate": "收錄日期",
@@ -58,29 +50,23 @@
   "sortUpdatedAt": "標記時間",
   "sortAsc": "升序",
   "sortDesc": "降序",
-
   "sortOptions": "排序選項",
   "sortField": "排序欄位",
   "sortDirection": "排序方向",
-
   "displayModeAll": "全部",
   "displayModePopular": "熱門",
   "displayModeRecommended": "推薦",
-
   "subtitlePriorityHighest": "優先",
   "subtitlePriorityLowest": "滯後",
-
   "translationSourceGoogle": "Google 翻譯",
   "translationSourceYoudao": "Youdao 翻譯",
   "translationSourceMicrosoft": "Microsoft 翻譯",
   "translationSourceLlm": "LLM 翻譯",
-
   "progressMarked": "想聽",
   "progressListening": "在聽",
   "progressListened": "聽過",
   "progressReplay": "重聽",
   "progressPostponed": "擱置",
-
   "loginTitle": "登入",
   "register": "註冊",
   "addAccount": "新增帳戶",
@@ -101,14 +87,12 @@
   "enterServerAddressToTest": "請輸入伺服器位址後測試連線",
   "latencyMs": "{ms}ms",
   "connectionFailed": "連線失敗",
-
   "guestModeTitle": "訪客模式確認",
   "guestModeMessage": "訪客模式功能有限：\n\n• 無法標記或評分作品\n• 無法建立播放清單\n• 無法同步進度\n\n訪客模式使用示範帳號連線伺服器，可能不夠穩定。",
   "continueGuestMode": "繼續使用訪客模式",
   "guestAccountAdded": "訪客帳戶已新增",
   "guestLoginFailed": "訪客登入失敗",
   "guestMode": "訪客模式",
-
   "cancel": "取消",
   "confirm": "確定",
   "close": "關閉",
@@ -118,7 +102,6 @@
   "add": "新增",
   "create": "建立",
   "ok": "好的",
-
   "search": "搜尋",
   "filter": "篩選",
   "advancedFilter": "進階篩選",
@@ -126,25 +109,21 @@
   "searchTag": "搜尋標籤...",
   "minRating": "最低評分",
   "minRatingStars": "{stars} 星",
-
   "searchHistory": "搜尋歷史",
   "clearSearchHistory": "清除搜尋歷史",
   "clearSearchHistoryConfirm": "確定要清除所有搜尋歷史嗎？",
   "clear": "清除",
   "searchHistoryCleared": "搜尋歷史已清除",
   "noSearchHistory": "暫無搜尋歷史",
-
   "excludeMode": "排除",
   "includeMode": "包含",
   "includeModeTapAgainHint": "包含：{searchType}（再次點擊進入排除模式）",
-
   "noResults": "沒有結果",
   "loadFailed": "載入失敗",
   "loadFailedWithError": "載入失敗: {error}",
   "loading": "載入中...",
   "calculating": "計算中...",
   "getFailed": "取得失敗",
-
   "settingsTitle": "設定",
   "accountManagement": "帳戶管理",
   "accountManagementSubtitle": "多帳戶管理、切換帳戶",
@@ -186,7 +165,6 @@
   "fallbackGlassTransparencyDesc": "調整應用程式繪製玻璃的透明度",
   "preferenceSettings": "偏好設定",
   "preferenceSettingsSubtitle": "翻譯、播放與網路",
-
   "aboutTitle": "關於",
   "unknownVersion": "未知",
   "licenseLoadFailed": "無法載入 LICENSE 檔案",
@@ -213,36 +191,30 @@
   "view": "檢視",
   "alreadyLatestVersion": "目前已是最新版本",
   "checkUpdateFailed": "檢查更新失敗，請檢查網路連線",
-
   "onlineMarks": "線上標記",
   "historyRecord": "歷史記錄",
   "playlists": "播放清單",
   "downloaded": "已下載",
   "downloadTasks": "下載任務",
   "subtitleLibrary": "字幕庫",
-
   "all": "全部",
   "marked": "想聽",
   "listening": "在聽",
   "listened": "聽過",
   "replayMark": "重聽",
   "postponed": "擱置",
-
   "switchToSmallGrid": "切換到小網格檢視",
   "switchToList": "切換到清單檢視",
   "switchToLargeGrid": "切換到大網格檢視",
   "sort": "排序",
-
   "noPlayHistory": "暫無播放歷史",
   "clearHistory": "清空歷史",
   "clearHistoryTitle": "清空歷史",
   "clearHistoryConfirm": "確定要清空所有播放歷史嗎？此操作無法復原。",
-
   "popularNoSort": "熱門推薦模式不支援排序",
   "recommendedNoSort": "推薦模式不支援排序",
   "showAllWorks": "顯示全部作品",
   "showOnlySubtitled": "僅顯示帶字幕作品",
-
   "selectedCount": "已選擇 {count} 項",
   "selectAll": "全選",
   "deselectAll": "取消全選",
@@ -255,18 +227,15 @@
   "deletionConfirmTitle": "確認刪除",
   "deletionConfirmMessage": "確定要刪除 {count} 個已選的下載任務嗎？已下載的檔案也將被移除。",
   "deletedNFiles": "已刪除 {count} 個檔案",
-
   "downloadStatusPending": "等待中",
   "downloadStatusDownloading": "下載中",
   "downloadStatusCompleted": "已完成",
   "downloadStatusFailed": "失敗",
   "downloadStatusPaused": "已暫停",
-
   "translationFailed": "翻譯失敗: {error}",
   "copiedToClipboard": "已複製{label}：{text}",
   "loadingFileList": "正在載入檔案清單...",
   "loadFileListFailed": "載入檔案清單失敗: {error}",
-
   "playlistTitle": "播放清單",
   "noAudioPlaying": "沒有正在播放的音訊",
   "playbackSpeed": "播放速度",
@@ -280,8 +249,6 @@
   "repeatAll": "清單",
   "addMark": "新增標記",
   "viewDetail": "檢視詳情",
-  "volume": "音量",
-
   "sleepTimerTitle": "定時器",
   "aboutToStop": "即將停止",
   "remainingTime": "剩餘時間",
@@ -292,11 +259,9 @@
   "specifyTime": "指定時間",
   "selectTimerDuration": "選擇定時時長",
   "selectStopTime": "選擇停止播放的時間",
-
   "markWork": "標記作品",
   "addToPlaylist": "新增到播放清單",
   "remove": "移除",
-
   "createPlaylist": "建立播放清單",
   "addPlaylist": "新增播放清單",
   "playlistName": "播放清單名稱",
@@ -306,7 +271,6 @@
   "addDescription": "新增一些描述資訊",
   "enterPlaylistNameWarning": "請輸入播放清單名稱",
   "enterPlaylistLink": "請輸入播放清單連結",
-
   "switchAccountTitle": "切換帳戶",
   "switchAccountConfirm": "確定要切換到帳戶 \"{username}\" 嗎？",
   "switchedToAccount": "已切換到帳戶: {username}",
@@ -320,7 +284,6 @@
   "deleteAccountConfirm": "確定要刪除帳戶 \"{username}\" 嗎？此操作無法復原。",
   "accountDeleted": "帳戶已刪除",
   "deletionFailedWithError": "刪除失敗: {error}",
-
   "subtitleLibraryPriority": "字幕庫優先順序",
   "selectSubtitlePriority": "選擇字幕庫在自動載入中的優先順序：",
   "subtitlePriorityHighestDesc": "優先查找字幕庫，再查找線上/下載",
@@ -371,35 +334,35 @@
   "selectPreloadThreshold": "當前曲目剩餘時間低於此閾值時開始預載：",
   "preloadOptionOff": "關閉",
   "preloadOptionSeconds": "{seconds} 秒",
-  "@preloadOptionSeconds": { "placeholders": { "seconds": { "type": "int" } } },
+  "@preloadOptionSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "preloadOptionCustom": "自訂",
   "preloadCustomInputTitle": "自訂預載閾值",
   "preloadCustomInputHint": "秒數 (1-300)",
   "preloadCustomInputRangeError": "請輸入 1 到 300 之間的數字",
   "preloadCustomValueLabel": "{value} 秒",
-  "@preloadCustomValueLabel": { "placeholders": { "value": { "type": "int" } } },
+  "@preloadCustomValueLabel": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
   "keepScreenAwake": "螢幕常亮",
   "keepScreenAwakeDesc": "播放時保持螢幕常亮",
   "channelSwap": "左右聲道交換",
   "audioHaptics": "音訊觸感回饋(Beta)",
   "audioHapticsDesc": "隨已下載音訊震動，僅前台生效",
   "audioHapticsIntensity": "強度",
-  "audioGain": "全域音訊增益",
-  "audioGainDesc": "0 dB 為原聲；正增益過高可能失真或損傷聽力",
-  "audioGainAttenuationDesc": "降低所有音訊；0 dB 保持原聲",
-  "audioGainPassthroughDesc": "音訊直通開啟時無法使用",
   "blockingSettings": "封鎖設定",
   "blockingSettingsSubtitle": "封鎖標籤、聲優和社團",
-  "audioPassthrough": "音訊直通(Beta)",
-  "audioPassthroughDescWindows": "使用 WASAPI 獨佔輸出（需重新啟動）",
-  "audioPassthroughDescMac": "使用 CoreAudio 獨佔輸出",
-  "audioPassthroughDisableDesc": "關閉音訊直通模式",
   "warning": "警告",
-  "audioPassthroughWarning": "此功能未經完全測試，可能會帶來意外外放等風險。確定要開啟嗎？",
   "exclusiveModeEnabled": "已開啟獨佔模式（重新啟動後生效）",
-  "audioPassthroughEnabled": "已開啟音訊直通模式",
-  "audioPassthroughDisabled": "已關閉音訊直通模式",
-
   "tagVoteSupport": "支持",
   "tagVoteOppose": "反對",
   "tagVoted": "已投票",
@@ -407,35 +370,28 @@
   "votedOppose": "已投反對票",
   "voteCancelled": "已取消投票",
   "voteFailed": "投票失敗: {error}",
-  "blockThisTag": "封鎖此標籤",
+  "blockThisTag": "屏蔽此標籤",
   "copyTag": "複製標籤",
-
   "addTag": "新增標籤",
   "loadTagsFailed": "載入標籤失敗: {error}",
   "selectAtLeastOneTag": "請至少選擇一個標籤",
   "tagSubmitSuccess": "標籤提交成功，等待伺服器處理",
-  "bindEmailFirst": "請先前往 www.asmr.one 綁定信箱",
+  "bindEmailFirst": "請先前往 www.asmr.one 綁定電子郵件",
   "selectedNTags": "已選擇 {count} 個標籤:",
-  "noMatchingTags": "沒有找到符合的標籤",
-
+  "noMatchingTags": "沒有找到匹配的標籤",
   "loadFailedRetry": "載入失敗，點擊重試",
   "refresh": "重新整理",
-
   "playlistPrivacyPrivate": "私有",
   "playlistPrivacyUnlisted": "未列出",
   "playlistPrivacyPublic": "公開",
-
   "systemPlaylistMarked": "我標記的",
   "systemPlaylistLiked": "我喜歡的",
-
   "totalNWorks": "{count} 個作品",
-  "pageNOfTotal": "第 {page}/{total} 頁",
-
+  "pageNOfTotal": "第 {current} / {total} 頁",
   "translateTitle": "翻譯",
   "translateDescription": "翻譯描述",
   "translating": "翻譯中...",
   "translationFallbackNotice": "翻譯失敗，已自動切換至{source}",
-
   "tagLabel": "標籤",
   "vaLabel": "聲優",
   "circleLabel": "社團",
@@ -450,7 +406,6 @@
   "description": "簡介",
   "fileList": "檔案清單",
   "series": "系列",
-
   "settingsLanguage": "語言",
   "settingsLanguageSubtitle": "切換顯示語言",
   "languageSystem": "跟隨系統",
@@ -459,7 +414,6 @@
   "languageEn": "English",
   "languageJa": "日本語",
   "languageRu": "Русский",
-
   "themeModeDark": "深色模式",
   "themeModeLight": "淺色模式",
   "themeModeSystem": "跟隨系統",
@@ -469,7 +423,6 @@
   "colorSchemeLavenderPurple": "基佬紫",
   "colorSchemeSakuraPink": "嗶哩粉",
   "colorSchemeDynamic": "動態取色",
-
   "noData": "暫無資料",
   "unknownError": "未知錯誤",
   "networkError": "網路錯誤",
@@ -479,7 +432,6 @@
   "errorDataFormat": "伺服器回傳的資料異常",
   "errorStorage": "本機檔案讀寫失敗",
   "errorCancelled": "操作已取消",
-
   "playAll": "播放全部",
   "download": "下載",
   "downloadAll": "下載全部",
@@ -487,27 +439,22 @@
   "downloadComplete": "下載完成",
   "downloadFailed": "下載失敗",
   "startDownload": "開始下載",
-
   "confirmDeleteDownload": "確定要刪除此下載任務嗎？已下載的檔案也將被移除。",
   "deletedSuccessfully": "刪除成功",
-
   "scanSubtitleLibrary": "掃描字幕庫",
   "scanning": "掃描中...",
   "scanComplete": "掃描完成",
   "noSubtitleFiles": "未找到字幕檔案",
   "subtitleFilesFound": "找到 {count} 個字幕檔案",
   "selectDirectory": "選擇目錄",
-
   "privacyModeSettings": "防社死模式設定",
   "blurCover": "模糊封面",
   "maskTitle": "遮擋標題",
   "customTitle": "自訂標題",
   "privacyModeDesc": "在系統通知列和媒體控制中隱藏播放資訊",
-
   "audioFormatSettingsTitle": "音訊格式設定",
   "preferredFormat": "偏好格式",
   "cacheSizeLimit": "作品快取大小限制",
-
   "llmApiUrl": "API 位址",
   "llmApiKey": "API Key",
   "llmModel": "模型",
@@ -516,7 +463,6 @@
   "llmTestTranslation": "測試翻譯",
   "llmTestSuccess": "測試成功",
   "llmTestFailed": "測試失敗",
-
   "subtitleTimingAdjustment": "字幕軸調整",
   "playerLyricStyle": "播放器歌詞樣式",
   "floatingLyricStyle": "懸浮歌詞樣式",
@@ -525,12 +471,10 @@
   "backgroundColor": "背景顏色",
   "transparency": "透明度",
   "windowSize": "視窗大小",
-
   "playerButtonSettings": "播放器按鈕設定",
   "showButton": "顯示按鈕",
   "buttonOrder": "按鈕順序",
-
-  "workCardDisplaySettings": "作品卡片顯示",
+  "workCardDisplaySettings": "作品卡片顯示設定",
   "showTags": "顯示標籤",
   "showVa": "顯示聲優",
   "showRating": "顯示評分",
@@ -548,44 +492,35 @@
   "compact": "緊湊",
   "medium": "中等",
   "full": "完整",
-
-  "workDetailDisplaySettings": "作品詳情顯示",
+  "workDetailDisplaySettings": "作品詳情顯示設定",
   "infoSectionVisibility": "資訊區域可見性",
   "imageSize": "圖片大小",
   "showMetadata": "顯示元資料",
   "relatedRecommendations": "相關推薦",
-
-  "myTabsDisplaySettings": "我的頁面標籤設定",
+  "myTabsDisplaySettings": "「我的」介面設定",
   "showTab": "顯示標籤",
   "tabOrder": "標籤順序",
-
   "blockedItems": "封鎖項目",
   "blockedTags": "封鎖標籤",
   "blockedVas": "封鎖聲優",
   "blockedCircles": "封鎖社團",
   "unblock": "取消封鎖",
   "noBlockedItems": "暫無封鎖項目",
-
   "clearCache": "清除作品快取",
   "clearCacheConfirm": "確定要清除所有作品快取嗎？",
   "cacheCleared": "作品快取已清除",
-
   "imagePreview": "圖片預覽",
   "saveImage": "儲存圖片",
   "imageSaved": "圖片已儲存",
-  "saveImageFailed": "儲存圖片失敗",
-
+  "saveImageFailed": "儲存失敗",
   "logout": "登出",
   "logoutConfirm": "確定要登出嗎？",
-
   "openInBrowser": "在瀏覽器中開啟",
   "copyLink": "複製連結",
   "linkCopied": "連結已複製",
-
   "ratingDistribution": "評分分佈",
   "reviewsCount": "{count} 條評論",
-  "ratingsCount": "{count} 個評分",
-
+  "ratingsCount": "共 {count} 個評分",
   "myReviews": "我的評價",
   "noReviews": "暫無評價",
   "writeReview": "撰寫評價",
@@ -598,23 +533,19 @@
   "submitReview": "提交",
   "reviewSubmitted": "評價已提交",
   "reviewFailed": "評價失敗: {error}",
-
   "notificationPermission": "通知權限",
   "mediaPermission": "媒體庫權限",
   "storagePermission": "儲存空間權限",
   "granted": "已授予",
   "denied": "已拒絕",
   "requestPermission": "請求",
-
   "localDownloads": "本機下載",
   "offlinePlayback": "離線播放",
   "noDownloadedWorks": "暫無已下載作品",
-
   "updateAvailable": "有可用更新",
   "ignoreThisVersion": "忽略此版本",
   "remindLater": "稍後提醒",
   "updateNow": "立即更新",
-
   "fetchFailed": "取得失敗",
   "operationFailedWithError": "操作失敗: {error}",
   "aboutSubtitle": "檢查更新、授權等",
@@ -628,7 +559,6 @@
   "confirmClearCacheMessage": "確定要清除所有作品快取嗎？此操作無法復原。",
   "clearCacheFailedWithError": "清除快取失敗: {error}",
   "hasNewVersion": "有新版本",
-
   "themeMode": "主題模式",
   "colorTheme": "顏色主題",
   "themePreview": "主題預覽",
@@ -645,7 +575,6 @@
   "secondaryContainer": "輔色容器",
   "tertiaryContainer": "第三色容器",
   "surfaceColor": "表面色",
-
   "playerButtonSettingsSubtitle": "調整播放器按鈕順序",
   "playerLyricStyleSubtitle": "調整迷你與全螢幕歌詞樣式",
   "workDetailDisplaySubtitle": "選擇詳情頁顯示內容",
@@ -653,7 +582,6 @@
   "myTabsDisplaySubtitle": "選擇「我的」頁面標籤",
   "pageSizeSettings": "每頁顯示數量",
   "pageSizeCurrent": "每頁 {size} 條",
-
   "currentSettingLabel": "目前: {value}",
   "setToValue": "已設定為: {value}",
   "llmConfigRequiredMessage": "使用LLM翻譯需要設定 API Key。請先前往設定進行配置。",
@@ -662,8 +590,6 @@
   "translationDescYoudao": "使用目前網路",
   "translationDescMicrosoft": "使用目前網路",
   "translationDescLlm": "需設定 OpenAI 相容 API",
-  "audioPassthroughDescAndroid": "將 AC3/DTS 原始音訊交給外部解碼器",
-
   "permissionExplanation": "權限說明",
   "backgroundRunningPermission": "背景執行權限",
   "notificationPermissionDesc": "用於顯示媒體播放通知欄，讓您可以在鎖定畫面和通知欄中控制播放。",
@@ -684,11 +610,9 @@
   "permissionsAndroidOnly": "權限管理僅在安卓平台可用",
   "permissionsNotNeeded": "其他平台不需要手動管理這些權限",
   "refreshPermissionStatus": "重新整理權限狀態",
-
   "deleteFileConfirm": "確定要刪除 \"{fileName}\" 嗎？",
   "deleteSelectedFilesConfirm": "確定要刪除選中的 {count} 個檔案嗎？",
   "deleted": "已刪除",
-
   "cannotOpenFolder": "無法開啟資料夾: {path}",
   "openFolderFailed": "開啟資料夾失敗: {error}",
   "reloadingFromDisk": "正在從硬碟重新載入...",
@@ -704,7 +628,6 @@
   "exitSelection": "退出選擇",
   "reload": "重新載入",
   "openFolder": "開啟資料夾",
-
   "playlistLink": "播放清單連結",
   "playlistLinkHint": "貼上播放清單連結，如:\nhttps://www.asmr.one/playlist?id=...",
   "unrecognizedPlaylistLink": "無法辨識的播放清單連結或ID",
@@ -721,8 +644,7 @@
   "noPlaylists": "暫無播放清單",
   "noPlaylistsDescription": "您還沒有建立或收藏任何播放清單",
   "myPlaylists": "我的播放清單",
-  "totalNItems": "共 {count} 個",
-
+  "totalNItems": "共 {count} 條",
   "systemPlaylistCannotDelete": "系統播放清單不能刪除",
   "deletePlaylist": "刪除播放清單",
   "unfavoritePlaylist": "取消收藏播放清單",
@@ -757,15 +679,13 @@
   "playlistNoWorksDescription": "此播放清單還沒有新增任何作品",
   "lastUpdated": "最近更新",
   "createdTime": "建立時間",
-  "nWorksCount": "{count} 作品",
+  "nWorksCount": "{count} 個作品",
   "nPlaysCount": "{count} 播放",
   "removeFromPlaylist": "從播放清單移除",
-
   "checkNetworkOrRetry": "請檢查網路連線或稍後重試",
-  "reachedEnd": "已經到底啦~雜庫~",
+  "reachedEnd": "已經到底了~",
   "excludedNWorks": "已排除 {count} 個作品",
   "pageExcludedNWorks": "本頁已排除 {count} 個作品",
-
   "noSubtitlesAvailable": "暫無字幕",
   "translateLyrics": "翻譯歌詞",
   "fullscreenLyrics": "全螢幕歌詞",
@@ -782,7 +702,6 @@
   "gotIt": "知道了",
   "nMinutes": "{count}分鐘",
   "nHours": "{count}小時",
-
   "titleLabel": "標題",
   "rjNumberLabel": "RJ號",
   "workIdLabel": "作品編號",
@@ -800,7 +719,6 @@
   "exportFailed": "匯出失敗: {error}",
   "exportAsZip": "匯出為ZIP",
   "offlineBadge": "離線",
-
   "loadFilesFailed": "載入檔案失敗: {error}",
   "unknown": "未知",
   "noPlayableAudioFiles": "沒有找到可播放的音訊檔案",
@@ -871,7 +789,6 @@
   "selectFilesToDownload": "選擇下載檔案",
   "downloadedNCount": "已下載 {count} 個",
   "selectedNCount": "已選擇 {count} 個",
-
   "pleaseEnterServerAddress": "請先輸入伺服器位址",
   "pleaseEnterUsername": "請輸入使用者名稱",
   "pleaseEnterPassword": "請輸入密碼",
@@ -890,7 +807,6 @@
   "hoursAgo": "{count}小時前",
   "minutesAgo": "{count}分鐘前",
   "justNow": "剛剛",
-
   "confirmDelete": "確認刪除",
   "deleteSelectedConfirm": "確定要刪除選中的 {count} 項嗎？",
   "deletedNOfTotalItems": "已刪除 {success}/{total} 項",
@@ -973,7 +889,6 @@
   "goToParent": "返回上級",
   "moveToTarget": "移動到: {name}",
   "noSubfoldersHere": "此目錄下沒有子資料夾",
-
   "addedToPlaylist": "已新增到播放清單「{name}」",
   "removedFromPlaylist": "已從播放清單「{name}」中移除",
   "alreadyFavorited": "已收藏",
@@ -1001,8 +916,6 @@
   "pageNumberRange": "頁碼 (1-{max})",
   "enterPageNumber": "請輸入頁碼",
   "enterValidPageNumber": "請輸入有效頁碼 (1-{max})",
-  "pageNOfTotal": "第 {current} / {total} 頁",
-  "totalNItems": "共 {count} 條",
   "previousPage": "上一頁",
   "nextPage": "下一頁",
   "localPdfNotExist": "本地PDF檔案不存在",
@@ -1015,7 +928,6 @@
   "openWithSystemApp": "使用系統預設應用開啟",
   "renderPdfFailed": "渲染PDF失敗: {error}",
   "ratingDetails": "評分詳情",
-  "ratingsCount": "共 {count} 個評分",
   "selectSaveDirectory": "選擇儲存目錄",
   "noSubtitleContentToSave": "沒有可儲存的字幕內容",
   "savedToSubtitleLibrary": "已儲存到字幕庫",
@@ -1043,7 +955,6 @@
   "addTagFailed": "新增標籤失敗: {error}",
   "addWithCount": "新增 ({count})",
   "undo": "撤銷",
-  "reachedEnd": "已經到底了~",
   "nStars": "{count} 星",
   "voteRemoved": "已取消投票",
   "votedUp": "已投支持票",
@@ -1053,9 +964,6 @@
   "voteAgainst": "反對",
   "voted": "已投票",
   "tagBlockedWithName": "已屏蔽標籤: {name}",
-  "blockThisTag": "屏蔽此標籤",
-  "copyTag": "複製標籤",
-  "remove": "移除",
   "subtitleParseFailedUnsupportedFormat": "解析失敗，格式不支援",
   "lyricPresetDynamic": "動態",
   "lyricPresetClassic": "經典",
@@ -1077,31 +985,12 @@
   "playlistInfoNotLoaded": "播放清單資訊未載入",
   "encodingUnrecognized": "檔案編碼無法識別，無法正確顯示內容",
   "editPlaylistFailed": "編輯播放清單失敗: {error}",
-  "saveImageFailed": "儲存失敗",
-  "noAudioPlaying": "沒有正在播放的音訊",
-  "subtitleTimingAdjustment": "字幕軸調整",
-  "loadFailedWithError": "載入失敗: {error}",
-  "saveFailedWithError": "儲存失敗: {error}",
-  "addFailedWithError": "新增失敗: {error}",
-  "removeFailedWithError": "移除失敗: {error}",
-  "operationFailedWithError": "操作失敗: {error}",
-  "noPlaylists": "暫無播放清單",
-  "nWorksCount": "{count} 個作品",
-  "loadTagsFailed": "載入標籤失敗: {error}",
-  "selectAtLeastOneTag": "請至少選擇一個標籤",
-  "tagSubmitSuccess": "標籤提交成功，等待伺服器處理",
-  "bindEmailFirst": "請先前往 www.asmr.one 綁定電子郵件",
-  "addTag": "新增標籤",
-  "searchTag": "搜尋標籤...",
-  "noMatchingTags": "沒有找到匹配的標籤",
   "unsupportedFileTypeWithTitle": "暫不支援開啟此類型檔案: {title}",
-
   "settingsSaved": "設定已儲存",
   "restoredToDefault": "已恢復預設設定",
   "restoreDefault": "恢復預設",
   "saveSettings": "儲存設定",
   "addAtLeastOneSearchCondition": "請至少新增一個搜尋條件",
-
   "privacyModeSettingsTitle": "防社死設定",
   "whatIsPrivacyMode": "什麼是防社死模式？",
   "privacyModeDescription": "啟用後，在系統通知欄、鎖屏等位置顯示的播放資訊將被模糊處理，保護您的隱私。",
@@ -1120,7 +1009,6 @@
   "enterDisplayTitle": "輸入要顯示的標題",
   "replaceTitleSaved": "替換標題已儲存",
   "effectExample": "效果舉例",
-
   "downloadPathSettings": "下載路徑設定",
   "loadPathFailedWithError": "載入路徑失敗: {error}",
   "platformNotSupportCustomPath": "目前平台不支援自訂下載路徑",
@@ -1143,7 +1031,6 @@
   "setCustomPath": "設定自訂路徑",
   "usageInstructions": "使用說明",
   "downloadPathUsageDesc": "• 自訂路徑後，所有現有檔案將自動遷移到新位置\n• 遷移過程中請勿關閉應用\n• 建議選擇空間充足的目錄\n• 恢復預設路徑時，檔案也會自動遷移回去",
-
   "llmTranslationSettings": "LLM翻譯設定",
   "apiEndpointUrl": "API 介面地址",
   "apiBaseUrl": "API 基礎位址",
@@ -1164,19 +1051,15 @@
   "enterSystemPrompt": "輸入系統提示詞...",
   "pleaseEnterPrompt": "請輸入提示詞",
   "restoreDefaultPrompt": "恢復預設提示詞",
-
   "confirmRestoreButtonOrder": "確定要恢復預設的按鈕順序嗎？",
   "buttonDisplayRules": "按鈕顯示規則",
   "buttonDisplayRulesDesc": "• 前 {maxVisible} 個按鈕會顯示在播放器底部\n• 其餘按鈕會收納在「更多」選單中",
   "shownInPlayer": "顯示在播放器",
   "shownInMoreMenu": "顯示在更多選單",
-
   "audioFormatPriority": "音訊格式優先級",
   "confirmRestoreAudioFormat": "確定要恢復預設的音訊格式優先級嗎？",
   "priorityDescription": "優先級說明",
   "audioFormatPriorityDesc": "• 打開作品詳情頁時，會自動優先展開優先級更高格式音訊的資料夾",
-
-  "workDetailDisplaySettings": "作品詳情顯示設定",
   "ratingInfo": "評分資訊",
   "showRatingAndReviewCount": "顯示作品評分和評價人數",
   "priceInfo": "售價資訊",
@@ -1197,23 +1080,17 @@
   "showAgeRatingOnDetail": "在作品詳情頁顯示年齡分級",
   "recommendationsLabel": "相關推薦",
   "showRecommendations": "在作品詳情頁顯示相關推薦",
-
-  "workCardDisplaySettings": "作品卡片顯示設定",
   "circleInfo": "社團資訊",
   "showWorkCircle": "顯示作品所屬社團",
   "showSubtitleTagOnCard": "顯示作品卡片上的字幕標籤",
   "showAgeRatingOnCard": "顯示作品卡片上的年齡分級",
-
-  "myTabsDisplaySettings": "「我的」介面設定",
   "showOnlineMarks": "顯示線上標記的作品",
   "cannotBeDisabled": "不可關閉",
   "showPlaylists": "顯示建立的播放列表",
   "showSubtitleLibrary": "顯示字幕庫管理",
-
   "playlistPrivacyPrivateDesc": "只有您可以查看",
   "playlistPrivacyUnlistedDesc": "知道連結的人才能查看",
   "playlistPrivacyPublicDesc": "任何人都可以查看",
-
   "clearTranslationCache": "清除翻譯快取",
   "translationCacheCleared": "翻譯快取已清除",
   "currentTranslationCacheSize": "目前翻譯快取大小",
@@ -1223,7 +1100,6 @@
   "clearWorkTranslation": "清除翻譯",
   "workTranslationCleared": "已清除目前作品的翻譯",
   "clearWorkTranslationFailed": "清除翻譯失敗: {error}",
-
   "platformHintAndroid": "Android: 將使用系統檔案選擇器，可能需要儲存權限",
   "platformHintIOS": "iOS: 受系統限制，使用預設路徑，可使用系統預設檔案瀏覽器查看",
   "platformHintWindows": "Windows: 可選擇任意可存取的目錄",
@@ -1233,11 +1109,9 @@
   "subtitleFolderParsed": "已解析",
   "subtitleFolderSaved": "已儲存",
   "subtitleFolderUnknown": "未知作品",
-
   "sortDownloadDate": "下載日期",
   "sortWorkId": "ID",
   "searchDownloads": "搜尋已下載作品...",
-
   "logTitle": "應用日誌",
   "logSubtitle": "查看、匯出應用運行日誌",
   "logSearchHint": "搜尋日誌...",
@@ -1302,5 +1176,44 @@
   "transcodeSourceManual": "手動轉碼",
   "transcodeSourceAuto": "下載後自動轉碼",
   "thirdPartyLicenses": "第三方開源授權",
-  "thirdPartyLicensesSubtitle": "FFmpeg、libFLAC、mpv、PDFium 等原生函式庫及 Flutter 相依套件"
+  "thirdPartyLicensesSubtitle": "FFmpeg、libFLAC、mpv、PDFium 等原生函式庫及 Flutter 相依套件",
+  "usbDacExclusive": "USB DAC 獨佔輸出 (實驗性)",
+  "usbDacExclusiveSubtitle": "繞過系統混音器，透過 libusb 將 PCM 直接輸出到 USB DAC（僅 Android，切換後下一次播放生效）",
+  "usbDacOff": "關閉（使用系統音訊輸出）",
+  "usbDacOn": "開啟（插入 DAC 後自動接管）",
+  "usbDacUnsupported": "僅 Android 支援",
+  "usbDacWaitingDevice": "等待插入 USB DAC",
+  "usbDacWaitingPermission": "已偵測到 USB DAC，等待授權確認",
+  "usbDacReady": "已連接，播放時自動接管",
+  "usbDacStreaming": "獨佔輸出中",
+  "usbDacSettingsSectionTitle": "參數設定",
+  "usbDacDeviceInfo": "裝置資訊",
+  "usbDacOutputChain": "目前輸出鏈路",
+  "usbDacRefresh": "重新偵測裝置",
+  "usbDacRefreshSubtitle": "重新掃描 USB 裝置並要求授權",
+  "usbDacRescanRequested": "已重新偵測 USB 裝置",
+  "usbDacDeviceName": "裝置名稱",
+  "usbDacManufacturer": "製造商",
+  "usbDacDeviceNode": "裝置節點",
+  "usbDacVendorProduct": "廠商 / 產品 ID",
+  "usbDacUsbAudioClass": "USB 音訊類別",
+  "usbDacAltSetting": "介面 Alt Setting",
+  "usbDacDacFormat": "DAC 輸出格式",
+  "usbDacSourceFormat": "來源 PCM 格式",
+  "usbDacDecoder": "解碼器",
+  "usbDacOutputMode": "輸出模式",
+  "usbDacPath": "鏈路",
+  "usbDacUsbOutput": "USB DAC 獨佔",
+  "usbDacSystemOutput": "系統預設輸出",
+  "usbDacFallbackActive": "已回退至系統輸出",
+  "usbDacNotConnected": "未連接",
+  "usbDacUnknown": "未知",
+  "usbDacFrames": "已輸出影格數",
+  "usbDacUnderruns": "欠載次數",
+  "usbDacTransferErrors": "傳輸錯誤",
+  "usbDacNotes": "說明",
+  "usbDacNotesBody": "連接受支援的 USB DAC 時自動接管，失敗時自動回退系統輸出。獨佔模式繞過系統混音器，音量由系統媒體音量鍵在軟體端按標準 dB 曲線調節；聲道交換和倍速保持可用。切換在播放中即可生效。僅本應用的播放走 USB；其他應用仍使用 Android 系統音訊。",
+  "usbDacExclusiveName": "USB DAC 獨佔輸出",
+  "usbDacExperimentalTitle": "實驗性功能",
+  "usbDacExperimentalWarning": "USB DAC 獨佔輸出目前仍屬實驗性功能：部分裝置可能無法播放；開始前請先調低音量，並讓耳機稍微遠離耳朵試聽，因為播放時可能出現爆音、沙沙聲等異常；有時還需要重新授權 USB。如遇問題，請關閉此開關並重新插入 DAC，以恢復系統輸出。"
 }

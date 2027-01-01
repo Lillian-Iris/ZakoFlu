@@ -8,7 +8,6 @@ enum PlayerButtonType {
   seekForward('前进10秒', 'seek_forward'),
   sleepTimer('定时器', 'sleep_timer'),
   mark('标记作品', 'mark'),
-  volume('音量控制', 'volume'),
   speed('播放速度', 'speed'),
   repeat('循环模式', 'repeat'),
   detail('查看详情', 'detail'),
@@ -48,7 +47,6 @@ class PlayerButtonsConfig {
       PlayerButtonType.seekForward,
       PlayerButtonType.floatingLyric,
       PlayerButtonType.sleepTimer,
-      PlayerButtonType.volume,
       PlayerButtonType.mark,
       PlayerButtonType.speed,
       PlayerButtonType.repeat,
@@ -72,14 +70,11 @@ class PlayerButtonsConfig {
   /// 从JSON加载
   factory PlayerButtonsConfig.fromJson(Map<String, dynamic> json) {
     final orderKeys = (json['buttonOrder'] as List<dynamic>).cast<String>();
-    final buttonOrder = orderKeys
-        .map(
-          (key) => PlayerButtonType.values.firstWhere(
-            (type) => type.key == key,
-            orElse: () => PlayerButtonType.seekBackward,
-          ),
-        )
-        .toList();
+    final buttonOrder = <PlayerButtonType>[];
+    for (final key in orderKeys) {
+      final type = _buttonTypeForKey(key);
+      if (type != null && !buttonOrder.contains(type)) buttonOrder.add(type);
+    }
     return PlayerButtonsConfig(buttonOrder: buttonOrder);
   }
 
@@ -91,6 +86,13 @@ class PlayerButtonsConfig {
   PlayerButtonsConfig copyWith({List<PlayerButtonType>? buttonOrder}) {
     return PlayerButtonsConfig(buttonOrder: buttonOrder ?? this.buttonOrder);
   }
+}
+
+PlayerButtonType? _buttonTypeForKey(String key) {
+  for (final type in PlayerButtonType.values) {
+    if (type.key == key) return type;
+  }
+  return null;
 }
 
 /// 播放器按钮配置控制器
@@ -118,14 +120,11 @@ class PlayerButtonsConfigController extends StateNotifier<PlayerButtonsConfig> {
       final jsonString = prefs.getString(key);
 
       if (jsonString != null) {
-        final savedOrder = (jsonString.split(','))
-            .map(
-              (key) => PlayerButtonType.values.firstWhere(
-                (type) => type.key == key,
-                orElse: () => PlayerButtonType.seekBackward,
-              ),
-            )
-            .toList();
+        final savedOrder = <PlayerButtonType>[];
+        for (final key in jsonString.split(',')) {
+          final type = _buttonTypeForKey(key);
+          if (type != null && !savedOrder.contains(type)) savedOrder.add(type);
+        }
 
         // 获取默认配置，用于合并新按钮
         final defaultOrder = _isDesktop

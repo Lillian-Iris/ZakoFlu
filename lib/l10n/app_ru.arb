@@ -1,6 +1,5 @@
 {
   "@@locale": "ru",
-
   "subtitleZipEncodingTitle": "Кодировка имён файлов ZIP",
   "subtitleZipEncodingDescription": "Для некоторых имён файлов кодировка не указана. Выберите кодировку, использованную при создании архива. Имена с явной меткой Unicode не изменятся.",
   "subtitleZipEncodingUtf8": "UTF-8 (без метки)",
@@ -17,17 +16,13 @@
   "downloadFolderOverlap": "Выберите отдельную папку, которая не содержит текущую папку загрузок и не находится внутри неё.",
   "subtitleLibraryStorageUnavailable": "Не удалось завершить операцию с библиотекой субтитров. Существующие файлы сохранены. Проверьте свободное место, права доступа и журнал приложения, затем повторите попытку.",
   "subtitleLibraryRelocated": "Библиотека субтитров скопирована и проверена; исходная копия сохранена для восстановления. Перемещено загруженных файлов: {files}; ошибок: {errors}. Остальные файлы оставлены на прежнем месте.",
-
   "appTitle": "ZakoFlu",
-
   "navHome": "Главная",
   "navSearch": "Поиск",
   "navMy": "Моё",
   "navSettings": "Настройки",
-
   "offlineModeMessage": "Автономный режим: нет подключения к сети, доступен только загруженный контент",
   "retry": "Повторить",
-
   "searchTypeKeyword": "Ключевое слово",
   "searchTypeTag": "Тег",
   "searchTypeVa": "Сэйю",
@@ -38,14 +33,11 @@
   "searchHintVa": "Введите имя сэйю...",
   "searchHintCircle": "Введите название кружка...",
   "searchHintRjNumber": "Введите номер...",
-
   "ageRatingAll": "Все",
   "ageRatingGeneral": "Для всех",
   "ageRatingR15": "R-15",
   "ageRatingAdult": "18+",
-
   "salesRangeAll": "Все",
-
   "sortRelease": "Дата выхода",
   "sortCreateAt": "Дата добавления",
   "sortCreateDate": "Дата каталога",
@@ -58,29 +50,23 @@
   "sortUpdatedAt": "Дата отметки",
   "sortAsc": "По возрастанию",
   "sortDesc": "По убыванию",
-
   "sortOptions": "Параметры сортировки",
   "sortField": "Поле сортировки",
   "sortDirection": "Направление сортировки",
-
   "displayModeAll": "Все",
   "displayModePopular": "Популярное",
   "displayModeRecommended": "Рекомендуемое",
-
   "subtitlePriorityHighest": "Приоритет",
   "subtitlePriorityLowest": "Отложено",
-
   "translationSourceGoogle": "Google Переводчик",
   "translationSourceYoudao": "Youdao Переводчик",
   "translationSourceMicrosoft": "Microsoft Переводчик",
   "translationSourceLlm": "LLM Переводчик",
-
   "progressMarked": "Хочу послушать",
   "progressListening": "Слушаю",
   "progressListened": "Прослушано",
   "progressReplay": "Переслушать",
   "progressPostponed": "Отложено",
-
   "loginTitle": "Вход",
   "register": "Регистрация",
   "addAccount": "Добавить аккаунт",
@@ -101,14 +87,12 @@
   "enterServerAddressToTest": "Введите адрес сервера для проверки соединения",
   "latencyMs": "{ms}мс",
   "connectionFailed": "Ошибка соединения",
-
   "guestModeTitle": "Подтверждение гостевого режима",
   "guestModeMessage": "Гостевой режим имеет ограничения:\n\n• Нельзя отмечать и оценивать работы\n• Нельзя создавать плейлисты\n• Нельзя синхронизировать прогресс\n\nГостевой режим использует демо-аккаунт, который может работать нестабильно.",
   "continueGuestMode": "Продолжить в гостевом режиме",
   "guestAccountAdded": "Гостевой аккаунт добавлен",
   "guestLoginFailed": "Ошибка гостевого входа",
   "guestMode": "Гостевой режим",
-
   "cancel": "Отмена",
   "confirm": "Подтвердить",
   "close": "Закрыть",
@@ -118,33 +102,28 @@
   "add": "Добавить",
   "create": "Создать",
   "ok": "ОК",
-
   "search": "Поиск",
   "filter": "Фильтр",
   "advancedFilter": "Расширенный фильтр",
   "enterSearchContent": "Введите поисковый запрос",
-  "searchTag": "Искать теги...",
+  "searchTag": "Поиск тегов...",
   "minRating": "Мин. рейтинг",
   "minRatingStars": "{stars} звёзд",
-
   "searchHistory": "История поиска",
   "clearSearchHistory": "Очистить историю поиска",
   "clearSearchHistoryConfirm": "Вы уверены, что хотите очистить всю историю поиска?",
   "clear": "Очистить",
   "searchHistoryCleared": "История поиска очищена",
   "noSearchHistory": "Нет истории поиска",
-
   "excludeMode": "Исключить",
   "includeMode": "Включить",
   "includeModeTapAgainHint": "Включить: {searchType} (нажмите ещё раз для режима исключения)",
-
   "noResults": "Нет результатов",
   "loadFailed": "Ошибка загрузки",
   "loadFailedWithError": "Ошибка загрузки: {error}",
   "loading": "Загрузка...",
   "calculating": "Вычисление...",
   "getFailed": "Не удалось получить",
-
   "settingsTitle": "Настройки",
   "accountManagement": "Управление аккаунтами",
   "accountManagementSubtitle": "Управление аккаунтами, переключение",
@@ -186,7 +165,6 @@
   "fallbackGlassTransparencyDesc": "Прозрачность стекла, отрисованного приложением.",
   "preferenceSettings": "Предпочтения",
   "preferenceSettingsSubtitle": "Перевод, воспроизведение и сеть",
-
   "aboutTitle": "О приложении",
   "unknownVersion": "Неизвестно",
   "licenseLoadFailed": "Не удалось загрузить файл LICENSE",
@@ -213,36 +191,30 @@
   "view": "Просмотр",
   "alreadyLatestVersion": "Установлена последняя версия",
   "checkUpdateFailed": "Не удалось проверить обновления. Проверьте подключение к сети",
-
   "onlineMarks": "Онлайн-отметки",
   "historyRecord": "История",
   "playlists": "Плейлисты",
   "downloaded": "Загружено",
   "downloadTasks": "Задачи загрузки",
   "subtitleLibrary": "Библиотека субтитров",
-
   "all": "Все",
   "marked": "Хочу послушать",
   "listening": "Слушаю",
   "listened": "Прослушано",
   "replayMark": "Переслушать",
   "postponed": "Отложено",
-
   "switchToSmallGrid": "Мелкая сетка",
   "switchToList": "Список",
   "switchToLargeGrid": "Крупная сетка",
   "sort": "Сортировка",
-
   "noPlayHistory": "Нет истории прослушивания",
   "clearHistory": "Очистить историю",
   "clearHistoryTitle": "Очистить историю",
   "clearHistoryConfirm": "Вы уверены, что хотите очистить всю историю? Это действие необратимо.",
-
   "popularNoSort": "В режиме «Популярное» сортировка недоступна",
   "recommendedNoSort": "В режиме «Рекомендуемое» сортировка недоступна",
   "showAllWorks": "Показать все работы",
   "showOnlySubtitled": "Только с субтитрами",
-
   "selectedCount": "Выбрано: {count}",
   "selectAll": "Выбрать все",
   "deselectAll": "Снять выделение",
@@ -255,18 +227,15 @@
   "deletionConfirmTitle": "Подтвердить удаление",
   "deletionConfirmMessage": "Удалить {count} выбранных задач загрузки? Загруженные файлы тоже будут удалены.",
   "deletedNFiles": "Удалено файлов: {count}",
-
   "downloadStatusPending": "Ожидание",
   "downloadStatusDownloading": "Загрузка",
   "downloadStatusCompleted": "Завершено",
   "downloadStatusFailed": "Ошибка",
   "downloadStatusPaused": "Приостановлено",
-
   "translationFailed": "Ошибка перевода: {error}",
   "copiedToClipboard": "Скопировано {label}: {text}",
   "loadingFileList": "Загрузка списка файлов...",
   "loadFileListFailed": "Не удалось загрузить список файлов: {error}",
-
   "playlistTitle": "Плейлист",
   "noAudioPlaying": "Нет воспроизводимого аудио",
   "playbackSpeed": "Скорость воспроизведения",
@@ -280,8 +249,6 @@
   "repeatAll": "Весь список",
   "addMark": "Добавить отметку",
   "viewDetail": "Подробнее",
-  "volume": "Громкость",
-
   "sleepTimerTitle": "Таймер",
   "aboutToStop": "Скоро остановится",
   "remainingTime": "Оставшееся время",
@@ -292,11 +259,9 @@
   "specifyTime": "Указать время",
   "selectTimerDuration": "Выберите длительность таймера",
   "selectStopTime": "Выберите время остановки",
-
   "markWork": "Отметить работу",
   "addToPlaylist": "Добавить в плейлист",
   "remove": "Удалить",
-
   "createPlaylist": "Создать плейлист",
   "addPlaylist": "Добавить плейлист",
   "playlistName": "Название плейлиста",
@@ -306,7 +271,6 @@
   "addDescription": "Добавить описание",
   "enterPlaylistNameWarning": "Введите название плейлиста",
   "enterPlaylistLink": "Введите ссылку на плейлист",
-
   "switchAccountTitle": "Переключить аккаунт",
   "switchAccountConfirm": "Переключиться на аккаунт «{username}»?",
   "switchedToAccount": "Переключено на аккаунт: {username}",
@@ -320,7 +284,6 @@
   "deleteAccountConfirm": "Удалить аккаунт «{username}»? Это действие необратимо.",
   "accountDeleted": "Аккаунт удалён",
   "deletionFailedWithError": "Ошибка удаления: {error}",
-
   "subtitleLibraryPriority": "Приоритет библиотеки субтитров",
   "selectSubtitlePriority": "Выберите приоритет библиотеки субтитров при автозагрузке:",
   "subtitlePriorityHighestDesc": "Сначала искать в библиотеке, потом онлайн/загрузки",
@@ -371,35 +334,35 @@
   "selectPreloadThreshold": "Предзагрузка начнётся, когда оставшееся время ниже этого порога:",
   "preloadOptionOff": "Выключено",
   "preloadOptionSeconds": "{seconds} сек.",
-  "@preloadOptionSeconds": { "placeholders": { "seconds": { "type": "int" } } },
+  "@preloadOptionSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "preloadOptionCustom": "Своё",
   "preloadCustomInputTitle": "Свой порог предзагрузки",
   "preloadCustomInputHint": "Секунды (1-300)",
   "preloadCustomInputRangeError": "Введите число от 1 до 300",
   "preloadCustomValueLabel": "{value} сек.",
-  "@preloadCustomValueLabel": { "placeholders": { "value": { "type": "int" } } },
+  "@preloadCustomValueLabel": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
   "keepScreenAwake": "Не выключать экран",
   "keepScreenAwakeDesc": "Не выключать экран во время воспроизведения",
   "channelSwap": "Поменять левый и правый каналы",
   "audioHaptics": "Аудиотактильная отдача (Beta)",
   "audioHapticsDesc": "Вибрация с загруженным аудио только на переднем плане",
   "audioHapticsIntensity": "Интенсивность",
-  "audioGain": "Глобальное усиление звука",
-  "audioGainDesc": "0 дБ — исходный звук; чрезмерное усиление искажает звук и опасно для слуха",
-  "audioGainAttenuationDesc": "Ослабить весь звук; 0 дБ — исходный уровень",
-  "audioGainPassthroughDesc": "Недоступно при сквозном выводе звука",
   "blockingSettings": "Блокировки",
   "blockingSettingsSubtitle": "Заблокированные теги, сэйю и кружки",
-  "audioPassthrough": "Аудио-проход (Beta)",
-  "audioPassthroughDescWindows": "Эксклюзивный вывод WASAPI (нужен перезапуск)",
-  "audioPassthroughDescMac": "Эксклюзивный вывод CoreAudio",
-  "audioPassthroughDisableDesc": "Отключить режим аудио-прохода",
   "warning": "Предупреждение",
-  "audioPassthroughWarning": "Эта функция не полностью протестирована и может вызвать неожиданный вывод звука. Включить?",
   "exclusiveModeEnabled": "Эксклюзивный режим включён (применится после перезапуска)",
-  "audioPassthroughEnabled": "Режим аудио-прохода включён",
-  "audioPassthroughDisabled": "Режим аудио-прохода отключён",
-
   "tagVoteSupport": "За",
   "tagVoteOppose": "Против",
   "tagVoted": "Проголосовано",
@@ -409,33 +372,26 @@
   "voteFailed": "Ошибка голосования: {error}",
   "blockThisTag": "Заблокировать этот тег",
   "copyTag": "Копировать тег",
-
   "addTag": "Добавить тег",
-  "loadTagsFailed": "Ошибка загрузки тегов: {error}",
+  "loadTagsFailed": "Не удалось загрузить теги: {error}",
   "selectAtLeastOneTag": "Выберите хотя бы один тег",
   "tagSubmitSuccess": "Теги отправлены, ожидается обработка сервером",
-  "bindEmailFirst": "Сначала привяжите email на www.asmr.one",
+  "bindEmailFirst": "Пожалуйста, привяжите email на www.asmr.one",
   "selectedNTags": "Выбрано тегов: {count}:",
-  "noMatchingTags": "Совпадающие теги не найдены",
-
+  "noMatchingTags": "Нет совпадающих тегов",
   "loadFailedRetry": "Ошибка загрузки. Нажмите для повтора",
   "refresh": "Обновить",
-
   "playlistPrivacyPrivate": "Приватный",
   "playlistPrivacyUnlisted": "По ссылке",
   "playlistPrivacyPublic": "Публичный",
-
   "systemPlaylistMarked": "Отмеченное",
   "systemPlaylistLiked": "Понравившееся",
-
   "totalNWorks": "{count} работ",
-  "pageNOfTotal": "Стр. {page}/{total}",
-
+  "pageNOfTotal": "Страница {current} / {total}",
   "translateTitle": "Перевести",
   "translateDescription": "Перевести описание",
   "translating": "Перевод...",
   "translationFallbackNotice": "Перевод не удался, автоматически переключено на {source}",
-
   "tagLabel": "Теги",
   "vaLabel": "Сэйю",
   "circleLabel": "Кружок",
@@ -450,7 +406,6 @@
   "description": "Описание",
   "fileList": "Список файлов",
   "series": "Серия",
-
   "settingsLanguage": "Язык",
   "settingsLanguageSubtitle": "Переключить язык интерфейса",
   "languageSystem": "Системный",
@@ -459,7 +414,6 @@
   "languageEn": "English",
   "languageJa": "日本語",
   "languageRu": "Русский",
-
   "themeModeDark": "Тёмный режим",
   "themeModeLight": "Светлый режим",
   "themeModeSystem": "Системный",
@@ -469,7 +423,6 @@
   "colorSchemeLavenderPurple": "Лавандовый",
   "colorSchemeSakuraPink": "Сакура",
   "colorSchemeDynamic": "Динамический цвет",
-
   "noData": "Нет данных",
   "unknownError": "Неизвестная ошибка",
   "networkError": "Ошибка сети",
@@ -479,7 +432,6 @@
   "errorDataFormat": "Сервер вернул неожиданные данные.",
   "errorStorage": "Не удалось прочитать или записать локальный файл.",
   "errorCancelled": "Операция отменена.",
-
   "playAll": "Воспроизвести всё",
   "download": "Скачать",
   "downloadAll": "Скачать всё",
@@ -487,27 +439,22 @@
   "downloadComplete": "Загрузка завершена",
   "downloadFailed": "Ошибка загрузки",
   "startDownload": "Начать загрузку",
-
   "confirmDeleteDownload": "Удалить эту загрузку? Загруженные файлы тоже будут удалены.",
   "deletedSuccessfully": "Удалено",
-
   "scanSubtitleLibrary": "Сканировать библиотеку",
   "scanning": "Сканирование...",
   "scanComplete": "Сканирование завершено",
   "noSubtitleFiles": "Файлы субтитров не найдены",
   "subtitleFilesFound": "Найдено файлов субтитров: {count}",
   "selectDirectory": "Выбрать каталог",
-
   "privacyModeSettings": "Режим конфиденциальности",
   "blurCover": "Размыть обложку",
   "maskTitle": "Скрыть заголовок",
   "customTitle": "Пользовательский заголовок",
   "privacyModeDesc": "Скрыть информацию о воспроизведении в уведомлениях и медиа-управлении",
-
   "audioFormatSettingsTitle": "Настройки аудиоформата",
   "preferredFormat": "Предпочтительный формат",
   "cacheSizeLimit": "Ограничение размера кэша произведений",
-
   "llmApiUrl": "API URL",
   "llmApiKey": "API-ключ",
   "llmModel": "Модель",
@@ -516,8 +463,7 @@
   "llmTestTranslation": "Тест перевода",
   "llmTestSuccess": "Тест успешен",
   "llmTestFailed": "Тест не пройден",
-
-  "subtitleTimingAdjustment": "Тайминг субтитров",
+  "subtitleTimingAdjustment": "Настройка тайминга субтитров",
   "playerLyricStyle": "Стиль текста в плеере",
   "floatingLyricStyle": "Стиль плавающего текста",
   "fontSize": "Размер шрифта",
@@ -525,12 +471,10 @@
   "backgroundColor": "Цвет фона",
   "transparency": "Прозрачность",
   "windowSize": "Размер окна",
-
   "playerButtonSettings": "Кнопки плеера",
   "showButton": "Показать кнопку",
   "buttonOrder": "Порядок кнопок",
-
-  "workCardDisplaySettings": "Карточка работы",
+  "workCardDisplaySettings": "Настройки отображения карточек произведений",
   "showTags": "Показывать теги",
   "showVa": "Показывать сэйю",
   "showRating": "Показывать рейтинг",
@@ -548,44 +492,35 @@
   "compact": "Компактный",
   "medium": "Средний",
   "full": "Полный",
-
-  "workDetailDisplaySettings": "Детали работы",
+  "workDetailDisplaySettings": "Настройки отображения деталей произведения",
   "infoSectionVisibility": "Видимость разделов",
   "imageSize": "Размер изображения",
   "showMetadata": "Показывать метаданные",
   "relatedRecommendations": "Похожие работы",
-
-  "myTabsDisplaySettings": "Вкладки «Моё»",
+  "myTabsDisplaySettings": "Настройки страницы «Моё»",
   "showTab": "Показать вкладку",
   "tabOrder": "Порядок вкладок",
-
   "blockedItems": "Заблокировано",
   "blockedTags": "Заблокированные теги",
   "blockedVas": "Заблокированные сэйю",
   "blockedCircles": "Заблокированные кружки",
   "unblock": "Разблокировать",
   "noBlockedItems": "Нет заблокированных элементов",
-
   "clearCache": "Очистить кэш произведений",
   "clearCacheConfirm": "Очистить весь кэш произведений?",
   "cacheCleared": "Кэш произведений очищен",
-
   "imagePreview": "Просмотр изображения",
   "saveImage": "Сохранить изображение",
   "imageSaved": "Изображение сохранено",
-  "saveImageFailed": "Не удалось сохранить изображение",
-
+  "saveImageFailed": "Ошибка сохранения",
   "logout": "Выход",
   "logoutConfirm": "Выйти из аккаунта?",
-
   "openInBrowser": "Открыть в браузере",
   "copyLink": "Копировать ссылку",
   "linkCopied": "Ссылка скопирована",
-
   "ratingDistribution": "Распределение оценок",
   "reviewsCount": "Отзывов: {count}",
-  "ratingsCount": "Оценок: {count}",
-
+  "ratingsCount": "Всего {count} оценок",
   "myReviews": "Мои отзывы",
   "noReviews": "Нет отзывов",
   "writeReview": "Написать отзыв",
@@ -598,23 +533,19 @@
   "submitReview": "Отправить",
   "reviewSubmitted": "Отзыв отправлен",
   "reviewFailed": "Ошибка отзыва: {error}",
-
   "notificationPermission": "Разрешение уведомлений",
   "mediaPermission": "Медиатека",
   "storagePermission": "Хранилище",
   "granted": "Разрешено",
   "denied": "Отказано",
   "requestPermission": "Запросить",
-
   "localDownloads": "Локальные загрузки",
   "offlinePlayback": "Автономное воспроизведение",
   "noDownloadedWorks": "Нет загруженных работ",
-
   "updateAvailable": "Доступно обновление",
   "ignoreThisVersion": "Пропустить эту версию",
   "remindLater": "Напомнить позже",
   "updateNow": "Обновить сейчас",
-
   "fetchFailed": "Не удалось получить",
   "operationFailedWithError": "Ошибка операции: {error}",
   "aboutSubtitle": "Проверка обновлений, лицензии и др.",
@@ -628,7 +559,6 @@
   "confirmClearCacheMessage": "Вы уверены, что хотите очистить весь кэш произведений? Это действие нельзя отменить.",
   "clearCacheFailedWithError": "Ошибка очистки кэша: {error}",
   "hasNewVersion": "Новая версия",
-
   "themeMode": "Режим темы",
   "colorTheme": "Цветовая тема",
   "themePreview": "Предпросмотр темы",
@@ -645,7 +575,6 @@
   "secondaryContainer": "Вторичный контейнер",
   "tertiaryContainer": "Третичный контейнер",
   "surfaceColor": "Поверхность",
-
   "playerButtonSettingsSubtitle": "Порядок кнопок плеера",
   "playerLyricStyleSubtitle": "Стиль текста в мини- и полноэкранном плеере",
   "workDetailDisplaySubtitle": "Содержимое страницы работы",
@@ -653,7 +582,6 @@
   "myTabsDisplaySubtitle": "Вкладки на странице «Моё»",
   "pageSizeSettings": "Элементов на странице",
   "pageSizeCurrent": "{size} элементов на странице",
-
   "currentSettingLabel": "Текущее: {value}",
   "setToValue": "Установлено: {value}",
   "llmConfigRequiredMessage": "Для перевода LLM требуется API Key. Сначала настройте его в параметрах.",
@@ -662,8 +590,6 @@
   "translationDescYoudao": "Использует текущую сеть",
   "translationDescMicrosoft": "Использует текущую сеть",
   "translationDescLlm": "Требуется OpenAI-совместимый API",
-  "audioPassthroughDescAndroid": "Передавать AC3/DTS на внешний декодер",
-
   "permissionExplanation": "Описание разрешений",
   "backgroundRunningPermission": "Разрешение на фоновую работу",
   "notificationPermissionDesc": "Для отображения уведомлений о воспроизведении, позволяющих управлять с экрана блокировки и панели уведомлений.",
@@ -684,11 +610,9 @@
   "permissionsAndroidOnly": "Управление разрешениями доступно только на Android",
   "permissionsNotNeeded": "На других платформах ручное управление разрешениями не требуется",
   "refreshPermissionStatus": "Обновить статус разрешений",
-
   "deleteFileConfirm": "Удалить \"{fileName}\"?",
   "deleteSelectedFilesConfirm": "Удалить {count} выбранных файлов?",
   "deleted": "Удалено",
-
   "cannotOpenFolder": "Не удалось открыть папку: {path}",
   "openFolderFailed": "Ошибка открытия папки: {error}",
   "reloadingFromDisk": "Перезагрузка с диска...",
@@ -704,7 +628,6 @@
   "exitSelection": "Выйти из выбора",
   "reload": "Перезагрузить",
   "openFolder": "Открыть папку",
-
   "playlistLink": "Ссылка на плейлист",
   "playlistLinkHint": "Вставьте ссылку на плейлист, например:\nhttps://www.asmr.one/playlist?id=...",
   "unrecognizedPlaylistLink": "Нераспознанная ссылка или ID плейлиста",
@@ -721,8 +644,7 @@
   "noPlaylists": "Нет плейлистов",
   "noPlaylistsDescription": "Вы ещё не создали и не добавили в избранное ни одного плейлиста",
   "myPlaylists": "Мои плейлисты",
-  "totalNItems": "Всего {count}",
-
+  "totalNItems": "Всего {count} записей",
   "systemPlaylistCannotDelete": "Системные плейлисты нельзя удалить",
   "deletePlaylist": "Удалить плейлист",
   "unfavoritePlaylist": "Убрать из избранного",
@@ -757,15 +679,13 @@
   "playlistNoWorksDescription": "В этот плейлист ещё не добавлено ни одной работы",
   "lastUpdated": "Последнее обновление",
   "createdTime": "Дата создания",
-  "nWorksCount": "{count} работ",
+  "nWorksCount": "{count} произведений",
   "nPlaysCount": "{count} воспроизведений",
   "removeFromPlaylist": "Удалить из плейлиста",
-
   "checkNetworkOrRetry": "Проверьте сетевое подключение или повторите попытку позже",
-  "reachedEnd": "Вы добрались до конца~",
+  "reachedEnd": "Вы достигли конца~",
   "excludedNWorks": "Исключено {count} работ",
   "pageExcludedNWorks": "На этой странице исключено {count} работ",
-
   "noSubtitlesAvailable": "Субтитры отсутствуют",
   "translateLyrics": "Перевести текст",
   "fullscreenLyrics": "Текст на весь экран",
@@ -782,7 +702,6 @@
   "gotIt": "Понятно",
   "nMinutes": "{count} мин",
   "nHours": "{count} ч",
-
   "titleLabel": "Название",
   "rjNumberLabel": "RJ номер",
   "workIdLabel": "ID работы",
@@ -800,7 +719,6 @@
   "exportFailed": "Ошибка экспорта: {error}",
   "exportAsZip": "Экспорт в ZIP",
   "offlineBadge": "Офлайн",
-
   "loadFilesFailed": "Ошибка загрузки файлов: {error}",
   "unknown": "Неизвестно",
   "noPlayableAudioFiles": "Воспроизводимые аудиофайлы не найдены",
@@ -871,7 +789,6 @@
   "selectFilesToDownload": "Выбрать файлы для загрузки",
   "downloadedNCount": "Загружено {count}",
   "selectedNCount": "Выбрано {count}",
-
   "pleaseEnterServerAddress": "Введите адрес сервера",
   "pleaseEnterUsername": "Введите имя пользователя",
   "pleaseEnterPassword": "Введите пароль",
@@ -890,7 +807,6 @@
   "hoursAgo": "{count} часов назад",
   "minutesAgo": "{count} минут назад",
   "justNow": "Только что",
-
   "confirmDelete": "Подтвердить удаление",
   "deleteSelectedConfirm": "Удалить {count} выбранных элементов?",
   "deletedNOfTotalItems": "Удалено {success}/{total} элементов",
@@ -973,7 +889,6 @@
   "goToParent": "На уровень выше",
   "moveToTarget": "Переместить в: {name}",
   "noSubfoldersHere": "В этой директории нет подпапок",
-
   "addedToPlaylist": "Добавлено в плейлист \"{name}\"",
   "removedFromPlaylist": "Удалено из плейлиста \"{name}\"",
   "alreadyFavorited": "В избранном",
@@ -1001,8 +916,6 @@
   "pageNumberRange": "Страница (1-{max})",
   "enterPageNumber": "Введите номер страницы",
   "enterValidPageNumber": "Введите корректный номер страницы (1-{max})",
-  "pageNOfTotal": "Страница {current} / {total}",
-  "totalNItems": "Всего {count} записей",
   "previousPage": "Предыдущая",
   "nextPage": "Следующая",
   "localPdfNotExist": "Локальный PDF-файл не существует",
@@ -1015,7 +928,6 @@
   "openWithSystemApp": "Открыть системным приложением",
   "renderPdfFailed": "Ошибка рендеринга PDF: {error}",
   "ratingDetails": "Подробности оценки",
-  "ratingsCount": "Всего {count} оценок",
   "selectSaveDirectory": "Выбрать папку для сохранения",
   "noSubtitleContentToSave": "Нет содержимого субтитров для сохранения",
   "savedToSubtitleLibrary": "Сохранено в библиотеку субтитров",
@@ -1043,7 +955,6 @@
   "addTagFailed": "Не удалось добавить тег: {error}",
   "addWithCount": "Добавить ({count})",
   "undo": "Отменить",
-  "reachedEnd": "Вы достигли конца~",
   "nStars": "{count} звёзд",
   "voteRemoved": "Голос отменён",
   "votedUp": "Голос за",
@@ -1053,9 +964,6 @@
   "voteAgainst": "Против",
   "voted": "Проголосовали",
   "tagBlockedWithName": "Тег заблокирован: {name}",
-  "blockThisTag": "Заблокировать этот тег",
-  "copyTag": "Копировать тег",
-  "remove": "Удалить",
   "subtitleParseFailedUnsupportedFormat": "Ошибка анализа, неподдерживаемый формат",
   "lyricPresetDynamic": "Динамичный",
   "lyricPresetClassic": "Классический",
@@ -1077,31 +985,12 @@
   "playlistInfoNotLoaded": "Информация о плейлисте не загружена",
   "encodingUnrecognized": "Кодировка файла не распознана, невозможно корректно отобразить",
   "editPlaylistFailed": "Не удалось редактировать плейлист: {error}",
-  "saveImageFailed": "Ошибка сохранения",
-  "noAudioPlaying": "Нет воспроизводимого аудио",
-  "subtitleTimingAdjustment": "Настройка тайминга субтитров",
-  "loadFailedWithError": "Ошибка загрузки: {error}",
-  "saveFailedWithError": "Ошибка сохранения: {error}",
-  "addFailedWithError": "Ошибка добавления: {error}",
-  "removeFailedWithError": "Ошибка удаления: {error}",
-  "operationFailedWithError": "Ошибка операции: {error}",
-  "noPlaylists": "Нет плейлистов",
-  "nWorksCount": "{count} произведений",
-  "loadTagsFailed": "Не удалось загрузить теги: {error}",
-  "selectAtLeastOneTag": "Выберите хотя бы один тег",
-  "tagSubmitSuccess": "Теги отправлены, ожидается обработка сервером",
-  "bindEmailFirst": "Пожалуйста, привяжите email на www.asmr.one",
-  "addTag": "Добавить тег",
-  "searchTag": "Поиск тегов...",
-  "noMatchingTags": "Нет совпадающих тегов",
   "unsupportedFileTypeWithTitle": "Невозможно открыть этот тип файла: {title}",
-
   "settingsSaved": "Настройки сохранены",
   "restoredToDefault": "Восстановлены настройки по умолчанию",
   "restoreDefault": "По умолчанию",
   "saveSettings": "Сохранить настройки",
   "addAtLeastOneSearchCondition": "Добавьте хотя бы одно условие поиска",
-
   "privacyModeSettingsTitle": "Настройки приватного режима",
   "whatIsPrivacyMode": "Что такое приватный режим?",
   "privacyModeDescription": "При включении информация о воспроизведении в уведомлениях и на экране блокировки будет размыта для защиты конфиденциальности.",
@@ -1120,7 +1009,6 @@
   "enterDisplayTitle": "Введите отображаемый заголовок",
   "replaceTitleSaved": "Замена заголовка сохранена",
   "effectExample": "Пример эффекта",
-
   "downloadPathSettings": "Настройки пути загрузки",
   "loadPathFailedWithError": "Не удалось загрузить путь: {error}",
   "platformNotSupportCustomPath": "Пользовательский путь загрузки не поддерживается на этой платформе",
@@ -1143,7 +1031,6 @@
   "setCustomPath": "Установить пользовательский путь",
   "usageInstructions": "Инструкция по использованию",
   "downloadPathUsageDesc": "• После изменения пути все существующие файлы будут автоматически перенесены\n• Не закрывайте приложение во время переноса\n• Рекомендуется выбрать каталог с достаточным объёмом памяти\n• При восстановлении пути по умолчанию файлы также будут перенесены обратно",
-
   "llmTranslationSettings": "Настройки LLM-перевода",
   "apiEndpointUrl": "URL-адрес API",
   "apiBaseUrl": "Базовый URL API",
@@ -1164,19 +1051,15 @@
   "enterSystemPrompt": "Введите системный промпт...",
   "pleaseEnterPrompt": "Введите промпт",
   "restoreDefaultPrompt": "Восстановить промпт по умолчанию",
-
   "confirmRestoreButtonOrder": "Восстановить порядок кнопок по умолчанию?",
   "buttonDisplayRules": "Правила отображения кнопок",
   "buttonDisplayRulesDesc": "• Первые {maxVisible} кнопок отображаются внизу плеера\n• Остальные кнопки доступны в меню «Ещё»",
   "shownInPlayer": "Отображается в плеере",
   "shownInMoreMenu": "Отображается в меню «Ещё»",
-
   "audioFormatPriority": "Приоритет аудиоформатов",
   "confirmRestoreAudioFormat": "Восстановить приоритет аудиоформатов по умолчанию?",
   "priorityDescription": "Описание приоритетов",
   "audioFormatPriorityDesc": "• При открытии страницы произведения автоматически раскрывается папка с аудио наиболее приоритетного формата",
-
-  "workDetailDisplaySettings": "Настройки отображения деталей произведения",
   "ratingInfo": "Информация о рейтинге",
   "showRatingAndReviewCount": "Показывать рейтинг и количество оценок",
   "priceInfo": "Информация о цене",
@@ -1197,23 +1080,17 @@
   "showAgeRatingOnDetail": "Показывать возрастной рейтинг на странице произведения",
   "recommendationsLabel": "Похожие рекомендации",
   "showRecommendations": "Показывать похожие рекомендации на странице произведения",
-
-  "workCardDisplaySettings": "Настройки отображения карточек произведений",
   "circleInfo": "Информация о кружке",
   "showWorkCircle": "Показывать кружок произведения",
   "showSubtitleTagOnCard": "Показывать метку субтитров на карточке произведения",
   "showAgeRatingOnCard": "Показывать возрастной рейтинг на карточке произведения",
-
-  "myTabsDisplaySettings": "Настройки страницы «Моё»",
   "showOnlineMarks": "Показывать произведения с онлайн-метками",
   "cannotBeDisabled": "Нельзя отключить",
   "showPlaylists": "Показывать созданные плейлисты",
   "showSubtitleLibrary": "Показывать управление библиотекой субтитров",
-
   "playlistPrivacyPrivateDesc": "Только вы можете просматривать",
   "playlistPrivacyUnlistedDesc": "Могут просматривать только те, у кого есть ссылка",
   "playlistPrivacyPublicDesc": "Может просматривать любой",
-
   "clearTranslationCache": "Очистить кэш переводов",
   "translationCacheCleared": "Кэш переводов очищен",
   "currentTranslationCacheSize": "Текущий размер кэша переводов",
@@ -1223,7 +1100,6 @@
   "clearWorkTranslation": "Очистить перевод",
   "workTranslationCleared": "Перевод этого произведения очищен",
   "clearWorkTranslationFailed": "Не удалось очистить перевод: {error}",
-
   "platformHintAndroid": "Android: Будет использован системный выбор файлов, может потребоваться разрешение на хранилище",
   "platformHintIOS": "iOS: Из-за системных ограничений используется путь по умолчанию. Файлы можно просмотреть через системный файловый менеджер",
   "platformHintWindows": "Windows: Можно выбрать любую доступную директорию",
@@ -1233,11 +1109,9 @@
   "subtitleFolderParsed": "Разобранные",
   "subtitleFolderSaved": "Сохранённые",
   "subtitleFolderUnknown": "Неизвестные",
-
   "sortDownloadDate": "Дата загрузки",
   "sortWorkId": "ID",
   "searchDownloads": "Поиск загруженных...",
-
   "logTitle": "Логи приложения",
   "logSubtitle": "Просмотр и экспорт логов",
   "logSearchHint": "Поиск в логах...",
@@ -1302,5 +1176,44 @@
   "transcodeSourceManual": "Ручное преобразование",
   "transcodeSourceAuto": "Автоконвертация после загрузки",
   "thirdPartyLicenses": "Лицензии сторонних компонентов",
-  "thirdPartyLicensesSubtitle": "FFmpeg, libFLAC, mpv, PDFium и другие нативные библиотеки, а также пакеты Flutter"
+  "thirdPartyLicensesSubtitle": "FFmpeg, libFLAC, mpv, PDFium и другие нативные библиотеки, а также пакеты Flutter",
+  "usbDacExclusive": "Монопольный вывод на USB DAC (экспериментально)",
+  "usbDacExclusiveSubtitle": "Обход системного микшера и прямой вывод PCM на USB DAC через libusb (только Android, применяется при следующем воспроизведении)",
+  "usbDacOff": "Выкл. (системный вывод звука)",
+  "usbDacOn": "Вкл. (автопереключение при подключении ЦАП)",
+  "usbDacUnsupported": "Поддерживается только на Android",
+  "usbDacWaitingDevice": "Ожидание подключения USB ЦАП",
+  "usbDacWaitingPermission": "USB ЦАП обнаружен — ожидание разрешения",
+  "usbDacReady": "Готово (переключение при воспроизведении)",
+  "usbDacStreaming": "Монопольный вывод активен",
+  "usbDacSettingsSectionTitle": "Параметры вывода",
+  "usbDacDeviceInfo": "Информация об устройстве",
+  "usbDacOutputChain": "Текущая цепочка вывода",
+  "usbDacRefresh": "Повторно найти устройство",
+  "usbDacRefreshSubtitle": "Повторное сканирование USB и запрос разрешения",
+  "usbDacRescanRequested": "USB-устройства повторно проверены",
+  "usbDacDeviceName": "Имя устройства",
+  "usbDacManufacturer": "Производитель",
+  "usbDacDeviceNode": "Узел устройства",
+  "usbDacVendorProduct": "ID производителя / продукта",
+  "usbDacUsbAudioClass": "Класс USB Audio",
+  "usbDacAltSetting": "Настройка alt интерфейса",
+  "usbDacDacFormat": "Формат вывода DAC",
+  "usbDacSourceFormat": "Формат исходного PCM",
+  "usbDacDecoder": "Декодер",
+  "usbDacOutputMode": "Режим вывода",
+  "usbDacPath": "Цепочка",
+  "usbDacUsbOutput": "Монопольный USB DAC",
+  "usbDacSystemOutput": "Системный вывод по умолчанию",
+  "usbDacFallbackActive": "Выполнен откат на системный вывод",
+  "usbDacNotConnected": "Не подключено",
+  "usbDacUnknown": "Неизвестно",
+  "usbDacFrames": "Записано кадров",
+  "usbDacUnderruns": "Недостатки буфера",
+  "usbDacTransferErrors": "Ошибки передачи",
+  "usbDacNotes": "Примечания",
+  "usbDacNotesBody": "Автоматически переключается на поддерживаемый USB DAC и возвращается к системному выходу при ошибке. Эксклюзивный режим обходит системный микшер: громкость управляется системными клавишами медиа-громкости программно по стандартной кривой в дБ, а смена каналов и управление скоростью продолжают работать. Переключение действует во время воспроизведения. Через USB выводится только воспроизведение этого приложения; остальные приложения по-прежнему используют системный звук Android.",
+  "usbDacExclusiveName": "Монопольный вывод на USB DAC",
+  "usbDacExperimentalTitle": "Экспериментальная функция",
+  "usbDacExperimentalWarning": "Монопольный вывод на USB DAC пока является экспериментальной функцией. На некоторых устройствах воспроизведение может не работать вовсе. Перед прослушиванием уменьшите громкость и держите наушники немного дальше от ушей: во время воспроизведения возможны щелчки, шипение и другие артефакты, а также повторный запрос разрешения на USB. При проблемах отключите этот переключатель и заново подключите DAC, чтобы вернуться на системный выход."
 }

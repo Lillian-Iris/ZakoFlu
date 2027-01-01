@@ -141,7 +141,7 @@ void main() {
     );
   });
 
-  testWidgets('audio gain and haptics omit restore defaults actions', (
+  testWidgets('audio haptics omit restore defaults actions', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(390, 1600);
@@ -162,7 +162,6 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Global Audio Gain'), findsOneWidget);
     expect(find.byTooltip('Restore Default Settings'), findsNothing);
     expect(
       find.descendant(
@@ -176,59 +175,4 @@ void main() {
     );
   });
 
-  testWidgets('global audio gain updates immediately and persists', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    await tester.pumpWidget(_testApp());
-    await tester.pump();
-    await tester.scrollUntilVisible(
-      find.text('Global Audio Gain'),
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pump();
-
-    final gainSlider = tester.widget<Slider>(find.byType(Slider).first);
-    gainSlider.onChanged!(6);
-    await tester.pump();
-
-    final container = ProviderScope.containerOf(
-      tester.element(find.byType(PreferencesScreen)),
-    );
-    expect(container.read(audioGainSettingsProvider).decibels, 6);
-    expect(find.text('+6 dB'), findsOneWidget);
-
-    final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getDouble(AudioGainSettingsNotifier.preferenceKey), 6);
-  });
-
-  testWidgets('audio passthrough disables global gain adjustment', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    SharedPreferences.setMockInitialValues({'audio_passthrough_enabled': true});
-
-    await tester.pumpWidget(_testApp());
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('Global Audio Gain'),
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pump();
-
-    expect(
-      find.text('Unavailable while audio passthrough is on'),
-      findsOneWidget,
-    );
-    expect(tester.widget<Slider>(find.byType(Slider).first).onChanged, isNull);
-  });
 }

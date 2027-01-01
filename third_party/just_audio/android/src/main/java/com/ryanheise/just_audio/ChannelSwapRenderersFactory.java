@@ -7,7 +7,10 @@ import androidx.media3.common.audio.SonicAudioProcessor;
 import androidx.media3.exoplayer.audio.AudioSink;
 import androidx.media3.exoplayer.audio.ZakoDefaultAudioSink;
 
-/** Installs the unified PCM processor chain (channel swap + Sonic) in ExoPlayer's audio sink. */
+/**
+ * Installs the unified PCM processor chain (channel swap + Sonic) and the USB DAC
+ * output bridge in ExoPlayer's audio sink.
+ */
 final class ChannelSwapRenderersFactory extends DefaultRenderersFactory {
     private final AudioProcessor channelSwapProcessor;
 
@@ -25,12 +28,16 @@ final class ChannelSwapRenderersFactory extends DefaultRenderersFactory {
             Context context,
             boolean enableFloatOutput,
             boolean enableAudioTrackPlaybackParams) {
+        UsbOutputAudioProcessor usbProcessor = new UsbOutputAudioProcessor(null);
         PcmAudioProcessorChain processorChain =
-                new PcmAudioProcessorChain(channelSwapProcessor, new SonicAudioProcessor());
-        return new ZakoDefaultAudioSink.Builder(context)
+                new PcmAudioProcessorChain(
+                        channelSwapProcessor, new SonicAudioProcessor(), usbProcessor);
+        AudioSink sink =
+                new ZakoDefaultAudioSink.Builder(context)
                 .setAudioProcessorChain(processorChain)
                 .setEnableFloatOutput(enableFloatOutput)
                 .setEnableAudioOutputPlaybackParameters(enableAudioTrackPlaybackParams)
                 .build();
+        return new UsbRoutingAudioSink(context, sink, usbProcessor);
     }
 }

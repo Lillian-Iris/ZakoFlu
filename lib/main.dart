@@ -33,6 +33,7 @@ import 'src/services/audio_haptics_service.dart';
 import 'src/services/floating_lyric_service.dart';
 import 'src/services/log_service.dart';
 import 'src/services/audio_player_service.dart';
+import 'src/services/usb_dac_service.dart';
 import 'src/services/playback_history_service.dart';
 import 'src/models/work.dart';
 import 'l10n/app_localizations.dart';
@@ -45,7 +46,6 @@ import 'src/utils/desktop_window_options.dart';
 import 'src/utils/global_keys.dart';
 import 'src/utils/system_ui_style.dart';
 import 'src/widgets/screen_awake_observer.dart';
-import 'src/services/preference_persistence.dart';
 
 /// Registers license texts for native/third-party components that are not
 /// covered by Flutter's auto-generated pub package NOTICES.
@@ -66,6 +66,7 @@ void _registerBundledThirdPartyLicenses() {
       ('AndroidX DataStore', 'assets/licenses/androidx-datastore-NOTICE.txt'),
       ('mimalloc', 'assets/licenses/mimalloc-NOTICE.txt'),
       ('mpv / libmpv', 'assets/licenses/mpv-GPL-2.0.txt'),
+      ('libusb', 'assets/licenses/libusb-LGPL-2.1.txt'),
     ]) {
       try {
         final text = await rootBundle.loadString(asset);
@@ -135,8 +136,6 @@ Future<void> _configureMpv() async {
   if (!Platform.isLinux) return;
 
   try {
-    final prefs = await PreferencePersistence.prefs();
-    final passthrough = prefs.getBool('audio_passthrough_enabled') ?? false;
     final httpProxyUrl = ProxyConfig.httpProxyUrl;
     final httpsProxyUrl = ProxyConfig.httpsProxyUrl;
     final hasProxy = httpProxyUrl != null || httpsProxyUrl != null;
@@ -182,34 +181,19 @@ Future<void> _configureMpv() async {
       '[Audio] Set MPV_HOME to: ${configDir.path}',
     );
 
-    if (passthrough) {
-      final configContent =
-          '''
-audio-spdif=ac3,dts,eac3
-volume-max=400
+    // Always write the plain configuration so a previously enabled
+    // passthrough (audio-spdif) setup is cleared on upgrade.
+    final configContent =
+        '''
 log-file=${p.join(configDir.path, 'mpv_debug.log')}
 msg-level=all=v
 video=no
 sub-auto=no
 ''';
-      await configFile.writeAsString(configContent);
-      LogService.instance.captureOutput(
-        '[Audio] Updated mpv.conf: Exclusive Mode ENABLED (Forced)',
-      );
-    } else {
-      final configContent =
-          '''
-volume-max=400
-log-file=${p.join(configDir.path, 'mpv_debug.log')}
-msg-level=all=v
-video=no
-sub-auto=no
-''';
-      await configFile.writeAsString(configContent);
-      LogService.instance.captureOutput(
-        '[Audio] Updated mpv.conf: Video Disabled',
-      );
-    }
+    await configFile.writeAsString(configContent);
+    LogService.instance.captureOutput(
+      '[Audio] Updated mpv.conf: Video Disabled',
+    );
   } catch (e) {
     LogService.instance.captureOutput('[Audio] Error configuring mpv: $e');
   }
@@ -313,6 +297,10 @@ Future<void> _runApp(List<String> args) async {
     await Hive.initFlutter();
   }
   await StorageService.init();
+  if (Platform.isAndroid) {
+    // Restore the saved USB DAC exclusive switch and try to attach the DAC.
+    await UsbDacService.instance.initialize();
+  }
 
   // 在用户打开字幕库或备份前检查旧路径，其他页面无需等待。
   unawaited(

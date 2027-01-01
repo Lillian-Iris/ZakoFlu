@@ -4,13 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/app_localizations.dart';
 import 'audio_format_settings_screen.dart';
+import 'usb_dac_settings_screen.dart';
 import 'blocked_items_screen.dart';
 import 'llm_settings_screen.dart';
-import '../models/audio_gain_settings.dart';
 import '../models/audio_tap_playlist_mode.dart';
 import '../models/sort_options.dart';
 import '../providers/proxy_provider.dart';
 import '../providers/settings_provider.dart';
+import '../providers/usb_dac_provider.dart';
 import '../services/proxy_config.dart';
 import '../services/download_service.dart';
 import '../ui/l10n_extensions.dart';
@@ -577,8 +578,6 @@ class PreferencesScreen extends ConsumerWidget {
                     '${DownloadService.maxConcurrentDownloadsCap}',
                 onTap: () => _showMaxConcurrentDownloadsDialog(context, ref),
               ),
-              if (_supportsAudioGain(Theme.of(context).platform))
-                _AudioGainSettingsTile(ref: ref),
               SettingsSwitchTile(
                 icon: Icons.screen_lock_portrait,
                 title: S.of(context).keepScreenAwake,
@@ -590,36 +589,19 @@ class PreferencesScreen extends ConsumerWidget {
               ),
               if (Theme.of(context).platform == TargetPlatform.android)
                 _AudioHapticsSettingsTile(ref: ref),
-              // 音频直通设置仅在 Android 上显示（Linux 桌面走 mpv 默认输出）
               if (Theme.of(context).platform == TargetPlatform.android)
-                SettingsSwitchTile(
-                  icon: Icons.surround_sound,
-                  title: S.of(context).audioPassthrough,
-                  subtitle: S.of(context).audioPassthroughDescAndroid,
-                  subtitleStyle: const TextStyle(fontSize: 12),
-                  value: ref.watch(audioPassthroughProvider),
-                  onChanged: (value) async {
-                    if (value) {
-                      final confirmed = await showCommonConfirmationDialog(
-                        context: context,
-                        title: S.of(context).warning,
-                        content: Text(S.of(context).audioPassthroughWarning),
-                        confirmLabel: S.of(context).confirm,
-                        variant: ConfirmationDialogVariant.warning,
-                      );
-
-                      if (confirmed != true) return;
-                    }
-
-                    ref.read(audioPassthroughProvider.notifier).toggle(value);
-                    if (context.mounted) {
-                      SnackBarUtil.showSuccess(
-                        context,
-                        value
-                            ? S.of(context).audioPassthroughEnabled
-                            : S.of(context).audioPassthroughDisabled,
-                      );
-                    }
+                SettingsNavigationTile(
+                  icon: Icons.usb,
+                  title: S.of(context).usbDacExclusive,
+                  subtitle: ref.watch(usbDacProvider).enabled
+                      ? S.of(context).usbDacOn
+                      : S.of(context).usbDacOff,
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => const UsbDacSettingsScreen(),
+                      ),
+                    );
                   },
                 ),
             ],
@@ -631,77 +613,6 @@ class PreferencesScreen extends ConsumerWidget {
     );
   }
 
-  bool _supportsAudioGain(TargetPlatform platform) {
-    return platform == TargetPlatform.android ||
-        platform == TargetPlatform.linux;
-  }
-}
-
-class _AudioGainSettingsTile extends StatelessWidget {
-  const _AudioGainSettingsTile({required this.ref});
-
-  final WidgetRef ref;
-
-  String _valueLabel(double decibels) {
-    if (decibels == 0) return '0 dB';
-    final digits = decibels == decibels.roundToDouble() ? 0 : 1;
-    final prefix = decibels > 0 ? '+' : '';
-    return '$prefix${decibels.toStringAsFixed(digits)} dB';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final settings = ref.watch(audioGainSettingsProvider);
-    final notifier = ref.read(audioGainSettingsProvider.notifier);
-    final passthroughEnabled = ref.watch(audioPassthroughProvider);
-    final colorScheme = Theme.of(context).colorScheme;
-    const maxDecibels = AudioGainSettings.maxDecibels;
-    final displayedDecibels = settings.decibels
-        .clamp(AudioGainSettings.minDecibels, maxDecibels)
-        .toDouble();
-
-    return Column(
-      children: [
-        ListTile(
-          leading: Icon(Icons.graphic_eq, color: colorScheme.primary),
-          title: Text(S.of(context).audioGain),
-          subtitle: Text(
-            passthroughEnabled
-                ? S.of(context).audioGainPassthroughDesc
-                : S.of(context).audioGainDesc,
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(72, 0, 16, 12),
-          child: Row(
-            children: [
-              Expanded(
-                child: Slider(
-                  value: displayedDecibels,
-                  min: AudioGainSettings.minDecibels,
-                  max: maxDecibels,
-                  divisions:
-                      ((maxDecibels - AudioGainSettings.minDecibels) /
-                              AudioGainSettings.stepDecibels)
-                          .round(),
-                  label: _valueLabel(displayedDecibels),
-                  onChanged: passthroughEnabled ? null : notifier.setDecibels,
-                ),
-              ),
-              SizedBox(
-                width: 58,
-                child: Text(
-                  _valueLabel(displayedDecibels),
-                  textAlign: TextAlign.end,
-                  style: const TextStyle(fontSize: 12),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
 }
 
 class _AudioHapticsSettingsTile extends StatelessWidget {

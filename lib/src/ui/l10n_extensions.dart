@@ -315,7 +315,6 @@ extension PlayerButtonTypeL10n on PlayerButtonType {
       PlayerButtonType.seekForward => s.forward10s,
       PlayerButtonType.sleepTimer => s.sleepTimer,
       PlayerButtonType.mark => s.markWork,
-      PlayerButtonType.volume => s.volume,
       PlayerButtonType.speed => s.playbackSpeed,
       PlayerButtonType.repeat => s.repeatMode,
       PlayerButtonType.detail => s.viewDetail,

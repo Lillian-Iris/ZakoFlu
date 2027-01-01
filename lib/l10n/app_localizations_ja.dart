@@ -809,9 +809,6 @@ class SJa extends S {
   String get viewDetail => '詳細を見る';
 
   @override
-  String get volume => '音量';
-
-  @override
   String get sleepTimerTitle => 'タイマー';
 
   @override
@@ -1122,50 +1119,16 @@ class SJa extends S {
   String get audioHapticsIntensity => '強度';
 
   @override
-  String get audioGain => 'グローバルオーディオゲイン';
-
-  @override
-  String get audioGainDesc => '0 dB は原音。過度な増幅は歪みや聴力障害の原因になります';
-
-  @override
-  String get audioGainAttenuationDesc => '全音声を減衰。0 dB は原音';
-
-  @override
-  String get audioGainPassthroughDesc => 'オーディオパススルー中は使用不可';
-
-  @override
   String get blockingSettings => 'ブロック設定';
 
   @override
   String get blockingSettingsSubtitle => 'ブロック中のタグ、声優、サークル';
 
   @override
-  String get audioPassthrough => 'オーディオパススルー(Beta)';
-
-  @override
-  String get audioPassthroughDescWindows => 'WASAPI 排他出力を使用（再起動が必要）';
-
-  @override
-  String get audioPassthroughDescMac => 'CoreAudio 排他出力を使用';
-
-  @override
-  String get audioPassthroughDisableDesc => 'オーディオパススルーモードを無効にする';
-
-  @override
   String get warning => '警告';
 
   @override
-  String get audioPassthroughWarning =>
-      'この機能は十分にテストされておらず、予期しない音声出力などのリスクがあります。有効にしますか？';
-
-  @override
   String get exclusiveModeEnabled => '排他モードを有効にしました（再起動後に反映）';
-
-  @override
-  String get audioPassthroughEnabled => 'オーディオパススルーモードを有効にしました';
-
-  @override
-  String get audioPassthroughDisabled => 'オーディオパススルーモードを無効にしました';
 
   @override
   String get tagVoteSupport => '賛成';
@@ -1855,9 +1818,6 @@ class SJa extends S {
 
   @override
   String get translationDescLlm => 'OpenAI 互換 API の設定が必要';
-
-  @override
-  String get audioPassthroughDescAndroid => 'AC3/DTS の生音声を外部デコーダーへ出力';
 
   @override
   String get permissionExplanation => '権限の説明';
@@ -3904,4 +3864,124 @@ class SJa extends S {
   @override
   String get thirdPartyLicensesSubtitle =>
       'FFmpeg、libFLAC、mpv、PDFium などのネイティブライブラリと Flutter パッケージ';
+
+  @override
+  String get usbDacExclusive => 'USB DAC 専用出力 (実験的)';
+
+  @override
+  String get usbDacExclusiveSubtitle =>
+      'システムミキサーをバイパスし、libusb で USB DAC に PCM を直接出力します（Android のみ、次回再生から有効）';
+
+  @override
+  String get usbDacOff => 'オフ（システム音声出力を使用）';
+
+  @override
+  String get usbDacOn => 'オン（DAC 接続時に自動で切り替え）';
+
+  @override
+  String get usbDacUnsupported => 'Android のみ対応';
+
+  @override
+  String get usbDacWaitingDevice => 'USB DAC の接続を待機中';
+
+  @override
+  String get usbDacWaitingPermission => 'USB DAC を検出しました — 許可を待っています';
+
+  @override
+  String get usbDacReady => '接続済み（再生時に自動で切り替え）';
+
+  @override
+  String get usbDacStreaming => '専用出力中';
+
+  @override
+  String get usbDacSettingsSectionTitle => '出力設定';
+
+  @override
+  String get usbDacDeviceInfo => 'デバイス情報';
+
+  @override
+  String get usbDacOutputChain => '現在の出力経路';
+
+  @override
+  String get usbDacRefresh => 'デバイスを再検出';
+
+  @override
+  String get usbDacRefreshSubtitle => 'USB を再スキャンして権限を要求';
+
+  @override
+  String get usbDacRescanRequested => 'USB デバイスを再検出しました';
+
+  @override
+  String get usbDacDeviceName => 'デバイス名';
+
+  @override
+  String get usbDacManufacturer => '製造元';
+
+  @override
+  String get usbDacDeviceNode => 'デバイスノード';
+
+  @override
+  String get usbDacVendorProduct => 'ベンダー / プロダクト ID';
+
+  @override
+  String get usbDacUsbAudioClass => 'USB オーディオクラス';
+
+  @override
+  String get usbDacAltSetting => 'インターフェース Alt 設定';
+
+  @override
+  String get usbDacDacFormat => 'DAC 出力形式';
+
+  @override
+  String get usbDacSourceFormat => 'ソース PCM 形式';
+
+  @override
+  String get usbDacDecoder => 'デコーダー';
+
+  @override
+  String get usbDacOutputMode => '出力モード';
+
+  @override
+  String get usbDacPath => '経路';
+
+  @override
+  String get usbDacUsbOutput => 'USB DAC 専用';
+
+  @override
+  String get usbDacSystemOutput => 'システム既定の出力';
+
+  @override
+  String get usbDacFallbackActive => 'システム出力へフォールバック済み';
+
+  @override
+  String get usbDacNotConnected => '未接続';
+
+  @override
+  String get usbDacUnknown => '不明';
+
+  @override
+  String get usbDacFrames => '出力フレーム数';
+
+  @override
+  String get usbDacUnderruns => 'アンダーラン回数';
+
+  @override
+  String get usbDacTransferErrors => '転送エラー';
+
+  @override
+  String get usbDacNotes => '注意事項';
+
+  @override
+  String get usbDacNotesBody =>
+      '対応 USB DAC を接続すると自動で切り替わり、失敗時はシステム出力に戻ります。独占モードはシステムミキサーをバイパスするため、音量はシステムのメディア音量キーでソフトウェア側に標準的な dB カーブで適用され、左右チャンネル交換と再生速度もそのまま使えます。切り替えは再生中にも反映されます。このアプリの再生だけが USB に出力され、他のアプリは Android のシステム音声を使用します。';
+
+  @override
+  String get usbDacExclusiveName => 'USB DAC 独占出力';
+
+  @override
+  String get usbDacExperimentalTitle => '実験的機能';
+
+  @override
+  String get usbDacExperimentalWarning =>
+      'USB DAC 独占出力はまだ実験的機能です。一部のデバイスでは再生できない場合があります。再生を始める前に音量を下げ、ヘッドフォンやイヤフォンを耳から少し離して試聴してください。再生時にポップノイズやザーというノイズなどが発生する場合や、USB の許可を再度求められる場合があります。問題が発生した場合は、このスイッチをオフにして DAC を挿し直すと、システム出力に戻ります。';
 }

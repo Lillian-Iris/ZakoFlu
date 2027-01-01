@@ -35,6 +35,9 @@ class MainActivity : AudioServiceActivity() {
         super.configureFlutterEngine(flutterEngine)
 
         FlacEncoder.initialize(flutterEngine.dartExecutor.binaryMessenger)
+
+        // USB DAC exclusive output (libusb backend + USB permission/hotplug state).
+        UsbDacManager.initialize(this, flutterEngine.dartExecutor.binaryMessenger)
         
         // 注册悬浮字幕插件
         floatingLyricPlugin = FloatingLyricPlugin.getInstance(this)

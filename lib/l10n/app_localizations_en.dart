@@ -825,9 +825,6 @@ class SEn extends S {
   String get viewDetail => 'View Detail';
 
   @override
-  String get volume => 'Volume';
-
-  @override
   String get sleepTimerTitle => 'Sleep Timer';
 
   @override
@@ -1149,21 +1146,6 @@ class SEn extends S {
   String get audioHapticsIntensity => 'Intensity';
 
   @override
-  String get audioGain => 'Global Audio Gain';
-
-  @override
-  String get audioGainDesc =>
-      '0 dB is original audio; excessive boost may distort or damage hearing';
-
-  @override
-  String get audioGainAttenuationDesc =>
-      'Reduce all audio; 0 dB keeps the original level';
-
-  @override
-  String get audioGainPassthroughDesc =>
-      'Unavailable while audio passthrough is on';
-
-  @override
   String get blockingSettings => 'Blocking Settings';
 
   @override
@@ -1171,34 +1153,11 @@ class SEn extends S {
       'Blocked tags, voice actors, and circles';
 
   @override
-  String get audioPassthrough => 'Audio Passthrough (Beta)';
-
-  @override
-  String get audioPassthroughDescWindows =>
-      'Use WASAPI exclusive output (restart required)';
-
-  @override
-  String get audioPassthroughDescMac => 'Use CoreAudio exclusive output';
-
-  @override
-  String get audioPassthroughDisableDesc => 'Disable audio passthrough mode';
-
-  @override
   String get warning => 'Warning';
-
-  @override
-  String get audioPassthroughWarning =>
-      'This feature is not fully tested and may cause unexpected audio output. Are you sure you want to enable it?';
 
   @override
   String get exclusiveModeEnabled =>
       'Exclusive mode enabled (restart required)';
-
-  @override
-  String get audioPassthroughEnabled => 'Audio passthrough mode enabled';
-
-  @override
-  String get audioPassthroughDisabled => 'Audio passthrough mode disabled';
 
   @override
   String get tagVoteSupport => 'Support';
@@ -1899,10 +1858,6 @@ class SEn extends S {
 
   @override
   String get translationDescLlm => 'Requires an OpenAI-compatible API';
-
-  @override
-  String get audioPassthroughDescAndroid =>
-      'Send raw AC3/DTS audio to an external decoder';
 
   @override
   String get permissionExplanation => 'Permission Explanation';
@@ -4016,4 +3971,125 @@ class SEn extends S {
   @override
   String get thirdPartyLicensesSubtitle =>
       'FFmpeg, libFLAC, mpv, PDFium and other native libraries, plus Flutter packages';
+
+  @override
+  String get usbDacExclusive => 'USB DAC exclusive output (Experimental)';
+
+  @override
+  String get usbDacExclusiveSubtitle =>
+      'Bypass the system mixer and send PCM directly to a USB DAC via libusb';
+
+  @override
+  String get usbDacOff => 'Off (use system audio output)';
+
+  @override
+  String get usbDacOn => 'On (auto take over when DAC is connected)';
+
+  @override
+  String get usbDacUnsupported => 'Only supported on Android';
+
+  @override
+  String get usbDacWaitingDevice => 'Waiting for a USB DAC to be connected';
+
+  @override
+  String get usbDacWaitingPermission =>
+      'USB DAC detected — waiting for authorization';
+
+  @override
+  String get usbDacReady => 'Ready (takes over on playback)';
+
+  @override
+  String get usbDacStreaming => 'Exclusive output active';
+
+  @override
+  String get usbDacSettingsSectionTitle => 'Output settings';
+
+  @override
+  String get usbDacDeviceInfo => 'Device information';
+
+  @override
+  String get usbDacOutputChain => 'Current output chain';
+
+  @override
+  String get usbDacRefresh => 'Rescan devices';
+
+  @override
+  String get usbDacRefreshSubtitle => 'Rescan USB and request permission';
+
+  @override
+  String get usbDacRescanRequested => 'USB devices rescanned';
+
+  @override
+  String get usbDacDeviceName => 'Device name';
+
+  @override
+  String get usbDacManufacturer => 'Manufacturer';
+
+  @override
+  String get usbDacDeviceNode => 'Device node';
+
+  @override
+  String get usbDacVendorProduct => 'Vendor / Product ID';
+
+  @override
+  String get usbDacUsbAudioClass => 'USB Audio Class';
+
+  @override
+  String get usbDacAltSetting => 'Interface alt setting';
+
+  @override
+  String get usbDacDacFormat => 'DAC output format';
+
+  @override
+  String get usbDacSourceFormat => 'Source PCM format';
+
+  @override
+  String get usbDacDecoder => 'Decoder';
+
+  @override
+  String get usbDacOutputMode => 'Output mode';
+
+  @override
+  String get usbDacPath => 'Path';
+
+  @override
+  String get usbDacUsbOutput => 'USB DAC exclusive';
+
+  @override
+  String get usbDacSystemOutput => 'System default output';
+
+  @override
+  String get usbDacFallbackActive => 'Fallen back to system output';
+
+  @override
+  String get usbDacNotConnected => 'Not connected';
+
+  @override
+  String get usbDacUnknown => 'Unknown';
+
+  @override
+  String get usbDacFrames => 'Frames written';
+
+  @override
+  String get usbDacUnderruns => 'Underruns';
+
+  @override
+  String get usbDacTransferErrors => 'Transfer errors';
+
+  @override
+  String get usbDacNotes => 'Notes';
+
+  @override
+  String get usbDacNotesBody =>
+      'Takes over automatically when a supported USB DAC is connected and falls back to system output on failure. Exclusive mode bypasses the system mixer, so the system media volume keys control playback volume in software on a standard decibel curve; channel swap and speed control keep working. Changes take effect during playback. Only this app\'s playback is routed through USB; other apps still use Android system audio.';
+
+  @override
+  String get usbDacExclusiveName => 'USB DAC exclusive output';
+
+  @override
+  String get usbDacExperimentalTitle => 'Experimental feature';
+
+  @override
+  String get usbDacExperimentalWarning =>
+      'USB DAC exclusive output is still an experimental feature. Some devices may not play at all. Before listening, lower the volume and keep your headphones slightly away from your ears: playback may contain pops, hiss, or other artifacts, and USB permission may need to be granted again. If you run into problems, turn this switch off and reconnect the DAC to return to system output.';
 }
