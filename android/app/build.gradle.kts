@@ -126,9 +126,9 @@ flutter {
     source = "../.."
 }
 
-// just_audio 0.9.44 is compiled against Media3 1.4.1. Keep all Media3
-// artifacts aligned on 1.11.2, while retaining Android's native AudioTrack
-// playback backend.
+// The local just_audio fork is compiled against Media3 1.11.2. Keep all
+// Media3 artifacts aligned on the same version, while retaining Android's
+// native AudioTrack playback backend.
 dependencies {
     testImplementation("junit:junit:4.13.2")
     val media3Version = "1.11.2"

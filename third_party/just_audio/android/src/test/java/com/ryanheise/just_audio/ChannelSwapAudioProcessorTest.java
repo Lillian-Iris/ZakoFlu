@@ -82,6 +82,30 @@ public class ChannelSwapAudioProcessorTest {
     }
 
     @Test
+    public void swapsStereoFloatSamplesWhenEnabled() throws Exception {
+        ChannelSwapAudioProcessor processor = new ChannelSwapAudioProcessor();
+        processor.configure(
+                new AudioProcessor.AudioFormat(
+                        48000, 2, C.ENCODING_PCM_FLOAT));
+        processor.flush();
+        ChannelSwapAudioProcessor.setEnabled(true);
+
+        ByteBuffer input = ByteBuffer.allocateDirect(16).order(ByteOrder.nativeOrder());
+        input.putFloat(0.25f);
+        input.putFloat(-0.5f);
+        input.putFloat(0.75f);
+        input.putFloat(1.0f);
+        input.flip();
+
+        processor.queueInput(input);
+        ByteBuffer output = processor.getOutput();
+        assertEquals(-0.5f, output.getFloat(), 0.0f);
+        assertEquals(0.25f, output.getFloat(), 0.0f);
+        assertEquals(1.0f, output.getFloat(), 0.0f);
+        assertEquals(0.75f, output.getFloat(), 0.0f);
+    }
+
+    @Test
     public void switchesBetweenSwapAndPassThroughWhileActive() throws Exception {
         ChannelSwapAudioProcessor processor = new ChannelSwapAudioProcessor();
         processor.configure(

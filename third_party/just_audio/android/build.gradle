@@ -48,11 +48,14 @@ android {
     }
 
     dependencies {
-        def exoplayer_version = "1.4.1"
+        def exoplayer_version = "1.11.2"
         implementation "androidx.media3:media3-exoplayer:$exoplayer_version"
         implementation "androidx.media3:media3-exoplayer-dash:$exoplayer_version"
         implementation "androidx.media3:media3-exoplayer-hls:$exoplayer_version"
         implementation "androidx.media3:media3-exoplayer-smoothstreaming:$exoplayer_version"
+        // Annotations used by the vendored Media3 DefaultAudioSink source.
+        compileOnly "com.google.errorprone:error_prone_annotations:2.36.0"
+        compileOnly "org.checkerframework:checker-qual:3.43.0"
         testImplementation "junit:junit:4.13.2"
     }
 }

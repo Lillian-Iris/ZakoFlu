@@ -3,10 +3,11 @@ package com.ryanheise.just_audio;
 import android.content.Context;
 import androidx.media3.common.audio.AudioProcessor;
 import androidx.media3.exoplayer.DefaultRenderersFactory;
+import androidx.media3.common.audio.SonicAudioProcessor;
 import androidx.media3.exoplayer.audio.AudioSink;
-import androidx.media3.exoplayer.audio.DefaultAudioSink;
+import androidx.media3.exoplayer.audio.ZakoDefaultAudioSink;
 
-/** Installs the channel-swap PCM processor in ExoPlayer's audio sink. */
+/** Installs the unified PCM processor chain (channel swap + Sonic) in ExoPlayer's audio sink. */
 final class ChannelSwapRenderersFactory extends DefaultRenderersFactory {
     private final AudioProcessor channelSwapProcessor;
 
@@ -24,10 +25,12 @@ final class ChannelSwapRenderersFactory extends DefaultRenderersFactory {
             Context context,
             boolean enableFloatOutput,
             boolean enableAudioTrackPlaybackParams) {
-        return new DefaultAudioSink.Builder(context)
-                .setAudioProcessors(new AudioProcessor[]{channelSwapProcessor})
+        PcmAudioProcessorChain processorChain =
+                new PcmAudioProcessorChain(channelSwapProcessor, new SonicAudioProcessor());
+        return new ZakoDefaultAudioSink.Builder(context)
+                .setAudioProcessorChain(processorChain)
                 .setEnableFloatOutput(enableFloatOutput)
-                .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
+                .setEnableAudioOutputPlaybackParameters(enableAudioTrackPlaybackParams)
                 .build();
     }
 }
