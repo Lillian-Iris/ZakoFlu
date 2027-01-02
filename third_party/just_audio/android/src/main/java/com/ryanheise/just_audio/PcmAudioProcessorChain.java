@@ -25,12 +25,20 @@ final class PcmAudioProcessorChain implements AudioProcessorChain {
             AudioProcessor channelSwapProcessor,
             SonicAudioProcessor sonicAudioProcessor,
             AudioProcessor trailingProcessor) {
-        this.audioProcessors =
-                trailingProcessor == null
-                        ? new AudioProcessor[] {channelSwapProcessor, sonicAudioProcessor}
-                        : new AudioProcessor[] {
-                            channelSwapProcessor, sonicAudioProcessor, trailingProcessor
-                        };
+        this(channelSwapProcessor, sonicAudioProcessor, trailingProcessor, null);
+    }
+
+    PcmAudioProcessorChain(
+            AudioProcessor channelSwapProcessor,
+            SonicAudioProcessor sonicAudioProcessor,
+            AudioProcessor trailingProcessor,
+            AudioProcessor finalProcessor) {
+        java.util.ArrayList<AudioProcessor> processors = new java.util.ArrayList<>();
+        processors.add(channelSwapProcessor);
+        processors.add(sonicAudioProcessor);
+        if (trailingProcessor != null) processors.add(trailingProcessor);
+        if (finalProcessor != null) processors.add(finalProcessor);
+        this.audioProcessors = processors.toArray(new AudioProcessor[0]);
         this.sonicAudioProcessor = sonicAudioProcessor;
     }
 

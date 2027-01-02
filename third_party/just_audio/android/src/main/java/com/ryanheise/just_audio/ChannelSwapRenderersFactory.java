@@ -31,7 +31,10 @@ final class ChannelSwapRenderersFactory extends DefaultRenderersFactory {
         UsbOutputAudioProcessor usbProcessor = new UsbOutputAudioProcessor(null);
         PcmAudioProcessorChain processorChain =
                 new PcmAudioProcessorChain(
-                        channelSwapProcessor, new SonicAudioProcessor(), usbProcessor);
+                        channelSwapProcessor,
+                        new SonicAudioProcessor(),
+                        usbProcessor,
+                        new SafeOutputRateAudioProcessor());
         AudioSink sink =
                 new ZakoDefaultAudioSink.Builder(context)
                 .setAudioProcessorChain(processorChain)
