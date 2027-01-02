@@ -108,6 +108,7 @@ struct UsbDacDriver::Impl {
     std::atomic<uint64_t> packetIndex{0};
     std::atomic<uint64_t> framesWritten{0};
     std::atomic<uint64_t> underruns{0};
+    std::atomic<int64_t> lastUnderrunLogMs{0};
     // Only start counting underruns after PCM data has actually been queued
     // since the last stream start / flush. The initial URB priming (and the
     // silence right after a flush) is expected and not an underrun.
@@ -600,7 +601,21 @@ struct UsbDacDriver::Impl {
             if (got < total) {
                 std::memset(buf + got, 0, total - got);
                 if (dataSeen.load(std::memory_order_relaxed)) {
-                    underruns.fetch_add(1, std::memory_order_relaxed);
+                    const uint64_t totalUnderruns =
+                        underruns.fetch_add(1, std::memory_order_relaxed) + 1;
+                    const int64_t nowMs = std::chrono::duration_cast<std::chrono::milliseconds>(
+                        std::chrono::steady_clock::now().time_since_epoch()).count();
+                    int64_t lastMs = lastUnderrunLogMs.load(std::memory_order_relaxed);
+                    if (nowMs - lastMs >= 1000 &&
+                        lastUnderrunLogMs.compare_exchange_strong(
+                            lastMs, nowMs, std::memory_order_relaxed)) {
+                        LOGW("underrun #%llu: buffered=%zu need=%zu short=%zu "
+                             "frames=%llu rate=%.0f src=%dHz/%dbit/%dch",
+                             static_cast<unsigned long long>(totalUnderruns),
+                             got, total, total - got,
+                             static_cast<unsigned long long>(framesWritten.load()),
+                             rate, sampleRate, srcBits, srcChannels);
+                    }
                 }
             }
             // Track frames written (output frame bytes)
@@ -838,6 +853,7 @@ struct UsbDacDriver::Impl {
         packetIndex.store(0);
         framesWritten.store(0);
         underruns.store(0);
+        lastUnderrunLogMs.store(0, std::memory_order_relaxed);
         dataSeen.store(false, std::memory_order_relaxed);
         transferErrors.store(0);
         fatal.store(false);
@@ -1074,6 +1090,7 @@ struct UsbDacDriver::Impl {
         // claimed in start() only when this app actually begins USB playback.
         framesWritten.store(0);
         underruns.store(0);
+        lastUnderrunLogMs.store(0, std::memory_order_relaxed);
         dataSeen.store(false, std::memory_order_relaxed);
         transferErrors.store(0);
         fatal.store(false);
@@ -1173,6 +1190,11 @@ struct UsbDacDriver::Impl {
 
     std::string status() {
         std::ostringstream oss;
+        size_t ringBytes;
+        {
+            std::lock_guard<std::mutex> lk(ringMutex);
+            ringBytes = ringUsed();
+        }
         oss << "usb=" << std::hex << std::setw(4) << std::setfill('0') << vendorId
             << ":" << std::setw(4) << productId << std::dec
             << " uac" << uacVersion
@@ -1186,6 +1208,8 @@ struct UsbDacDriver::Impl {
             << " underruns=" << underruns.load()
             << " errors=" << transferErrors.load()
             << " frames=" << framesWritten.load()
+            << " ring=" << ringBytes << "/" << kRingSize
+            << " dataSeen=" << (dataSeen.load() ? 1 : 0)
             << " fb=" << (hasFeedback.load() ? 1 : 0)
             << " fbrate=" << static_cast<long long>(deviceRateHz.load())
             << " fbpkts=" << feedbackPackets.load()
@@ -1232,6 +1256,7 @@ void UsbDacDriver::flush() {
     impl_->ringRead = 0;
     impl_->ringWrite = 0;
     impl_->dataSeen.store(false, std::memory_order_relaxed);
+    impl_->lastUnderrunLogMs.store(0, std::memory_order_relaxed);
     impl_->ringSpaceCv.notify_all();
 }
 

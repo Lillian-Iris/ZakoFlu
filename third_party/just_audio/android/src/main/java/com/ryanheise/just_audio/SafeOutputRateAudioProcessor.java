@@ -38,6 +38,12 @@ final class SafeOutputRateAudioProcessor implements AudioProcessor {
         if (inputAudioFormat.channelCount < 1 || inputAudioFormat.channelCount > 2) {
             return AudioFormat.NOT_SET;
         }
+        // While the USB clock output is driving playback the source rate goes
+        // straight to the DAC; there is no system AudioTrack to initialize.
+        final AudioSinkHook.Backend backend = AudioSinkHook.getBackend();
+        if (backend != null && backend.isUsbStreaming()) {
+            return AudioFormat.NOT_SET;
+        }
         for (int rate : FALLBACK_RATES) {
             AudioFormat candidate =
                     new AudioFormat(

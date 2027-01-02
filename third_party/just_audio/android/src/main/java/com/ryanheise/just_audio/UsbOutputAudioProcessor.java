@@ -1,26 +1,20 @@
 package com.ryanheise.just_audio;
 
-import android.os.SystemClock;
-import android.util.Log;
 import androidx.media3.common.C;
 import androidx.media3.common.audio.BaseAudioProcessor;
 import androidx.media3.common.audio.AudioProcessor.StreamMetadata;
 import java.nio.ByteBuffer;
 
 /**
- * Pass-through processor that mirrors the final PCM stream (after channel swap
- * and Sonic speed control) to the USB DAC backend when one is active.
+ * Starts/stops the USB DAC stream at configuration time and tracks its lifecycle.
  *
- * <p>When USB output is unavailable or fails, the processor simply passes the
- * data through, so ExoPlayer keeps playing on the system AudioTrack.
+ * <p>Actual PCM forwarding happens in {@link UsbClockAudioOutput#write}, after the
+ * whole processing chain, so backpressure is handled by Media3's own sink loop.
  */
 final class UsbOutputAudioProcessor extends BaseAudioProcessor {
     interface Listener {
         void onUsbActiveChanged(boolean active);
     }
-
-    private static final String TAG = "ZakoUsbProcessor";
-    private static final long WRITE_TIMEOUT_MS = 500;
 
     private Listener listener;
     private boolean active;
@@ -39,7 +33,7 @@ final class UsbOutputAudioProcessor extends BaseAudioProcessor {
         this.listener = listener;
     }
 
-    /** Whether PCM is currently being mirrored to the USB backend. */
+    /** Whether the USB stream was started for the current configuration. */
     boolean isUsbActive() {
         return active;
     }
@@ -90,7 +84,6 @@ final class UsbOutputAudioProcessor extends BaseAudioProcessor {
         formatUsable = true;
 
         if (active && sameFormat) {
-            // Keep the running stream across gapless track changes / reconfigures.
             return inputAudioFormat;
         }
         if (active) {
@@ -103,28 +96,19 @@ final class UsbOutputAudioProcessor extends BaseAudioProcessor {
     @Override
     public void queueInput(ByteBuffer inputBuffer) {
         if (!inputBuffer.hasRemaining()) {
-            // BaseAudioProcessor may hand back the shared EMPTY_BUFFER; putting
-            // a buffer into itself is illegal, so short-circuit the empty case.
             ByteBuffer outputBuffer = replaceOutputBuffer(0);
             outputBuffer.flip();
             return;
         }
         if (active) {
-            final AudioSinkHook.Backend current = AudioSinkHook.getBackend();
-            if (current == null || !current.isEnabled()) {
-                // User turned USB output off (or the hook was removed).
-                active = false;
-                if (current != null) current.stopStream();
-                if (listener != null) listener.onUsbActiveChanged(false);
-            }
-        }
-        if (!active) {
-            tryStart(false);
-        }
-        if (active) {
             final AudioSinkHook.Backend backend = AudioSinkHook.getBackend();
-            if (backend == null || !writeAll(backend, inputBuffer.duplicate())) {
-                fail(backend);
+            if (backend == null
+                    || !backend.isEnabled()
+                    || backend.hasFatalError()
+                    || !backend.isUsbStreaming()) {
+                active = false;
+                if (backend != null && backend.isUsbStreaming()) backend.stopStream();
+                if (listener != null) listener.onUsbActiveChanged(false);
             }
         }
         ByteBuffer outputBuffer = replaceOutputBuffer(inputBuffer.remaining());
@@ -143,39 +127,6 @@ final class UsbOutputAudioProcessor extends BaseAudioProcessor {
             active = true;
             if (listener != null) listener.onUsbActiveChanged(true);
         }
-    }
-
-    private boolean writeAll(AudioSinkHook.Backend backend, ByteBuffer view) {
-        final long deadline = SystemClock.elapsedRealtime() + WRITE_TIMEOUT_MS;
-        while (view.hasRemaining()) {
-            if (backend.hasFatalError()) return false;
-            final ByteBuffer slice = view.slice(); // direct, position 0
-            final int wanted = slice.remaining();
-            final int written = backend.write(slice, wanted);
-            if (written < 0) return false;
-            if (written == 0) {
-                if (SystemClock.elapsedRealtime() > deadline) return false;
-                try {
-                    Thread.sleep(2);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                    return false;
-                }
-                continue;
-            }
-            view.position(view.position() + Math.min(written, wanted));
-        }
-        return true;
-    }
-
-    private void fail(AudioSinkHook.Backend backend) {
-        Log.w(TAG, "USB write stalled or failed — falling back to system output");
-        active = false;
-        if (backend != null) {
-            backend.stopStream();
-            backend.reportStreamFailure("USB 输出失败，已自动回退系统输出");
-        }
-        if (listener != null) listener.onUsbActiveChanged(false);
     }
 
     private void deactivateSilently() {

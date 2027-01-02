@@ -35,12 +35,14 @@ final class ChannelSwapRenderersFactory extends DefaultRenderersFactory {
                         new SonicAudioProcessor(),
                         usbProcessor,
                         new SafeOutputRateAudioProcessor());
+        UsbAudioOutputProvider outputProvider = new UsbAudioOutputProvider(context);
         AudioSink sink =
                 new ZakoDefaultAudioSink.Builder(context)
                 .setAudioProcessorChain(processorChain)
+                .setAudioOutputProvider(outputProvider)
                 .setEnableFloatOutput(enableFloatOutput)
                 .setEnableAudioOutputPlaybackParameters(enableAudioTrackPlaybackParams)
                 .build();
-        return new UsbRoutingAudioSink(context, sink, usbProcessor);
+        return new UsbRoutingAudioSink((ZakoDefaultAudioSink) sink, usbProcessor, outputProvider);
     }
 }

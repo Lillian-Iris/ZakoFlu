@@ -4092,4 +4092,40 @@ class SEn extends S {
   @override
   String get usbDacExperimentalWarning =>
       'USB DAC exclusive output is still an experimental feature. Some devices may not play at all. Before listening, lower the volume and keep your headphones slightly away from your ears: playback may contain pops, hiss, or other artifacts, and USB permission may need to be granted again. If you run into problems, turn this switch off and reconnect the DAC to return to system output.';
+
+  @override
+  String get usbDacLogTitle => 'USB exclusive log';
+
+  @override
+  String get usbDacLogSubtitle =>
+      'View USB connection, stream start and underrun events';
+
+  @override
+  String get usbDacLogEmpty => 'No log entries yet';
+
+  @override
+  String get usbDacLogClear => 'Clear';
+
+  @override
+  String get usbDacLogRefresh => 'Refresh';
+
+  @override
+  String get usbDacLogLoadFailed => 'Unable to read log';
+
+  @override
+  String get usbDacLogCleared => 'USB exclusive log cleared';
+
+  @override
+  String get usbDacBackgroundPermissionTitle =>
+      'Background running permission required';
+
+  @override
+  String get usbDacBackgroundPermissionBody =>
+      'USB DAC exclusive output needs permission to run in the background (not restricted by battery optimization). Otherwise the system may freeze this app after the screen turns off and playback will stop. Please set this app\'s battery policy to “Unrestricted” in system settings, then come back and turn it on again.';
+
+  @override
+  String get usbDacBackgroundPermissionOpen => 'Open settings';
+
+  @override
+  String get usbDacBackgroundEnabled => 'USB DAC exclusive output enabled';
 }

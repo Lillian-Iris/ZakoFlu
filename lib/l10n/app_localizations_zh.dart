@@ -3960,6 +3960,40 @@ class SZh extends S {
   @override
   String get usbDacExperimentalWarning =>
       'USB DAC 独占输出目前仍属实验性功能：部分设备可能无法播放；开始前请先调低音量，并让耳机稍微远离耳朵试听，因为播放时可能出现爆音、沙沙声等异常；有时还需要重新授权 USB。如遇问题，请关闭此开关并重新插入 DAC，以恢复系统输出。';
+
+  @override
+  String get usbDacLogTitle => 'USB 独占日志';
+
+  @override
+  String get usbDacLogSubtitle => '查看 USB 连接、启动与欠载记录';
+
+  @override
+  String get usbDacLogEmpty => '暂无日志';
+
+  @override
+  String get usbDacLogClear => '清空';
+
+  @override
+  String get usbDacLogRefresh => '刷新';
+
+  @override
+  String get usbDacLogLoadFailed => '读取日志失败';
+
+  @override
+  String get usbDacLogCleared => 'USB 独占日志已清空';
+
+  @override
+  String get usbDacBackgroundPermissionTitle => '需要后台运行权限';
+
+  @override
+  String get usbDacBackgroundPermissionBody =>
+      'USB DAC 独占输出需要允许后台运行（不受电池优化限制），否则息屏后系统可能冻结应用导致播放中断。请先在系统设置中将本应用的省电策略设为“无限制”，再回来开启。';
+
+  @override
+  String get usbDacBackgroundPermissionOpen => '去开启';
+
+  @override
+  String get usbDacBackgroundEnabled => 'USB DAC 独占输出已开启';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -7919,4 +7953,38 @@ class SZhHant extends SZh {
   @override
   String get usbDacExperimentalWarning =>
       'USB DAC 獨佔輸出目前仍屬實驗性功能：部分裝置可能無法播放；開始前請先調低音量，並讓耳機稍微遠離耳朵試聽，因為播放時可能出現爆音、沙沙聲等異常；有時還需要重新授權 USB。如遇問題，請關閉此開關並重新插入 DAC，以恢復系統輸出。';
+
+  @override
+  String get usbDacLogTitle => 'USB 獨佔日誌';
+
+  @override
+  String get usbDacLogSubtitle => '檢視 USB 連線、串流啟動與欠載紀錄';
+
+  @override
+  String get usbDacLogEmpty => '暫無日誌';
+
+  @override
+  String get usbDacLogClear => '清除';
+
+  @override
+  String get usbDacLogRefresh => '重新整理';
+
+  @override
+  String get usbDacLogLoadFailed => '無法讀取日誌';
+
+  @override
+  String get usbDacLogCleared => 'USB 獨佔日誌已清除';
+
+  @override
+  String get usbDacBackgroundPermissionTitle => '需要背景執行權限';
+
+  @override
+  String get usbDacBackgroundPermissionBody =>
+      'USB DAC 獨佔輸出需要允許背景執行（不受電池最佳化限制），否則螢幕關閉後系統可能凍結應用程式導致播放中斷。請先在系統設定中將本應用程式的省電策略設為「無限制」，再回來開啟。';
+
+  @override
+  String get usbDacBackgroundPermissionOpen => '去開啟';
+
+  @override
+  String get usbDacBackgroundEnabled => 'USB DAC 獨佔輸出已開啟';
 }

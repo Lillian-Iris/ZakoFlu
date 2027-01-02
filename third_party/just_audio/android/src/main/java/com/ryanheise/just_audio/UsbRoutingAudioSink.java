@@ -1,145 +1,91 @@
 package com.ryanheise.just_audio;
 
-import android.content.Context;
 import android.media.AudioDeviceInfo;
-import android.media.AudioManager;
 import android.util.Log;
 import androidx.annotation.OptIn;
 import androidx.media3.common.util.UnstableApi;
 import androidx.media3.exoplayer.audio.AudioSink;
 import androidx.media3.exoplayer.audio.ForwardingAudioSink;
+import androidx.media3.exoplayer.audio.ZakoDefaultAudioSink;
 
 /**
- * Routes the final processed PCM to the USB backend via {@link UsbOutputAudioProcessor}
- * while keeping the delegate sink's AudioTrack running silently (routed to the
- * built-in speaker at volume 0) so ExoPlayer's clock, position and state machine
- * stay unchanged. When USB is unavailable or fails, the delegate becomes audible
- * again so playback continues on the system output.
+ * Coordinates the USB backend with the sink processors and audio output.
+ *
+ * <p>The system AudioTrack is only used when USB output is not active. While
+ * the USB clock output drives playback, volume is applied in the native USB
+ * driver and system audio route changes do not affect playback.
  */
 @OptIn(markerClass = UnstableApi.class)
 final class UsbRoutingAudioSink extends ForwardingAudioSink
         implements UsbOutputAudioProcessor.Listener {
     private static final String TAG = "ZakoUsbSink";
 
-    private final Context appContext;
     private final UsbOutputAudioProcessor processor;
+    private final UsbAudioOutputProvider outputProvider;
     private float pendingVolume = 1f;
     private boolean playing;
-    private boolean usbActive;
-    private AudioDeviceInfo preferredDevice;
-    private AudioDeviceInfo speakerDevice;
-    private boolean speakerResolved;
 
-    UsbRoutingAudioSink(Context context, AudioSink delegate, UsbOutputAudioProcessor processor) {
+    UsbRoutingAudioSink(
+            ZakoDefaultAudioSink delegate,
+            UsbOutputAudioProcessor processor,
+            UsbAudioOutputProvider outputProvider) {
         super(delegate);
-        this.appContext = context.getApplicationContext();
         this.processor = processor;
+        this.outputProvider = outputProvider;
         processor.setListener(this);
     }
 
-    private AudioDeviceInfo resolveSpeaker() {
-        if (speakerResolved) return speakerDevice;
-        speakerResolved = true;
-        try {
-            AudioManager am =
-                    (AudioManager) appContext.getSystemService(Context.AUDIO_SERVICE);
-            if (am != null) {
-                for (AudioDeviceInfo device : am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
-                    if (device.getType() == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER) {
-                        speakerDevice = device;
-                        break;
-                    }
-                }
-            }
-        } catch (Throwable t) {
-            Log.w(TAG, "resolveSpeaker failed", t);
-        }
-        return speakerDevice;
-    }
-
-    private void applyActiveState(boolean active) {
-        usbActive = active;
+    private void syncProcessorBackend() {
         AudioSinkHook.Backend backend = AudioSinkHook.getBackend();
-        if (active) {
-            super.setVolume(0f);
-            AudioDeviceInfo speaker = resolveSpeaker();
-            if (speaker != null) {
-                try {
-                    super.setPreferredDevice(speaker);
-                } catch (Throwable t) {
-                    Log.w(TAG, "setPreferredDevice(speaker) failed", t);
-                }
-            }
-            if (backend != null) {
-                backend.pauseStream(!playing);
-            }
-            Log.i(TAG, "USB output active: muted system AudioTrack");
-        } else {
-            super.setVolume(pendingVolume);
-            try {
-                super.setPreferredDevice(preferredDevice);
-            } catch (Throwable t) {
-                Log.w(TAG, "restore preferred device failed", t);
-            }
-            Log.i(TAG, "USB output inactive: system AudioTrack audible");
+        if (backend == null) return;
+        if (processor.isUsbActive()) {
+            backend.pauseStream(!playing);
         }
     }
 
     @Override
     public void onUsbActiveChanged(boolean active) {
-        applyActiveState(active);
+        Log.i(TAG, active ? "USB output active (USB clock)" : "USB output inactive");
+        if (!active && outputProvider.isUsingUsbOutput()) {
+            outputProvider.requestSystemOutput();
+        }
+        syncProcessorBackend();
     }
 
     @Override
     public void configure(AudioSink.AudioSinkConfig audioSinkConfig)
             throws AudioSink.ConfigurationException {
         super.configure(audioSinkConfig);
-        applyActiveState(processor.isUsbActive());
+        Log.i(
+                TAG,
+                "configure: "
+                        + (outputProvider.isUsingUsbOutput() ? "USB clock" : "system AudioTrack"));
+        syncProcessorBackend();
     }
 
     @Override
     public void play() {
         playing = true;
         super.play();
-        if (usbActive) {
-            AudioSinkHook.Backend backend = AudioSinkHook.getBackend();
-            if (backend != null) backend.pauseStream(false);
-        }
+        syncProcessorBackend();
     }
 
     @Override
     public void pause() {
         playing = false;
         super.pause();
-        if (usbActive) {
-            AudioSinkHook.Backend backend = AudioSinkHook.getBackend();
-            if (backend != null) backend.pauseStream(true);
-        }
+        syncProcessorBackend();
     }
 
     @Override
     public void setVolume(float volume) {
         pendingVolume = volume;
-        if (usbActive) {
-            super.setVolume(0f);
-        } else {
-            super.setVolume(volume);
-        }
+        super.setVolume(volume);
     }
 
     @Override
     public void setPreferredDevice(AudioDeviceInfo device) {
-        preferredDevice = device;
-        if (usbActive) {
-            AudioDeviceInfo speaker = resolveSpeaker();
-            if (speaker != null) {
-                try {
-                    super.setPreferredDevice(speaker);
-                } catch (Throwable t) {
-                    Log.w(TAG, "setPreferredDevice(speaker) failed", t);
-                }
-            }
-        } else {
+        if (!outputProvider.isUsingUsbOutput()) {
             super.setPreferredDevice(device);
         }
     }
@@ -148,7 +94,7 @@ final class UsbRoutingAudioSink extends ForwardingAudioSink
     public void reset() {
         playing = false;
         super.reset();
-        if (usbActive) applyActiveState(false);
+        syncProcessorBackend();
     }
 
     @Override
@@ -156,6 +102,6 @@ final class UsbRoutingAudioSink extends ForwardingAudioSink
         playing = false;
         super.release();
         processor.releaseOutput();
-        if (usbActive) applyActiveState(false);
+        syncProcessorBackend();
     }
 }

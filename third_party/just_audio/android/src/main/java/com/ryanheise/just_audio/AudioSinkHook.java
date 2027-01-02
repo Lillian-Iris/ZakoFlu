@@ -14,6 +14,10 @@ public final class AudioSinkHook {
 
         /** Changes whenever the backend can potentially start a new stream (enable toggled, device opened/closed). */
         int startGeneration();
+        /** True while a native USB stream is running and accepting PCM. */
+        boolean isUsbStreaming();
+        /** True while a USB DAC is open and ready for streams. */
+        boolean isDeviceOpen();
         boolean startStream(int sampleRate, int channels, int sourceBits, boolean sourceFloat);
         void pauseStream(boolean paused);
         void stopStream();

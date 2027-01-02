@@ -1,10 +1,13 @@
 package com.meteor.kikoeruflutter
 
+import android.app.ActivityManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.net.Uri
+import android.provider.Settings
 import android.hardware.usb.UsbConstants
 import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbDeviceConnection
@@ -14,6 +17,7 @@ import android.media.AudioManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.util.Log
 import androidx.core.content.ContextCompat
 import com.ryanheise.just_audio.AudioSinkHook
@@ -49,8 +53,15 @@ object UsbDacManager : AudioSinkHook.Backend {
     private var appContext: Context? = null
     private var usbManager: UsbManager? = null
     private var audioManager: AudioManager? = null
+    private var powerManager: PowerManager? = null
+    private val wakeLockLock = Any()
+    @Volatile private var usbWakeLock: PowerManager.WakeLock? = null
     private var channel: MethodChannel? = null
     private var receiverRegistered = false
+    private var screenReceiverRegistered = false
+    private var processStartedAtElapsed: Long = 0L
+    @Volatile private var lastLoggedUnderruns: Int = 0
+    @Volatile private var lastLoggedVolume: Float = -1f
 
     @Volatile private var enabled: Boolean = false
     @Volatile private var currentDevice: UsbDevice? = null
@@ -67,7 +78,21 @@ object UsbDacManager : AudioSinkHook.Backend {
     private val volumePoller = object : Runnable {
         override fun run() {
             applyVolumeNow()
+            monitorUnderruns()
             if (volumePolling) volumeHandler.postDelayed(this, 250L)
+        }
+    }
+
+    private val screenReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            when (intent?.action) {
+                Intent.ACTION_SCREEN_ON -> {
+                    UsbDacLog.i("screen on (streaming=${isStreaming()}, status=${statusText()})")
+                }
+                Intent.ACTION_SCREEN_OFF -> {
+                    UsbDacLog.i("screen off (streaming=${isStreaming()}, status=${statusText()})")
+                }
+            }
         }
     }
 
@@ -77,7 +102,7 @@ object UsbDacManager : AudioSinkHook.Backend {
                 ACTION_USB_PERMISSION -> {
                     val device = getUsbDeviceExtra(intent)
                     val granted = intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false)
-                    Log.i(TAG, "USB permission result: granted=$granted device=${device?.deviceName}")
+                    UsbDacLog.i("USB permission result: granted=$granted device=${device?.deviceName}")
                     pendingPermissionDeviceId = -1
                     if (granted && device != null && enabled) {
                         worker.execute { openDevice(device) }
@@ -87,12 +112,12 @@ object UsbDacManager : AudioSinkHook.Backend {
                     }
                 }
                 UsbManager.ACTION_USB_DEVICE_ATTACHED -> {
-                    Log.i(TAG, "USB device attached")
+                    UsbDacLog.i("USB device attached")
                     if (enabled) worker.execute { attachIfPossible() } else notifyState()
                 }
                 UsbManager.ACTION_USB_DEVICE_DETACHED -> {
                     val device = getUsbDeviceExtra(intent)
-                    Log.i(TAG, "USB device detached: ${device?.deviceName}")
+                    UsbDacLog.i("USB device detached: ${device?.deviceName}")
                     if (device != null && currentDevice?.deviceId == device.deviceId) {
                         lastError = "USB DAC 已断开"
                         worker.execute {
@@ -116,11 +141,59 @@ object UsbDacManager : AudioSinkHook.Backend {
         }
     }
 
+    /**
+     * USB exclusive output keeps playing through the screen being off, which
+     * fails on devices that freeze background apps. Require the standard
+     * "ignore battery optimizations" / unrestricted background state first.
+     */
+    fun isBackgroundUnrestricted(): Boolean {
+        val ctx = appContext ?: return true
+        val ignoring = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            val pm = powerManager ?: ctx.getSystemService(Context.POWER_SERVICE) as? PowerManager
+            pm?.isIgnoringBatteryOptimizations(ctx.packageName) ?: true
+        } else {
+            true
+        }
+        val restricted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            val am = ctx.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+            am?.isBackgroundRestricted == true
+        } else {
+            false
+        }
+        return ignoring && !restricted
+    }
+
+    private fun openBackgroundSettings() {
+        val ctx = appContext ?: return
+        val pkg = ctx.packageName
+        val candidates = listOf(
+            Intent(
+                Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                Uri.parse("package:$pkg"),
+            ),
+            Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$pkg")),
+        )
+        for (intent in candidates) {
+            try {
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                if (intent.resolveActivity(ctx.packageManager) != null) {
+                    ctx.startActivity(intent)
+                    return
+                }
+            } catch (t: Throwable) {
+                Log.w(TAG, "openBackgroundSettings failed", t)
+            }
+        }
+    }
+
     fun initialize(context: Context, messenger: BinaryMessenger) {
         val ctx = context.applicationContext
+        processStartedAtElapsed = android.os.SystemClock.elapsedRealtime()
         appContext = ctx
         usbManager = ctx.getSystemService(Context.USB_SERVICE) as? UsbManager
         audioManager = ctx.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+        powerManager = ctx.getSystemService(Context.POWER_SERVICE) as? PowerManager
         channel = MethodChannel(messenger, CHANNEL).also { ch ->
             ch.setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -134,10 +207,25 @@ object UsbDacManager : AudioSinkHook.Backend {
                         if (enabled) worker.execute { attachIfPossible() }
                         result.success(stateMap())
                     }
+                    "getLog" -> result.success(UsbDacLog.recentText())
+                    "isBackgroundUnrestricted" -> result.success(isBackgroundUnrestricted())
+                    "openBackgroundSettings" -> {
+                        openBackgroundSettings()
+                        result.success(null)
+                    }
+                    "clearLog" -> {
+                        UsbDacLog.clear()
+                        result.success(null)
+                    }
                     else -> result.notImplemented()
                 }
             }
         }
+        UsbDacLog.initialize(ctx, channel!!) { stateMap() }
+        UsbDacLog.i(
+            "initialize: enabled=$enabled devicePresent=${findAudioDevice() != null} " +
+                "status=${statusText() ?: initialNativeError ?: ""}",
+        )
 
         try {
             val n = UsbDacNative()
@@ -145,7 +233,7 @@ object UsbDacManager : AudioSinkHook.Backend {
             nativePtr = n.nativeCreate()
         } catch (t: Throwable) {
             initialNativeError = "USB 独占不可用: ${t.message}"
-            Log.e(TAG, "Failed to load usb_dac_driver", t)
+            UsbDacLog.e("Failed to load usb_dac_driver", t)
         }
         AudioSinkHook.setBackend(this)
 
@@ -168,7 +256,23 @@ object UsbDacManager : AudioSinkHook.Backend {
             )
             receiverRegistered = true
         } catch (t: Throwable) {
-            Log.w(TAG, "registerReceiver failed", t)
+            UsbDacLog.w("registerReceiver failed: ${t.message}")
+        }
+        if (!screenReceiverRegistered) {
+            try {
+                ContextCompat.registerReceiver(
+                    ctx,
+                    screenReceiver,
+                    IntentFilter().apply {
+                        addAction(Intent.ACTION_SCREEN_ON)
+                        addAction(Intent.ACTION_SCREEN_OFF)
+                    },
+                    ContextCompat.RECEIVER_NOT_EXPORTED,
+                )
+                screenReceiverRegistered = true
+            } catch (t: Throwable) {
+                UsbDacLog.w("register screen receiver failed: ${t.message}")
+            }
         }
     }
 
@@ -212,6 +316,7 @@ object UsbDacManager : AudioSinkHook.Backend {
     }
 
     private fun setEnabled(value: Boolean) {
+        UsbDacLog.i("setEnabled: $value (previous=$enabled)")
         enabled = value
         startGeneration++
         if (!value) {
@@ -309,6 +414,7 @@ object UsbDacManager : AudioSinkHook.Backend {
             val opened = n.nativeOpen(nativePtr, conn.fileDescriptor)
             if (!opened) {
                 lastError = "无法初始化 USB DAC（可能被系统音频驱动占用或不支持 UAC 音频流）"
+                UsbDacLog.e("nativeOpen failed: ${lastError}")
                 conn.close()
                 notifyState()
                 return
@@ -322,10 +428,12 @@ object UsbDacManager : AudioSinkHook.Backend {
             }
             lastError = null
             startGeneration++
-            Log.i(TAG, "USB DAC opened: $deviceName (${device.deviceName})")
+            lastLoggedUnderruns = 0
+            UsbDacLog.i("USB DAC opened: $deviceName (${device.deviceName})")
+            UsbDacLog.i("status=${statusText() ?: ""}")
             notifyState()
         } catch (t: Throwable) {
-            Log.e(TAG, "openDevice failed", t)
+            UsbDacLog.e("openDevice failed", t)
             lastError = "打开 USB DAC 失败: ${t.message}"
             runCatching { conn?.close() }
             notifyState()
@@ -333,6 +441,8 @@ object UsbDacManager : AudioSinkHook.Backend {
     }
 
     private fun closeCurrent() {
+        UsbDacLog.i("closeCurrent (streaming=${isStreaming()}, status=${statusText() ?: ""})")
+        releaseUsbWakeLock()
         stopVolumePolling()
         if (nativePtr != 0L) {
             runCatching { native?.nativeStop(nativePtr) }
@@ -342,6 +452,7 @@ object UsbDacManager : AudioSinkHook.Backend {
         connection = null
         currentDevice = null
         deviceName = ""
+        lastLoggedUnderruns = 0
         startGeneration++
         if (conn != null) {
             runCatching { conn.close() }
@@ -409,7 +520,17 @@ object UsbDacManager : AudioSinkHook.Backend {
 
     override fun startGeneration(): Int = startGeneration
 
-    fun isDeviceOpen(): Boolean = connection != null && nativePtr != 0L
+    override fun isDeviceOpen(): Boolean = connection != null && nativePtr != 0L
+
+    override fun isUsbStreaming(): Boolean {
+        val ptr = nativePtr
+        if (ptr == 0L) return false
+        return try {
+            native?.nativeStatus(ptr)?.contains("streaming=1") == true
+        } catch (t: Throwable) {
+            false
+        }
+    }
 
     override fun startStream(
         sampleRate: Int,
@@ -419,16 +540,22 @@ object UsbDacManager : AudioSinkHook.Backend {
     ): Boolean {
         if (!enabled || !isDeviceOpen()) return false
         val n = native ?: return false
+        val request = "startStream: rate=$sampleRate ch=$channels bits=$bits float=$isFloat"
         val ok = try {
             n.nativeStart(nativePtr, sampleRate, channels, bits, isFloat)
         } catch (t: Throwable) {
-            Log.e(TAG, "nativeStart failed", t)
+            UsbDacLog.e("nativeStart failed: $request", t)
             false
         }
         if (!ok) {
             lastError = "无法启动 USB 音频流，已回退系统输出"
+            UsbDacLog.e("$request -> failed: ${lastError} status=${statusText() ?: ""}")
             notifyState()
         } else {
+            lastLoggedUnderruns = 0
+            lastLoggedVolume = -1f
+            UsbDacLog.i("$request -> ok status=${statusText() ?: ""}")
+            acquireUsbWakeLock()
             startVolumePolling()
             applyVolumeNow()
             if (lastError != null) {
@@ -440,14 +567,60 @@ object UsbDacManager : AudioSinkHook.Backend {
     }
 
     override fun stopStream() {
+        UsbDacLog.i("stopStream (streaming=${isStreaming()}, status=${statusText() ?: ""})")
+        releaseUsbWakeLock()
         stopVolumePolling()
         if (nativePtr == 0L) return
         runCatching { native?.nativeStop(nativePtr) }
     }
 
     override fun pauseStream(paused: Boolean) {
+        if (paused) {
+            releaseUsbWakeLock()
+        } else {
+            acquireUsbWakeLock()
+        }
         if (nativePtr == 0L) return
+        UsbDacLog.i("pauseStream: paused=$paused")
         runCatching { native?.nativeSetPaused(nativePtr, paused) }
+    }
+
+    /**
+     * Keeps the CPU (and this app) alive while USB playback is running with the
+     * screen off. Without a system AudioTrack the OS may consider the app idle
+     * and freeze it, which stops the USB clock.
+     */
+    private fun acquireUsbWakeLock() {
+        val pm = powerManager ?: return
+        synchronized(wakeLockLock) {
+            var lock = usbWakeLock
+            if (lock == null) {
+                lock = pm.newWakeLock(
+                    PowerManager.PARTIAL_WAKE_LOCK,
+                    "ZakoFlu:UsbDac",
+                )
+                lock.setReferenceCounted(false)
+                usbWakeLock = lock
+            }
+            if (!lock.isHeld) {
+                runCatching {
+                    lock.acquire()
+                    UsbDacLog.i("wakeLock acquired")
+                }.onFailure { UsbDacLog.w("acquire wakeLock failed: ${it.message}") }
+            }
+        }
+    }
+
+    private fun releaseUsbWakeLock() {
+        val lock = usbWakeLock ?: return
+        synchronized(wakeLockLock) {
+            if (lock.isHeld) {
+                runCatching {
+                    lock.release()
+                    UsbDacLog.i("wakeLock released")
+                }.onFailure { UsbDacLog.w("release wakeLock failed: ${it.message}") }
+            }
+        }
     }
 
     private fun startVolumePolling() {
@@ -487,7 +660,26 @@ object UsbDacManager : AudioSinkHook.Backend {
         } else {
             10.0.pow(-VOLUME_RANGE_DB * (1.0 - ratio) / 20.0).toFloat()
         }
+        if (kotlin.math.abs(volume - lastLoggedVolume) > 0.001f) {
+            lastLoggedVolume = volume
+            UsbDacLog.i(
+                "volume: systemRatio=${"%.3f".format(ratio)} effective=${"%.4f".format(volume)}",
+            )
+        }
         runCatching { n.nativeSetVolume(ptr, volume.coerceIn(0f, 1f)) }
+    }
+
+    private fun monitorUnderruns() {
+        val status = statusText() ?: return
+        val underruns = Regex("underruns=(\\d+)").find(status)?.groupValues?.get(1)?.toIntOrNull()
+            ?: return
+        if (underruns > lastLoggedUnderruns) {
+            val delta = underruns - lastLoggedUnderruns
+            lastLoggedUnderruns = underruns
+            UsbDacLog.w("underruns +$delta -> $underruns, status=$status")
+        } else if (underruns < lastLoggedUnderruns) {
+            lastLoggedUnderruns = underruns
+        }
     }
 
     override fun flushStream() {
@@ -500,7 +692,7 @@ object UsbDacManager : AudioSinkHook.Backend {
         return try {
             native?.nativeWrite(nativePtr, buffer, length) ?: -1
         } catch (t: Throwable) {
-            Log.e(TAG, "nativeWrite failed", t)
+            UsbDacLog.e("nativeWrite failed", t)
             -1
         }
     }
@@ -516,6 +708,7 @@ object UsbDacManager : AudioSinkHook.Backend {
     }
 
     override fun reportStreamFailure(reason: String) {
+        UsbDacLog.e("reportStreamFailure: $reason status=${statusText() ?: ""}")
         if (!enabled) {
             worker.execute {
                 runCatching { native?.nativeStop(nativePtr) }

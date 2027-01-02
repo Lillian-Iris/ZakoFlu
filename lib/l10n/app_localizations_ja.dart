@@ -3984,4 +3984,38 @@ class SJa extends S {
   @override
   String get usbDacExperimentalWarning =>
       'USB DAC 独占出力はまだ実験的機能です。一部のデバイスでは再生できない場合があります。再生を始める前に音量を下げ、ヘッドフォンやイヤフォンを耳から少し離して試聴してください。再生時にポップノイズやザーというノイズなどが発生する場合や、USB の許可を再度求められる場合があります。問題が発生した場合は、このスイッチをオフにして DAC を挿し直すと、システム出力に戻ります。';
+
+  @override
+  String get usbDacLogTitle => 'USB 独占ログ';
+
+  @override
+  String get usbDacLogSubtitle => 'USB 接続・ストリーム開始・アンダーラン記録を表示';
+
+  @override
+  String get usbDacLogEmpty => 'ログはまだありません';
+
+  @override
+  String get usbDacLogClear => 'クリア';
+
+  @override
+  String get usbDacLogRefresh => '更新';
+
+  @override
+  String get usbDacLogLoadFailed => 'ログを読み取れません';
+
+  @override
+  String get usbDacLogCleared => 'USB 独占ログを消去しました';
+
+  @override
+  String get usbDacBackgroundPermissionTitle => 'バックグラウンド実行の権限が必要です';
+
+  @override
+  String get usbDacBackgroundPermissionBody =>
+      'USB DAC 専用出力を利用するには、バックグラウンド実行（電池最適化の対象外）を許可する必要があります。許可しない場合、画面オフ後にシステムがアプリを凍結し、再生が停止することがあります。システム設定でこのアプリのバッテリー設定を「制限なし」に変更してから、もう一度オンにしてください。';
+
+  @override
+  String get usbDacBackgroundPermissionOpen => '設定を開く';
+
+  @override
+  String get usbDacBackgroundEnabled => 'USB DAC 専用出力を有効にしました';
 }

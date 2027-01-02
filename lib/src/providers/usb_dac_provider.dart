@@ -15,7 +15,7 @@ class UsbDacController extends StateNotifier<UsbDacState> {
 
   StreamSubscription<UsbDacState>? _subscription;
 
-  Future<void> setEnabled(bool enabled) {
+  Future<bool> setEnabled(bool enabled) {
     return UsbDacService.instance.setEnabled(enabled);
   }
 

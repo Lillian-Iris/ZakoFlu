@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 
+import 'log_service.dart';
 import 'preference_persistence.dart';
 
 /// Snapshot of the Android USB DAC exclusive output state.
@@ -220,7 +221,14 @@ class UsbDacService {
     });
     try {
       final enabled = await readEnabledPreference();
-      await _channel.invokeMethod('setEnabled', {'enabled': enabled});
+      // Without the background-running (battery unrestricted) permission the
+      // USB stream is frozen when the screen turns off, so do not restore the
+      // switch automatically in that state. The user can re-enable it from the
+      // USB DAC settings page after granting the permission.
+      final allowed = !enabled || await isBackgroundUnrestricted();
+      await _channel.invokeMethod('setEnabled', {
+        'enabled': enabled && allowed,
+      });
       final map = await _channel.invokeMethod<Map>('getState');
       if (map != null) {
         _emit(UsbDacState.fromMap(map));
@@ -230,12 +238,39 @@ class UsbDacService {
     }
   }
 
-  Future<void> setEnabled(bool value) async {
+  /// Checks whether Android allows this app to run unrestricted in the
+  /// background (ignore battery optimizations and not background-restricted).
+  Future<bool> isBackgroundUnrestricted() async {
+    if (!Platform.isAndroid) return true;
+    try {
+      final allowed = await _channel.invokeMethod<bool>(
+        'isBackgroundUnrestricted',
+      );
+      return allowed ?? false;
+    } catch (_) {
+      // Native side unavailable (e.g. tests): don't block the toggle.
+      return true;
+    }
+  }
+
+  /// Opens the system screen where the user can allow unrestricted background
+  /// running / ignore battery optimization for this app.
+  Future<void> openBackgroundSettings() async {
+    if (!Platform.isAndroid) return;
+    try {
+      await _channel.invokeMethod('openBackgroundSettings');
+    } catch (_) {}
+  }
+
+  Future<bool> setEnabled(bool value) async {
+    if (value && !await isBackgroundUnrestricted()) {
+      return false;
+    }
     await PreferencePersistence.write(
       preferenceKey,
       (prefs) => prefs.setBool(preferenceKey, value),
     );
-    if (!Platform.isAndroid) return;
+    if (!Platform.isAndroid) return true;
     try {
       if (!_initialized) {
         _initialized = true;
@@ -257,6 +292,7 @@ class UsbDacService {
     } catch (_) {
       _emit(_state.copyWith(enabled: value));
     }
+    return true;
   }
 
   Future<void> refresh() async {
@@ -267,8 +303,73 @@ class UsbDacService {
     } catch (_) {}
   }
 
+  Future<String> readLog() async {
+    if (!Platform.isAndroid) return '';
+    try {
+      return await _channel.invokeMethod<String>('getLog') ?? '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  Future<void> clearLog() async {
+    if (!Platform.isAndroid) return;
+    try {
+      await _channel.invokeMethod('clearLog');
+    } catch (_) {}
+  }
+
   void _emit(UsbDacState next) {
+    final previous = _state;
+    _logTransition(previous, next);
     _state = next;
     if (!_controller.isClosed) _controller.add(next);
+  }
+
+  void _logTransition(UsbDacState previous, UsbDacState next) {
+    if (previous.enabled != next.enabled) {
+      _log('enabled=${next.enabled}');
+    }
+    if (previous.devicePresent != next.devicePresent) {
+      _log('devicePresent=${next.devicePresent} name="${next.deviceName}"');
+    }
+    if (previous.opened != next.opened) {
+      _log('opened=${next.opened}');
+    }
+    if (previous.streaming != next.streaming) {
+      _log('streaming=${next.streaming}');
+    }
+    if (previous.fatal != next.fatal) {
+      _log('fatal=${next.fatal}');
+    }
+    if (next.error != null &&
+        next.error!.isNotEmpty &&
+        next.error != previous.error) {
+      _log('error: ${next.error}');
+    }
+    final before = previous.statusInfo;
+    final after = next.statusInfo;
+    if (after != null) {
+      if (after.sampleRate != null &&
+          (after.sampleRate != before?.sampleRate ||
+              after.sourceBits != before?.sourceBits ||
+              after.sourceFloat != before?.sourceFloat)) {
+        _log(
+          'source=${after.sampleRate}Hz/${after.sourceBits}bit/'
+          '${after.sourceChannels}ch${after.sourceFloat ? " float" : ""}',
+        );
+      }
+      if (after.underruns != null && after.underruns != before?.underruns) {
+        _log('欠载次数 ${before?.underruns ?? 0} → ${after.underruns}');
+      }
+      if (after.transferErrors != null &&
+          after.transferErrors != before?.transferErrors) {
+        _log('传输错误 ${before?.transferErrors ?? 0} → ${after.transferErrors}');
+      }
+    }
+  }
+
+  void _log(String message) {
+    LogService.instance.captureOutput('[UsbDac] $message');
   }
 }

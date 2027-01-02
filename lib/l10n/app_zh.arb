@@ -1528,5 +1528,16 @@
   "usbDacNotesBody": "连接受支持的 USB DAC 时自动接管，失败时自动回退系统输出。独占模式绕过系统混音器，音量由系统媒体音量键在软件端按标准 dB 曲线调节；声道交换和倍速保持可用。切换在播放中即可生效。仅本应用的播放走 USB；其他应用仍使用 Android 系统音频。",
   "usbDacExclusiveName": "USB DAC 独占输出",
   "usbDacExperimentalTitle": "实验性功能",
-  "usbDacExperimentalWarning": "USB DAC 独占输出目前仍属实验性功能：部分设备可能无法播放；开始前请先调低音量，并让耳机稍微远离耳朵试听，因为播放时可能出现爆音、沙沙声等异常；有时还需要重新授权 USB。如遇问题，请关闭此开关并重新插入 DAC，以恢复系统输出。"
+  "usbDacExperimentalWarning": "USB DAC 独占输出目前仍属实验性功能：部分设备可能无法播放；开始前请先调低音量，并让耳机稍微远离耳朵试听，因为播放时可能出现爆音、沙沙声等异常；有时还需要重新授权 USB。如遇问题，请关闭此开关并重新插入 DAC，以恢复系统输出。",
+  "usbDacLogTitle": "USB 独占日志",
+  "usbDacLogSubtitle": "查看 USB 连接、启动与欠载记录",
+  "usbDacLogEmpty": "暂无日志",
+  "usbDacLogClear": "清空",
+  "usbDacLogRefresh": "刷新",
+  "usbDacLogLoadFailed": "读取日志失败",
+  "usbDacLogCleared": "USB 独占日志已清空",
+  "usbDacBackgroundPermissionTitle": "需要后台运行权限",
+  "usbDacBackgroundPermissionBody": "USB DAC 独占输出需要允许后台运行（不受电池优化限制），否则息屏后系统可能冻结应用导致播放中断。请先在系统设置中将本应用的省电策略设为“无限制”，再回来开启。",
+  "usbDacBackgroundPermissionOpen": "去开启",
+  "usbDacBackgroundEnabled": "USB DAC 独占输出已开启"
 }

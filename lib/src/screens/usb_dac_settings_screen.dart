@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/app_localizations.dart';
 import '../providers/usb_dac_provider.dart';
 import '../services/usb_dac_service.dart';
+import 'usb_dac_log_screen.dart';
 import '../utils/snackbar_util.dart';
 import '../utils/ui_tokens.dart';
 import '../widgets/settings_section.dart';
@@ -22,12 +23,15 @@ class UsbDacSettingsScreen extends ConsumerStatefulWidget {
       _UsbDacSettingsScreenState();
 }
 
-class _UsbDacSettingsScreenState extends ConsumerState<UsbDacSettingsScreen> {
+class _UsbDacSettingsScreenState extends ConsumerState<UsbDacSettingsScreen>
+    with WidgetsBindingObserver {
   Timer? _refreshTimer;
+  bool _pendingEnableAfterSettings = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (ref.read(usbDacProvider).isSupported) {
@@ -49,8 +53,58 @@ class _UsbDacSettingsScreenState extends ConsumerState<UsbDacSettingsScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _refreshTimer?.cancel();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+    if (state != AppLifecycleState.resumed || !_pendingEnableAfterSettings) {
+      return;
+    }
+    _pendingEnableAfterSettings = false;
+    unawaited(_enableUsbIfPermitted(showDialogIfDenied: false));
+  }
+
+  Future<void> _enableUsbIfPermitted({bool showDialogIfDenied = true}) async {
+    if (!mounted) return;
+    final allowed = await UsbDacService.instance.isBackgroundUnrestricted();
+    if (!mounted) return;
+    if (!allowed) {
+      if (showDialogIfDenied) await _showBackgroundPermissionDialog();
+      return;
+    }
+    final notifier = ref.read(usbDacProvider.notifier);
+    final enabled = await notifier.setEnabled(true);
+    if (enabled && mounted) {
+      SnackBarUtil.showSuccess(context, S.of(context).usbDacBackgroundEnabled);
+    }
+  }
+
+  Future<void> _showBackgroundPermissionDialog() async {
+    final l10n = S.of(context);
+    final open = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.usbDacBackgroundPermissionTitle),
+        content: Text(l10n.usbDacBackgroundPermissionBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(S.of(dialogContext).cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.usbDacBackgroundPermissionOpen),
+          ),
+        ],
+      ),
+    );
+    if (open != true || !mounted) return;
+    _pendingEnableAfterSettings = true;
+    await UsbDacService.instance.openBackgroundSettings();
   }
 
   String _statusLabel(S l10n, UsbDacState usb) {
@@ -191,7 +245,13 @@ class _UsbDacSettingsScreenState extends ConsumerState<UsbDacSettingsScreen> {
                   value: usb.enabled,
                   enabled: usb.isSupported,
                   onChanged: usb.isSupported
-                      ? (value) => notifier.setEnabled(value)
+                      ? (value) async {
+                          if (!value) {
+                            await notifier.setEnabled(false);
+                            return;
+                          }
+                          await _enableUsbIfPermitted();
+                        }
                       : null,
                 ),
                 const SettingsDivider(),
@@ -202,6 +262,21 @@ class _UsbDacSettingsScreenState extends ConsumerState<UsbDacSettingsScreen> {
                   enabled: usb.isSupported,
                   trailing: const Icon(Icons.chevron_right),
                   onTap: _rescan,
+                ),
+                const SettingsDivider(),
+                SettingsListTile(
+                  icon: Icons.article_outlined,
+                  title: l10n.usbDacLogTitle,
+                  subtitle: l10n.usbDacLogSubtitle,
+                  enabled: usb.isSupported,
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => const UsbDacLogScreen(),
+                      ),
+                    );
+                  },
                 ),
               ],
             ),

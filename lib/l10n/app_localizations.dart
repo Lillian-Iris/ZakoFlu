@@ -7313,6 +7313,72 @@ abstract class S {
   /// In en, this message translates to:
   /// **'USB DAC exclusive output is still an experimental feature. Some devices may not play at all. Before listening, lower the volume and keep your headphones slightly away from your ears: playback may contain pops, hiss, or other artifacts, and USB permission may need to be granted again. If you run into problems, turn this switch off and reconnect the DAC to return to system output.'**
   String get usbDacExperimentalWarning;
+
+  /// No description provided for @usbDacLogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'USB exclusive log'**
+  String get usbDacLogTitle;
+
+  /// No description provided for @usbDacLogSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'View USB connection, stream start and underrun events'**
+  String get usbDacLogSubtitle;
+
+  /// No description provided for @usbDacLogEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No log entries yet'**
+  String get usbDacLogEmpty;
+
+  /// No description provided for @usbDacLogClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get usbDacLogClear;
+
+  /// No description provided for @usbDacLogRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get usbDacLogRefresh;
+
+  /// No description provided for @usbDacLogLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to read log'**
+  String get usbDacLogLoadFailed;
+
+  /// No description provided for @usbDacLogCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'USB exclusive log cleared'**
+  String get usbDacLogCleared;
+
+  /// No description provided for @usbDacBackgroundPermissionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Background running permission required'**
+  String get usbDacBackgroundPermissionTitle;
+
+  /// No description provided for @usbDacBackgroundPermissionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'USB DAC exclusive output needs permission to run in the background (not restricted by battery optimization). Otherwise the system may freeze this app after the screen turns off and playback will stop. Please set this app\'s battery policy to “Unrestricted” in system settings, then come back and turn it on again.'**
+  String get usbDacBackgroundPermissionBody;
+
+  /// No description provided for @usbDacBackgroundPermissionOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get usbDacBackgroundPermissionOpen;
+
+  /// No description provided for @usbDacBackgroundEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'USB DAC exclusive output enabled'**
+  String get usbDacBackgroundEnabled;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

@@ -4117,4 +4117,40 @@ class SRu extends S {
   @override
   String get usbDacExperimentalWarning =>
       'Монопольный вывод на USB DAC пока является экспериментальной функцией. На некоторых устройствах воспроизведение может не работать вовсе. Перед прослушиванием уменьшите громкость и держите наушники немного дальше от ушей: во время воспроизведения возможны щелчки, шипение и другие артефакты, а также повторный запрос разрешения на USB. При проблемах отключите этот переключатель и заново подключите DAC, чтобы вернуться на системный выход.';
+
+  @override
+  String get usbDacLogTitle => 'Журнал USB';
+
+  @override
+  String get usbDacLogSubtitle =>
+      'Просмотр подключения USB, запуска потока и прерываний';
+
+  @override
+  String get usbDacLogEmpty => 'Записей пока нет';
+
+  @override
+  String get usbDacLogClear => 'Очистить';
+
+  @override
+  String get usbDacLogRefresh => 'Обновить';
+
+  @override
+  String get usbDacLogLoadFailed => 'Не удалось прочитать журнал';
+
+  @override
+  String get usbDacLogCleared => 'Журнал USB очищен';
+
+  @override
+  String get usbDacBackgroundPermissionTitle =>
+      'Нужно разрешение на фоновую работу';
+
+  @override
+  String get usbDacBackgroundPermissionBody =>
+      'Для монопольного вывода на USB DAC нужно разрешить работу в фоне (без ограничений оптимизации батареи). Иначе система может заморозить приложение при выключенном экране, и воспроизведение остановится. Установите в настройках системы режим энергосбережения «Без ограничений», затем вернитесь и включите функцию снова.';
+
+  @override
+  String get usbDacBackgroundPermissionOpen => 'Открыть настройки';
+
+  @override
+  String get usbDacBackgroundEnabled => 'Монопольный вывод на USB DAC включён';
 }
